@@ -1,12 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace Model
 {
-    public class Prospect
+    public class Prospect : INotifyPropertyChanged
     {
         private int _idProspect;
         private string _nom;
@@ -27,5 +29,36 @@ namespace Model
         public List<string> sources { get => _sources; set => _sources = value; }
 
 
+        // Constructeur paramétré
+        public Prospect(int id, string nom, string prenom, string telephone, DateTime dateImport, bool estBloque, Statut statut)
+        {
+            this.idProspect = id;
+            this.nom = nom;
+            this.prenom = prenom;
+            this.telephone = telephone;
+            this.dateImport = dateImport;
+            this.estBloque = estBloque;
+            this.statut = statut;
+            //this.sources = sources;
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+
+        /*public object Clone()
+        {
+            Prospect p = new Prospect();
+
+            return p;
+        }
+        */
+        
+
+        protected void Notifier(string name)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        }
+
+       
     }
 }
