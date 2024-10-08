@@ -6,12 +6,8 @@ using System.Runtime.Intrinsics.Arm;
 
 namespace Serveur.Data
 {
-    public class ProspectDAO : BDDConnector, IProspectDAO
+    public class ProspectDAO : BDDConnector, IProspectDAOServeur
     {
-        public bool AjouterProspect(Prospect? prospect)
-        {
-            throw new NotImplementedException();
-        }
 
         public bool ModifierProspect(Prospect prospect)
         {
@@ -48,7 +44,7 @@ namespace Serveur.Data
                             reader.GetString("prenom"),
                             reader.GetString("telephone"),
                             DateTime.Parse(reader.GetString("dateImport")), // Conversion de la date
-                        reader.GetBoolean("isBlacklisted"),
+                            reader.GetBoolean("isBlacklisted"),
                             (Statut)reader.GetInt32("idStatus") // Associer le statut à partir de l'ID
                         );
 
@@ -71,7 +67,9 @@ namespace Serveur.Data
             throw new NotImplementedException();
         }
 
-
-       
+        public bool AjouterProspect(Prospect? prospect)
+        {
+            throw new NotImplementedException();
+        }
     } 
 }

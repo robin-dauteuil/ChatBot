@@ -10,30 +10,30 @@ namespace Client.Model
     public interface IProspectDAO
     {
         /// <summary>
-        /// Renvoie la liste de tous les invités
+        /// Ajoute un nouveau prospect.
         /// </summary>
-        /// <returns></returns>
-        public IEnumerable<Prospect> RécupererTousProspects();
+        /// <param name="prospect">Objet Prospect à ajouter</param>
+        /// <returns>Tâche asynchrone</returns>
+        Task AjouterProspect(Prospect? prospect);
 
         /// <summary>
-        /// Modifie un invité
+        /// Modifie un prospect existant.
         /// </summary>
-        /// <param name="invite">invité modifié</param>
-        /// <returns></returns>
-        public bool ModifierProspect(Prospect prospect);
+        /// <param name="prospect">Objet Prospect à modifier</param>
+        /// <returns>Tâche asynchrone</returns>
+        Task ModifierProspect(Prospect prospect);
 
         /// <summary>
-        /// Supprime un invité
+        /// Récupère tous les prospects.
         /// </summary>
-        /// <param name="id">id de l'invité à supprimer</param>
-        /// <returns></returns>
-        public bool SupprimerProspect(int id);
+        /// <returns>Une tâche retournant une liste de prospects.</returns>
+        Task<IEnumerable<Prospect>?> RécupererTousProspects();
 
         /// <summary>
-        /// Ajout d'un invité
+        /// Supprime un prospect.
         /// </summary>
-        /// <param name="invite">invité à ajouter</param>
-        /// <returns></returns>
-        public bool AjouterProspect(Prospect? prospect);
+        /// <param name="prospect">Objet Prospect à supprimer</param>
+        /// <returns>Tâche asynchrone</returns>
+        Task SupprimerProspect(Prospect prospect);
     }
 }

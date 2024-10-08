@@ -2,7 +2,7 @@
 
 namespace Serveur.Model
 {
-    public interface IProspectDAO
+    public interface IProspectDAOServeur
     {
         /// <summary>
         /// Renvoie la liste de tous les invités

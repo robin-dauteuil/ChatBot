@@ -1,8 +1,10 @@
 ﻿using Client.Model;
+using Client.VueModel;
 using Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -10,24 +12,35 @@ namespace Client.Reseau
 {
     public class ProspectDAO : IProspectDAO
     {
-        public bool AjouterProspect(Prospect? prospect)
+
+        /// <summary>
+        /// Client http
+        /// </summary>
+        private HttpClient client = new HttpClient();
+
+        public async Task AjouterProspect(Prospect? prospect)
         {
             throw new NotImplementedException();
         }
 
-        public bool ModifierProspect(Prospect prospect)
+        public async Task ModifierProspect(Prospect prospect)
         {
             throw new NotImplementedException();
         }
 
-        public IEnumerable<Prospect> RécupererTousProspects()
+        public async Task<IEnumerable<Prospect>?> RécupererTousProspects()
         {
             throw new NotImplementedException();
         }
 
-        public bool SupprimerProspect(int id)
+
+
+        public async Task SupprimerProspect(Prospect prospect)
         {
-            throw new NotImplementedException();
+            String adresseEnvoie = String.Format("https://localhost:7093/Invite/DeleteInvite?id={0}", prospect.idProspect);
+            HttpResponseMessage reponseHttp = await client.GetAsync(adresseEnvoie);
         }
+
+        
     }
 }

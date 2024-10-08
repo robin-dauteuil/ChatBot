@@ -41,5 +41,27 @@ namespace Serveur.Controllers
         }
 
 
+        /// <summary>
+        /// Supprime un invité
+        /// </summary>
+        /// <param name="id">id de l'invité à supprimer</param>
+        /// <returns></returns>
+        [HttpGet("SupprimerProspect")]
+        public IActionResult SupprimerProspect(int? id)
+        {
+            IActionResult response = BadRequest("No id specified");
+            if (id.HasValue)
+            {
+                response = NotFound();
+                if (ProspectManager.Instance.SupprimerProspect(id.Value))
+                {
+                    response = Ok("User Deleted");
+                }
+            }
+            return response;
+        }
+
+
+
     }
 }

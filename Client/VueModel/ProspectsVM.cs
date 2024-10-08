@@ -63,6 +63,17 @@ namespace Client.VueModel
             Notifier("listeProspects");
         }
 
+
+        /// <summary>
+        /// Supprime un invité à l'aide du DAO
+        /// </summary>
+        /// <param name="inviteVM">invité à supprimer</param>
+        public async void SupprimerProspect(ProspectVM prospectVM)
+        {
+            await _prospectDAO.SupprimerProspect(prospectVM.model);
+            //model.SetInvites(await new ProspectDAO().GetAllInvites());
+        }
+
         #endregion
     }
 }

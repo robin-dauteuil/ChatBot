@@ -11,7 +11,7 @@ namespace Serveur.Model
         /// </summary>
         private static ProspectManager instance;
 
-        private IProspectDAO prospectDAO = new ProspectDAO();
+        private IProspectDAOServeur prospectDAO = new ProspectDAO();
 
         public static ProspectManager Instance
         {
@@ -27,6 +27,18 @@ namespace Serveur.Model
         {
             return prospectDAO.RécupererTousProspects();
         }
+
+
+        /// <summary>
+        /// Retourne un booléen traduisant le succès ou l'échec de la suppression d'un invité
+        /// </summary>
+        /// <param name="id">id de l'invité à supprimer</param>
+        /// <returns></returns>
+        public bool DeleteInvite(int id)
+        {
+            return inviteDAO.DeleteInvite(id);
+        }
+
 
 
 
