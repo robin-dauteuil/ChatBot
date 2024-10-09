@@ -1,4 +1,5 @@
-﻿using Model;
+﻿using Microsoft.Extensions.Logging;
+using Model;
 using MySqlConnector;
 using Serveur.Model;
 using System.Net.NetworkInformation;
@@ -9,9 +10,40 @@ namespace Serveur.Data
     public class ProspectDAO : BDDConnector, IProspectDAOServeur
     {
 
-        public bool ModifierProspect(Prospect prospect)
+        public async Task<bool> ModifierProspect(Prospect prospect)
         {
-            throw new NotImplementedException();
+            Prospect prospectAModifier = prospect;
+
+            MySqlConnection conn = CreateConn();
+            try
+            {
+                conn.Open();
+                
+                string requete = "UPDATE Prospects SET nom = @nom, prenom = @prenom, telephone = @telephone, dateImport = @dateImport, isBlacklisted = @isBlacklisted, idStatus = @idStatus WHERE idProspect = @idProspect";
+                
+                MySqlCommand cmd = new MySqlCommand(requete, conn);
+
+                cmd.Parameters.AddWithValue("@nom", prospect.nom);
+                cmd.Parameters.AddWithValue("@prenom", prospect.prenom);
+                cmd.Parameters.AddWithValue("@telephone", prospect.telephone);
+                cmd.Parameters.AddWithValue("@dateImport", prospect.dateImport);
+                cmd.Parameters.AddWithValue("@isBlacklisted", prospect.estBloque);
+                cmd.Parameters.AddWithValue("@idStatus", prospect.statut);
+                cmd.Parameters.AddWithValue("@idProspect", prospect.idProspect);
+
+                bool res = await cmd.ExecuteNonQueryAsync() > 0; //si = 1 alors true, sinon false
+                
+                return res;
+            }
+            catch (MySqlException ex)
+            {
+                return false;
+            }
+            finally
+            {
+                conn.Close();
+            }
+
         }
 
         public IEnumerable<Prospect> RécupererTousProspects()

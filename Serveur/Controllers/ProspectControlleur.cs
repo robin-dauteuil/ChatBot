@@ -53,7 +53,7 @@ namespace Serveur.Controllers
             if (id.HasValue)
             {
                 response = NotFound();
-                if (ProspectManager.Instance.SupprimerProspect(id.Value))
+                if (ProspectManager.Instance.DeleteProspect(id.Value))
                 {
                     response = Ok("User Deleted");
                 }
@@ -61,6 +61,21 @@ namespace Serveur.Controllers
             return response;
         }
 
+        [HttpGet("ModifierProspect")]
+        public IActionResult ModifierProspect(int? id, string nom, string prenom, string telephone, string dateImport, bool estBloque, int idStatus)
+        {
+            IActionResult response = BadRequest("Pas de id specifier");
+            if (id.HasValue)
+            {
+                response = NotFound();
+                Prospect prospect = new Prospect(id.Value, nom, prenom, telephone, System.DateTime.Parse(dateImport), estBloque, (Statut)idStatus);
+                if (ProspectManager.Instance.ModifierProspect(prospect).Result)
+                {
+                    response = Ok("Utilisateur Modifier");
+                }
+            }
+            return response;
+        }
 
 
     }
