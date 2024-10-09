@@ -9,7 +9,8 @@ namespace Client.Model
 {
     public interface IFichierImporteur
     {
-        public List<ProspectVM> ImporterFichierProspects(string chemin, string source);
+
+        public List<ProspectVM> ImporterFichier(string chemin, string source);
 
     }
 }

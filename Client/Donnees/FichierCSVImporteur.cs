@@ -10,17 +10,22 @@ using Client.VueModel;
 
 namespace Client.Donnees
 {
-    internal class FichierCSVImporteur : IFichierImporteur
+    internal class FichierCSVImporteur : FichierImporteur//,IFichierImporteur 
     {
+        public FichierCSVImporteur()
+        {
+            enTetesAttendus = new string[] { "Nom", "Prenom", "Telephone" };
+            format = "CSV";
+
+        }
 
 
-
-
-        public List<ProspectVM>   ImporterFichierProspects(string chemin, string source)
+        public override List<ProspectVM>  ImporterFichier(string chemin, string source)
         {
             List<ProspectVM> listeProspects = new List<ProspectVM>();
 
-            
+
+           
             using (var reader = new StreamReader(chemin))
             {
                 // Lire la première ligne du fichier (en-tête)
@@ -29,50 +34,34 @@ namespace Client.Donnees
                 // Vérifier les en-têtes
                 if (!EstEnTeteValide(enTete))
                 {
-                    throw new FormatException("Les en-têtes du fichier CSV ne sont pas valides. Les en-têtes attendus sont : 'Nom', 'Prenom', 'Telephone'.");
+                    string enTetes = string.Join(", ", enTetesAttendus);
+                    throw new FormatException($"Les en-têtes du fichier {format} ne sont pas valides. Les en-têtes attendus sont : {enTetes}.");
                 }
+
+                // Lire les lignes suivantes (données)
                 while (!reader.EndOfStream)
                 {
                     var line = reader.ReadLine();
                     var values = line.Split(',');
 
+                    // Vérifier que toutes les colonnes requises sont présentes
+                    if (values.Length < 3)
+                    {
+                        throw new FormatException("Le fichier contient une ligne avec un nombre de colonnes insuffisant.");
+                    }
 
-                    ProspectVM prospectVM = new ProspectVM(new Prospect(0, values[0], values[1], values[2], DateTime.Now, false, Statut.NON_CONTACTE));//, source);
+                    // Créer un objet ProspectVM pour chaque ligne du CSV
+                    ProspectVM prospectVM = new ProspectVM(new Prospect(0, values[0], values[1], values[2], DateTime.Now, false, Statut.NON_CONTACTE));
                     prospectVM.sources.Add(source);
-                    listeProspects.Add(prospectVM);
 
-                    
+                    // Ajouter le prospect à la liste
+                    listeProspects.Add(prospectVM);
                 }
             }
+           
             return listeProspects;
         }
-
-
-        /// <summary>
-        /// Vérifie si la première ligne du fichier correspond aux en-têtes attendus.
-        /// </summary>
-        /// <param name="headerLine">Première ligne du fichier CSV</param>
-        /// <returns>Retourne true si les en-têtes correspondent, false sinon.</returns>
-        private static bool EstEnTeteValide(string headerLine)
-        {
-            bool result = false;
-            // Les en-têtes attendus
-            var enTetesAttendus = new string[] { "Nom", "Prenom", "Telephone" };
-
-            // Séparer les valeurs de la ligne d'en-tête
-            var enTetesTrouves = headerLine.Split(',');
-
-            // Comparer chaque en-tête trouvé avec l'en-tête attendu
-            for (int i = 0; i < enTetesAttendus.Length; i++)
-            {
-                if (enTetesTrouves.Length <= i || !enTetesTrouves[i].Equals(enTetesAttendus[i], StringComparison.OrdinalIgnoreCase))
-                {
-                    result = false;
-                }
-            }
-
-            result = true;
-            return result;
-        }
+      
     }
+    
 }

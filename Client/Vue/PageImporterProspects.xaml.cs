@@ -1,7 +1,9 @@
-﻿using Client.VueModel;
+﻿using Client.Exceptions;
+using Client.VueModel;
 using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -57,16 +59,35 @@ namespace Client.Vue
 
         private async void Importer_Click(object sender, RoutedEventArgs e)
         {
-            bool result = await this.viewModel.ImporterCSV(chemin, source.Text);
+            try
+            {
+                // Appeler la méthode d'importation et récupérer les résultats
+                bool result = await this.viewModel.ImporterCSV(chemin, source.Text);
 
-            if (result)
-            {
-                MessageBox.Show("L'importation des prospects a réussi !", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                // Afficher un message en fonction du résultat
+                if (result)
+                {
+                    MessageBox.Show("L'importation des prospects a réussi !", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                else
+                {
+                    MessageBox.Show("L'importation a échoué. Veuillez vérifier les données.", "Échec", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show("L'importation des prospects a echoué !", "Defaite", MessageBoxButton.OK, MessageBoxImage.Information);
+                // Utiliser la méthode centralisée pour gérer l'affichage de l'exception
+
+                GestionExceptionFichier exception = new GestionExceptionFichier();
+                exception.GererException(ex);
             }
+
         }
+
+
+
+
+        
+
     }
 }
