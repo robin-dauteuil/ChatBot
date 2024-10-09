@@ -80,7 +80,9 @@ namespace Serveur.Data
                                             SET nom = NULL, 
                                             prenom = NULL, 
                                             dateImport = NULL, 
-                                            isBlacklisted = @isBlacklisted 
+                                            isBlacklisted = @isBlacklisted,
+                                            idStatus = NULL
+
                                             WHERE idProspect = @idProspect";
 
 

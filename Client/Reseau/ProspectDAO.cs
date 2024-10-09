@@ -37,7 +37,7 @@ namespace Client.Reseau
 
         public async Task SupprimerProspect(Prospect prospect)
         {
-            String adresseEnvoie = String.Format("https://localhost:7277/ProspectControlleur/SupprimerProspect?id=Task{0}", prospect.idProspect);
+            String adresseEnvoie = String.Format("https://localhost:7277/ProspectControlleur/SupprimerProspect?id={0}", prospect.idProspect);
             HttpResponseMessage reponseHttp = await client.GetAsync(adresseEnvoie);
         }
 

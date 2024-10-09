@@ -63,8 +63,9 @@ namespace Client.Vue
 
             if (dataGrid != null && dataGrid.SelectedItem is ProspectVM selectedProspect)
             {
+                prospectSelectionne = selectedProspect;
                 // Mettre à jour la sélection dans le ViewModel ou traiter la sélection
-                MessageBox.Show($"Prospect sélectionné : {selectedProspect.nom} {selectedProspect.prenom}", "Sélection modifiée", MessageBoxButton.OK, MessageBoxImage.Information);
+                //MessageBox.Show($"Prospect sélectionné : {selectedProspect.nom} {selectedProspect.prenom}", "Sélection modifiée", MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 
