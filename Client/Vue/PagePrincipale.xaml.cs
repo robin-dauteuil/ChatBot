@@ -24,5 +24,12 @@ namespace Client.Vue
         {
             InitializeComponent();
         }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+            AjoutManuelProspect window = new AjoutManuelProspect();
+
+            window.Show();
+        }
     }
 }

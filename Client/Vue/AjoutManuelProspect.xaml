@@ -5,13 +5,9 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Client.Vue"
         mc:Ignorable="d"
-        Height="350" Width="250">
+        Height="Auto" Width="275" MinHeight="400" SizeToContent="Height" WindowStartupLocation="CenterScreen">
+    
     <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="86*"></ColumnDefinition>
-            <ColumnDefinition Width="16*"/>
-            <ColumnDefinition Width="23*"/>
-        </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition></RowDefinition>
             <RowDefinition></RowDefinition>
@@ -21,37 +17,50 @@
             <RowDefinition></RowDefinition>
 
         </Grid.RowDefinitions>
-        <Label Content="Ajouter un prospect" VerticalAlignment="Center" HorizontalAlignment="Left" FontSize="20" FontFamily="Segoe UI" FontWeight="Bold" Margin="15,0,0,0" Grid.ColumnSpan="3"/>
+        <Label Content="Ajouter un prospect" VerticalAlignment="Center" HorizontalAlignment="Left" FontSize="20" FontFamily="Segoe UI" FontWeight="Bold" Margin="15,0,0,0"/>
 
-        <StackPanel Grid.Row="1" Grid.ColumnSpan="3">
+        <StackPanel Grid.Row="0" Margin="0,55,0,0" Grid.RowSpan="2">
             <Label Content="Nom"  HorizontalAlignment="Left" FontSize="10" Margin="15,0"/>
             <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,0">
                 <TextBox Name="NomTextBox" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center"/>
             </Border>
         </StackPanel>
 
-        <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,55,0,0" Grid.RowSpan="2">
+        <StackPanel Grid.Row="1" Margin="0,55,0,0" Grid.RowSpan="2">
             <Label Content="Prénom"  HorizontalAlignment="Left" FontSize="10" Margin="15,0"/>
             <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,0">
                 <TextBox Name="PrenomTextBox" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center"/>
             </Border>
         </StackPanel>
 
-        <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="0,56,0,55" Grid.RowSpan="3">
+        <StackPanel Grid.Row="2" Margin="0,55,0,55" Grid.RowSpan="3">
             <Label Content="Télephone"  HorizontalAlignment="Left" FontSize="10" Margin="15,0"/>
             <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,0">
                 <TextBox Name="TelephoneTextBox" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center"/>
             </Border>
         </StackPanel>
 
-        <StackPanel Grid.Row="4" Grid.ColumnSpan="3">
-            <Label Content="Source" HorizontalAlignment="Left" FontSize="10" Margin="15,0"/>
-            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,0">
+        <StackPanel Grid.Row="3" Grid.RowSpan="4" Margin="0,55,0,55" Name="SourceStackPanel">
+            <StackPanel Orientation="Horizontal">
+                <Label Content="Source" HorizontalAlignment="Left" FontSize="10" Margin="15,0"/>
+                <Button Width="20" Height="20" Background="#0070c0" BorderBrush="Gray" BorderThickness="0" FontFamily="Segoe MDL2 Assets" Content="&#xE948;" Foreground="white" FontSize="10" FontWeight="Bold" VerticalContentAlignment="Center"  HorizontalContentAlignment="Center" Click="AddSourceButton">
+                    <Button.Style>
+                        <Style>
+                            <Style.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="20" />
+                                </Style>
+                            </Style.Resources>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </StackPanel>
+            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,3">
                 <TextBox Name="SourceTextBox" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center"/>
             </Border>
         </StackPanel>
 
-        <Grid Grid.Row="4" Grid.ColumnSpan="3" Margin="0,55,0,0" Grid.RowSpan="2">
+        <Grid Grid.Row="4" Margin="0,55,0,0" Grid.RowSpan="5">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition></ColumnDefinition>
                 <ColumnDefinition></ColumnDefinition>

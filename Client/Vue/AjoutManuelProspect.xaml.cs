@@ -19,9 +19,80 @@ namespace Client.Vue
     /// </summary>
     public partial class AjoutManuelProspect : Window
     {
+
+        private int textBoxCount = 1;
         public AjoutManuelProspect()
         {
             InitializeComponent();
+            this.ResizeMode = ResizeMode.NoResize; //empêche le changement de taille de la fenêtre
         }
+        private void AddSourceButton(object sender, RoutedEventArgs e)
+        {
+            if (textBoxCount < 3)
+            {
+                //la nouvelle textbox et sa bordure
+                TextBox newTextBox = new TextBox
+                {
+                    Background = Brushes.Transparent,
+                    BorderThickness = new Thickness(0),
+                    VerticalContentAlignment = VerticalAlignment.Center,
+                    Width = 205,
+                    Height = 24
+                };
+
+                Border newBorder = new Border
+                {
+                    BorderBrush = Brushes.Gray,
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(5),
+                    Background = Brushes.White,
+                    Padding = new Thickness(0),
+                    Width = 205,
+                    Height = 24,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    Margin = new Thickness(22, 0, 22, 3),
+                    Child = newTextBox
+                };
+
+                StackPanel textBoxPanel = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                };
+
+                textBoxPanel.Children.Add(newBorder);
+
+                //le bouton pour enlever la textbox
+                Button removeButton = new Button
+                {
+                    Width = 10,
+                    Height = 10,
+                    Background = new SolidColorBrush(Color.FromRgb(0, 112, 192)), 
+                    BorderBrush = Brushes.Gray,
+                    BorderThickness = new Thickness(0),
+                    Foreground = Brushes.White,
+                    FontSize = 5,
+                    FontWeight = FontWeights.Bold,
+                    Content = "-", 
+                };
+
+                //l'action du clic du bouton
+                removeButton.Click += (s, args) =>
+                {
+                    SourceStackPanel.Children.Remove(textBoxPanel);
+                    textBoxCount--;
+                    ((Button)sender).IsEnabled = true;
+                };
+
+                textBoxPanel.Children.Add(removeButton);
+                SourceStackPanel.Children.Add(textBoxPanel);
+                textBoxCount++;
+            }
+
+            if (textBoxCount >= 3)
+            {
+                ((Button)sender).IsEnabled = false;
+            }
+        }
+
     }
 }

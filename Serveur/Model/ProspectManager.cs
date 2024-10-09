@@ -36,7 +36,7 @@ namespace Serveur.Model
         /// <returns></returns>
         public bool DeleteInvite(int id)
         {
-            return inviteDAO.DeleteInvite(id);
+            return prospectDAO.SupprimerProspect(id);
         }
 
 
