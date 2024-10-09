@@ -34,8 +34,8 @@ namespace Client.Vue
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
-            PageImporterProspects f = new PageImporterProspects(prospectsVM);
-            ContentFrame.Navigate(f);
+            FenetreImporterFichier f = new FenetreImporterFichier(prospectsVM);
+            f.Show();
         }
     }
 }

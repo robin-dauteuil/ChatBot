@@ -3,7 +3,6 @@ using Client.VueModel;
 using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,22 +13,22 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
 using System.Windows.Shapes;
 
 namespace Client.Vue
 {
     /// <summary>
-    /// Logique d'interaction pour PageImporterProspects.xaml
+    /// Logique d'interaction pour FenetreImporterFichier.xaml
     /// </summary>
-    public partial class PageImporterProspects : Page
+    public partial class FenetreImporterFichier : Window
     {
+
         private ProspectsVM viewModel;
 
         private string chemin;
-        public PageImporterProspects(ProspectsVM viewModel)
+        public FenetreImporterFichier(ProspectsVM viewModel)
         {
-            InitializeComponent();
+            InitializeComponent();  
             this.viewModel = viewModel;
         }
 
@@ -54,7 +53,7 @@ namespace Client.Vue
                 lblFilePath.Content = chemin;
             }
 
-            
+
         }
 
         private async void Importer_Click(object sender, RoutedEventArgs e)
@@ -83,11 +82,5 @@ namespace Client.Vue
             }
 
         }
-
-
-
-
-        
-
     }
 }
