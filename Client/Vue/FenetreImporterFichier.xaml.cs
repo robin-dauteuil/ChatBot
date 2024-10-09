@@ -29,6 +29,7 @@ namespace Client.Vue
         public FenetreImporterFichier(ProspectsVM viewModel)
         {
             InitializeComponent();  
+
             this.viewModel = viewModel;
         }
 
