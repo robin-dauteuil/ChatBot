@@ -9,6 +9,7 @@ using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
@@ -51,7 +52,15 @@ namespace Client.Vue
                     Height = 24,
                     HorizontalAlignment = HorizontalAlignment.Left,
                     Margin = new Thickness(22, 0, 22, 3),
-                    Child = newTextBox
+                    Child = newTextBox,
+                    Effect = new DropShadowEffect 
+                    {
+                        Color = Colors.Black,
+                        Opacity = 0.15,
+                        BlurRadius = 10,
+                        ShadowDepth = 0,
+                        Direction = 270
+                    }
                 };
 
                 StackPanel textBoxPanel = new StackPanel
