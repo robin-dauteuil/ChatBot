@@ -5,7 +5,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace Client.Reseau
@@ -41,6 +43,20 @@ namespace Client.Reseau
             HttpResponseMessage reponseHttp = await client.GetAsync(adresseEnvoie);
         }
 
-        
+
+        /// <summary>
+        /// ajoute un invité
+        /// </summary>
+        /// <param name="invite">l'invité à ajouter</param>
+        /// <returns></returns>
+        public async Task ImporterProspects(List<Prospect> prospects)
+        {
+            String adresseEnvoie = String.Format("https://localhost:7277/ProspectControlleur/ImporterProspects");
+            HttpResponseMessage reponse = await client.PostAsJsonAsync(adresseEnvoie, prospects);
+
+            
+
+        }
+
     }
 }

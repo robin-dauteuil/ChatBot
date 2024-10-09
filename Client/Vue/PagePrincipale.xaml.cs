@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Client.VueModel;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -20,9 +21,15 @@ namespace Client.Vue
     /// </summary>
     public partial class PagePrincipale : Page
     {
+        private ProspectsVM prospectsVM = new ProspectsVM(new Model.Prospects());
+
         public PagePrincipale()
         {
             InitializeComponent();
         }
+
+
+
+       
     }
 }
