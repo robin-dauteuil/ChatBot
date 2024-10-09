@@ -42,9 +42,6 @@ namespace Serveur.Model
             return prospectDAO.SupprimerProspect(id);
         }
 
-        internal bool SupprimerProspect(int value)
-        {
-            throw new NotImplementedException();
-        }
+        
     }
 }

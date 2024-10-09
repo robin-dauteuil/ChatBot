@@ -133,7 +133,7 @@
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right" Margin="0,0,20,0">
                 <!-- Bouton Supprimer (docké à droite) -->
                 <Button Content="Supprimer" 
-                        Style="{StaticResource GrayButtonStyle}"/>
+                        Style="{StaticResource GrayButtonStyle}" Click="Supprimer_Click"/>
 
                 <!-- Bouton Ajouter (docké à droite) -->
                 <Button Content="Ajouter ▼" 
@@ -173,6 +173,7 @@
                           RowHeaderWidth="0"
                           SelectionMode="Single"
                           VerticalScrollBarVisibility="Auto"
+                          SelectedItem="{Binding ProspectSelectionne, Mode=TwoWay}"
                           SelectionChanged="DataGridProspects_SelectionChanged"
                           Background="Transparent"
                           BorderBrush="Transparent"

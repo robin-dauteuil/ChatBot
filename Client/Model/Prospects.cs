@@ -12,7 +12,7 @@ namespace Client.Model
 {
     public class Prospects : INotifyPropertyChanged
     {
-        private List<Prospect> _listeProspects;
+        private List<Prospect> _listeProspects = new List<Prospect>();
 
         public event PropertyChangedEventHandler? PropertyChanged;
 

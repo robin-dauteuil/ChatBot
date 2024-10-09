@@ -28,8 +28,9 @@ namespace Client.VueModel
         }
 
 
-        public ProspectsVM(ProspectsVM model) 
+        public ProspectsVM(Prospects model) 
         {
+            this._model = model;
             this._model.PropertyChanged += Model_PropertyChanged;
 
         }
