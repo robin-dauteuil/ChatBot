@@ -23,9 +23,9 @@ namespace Serveur.Controllers
 
 
         /// <summary>
-        /// Renvoie tous les invités
+        /// Renvoie tous les prospects
         /// </summary>
-        /// <returns></returns>
+        /// <returns>La liste de tous les prospects</returns>
         [HttpGet("RecuperProspects")]
         public ActionResult<IEnumerable<string>> RecupererTousProspects()
         {

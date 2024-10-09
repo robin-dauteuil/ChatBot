@@ -14,6 +14,10 @@ namespace Serveur.Data
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// Permet de récupérer tous les prospects de la BDD
+        /// </summary>
+        /// <returns>Liste de tous les prospects</returns>
         public IEnumerable<Prospect> RécupererTousProspects()
         {
             List<Prospect> prospects = new List<Prospect>();
@@ -39,13 +43,13 @@ namespace Serveur.Data
                         // Créer un objet Prospect pour chaque enregistrement
                         Prospect prospect = new Prospect
                         (
-                            reader.GetInt32("idProspect"),
-                            reader.GetString("nom"),
-                            reader.GetString("prenom"),
-                            reader.GetString("telephone"),
-                            DateTime.Parse(reader.GetString("dateImport")), // Conversion de la date
-                            reader.GetBoolean("isBlacklisted"),
-                            (Statut)reader.GetInt32("idStatus") // Associer le statut à partir de l'ID
+                            reader.GetInt32(0),
+                            reader.GetString(1),
+                            reader.GetString(2),
+                            reader.GetString(3),
+                            DateTime.Parse(reader.GetString(4)), // Conversion de la date
+                            reader.GetBoolean(5),
+                            (Statut)Enum.Parse(typeof(Statut), reader.GetInt32(6).ToString()) // Associer le statut à partir de l'ID
                         );
 
                         // Ajouter le prospect à la liste
@@ -56,12 +60,15 @@ namespace Serveur.Data
             }
             finally
             {
-                
-                conn.Close();
+                if (conn != null)
+                {
+                    conn.Close();
+                }
             }
 
-            return prospects;
+            return prospects.AsEnumerable();
         }
+
         public bool SupprimerProspect(int id)
         {
             throw new NotImplementedException();
