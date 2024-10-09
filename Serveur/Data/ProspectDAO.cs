@@ -111,6 +111,8 @@ namespace Serveur.Data
         {
             MySqlConnection conn = CreateConn();
 
+            bool result = false;
+
             using (conn)
             {
                 // Ouvrir la connexion
@@ -162,8 +164,9 @@ namespace Serveur.Data
                             }
                         }
 
+                        result = true;
 
-                    Console.WriteLine("Tous les prospects ont été insérés avec succès dans la base de données.");
+                        Console.WriteLine("Tous les prospects ont été insérés avec succès dans la base de données.");
                     }
                     catch (Exception ex)
                     {
@@ -177,7 +180,7 @@ namespace Serveur.Data
                 conn.Close();
             }
 
-            return true;
+            return result;
         }
 
         /// <summary>

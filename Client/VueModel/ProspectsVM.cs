@@ -83,14 +83,18 @@ namespace Client.VueModel
 
 
 
-        public async void ImporterCSV(string chemin, string source)
+        public async Task<bool> ImporterCSV(string chemin, string source)
         {
             IFichierImporteur importeurCSV = new FichierCSVImporteur();
             List<ProspectVM> l = new List<ProspectVM>();
             l =  importeurCSV.ImporterFichierProspects(chemin,source);
 
-            await _prospectDAO.ImporterProspects(ConvertirListeEnProspects(l));
+            bool taskResult = await _prospectDAO.ImporterProspects(ConvertirListeEnProspects(l));
 
+            // Attendre la fin de l'exécution de la tâche
+            //bool result = await taskResult;
+
+            return taskResult;
 
         }
 

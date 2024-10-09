@@ -49,12 +49,20 @@ namespace Client.Reseau
         /// </summary>
         /// <param name="invite">l'invité à ajouter</param>
         /// <returns></returns>
-        public async Task ImporterProspects(List<Prospect> prospects)
+        public async Task<bool> ImporterProspects(List<Prospect> prospects)
         {
+            bool result = false;
             String adresseEnvoie = String.Format("https://localhost:7277/ProspectControlleur/ImporterProspects");
             HttpResponseMessage reponse = await client.PostAsJsonAsync(adresseEnvoie, prospects);
+            // Vérification de la réponse
+            if (reponse.IsSuccessStatusCode)
+            {
+                // Si le statut HTTP est 200 OK ou similaire, l'insertion a réussi
+                result = true;
+            }
 
-            
+            return result ;
+
 
         }
 

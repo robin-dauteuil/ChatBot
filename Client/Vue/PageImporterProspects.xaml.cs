@@ -55,9 +55,18 @@ namespace Client.Vue
             
         }
 
-        private void Importer_Click(object sender, RoutedEventArgs e)
+        private async void Importer_Click(object sender, RoutedEventArgs e)
         {
-            this.viewModel.ImporterCSV(chemin, source.Text);
+            bool result = await this.viewModel.ImporterCSV(chemin, source.Text);
+
+            if (result)
+            {
+                MessageBox.Show("L'importation des prospects a réussi !", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                MessageBox.Show("L'importation des prospects a echoué !", "Defaite", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
         }
     }
 }

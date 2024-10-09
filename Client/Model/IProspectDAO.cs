@@ -38,6 +38,6 @@ namespace Client.Model
 
 
 
-        Task ImporterProspects(List<Prospect> prospects);
+        Task<bool> ImporterProspects(List<Prospect> prospects);
     }
 }

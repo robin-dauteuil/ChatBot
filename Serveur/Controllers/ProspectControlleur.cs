@@ -70,11 +70,11 @@ namespace Serveur.Controllers
         public ActionResult ImporterProspect(List<Prospect> prospects)
         {
             ActionResult result = new BadRequestResult();
-            prospectManager.ImporterProspects(prospects);
+            bool isSuccess = prospectManager.ImporterProspects(prospects);
 
-            if (prospects != null)
+            if (isSuccess)
             {
-                result = Ok(prospects);
+                result = Ok();
             }
 
             return result;
