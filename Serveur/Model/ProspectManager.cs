@@ -34,9 +34,15 @@ namespace Serveur.Model
         /// </summary>
         /// <param name="id">id de l'invité à supprimer</param>
         /// <returns></returns>
-        public bool DeleteInvite(int id)
+        public bool SupprimerProspect(int id)
         {
             return prospectDAO.SupprimerProspect(id);
+        }
+
+
+        public bool ImporterProspects(List<Prospect> prospects) 
+        {
+            return prospectDAO.ImporterProspects(prospects);
         }
 
         public bool AjouterProspect(Prospect? prospect)

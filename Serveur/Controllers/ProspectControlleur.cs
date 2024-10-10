@@ -62,6 +62,26 @@ namespace Serveur.Controllers
         }
 
 
+        /// <summary>
+        /// Renvoie tous les invités
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost("ImporterProspects")]
+        public ActionResult ImporterProspect(List<Prospect> prospects)
+        {
+            ActionResult result = new BadRequestResult();
+            bool isSuccess = prospectManager.ImporterProspects(prospects);
+
+            if (isSuccess)
+            {
+                result = Ok();
+            }
+
+            return result;
+        }
+
+
+
 
         /// <summary>
         /// Ajout d'un invité

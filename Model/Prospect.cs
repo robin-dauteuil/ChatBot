@@ -17,7 +17,7 @@ namespace Model
         private DateTime _dateImport;
         private bool _estBloque;
         private Statut _statut;
-        private List<string> _sources;
+        private List<string> _sources  = new List<string>();
 
         public int idProspect { get => _idProspect; set => _idProspect = value; }
         public string nom { get => _nom; set => _nom = value; }
@@ -30,16 +30,16 @@ namespace Model
 
 
         // Constructeur paramétré
-        public Prospect(int id, string nom, string prenom, string telephone, DateTime dateImport, bool estBloque, Statut statut)
+        public Prospect(int idProspect, string nom, string prenom, string telephone, DateTime dateImport, bool estBloque, Statut statut)
         {
-            this.idProspect = id;
-            this.nom = nom;
-            this.prenom = prenom;
-            this.telephone = telephone;
-            this.dateImport = dateImport;
-            this.estBloque = estBloque;
-            this.statut = statut;
-            //this.sources = sources;
+            this._idProspect = idProspect;
+            this._nom = nom;
+            this._prenom = prenom;
+            this._telephone = telephone;
+            this._dateImport = dateImport;
+            this._estBloque = estBloque;
+            this._statut = statut;
+            //this._sources.Add(source);
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
