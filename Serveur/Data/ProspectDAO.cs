@@ -11,6 +11,16 @@ namespace Serveur.Data
     public class ProspectDAO : BDDConnector, IProspectDAOServeur
     {
 
+        private MySqlConnection _connection;
+
+        public ProspectDAO()
+        {
+            this._connection = CreateConn();
+        }
+
+
+        
+
         public bool ModifierProspect(Prospect prospect)
         {
             throw new NotImplementedException();
@@ -20,17 +30,17 @@ namespace Serveur.Data
         {
             List<Prospect> prospects = new List<Prospect>();
 
-            MySqlConnection conn = CreateConn();
+            //if conn = CreateConn();
 
             try
             {
-                conn.Open();
+                _connection.Open();
 
                 // Requête SQL pour récupérer tous les prospects
                 string query = "SELECT idProspect, nom, prenom, telephone, dateImport, isBlacklisted, idStatus FROM Prospects";
 
                 // Créer la commande SQL
-                MySqlCommand cmd = new MySqlCommand(query, conn);
+                MySqlCommand cmd = new MySqlCommand(query, _connection);
 
                 // Exécuter la commande et lire les résultats
                 using (MySqlDataReader reader = cmd.ExecuteReader())
@@ -60,7 +70,7 @@ namespace Serveur.Data
             finally
             {
 
-                conn.Close();
+                _connection.Close();
             }
 
             return prospects;
@@ -71,71 +81,94 @@ namespace Serveur.Data
         }
 
 
-        public bool AjouterProspect(Prospect? prospect)
+        /// <summary>
+        /// Méthode pour ajouter un prospect individuellement. Elle gère l'ouverture/fermeture de la connexion si nécessaire.
+        /// </summary>
+        public async Task<bool> AjouterProspect(Prospect prospect)
         {
+
             MySqlConnection conn = CreateConn();
             bool result = false;
 
-            using (conn)
+            // Variable pour suivre si la connexion a été ouverte localement
+            bool openedLocally = false;
+
+            try
             {
-                // Ouvrir la connexion
-                conn.Open();
-                try
+                // Vérifier si la connexion est déjà ouverte ; sinon, l'ouvrir localement
+                if (_connection.State != System.Data.ConnectionState.Open)
                 {
-                    List<int> idSources = new List<int>();
-                    // 1. Insérer la source si elle n'existe pas encore
-                    foreach(string source in prospect.sources)
+                    await _connection.OpenAsync();
+                    openedLocally = true;
+                }
+
+                List<int> idSources = new List<int>();
+
+                // 1. Insérer la source si elle n'existe pas encore
+                foreach (string source in prospect.sources)
+                {
+                    idSources.Add(InsererSourceSiInexistante(_connection, source));
+                }
+
+                // 2. Insérer le prospect dans la table `Prospects` seulement s'il n'existe pas (basé sur le téléphone)
+                string insertProspectQuery = @"INSERT IGNORE INTO Prospects (nom, prenom, telephone, dateImport, isBlacklisted, idStatus) 
+                                           VALUES (@nom, @prenom, @telephone, @dateImport, @estBloque, @idStatus);";
+
+                using (var command = new MySqlCommand(insertProspectQuery, _connection))
+                {
+                    // Ajouter les paramètres à la commande SQL
+                    command.Parameters.AddWithValue("@nom", prospect.nom);
+                    command.Parameters.AddWithValue("@prenom", prospect.prenom);
+                    command.Parameters.AddWithValue("@telephone", prospect.telephone);
+                    command.Parameters.AddWithValue("@dateImport", prospect.dateImport);
+                    command.Parameters.AddWithValue("@estBloque", prospect.estBloque);
+                    command.Parameters.AddWithValue("@idStatus", prospect.statut);
+
+                    // Exécuter l'insertion. Si le prospect existe déjà (numéro unique), cette commande sera ignorée.
+                    command.ExecuteNonQueryAsync();
+                }
+
+                // 3. Récupérer l'ID du prospect s'il a été inséré (ou qu'il existait déjà)
+                int idProspect = RecupererIdProspect(_connection, prospect.telephone);
+                if (idProspect > 0)
+                {
+                    // 4. Associer le prospect à la source dans la table `Provenir`
+                    string insertProvenirQuery = @"INSERT IGNORE INTO Provenir (idProspect, idSource) 
+                                               VALUES (@idProspect, @idSource)";
+
+                    foreach (int idSource in idSources)
                     {
-                        idSources.Add(InsererSourceSiInexistante(conn, source));
-                    }
 
-                    // 2. Insérer le prospect dans la table `Prospects` seulement s'il n'existe pas (basé sur le téléphone)
-                    string insertProspectQuery = @"INSERT IGNORE INTO Prospects (nom, prenom, telephone, dateImport, isBlacklisted, idStatus) 
-                                                           VALUES (@nom, @prenom, @telephone, @dateImport, @estBloque, @idStatus);";
-
-                    using (var command = new MySqlCommand(insertProspectQuery, conn))
-                    {
-                        // Ajouter les paramètres à la commande SQL
-                        command.Parameters.AddWithValue("@nom", prospect.nom);
-                        command.Parameters.AddWithValue("@prenom", prospect.prenom);
-                        command.Parameters.AddWithValue("@telephone", prospect.telephone);
-                        command.Parameters.AddWithValue("@dateImport", prospect.dateImport);
-                        command.Parameters.AddWithValue("@estBloque", prospect.estBloque);
-                        command.Parameters.AddWithValue("@idStatus", prospect.statut);
-
-                        // Exécuter l'insertion. Si le prospect existe déjà (numéro unique), cette commande sera ignorée.
-                        command.ExecuteNonQuery();
-                    }
-
-                    // 3. Récupérer l'ID du prospect s'il a été inséré (ou qu'il existait déjà)
-                    int idProspect = RecupererIdProspect(conn, prospect.telephone);
-                    if (idProspect > 0)
-                    {
-                        // 4. Associer le prospect à la source dans la table `Provenir`
-                        string insertProvenirQuery = @"INSERT IGNORE INTO Provenir (idProspect, idSource) 
-                                                               VALUES (@idProspect, @idSource)";
-                        foreach(int idSource in idSources)
+                        using (var commandProvenir = new MySqlCommand(insertProvenirQuery, _connection))
                         {
-                            using (var commandProvenir = new MySqlCommand(insertProvenirQuery, conn))
-                            {
-                                commandProvenir.Parameters.AddWithValue("@idProspect", idProspect);
-                                commandProvenir.Parameters.AddWithValue("@idSource", idSource);
+                            commandProvenir.Parameters.AddWithValue("@idProspect", idProspect);
+                            commandProvenir.Parameters.AddWithValue("@idSource", idSource);
 
-                                // Exécuter la commande d'insertion dans Provenir
-                                commandProvenir.ExecuteNonQuery();
-                            }
-                        }                    
+                            // Exécuter la commande d'insertion dans Provenir
+                            commandProvenir.ExecuteNonQueryAsync();
+                        }
                     }
-                    result = true;
                 }
-                finally
-                {
-                    conn.Close();
-                }
-                return result;
+
+                result = true;
             }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de l'ajout du prospect : {ex.Message}");
+            }
+            finally
+            {
+                // Fermer la connexion seulement si elle a été ouverte localement
+                if (openedLocally && _connection.State == System.Data.ConnectionState.Open)
+                {
+                    _connection.Close();
+                }
+            }
+
+            return result;
         }
-    
+
+
 
 
 
@@ -169,43 +202,42 @@ namespace Serveur.Data
         }
 
 
-        public bool ImporterProspects(List<Prospect> prospects)
-        {
-            MySqlConnection conn = CreateConn();
 
+
+        /// <summary>
+        /// Méthode principale pour importer plusieurs prospects avec une seule ouverture de connexion.
+        /// </summary>
+        public async Task<bool> ImporterProspects(List<Prospect> prospects)
+        {
             bool result = false;
 
-            using (conn)
+            try
             {
-                // Ouvrir la connexion
-                conn.Open();
+                // Ouvrir la connexion une fois pour l'importation globale
+                if (_connection.State != System.Data.ConnectionState.Open)
+                {
+                    await _connection.OpenAsync();
+                }
 
-                
-                    try
-                    {
+                foreach (var prospect in prospects)
+                {
+                    AjouterProspect(prospect);  // Appeler `AjouterProspect` avec la même connexion
+                }
 
-                        foreach (var prospect in prospects)
-                        {
-
-
-                            AjouterProspect(prospect);
-                     
-                        }
-
-                        result = true;
-
-                        Console.WriteLine("Tous les prospects ont été insérés avec succès dans la base de données.");
-                    }
-                    catch (Exception ex)
-                    {
-                        // Rollback de la transaction en cas d'erreur
-                        Console.WriteLine($"Erreur lors de l'insertion des prospects : {ex.Message}");
-                        
-                    }
-                
-
-                // Fermer la connexion
-                conn.Close();
+                result = true;
+                Console.WriteLine("Tous les prospects ont été insérés avec succès dans la base de données.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de l'insertion des prospects : {ex.Message}");
+            }
+            finally
+            {
+                // Fermer la connexion après toutes les opérations, si elle a été ouverte par cette méthode
+                if (_connection.State == System.Data.ConnectionState.Open)
+                {
+                    _connection.Close();
+                }
             }
 
             return result;
@@ -218,7 +250,7 @@ namespace Serveur.Data
         {
             string selectQuery = @"SELECT idProspect FROM Prospects WHERE telephone = @telephone LIMIT 1";
 
-            using (var commandSelect = new MySqlCommand(selectQuery, conn))
+            using (var commandSelect = new MySqlCommand(selectQuery, _connection))
             {
                 commandSelect.Parameters.AddWithValue("@telephone", telephone);
                 var result = commandSelect.ExecuteScalar();
