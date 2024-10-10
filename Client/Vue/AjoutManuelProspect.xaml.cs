@@ -1,5 +1,8 @@
-﻿using System;
+﻿using Client.VueModel;
+using Model;
+using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -20,13 +23,38 @@ namespace Client.Vue
     /// </summary>
     public partial class AjoutManuelProspect : Window
     {
+        private ProspectsVM vueModel;
+
+        private ProspectVM prospectVueModel;
 
         private int textBoxCount = 1;
-        public AjoutManuelProspect()
+
+        private List<TextBox> sourcesTextBoxes = new List<TextBox>(); // Liste pour stocker les TextBox créées
+
+
+
+        public AjoutManuelProspect(ProspectsVM vueModel)
         {
             InitializeComponent();
             this.ResizeMode = ResizeMode.NoResize; //empêche le changement de taille de la fenêtre
+            this.prospectVueModel = new ProspectVM();
+            this.DataContext = this.prospectVueModel;
+            this.vueModel = vueModel;
+            this.textBoxCount = textBoxCount;
+            sourcesTextBoxes.Add(this.SourceTextBox);
         }
+
+        public ProspectVM ProspectVueModel
+        {
+            get { return prospectVueModel; }
+            set
+            {
+                prospectVueModel = value;
+                this.DataContext = this.prospectVueModel;
+            }
+
+        }
+
         private void AddSourceButton(object sender, RoutedEventArgs e)
         {
             if (textBoxCount < 3)
@@ -40,6 +68,8 @@ namespace Client.Vue
                     Width = 205,
                     Height = 24
                 };
+
+                sourcesTextBoxes.Add(newTextBox);
 
                 Border newBorder = new Border
                 {
@@ -84,10 +114,11 @@ namespace Client.Vue
                     Content = "-", 
                 };
 
-                //l'action du clic du bouton
+                //l'action du clic du bouton pour supprimer
                 removeButton.Click += (s, args) =>
                 {
                     SourceStackPanel.Children.Remove(textBoxPanel);
+                    sourcesTextBoxes.Remove(newTextBox);
                     textBoxCount--;
                     ((Button)sender).IsEnabled = true;
                 };
@@ -103,5 +134,20 @@ namespace Client.Vue
             }
         }
 
+        private void BoutonAjouterClick(object sender, RoutedEventArgs e)
+        {
+            RecupererSources(this.prospectVueModel);
+            this.vueModel.AjouterProspect(this.prospectVueModel);
+            this.Close();
+        }
+
+
+        private void RecupererSources(ProspectVM prospectVM)
+        {
+            foreach (TextBox textBoxSource in sourcesTextBoxes) {
+
+                prospectVM.sources.Add(textBoxSource.Text);
+            }
+        }
     }
 }

@@ -53,7 +53,7 @@ namespace Serveur.Controllers
             if (id.HasValue)
             {
                 response = NotFound();
-                if (ProspectManager.Instance.DeleteInvite(id.Value))
+                if (ProspectManager.Instance.SupprimerProspect(id.Value))
                 {
                     response = Ok("User Deleted");
                 }
@@ -61,6 +61,42 @@ namespace Serveur.Controllers
             return response;
         }
 
+
+        /// <summary>
+        /// Renvoie tous les invités
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost("ImporterProspects")]
+        public ActionResult ImporterProspect(List<Prospect> prospects)
+        {
+            ActionResult result = new BadRequestResult();
+            bool isSuccess = prospectManager.ImporterProspects(prospects);
+
+            if (isSuccess)
+            {
+                result = Ok();
+            }
+
+            return result;
+        }
+
+
+
+
+        /// <summary>
+        /// Ajout d'un invité
+        /// </summary>
+        /// <param name="invite">invité à ajouter</param>
+        /// <returns></returns>
+        [HttpPost("AjouterProspect")]
+        public ActionResult AddUser([FromBody] Prospect? prospect)
+        {
+            ActionResult result = BadRequest();
+
+            if (ProspectManager.Instance.AjouterProspect(prospect)) result = Ok(prospect);
+
+            return result;
+        }
 
 
     }
