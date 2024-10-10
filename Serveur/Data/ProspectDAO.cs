@@ -70,6 +70,7 @@ namespace Serveur.Data
             throw new NotImplementedException();
         }
 
+
         public bool AjouterProspect(Prospect? prospect)
         {
             MySqlConnection conn = CreateConn();
@@ -197,44 +198,10 @@ namespace Serveur.Data
 
                         foreach (var prospect in prospects)
                         {
-                            // 1. Insérer la source si elle n'existe pas encore
-                            int idSource = InsererSourceSiInexistante(conn, prospect.sources[0]);
 
-                            // 2. Insérer le prospect dans la table `Prospects` seulement s'il n'existe pas (basé sur le téléphone)
-                            string insertProspectQuery = @"INSERT IGNORE INTO Prospects (nom, prenom, telephone, dateImport, isBlacklisted, idStatus) 
-                                                   VALUES (@nom, @prenom, @telephone, @dateImport, @estBloque, @idStatus);";
 
-                            using (var command = new MySqlCommand(insertProspectQuery, conn))
-                            {
-                                // Ajouter les paramètres à la commande SQL
-                                command.Parameters.AddWithValue("@nom", prospect.nom);
-                                command.Parameters.AddWithValue("@prenom", prospect.prenom);
-                                command.Parameters.AddWithValue("@telephone", prospect.telephone);
-                                command.Parameters.AddWithValue("@dateImport", prospect.dateImport);
-                                command.Parameters.AddWithValue("@estBloque", prospect.estBloque);
-                                command.Parameters.AddWithValue("@idStatus", prospect.statut);
-
-                                // Exécuter l'insertion. Si le prospect existe déjà (numéro unique), cette commande sera ignorée.
-                                command.ExecuteNonQuery();
-                            }
-
-                            // 3. Récupérer l'ID du prospect s'il a été inséré (ou qu'il existait déjà)
-                            int idProspect = RecupererIdProspect(conn, prospect.telephone);
-                            if (idProspect > 0)
-                            {
-                                // 4. Associer le prospect à la source dans la table `Provenir`
-                                string insertProvenirQuery = @"INSERT IGNORE INTO Provenir (idProspect, idSource) 
-                                                       VALUES (@idProspect, @idSource)";
-
-                                using (var commandProvenir = new MySqlCommand(insertProvenirQuery, conn))
-                                {
-                                    commandProvenir.Parameters.AddWithValue("@idProspect", idProspect);
-                                    commandProvenir.Parameters.AddWithValue("@idSource", idSource);
-
-                                    // Exécuter la commande d'insertion dans Provenir
-                                    commandProvenir.ExecuteNonQuery();
-                                }
-                            }
+                            AjouterProspect(prospect);
+                     
                         }
 
                         result = true;
