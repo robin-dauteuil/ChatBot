@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -54,6 +55,17 @@ namespace Client.Vue
 
         }
 
+        /// <summary>
+        /// Permet de vérifier si l'entrée dans la textbox est bien un chiffre
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void TelephoneTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            Regex regex = new Regex("[^0-9]+");
+            e.Handled = regex.IsMatch(e.Text);
+        }
+
         private void AddSourceButton(object sender, RoutedEventArgs e)
         {
             if (textBoxCount < 3)
@@ -65,7 +77,8 @@ namespace Client.Vue
                     BorderThickness = new Thickness(0),
                     VerticalContentAlignment = VerticalAlignment.Center,
                     Width = 205,
-                    Height = 24
+                    Height = 24,
+                    MaxLength = 50
                 };
 
                 sourcesTextBoxes.Add(newTextBox);
@@ -80,7 +93,7 @@ namespace Client.Vue
                     Width = 205,
                     Height = 24,
                     HorizontalAlignment = HorizontalAlignment.Left,
-                    Margin = new Thickness(22, 0, 22, 3),
+                    Margin = new Thickness(22, 0, 10, 3),
                     Child = newTextBox,
                     Effect = new DropShadowEffect 
                     {
@@ -104,14 +117,15 @@ namespace Client.Vue
                 {
                     Width = 10,
                     Height = 10,
-                    Background = new SolidColorBrush(Color.FromRgb(0, 112, 192)), 
+                    Background = new SolidColorBrush(Color.FromRgb(0, 112, 192)), //hexa : # 0070c0 = RGB : 0, 112, 192
                     BorderBrush = Brushes.Gray,
                     BorderThickness = new Thickness(0),
                     Foreground = Brushes.White,
                     FontSize = 5,
                     FontWeight = FontWeights.Bold,
-                    Content = "-", 
+                    Content = "-",
                 };
+
 
                 //l'action du clic du bouton pour supprimer
                 removeButton.Click += (s, args) =>
@@ -135,12 +149,19 @@ namespace Client.Vue
 
         private void BoutonAjouterClick(object sender, RoutedEventArgs e)
         {
-            RecupererSources(this.prospectVueModel);
-            this.vueModel.AjouterProspect(this.prospectVueModel);
-            MessageBox.Show("Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.");
-            this.Close();
+            //vérifie chaque textbox
+            if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text) || sourcesTextBoxes.Any(tb => string.IsNullOrWhiteSpace(tb.Text)))
+            {
+                MessageBox.Show("Veuillez remplir tous les champs avant de continuer.", "Champs manquants", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            else
+            {
+                RecupererSources(this.prospectVueModel);
+                this.vueModel.AjouterProspect(this.prospectVueModel);
+                MessageBox.Show("Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.", "Prospect ajouté");
+                this.Close();
+            }
         }
-
 
         private void RecupererSources(ProspectVM prospectVM)
         {
@@ -148,6 +169,11 @@ namespace Client.Vue
 
                 prospectVM.sources.Add(textBoxSource.Text);
             }
+        }
+
+        private void BoutonAnnulerClick(object sender, RoutedEventArgs e)
+        {
+            this.Close();
         }
     }
 }
