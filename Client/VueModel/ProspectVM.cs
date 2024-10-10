@@ -15,8 +15,99 @@ namespace Client.VueModel
 
         private Prospect _model;
 
+        public string nom
+        {
+            get => _model.nom;
+            set
+            {
+                if (_model.nom != value)
+                {
+                    _model.nom = value;
+                
+                }
+            }
+        }
 
+        public string prenom
+        {
+            get => _model.prenom;
+            set
+            {
+                if (_model.prenom != value)
+                {
+                    _model.prenom = value;
+                    
+                }
+            }
+        }
+
+        public string telephone
+        {
+            get => _model.telephone;
+            set
+            {
+                if (_model.telephone != value)
+                {
+                    _model.telephone = value;
+                  
+                }
+            }
+        }
+
+        public DateTime dateImport
+        {
+            get => _model.dateImport;
+            set
+            {
+                if (_model.dateImport != value)
+                {
+                    _model.dateImport = value;
+                    
+                }
+            }
+        }
+
+        public bool estBloque
+        {
+            get => _model.estBloque;
+            set
+            {
+                if (_model.estBloque != value)
+                {
+                    _model.estBloque = value;
+                    
+                }
+            }
+        }
+
+        public Statut statut
+        {
+            get => _model.statut;
+            set
+            {
+                if (_model.statut != value)
+                {
+                    _model.statut = value;
+                    
+                }
+            }
+        }
+
+        public List<string> sources
+        {
+            get => _model.sources;
+            set
+            {
+                if (_model.sources != value)
+                {
+                    _model.sources = value;
+                }
+            }
+        }
+    
+    
         public Prospect model { get { return _model; } }
+        
         public ProspectVM(Prospect model)
         {
             this._model = model;

@@ -1,5 +1,8 @@
-﻿using System;
+﻿using Client.VueModel;
+using Model;
+using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -20,13 +23,34 @@ namespace Client.Vue
     /// </summary>
     public partial class AjoutManuelProspect : Window
     {
+        ProspectsVM vueModel;
+
+        ProspectVM prospectVueModel;
 
         private int textBoxCount = 1;
-        public AjoutManuelProspect()
+
+
+        public AjoutManuelProspect(ProspectsVM vueModel)
         {
             InitializeComponent();
             this.ResizeMode = ResizeMode.NoResize; //empêche le changement de taille de la fenêtre
+            this.prospectVueModel = new ProspectVM(new Prospect(0, "", "", "",DateTime.Today,false,Statut.NON_CONTACTE));
+            this.DataContext = this.prospectVueModel;
+            this.vueModel = vueModel;
+            this.textBoxCount = textBoxCount;
         }
+
+        public ProspectVM ProspectVueModel
+        {
+            get { return prospectVueModel; }
+            set
+            {
+                prospectVueModel = value;
+                this.DataContext = this.prospectVueModel;
+            }
+
+        }
+
         private void AddSourceButton(object sender, RoutedEventArgs e)
         {
             if (textBoxCount < 3)
@@ -103,5 +127,10 @@ namespace Client.Vue
             }
         }
 
+        private void BoutonAjouterClick(object sender, RoutedEventArgs e)
+        {
+            this.vueModel.AjouterProspect(this.prospectVueModel);
+            this.Close();
+        }
     }
 }

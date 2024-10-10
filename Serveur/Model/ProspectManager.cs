@@ -39,8 +39,9 @@ namespace Serveur.Model
             return prospectDAO.SupprimerProspect(id);
         }
 
-
-
-
+        public bool AjouterProspect(Prospect? prospect)
+        {
+            return prospectDAO.AjouterProspect(prospect);
+        }
     }
 }

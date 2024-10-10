@@ -63,5 +63,21 @@ namespace Serveur.Controllers
 
 
 
+        /// <summary>
+        /// Ajout d'un invité
+        /// </summary>
+        /// <param name="invite">invité à ajouter</param>
+        /// <returns></returns>
+        [HttpPost("AjouterProspect")]
+        public ActionResult AddUser([FromBody] Prospect? prospect)
+        {
+            ActionResult result = BadRequest();
+
+            if (ProspectManager.Instance.AjouterProspect(prospect)) result = Ok(prospect);
+
+            return result;
+        }
+
+
     }
 }

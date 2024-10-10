@@ -18,6 +18,7 @@ namespace Client.VueModel
         private List<ProspectVM> _listeProspects;
 
         private IProspectDAO _prospectDAO = new ProspectDAO();
+        private Prospects prospects;
 
         public IEnumerable<ProspectVM> listeProspects
         {
@@ -32,6 +33,11 @@ namespace Client.VueModel
         {
             this._model.PropertyChanged += Model_PropertyChanged;
 
+        }
+
+        public ProspectsVM(Prospects prospects)
+        {
+            this.prospects = prospects;
         }
 
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -72,6 +78,11 @@ namespace Client.VueModel
         {
             await _prospectDAO.SupprimerProspect(prospectVM.model);
             //model.SetInvites(await new ProspectDAO().GetAllInvites());
+        }
+
+        public async void AjouterProspect(ProspectVM vueModel)
+        {
+            await _prospectDAO.AjouterProspect(vueModel.model);
         }
 
         #endregion
