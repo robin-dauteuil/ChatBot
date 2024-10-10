@@ -87,7 +87,7 @@ namespace Serveur.Data
         public async Task<bool> AjouterProspect(Prospect prospect)
         {
 
-            MySqlConnection conn = CreateConn();
+            //MySqlConnection conn = CreateConn();
             bool result = false;
 
             // Variable pour suivre si la connexion a été ouverte localement
