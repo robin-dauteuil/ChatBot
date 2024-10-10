@@ -22,7 +22,8 @@ namespace Client.Reseau
 
         public async Task AjouterProspect(Prospect? prospect)
         {
-            throw new NotImplementedException();
+            String adresseEnvoie = String.Format("https://localhost:7277/ProspectControlleur/AjouterProspect");
+            HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresseEnvoie, prospect);
         }
 
         public async Task ModifierProspect(Prospect prospect)

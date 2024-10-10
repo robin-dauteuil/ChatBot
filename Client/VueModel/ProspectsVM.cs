@@ -107,6 +107,11 @@ namespace Client.VueModel
             }
             return prospects;
         }
+        public async void AjouterProspect(ProspectVM vueModel)
+        {
+            await _prospectDAO.AjouterProspect(vueModel.model);
+        }
+
         #endregion
     }
 }

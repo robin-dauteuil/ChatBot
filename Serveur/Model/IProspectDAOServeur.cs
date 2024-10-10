@@ -29,9 +29,9 @@ namespace Serveur.Model
         /// </summary>
         /// <param name="invite">invité à ajouter</param>
         /// <returns></returns>
-        public bool AjouterProspect(Prospect? prospect);
+        public Task<bool> AjouterProspect(Prospect? prospect);
 
 
-        public bool ImporterProspects(List<Prospect> prospects);
+        public Task<bool> ImporterProspects(List<Prospect> prospects);
     }
 }

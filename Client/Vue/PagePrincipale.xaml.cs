@@ -1,4 +1,5 @@
-﻿using Client.VueModel;
+﻿using Client.Model;
+using Client.VueModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,15 +22,19 @@ namespace Client.Vue
     /// </summary>
     public partial class PagePrincipale : Page
     {
-        private ProspectsVM prospectsVM = new ProspectsVM(new Model.Prospects());
 
+
+        private ProspectsVM prospectsVM = new ProspectsVM(new Prospects());
         public PagePrincipale()
         {
             InitializeComponent();
         }
 
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+            AjoutManuelProspect window = new AjoutManuelProspect(prospectsVM);
 
-
-       
+            window.Show();
+        }
     }
 }

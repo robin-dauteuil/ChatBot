@@ -40,13 +40,14 @@ namespace Serveur.Model
         }
 
 
-        public bool ImporterProspects(List<Prospect> prospects) 
+        public async Task<bool> ImporterProspects(List<Prospect> prospects) 
         {
-            return prospectDAO.ImporterProspects(prospects);
+            return await prospectDAO.ImporterProspects(prospects);
         }
 
-
-
-
+        public async Task<bool> AjouterProspect(Prospect? prospect)
+        {
+            return await prospectDAO.AjouterProspect(prospect);
+        }
     }
 }
