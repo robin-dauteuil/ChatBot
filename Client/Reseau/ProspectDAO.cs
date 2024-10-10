@@ -25,25 +25,32 @@ namespace Client.Reseau
             throw new NotImplementedException();
         }
 
-        public async Task ModifierProspect(Prospect prospect)
+        /// <summary>
+        /// Modifie un prospect existant sur le serveur.
+        /// </summary>
+        /// <param name="prospect">Le prospect avec les informations modifiées.</param>
+        public async Task<bool> ModifierProspect(Prospect prospect)
         {
-            
-            //uri.escapedatastring pour encoder les caractère speciaux pour la requete http
             string url = string.Format(
-                Constants.API_URL + "/ProspectControlleur/ModifierProspect?id={0}&nom={1}&prenom={2}&telephone={3}&dateImport={4}&estBloque={5}&idStatus={6}&sources={7}",
+                Constants.API_URL + "/ProspectControlleur/ModifierProspect",
                 prospect.idProspect,
                 Uri.EscapeDataString(prospect.nom),
                 Uri.EscapeDataString(prospect.prenom),
                 Uri.EscapeDataString(prospect.telephone),
-                prospect.dateImport.ToString("dd-MM-yyyy"),
+                prospect.dateImport.ToString("yyyy-MM-dd"), // Format ISO 8601 (conventionnel)
                 prospect.estBloque,
-                prospect.statut,
-                prospect.sources
+                prospect.statut
             );
 
-            HttpResponseMessage reponse = await client.PutAsync(url, null);
+            StringContent content = new StringContent(JsonSerializer.Serialize(prospect), Encoding.UTF8, "application/json");
+            string contentstring = await content.ReadAsStringAsync();
+
+            HttpResponseMessage reponse = await client.PutAsync(url, content);
+
             reponse.EnsureSuccessStatusCode();
+            return reponse.IsSuccessStatusCode;
         }
+
         public async Task<List<string>> RecupererSourcesDeProspect(int id)
         {
             List<string> sources = new List<string>();

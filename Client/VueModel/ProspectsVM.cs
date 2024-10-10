@@ -65,11 +65,20 @@ namespace Client.VueModel
             Notifier("listeProspects");
         }
 
-        public async void ModifierProspect(ProspectVM prospectVM)
+        /// <summary>
+        /// Modifie un prospect existant en utilisant le DAO.
+        /// </summary>
+        /// <param name="prospectVM">Le ViewModel du prospect à modifier.</param>
+        public async Task<bool> ModifierProspect(ProspectVM prospectVM)
         {
-            await _prospectDAO.ModifierProspect(prospectVM.model);
+            return await _prospectDAO.ModifierProspect(prospectVM.model);
         }
 
+        /// <summary>
+        /// Récupère la liste des sources associées à un prospect en utilisant le DAO.
+        /// </summary>
+        /// <param name="id">L'ID du prospect.</param>
+        /// <returns>Une liste de chaînes de caractères représentant les sources du prospect.</returns>
         public async Task<List<string>> RecupererSourcesDeProspect(int id)
         {
             return await _prospectDAO.RecupererSourcesDeProspect(id);

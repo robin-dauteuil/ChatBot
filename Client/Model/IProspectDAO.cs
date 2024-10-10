@@ -21,7 +21,7 @@ namespace Client.Model
         /// </summary>
         /// <param name="prospect">Objet Prospect à modifier</param>
         /// <returns>Tâche asynchrone</returns>
-        Task ModifierProspect(Prospect prospect);
+        Task<bool> ModifierProspect(Prospect prospect);
 
         /// <summary>
         /// Récupère tous les prospects.

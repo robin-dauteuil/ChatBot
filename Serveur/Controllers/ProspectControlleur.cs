@@ -61,28 +61,32 @@ namespace Serveur.Controllers
             return response;
         }
 
+        /// <summary>
+        /// Modifie un prospect existant.
+        /// </summary>
+        /// <param name="prospect">Le prospect avec les informations modifiées.</param>
+        /// <returns>Un IActionResult indiquant le résultat de la modification.</returns>
         [HttpPut("ModifierProspect")]
-        public IActionResult ModifierProspect(int? id, string nom, string prenom, string telephone, [FromBody] List<string> sources)
+        public IActionResult ModifierProspect([FromBody] Prospect prospect)
         {
-            IActionResult response = BadRequest("Pas de id specifier");
-            if (id.HasValue)
-            {
-                response = NotFound();
-                Prospect prospect = new Prospect();
-                prospect.idProspect = id.Value;
-                prospect.nom = nom;
-                prospect.prenom = prenom;
-                prospect.telephone = telephone;
-                prospect.sources = sources;
+            IActionResult response = BadRequest("Prospect invalide");
 
+            if (prospect != null && prospect.idProspect > 0)
+            {
                 if (ProspectManager.Instance.ModifierProspect(prospect).Result)
                 {
-                    response = Ok("Utilisateur Modifier");
+                    response = Ok("Utilisateur Modifié");
                 }
             }
+
             return response;
         }
 
+        /// <summary>
+        /// Récupère les sources associées à un prospect.
+        /// </summary>
+        /// <param name="id">L'ID du prospect.</param>
+        /// <returns>Un IActionResult contenant la liste des sources ou un message d'erreur.</returns>
         [HttpGet("RecupererSourcesDeProspect")]
         public IActionResult RecupererSourcesDeProspect(int? id)
         {

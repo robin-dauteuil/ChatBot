@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -12,8 +13,10 @@ using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Client.Vue
 {
@@ -44,31 +47,32 @@ namespace Client.Vue
 
 
             //Préremplissage des TextBox avec les données du prospect
-            NomTextBox.Text = prospectVM.model.nom;
-            PrenomTextBox.Text = prospectVM.model.prenom;
-            TelephoneTextBox.Text = prospectVM.model.telephone;
+            NomTextBox.Text = prospectAModifier.nom;
+            PrenomTextBox.Text = prospectAModifier.prenom;
+            TelephoneTextBox.Text = prospectAModifier.telephone;
 
             //Initialisation info textbox des sources
-            textBoxCount = 1; //Nombre de textbox actuel
             maxSources = 3; //Nombre maximum de textbox
 
             Loaded += InitialisationSourcesTextBox;
 
         }
+
+        /// <summary>
+        /// Initialise les TextBox pour les sources du prospect.
+        /// </summary>
         private async void InitialisationSourcesTextBox(object sender, RoutedEventArgs e)
         {
             sources = (await prospectsVM.RecupererSourcesDeProspect(prospectVM.model.idProspect));
 
-            // verifier si des sources existent mais il y en a forcément une
-            if (sources.Count > 0)
+            // verifier si des sources existent mais il y en a forcément une
+            if (sources.Count > 0)
             {
-                
                 TextBox premiereTextBox = (TextBox)((Border)SourceStackPanel.Children[1]).Child;
                 premiereTextBox.Text = sources[0];
                 textBoxCount = 1; // textBoxCount à 1 car la premiere TextBox est déjà forcément remplie
 
-                // Ajouter les autres sources si necessaire
-                for (int i = 1; i < sources.Count && textBoxCount < maxSources; i++)
+                for (int i = 1; i < sources.Count && textBoxCount < maxSources; i++)
                 {
                     addSourcesTextBox();
                     TextBox newTextBox = (TextBox)((Border)((StackPanel)SourceStackPanel.Children[i + 1]).Children[0]).Child;
@@ -76,31 +80,91 @@ namespace Client.Vue
                 }
             }
         }
-
-        private void Button_ModifierProspect(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// Permet de vérifier si l'entrée dans la textbox est bien un chiffre
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void TelephoneTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
+            Regex regex = new Regex("[^0-9]+");
+            e.Handled = regex.IsMatch(e.Text);
+        }
+
+        /// <summary>
+        /// Valide et enregistre les modifications du prospect.
+        /// </summary>
+        private async void Button_ModifierProspect(object sender, RoutedEventArgs e)
+        {
+            // Verifier si tous les champs sont rempli
+            if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text) || string.IsNullOrWhiteSpace(SourceTextBox.Text))
+            {
+                MessageBox.Show("Veuillez remplir tous les champs.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            // confirmation par l'utilisateur
+            MessageBoxResult result = MessageBox.Show("Voulez-vous vraiment modifier ce prospect ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (result == MessageBoxResult.No)
+            {
+                return; // on annule la modification
+            }
+
             prospectAModifier.nom = NomTextBox.Text;
             prospectAModifier.prenom = PrenomTextBox.Text;
             prospectAModifier.telephone = TelephoneTextBox.Text;
 
-            prospectsVM.ModifierProspect(prospectVM);
+            List<string> sources = new List<string>();
+
+            TextBox firstTextBox = (TextBox)((Border)SourceStackPanel.Children[1]).Child;
+            sources.Add(firstTextBox.Text);
+
+            for (int i = 2; i < SourceStackPanel.Children.Count; i++) // Commencer à 2 pour ignorer la première TextBox et le StackPanel contenant le label et le bouton
+            {
+                if (SourceStackPanel.Children[i] is StackPanel stackPanel && stackPanel.Children.Count > 0 && stackPanel.Children[0] is Border border && border.Child is TextBox textBox)
+                {
+                    sources.Add(textBox.Text);
+                }
+            }
+
+            prospectAModifier.sources = sources;
+            bool success = await prospectsVM.ModifierProspect(prospectVM);
+
+            // Afficher un message de succès ou d'erreur
+            if (success)
+            {
+                MessageBox.Show("Prospect modifié avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                MessageBox.Show("Erreur lors de la modification du prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
 
             this.Close();
 
         }
 
+        /// <summary>
+        /// Ferme la fenêtre sans enregistrer les modifications.
+        /// </summary>
         private void Button_Annuler(object sender, RoutedEventArgs e)
         {
             this.Close();
         }
 
+        /// <summary>
+        /// Ajoute une nouvelle TextBox pour saisir une source.
+        /// </summary>
         private void AddSourceButton(object sender, RoutedEventArgs e)
         {
             addSourcesTextBox();
         }
+
+        /// <summary>
+        /// Crée et ajoute une nouvelle TextBox pour une source.
+        /// </summary>
         private void addSourcesTextBox()
         {
-            if (textBoxCount < 3)
+            if (textBoxCount < maxSources)
             {
                 //la nouvelle textbox et sa bordure
                 TextBox newTextBox = new TextBox
@@ -122,8 +186,16 @@ namespace Client.Vue
                     Width = 205,
                     Height = 24,
                     HorizontalAlignment = HorizontalAlignment.Left,
-                    Margin = new Thickness(22, 0, 22, 3),
-                    Child = newTextBox
+                    Margin = new Thickness(22, 0, 10, 3), 
+                    Child = newTextBox,
+                    Effect = new DropShadowEffect 
+                    {
+                        Color = Colors.Black,
+                        Opacity = 0.15,
+                        BlurRadius = 10,
+                        ShadowDepth = 0,
+                        Direction = 270
+                    }
                 };
 
                 StackPanel textBoxPanel = new StackPanel

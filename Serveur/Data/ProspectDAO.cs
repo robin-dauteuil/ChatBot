@@ -10,41 +10,11 @@ namespace Serveur.Data
     public class ProspectDAO : BDDConnector, IProspectDAOServeur
     {
 
-        /*public async Task<bool> ModifierProspect(Prospect prospect)
-        {
-            Prospect prospectAModifier = prospect;
-
-            MySqlConnection conn = CreateConn();
-            try
-            {
-                await conn.OpenAsync();
-                
-                string requete = "UPDATE Prospects SET nom = @nom, prenom = @prenom, telephone = @telephone WHERE idProspect = @idProspect";
-                
-                MySqlCommand cmd = new MySqlCommand(requete, conn);
-
-                cmd.Parameters.AddWithValue("@nom", prospect.nom);
-                cmd.Parameters.AddWithValue("@prenom", prospect.prenom);
-                cmd.Parameters.AddWithValue("@telephone", prospect.telephone);
-                //cmd.Parameters.AddWithValue("@idStatus", prospect.statut);
-                //A voir pour sources
-                cmd.Parameters.AddWithValue("@idProspect", prospect.idProspect);
-
-                bool res = await cmd.ExecuteNonQueryAsync() > 0; //si = 1 alors true, sinon false
-                
-                return res;
-            }
-            catch (MySqlException ex)
-            {
-                return false;
-            }
-            finally
-            {
-                conn.Close();
-            }
-
-        }*/
-
+        /// <summary>
+        /// Modifie un prospect existant dans la base de données.
+        /// </summary>
+        /// <param name="prospect">Le prospect avec les informations modifiées.</param>
+        /// <returns>True si la modification a réussi, False sinon.</returns>
         public async Task<bool> ModifierProspect(Prospect prospect)
         {
             Prospect prospectAModifier = prospect;
@@ -73,7 +43,7 @@ namespace Serveur.Data
                 MySqlCommand deleteCmd = new MySqlCommand(deleteQuery, conn);
                 deleteCmd.Parameters.AddWithValue("@idProspect", prospect.idProspect);
                 bool resSuppressionLienSources = await deleteCmd.ExecuteNonQueryAsync() > 0;
-                bool resCreationLienSources = false;
+                bool resCreationLienSources = true;
 
 
                 // Ajouter les nouvelles associations de sources
@@ -108,7 +78,12 @@ namespace Serveur.Data
                     MySqlCommand insertProvenirCmd = new MySqlCommand(insertProvenirQuery, conn);
                     insertProvenirCmd.Parameters.AddWithValue("@idProspect", prospect.idProspect);
                     insertProvenirCmd.Parameters.AddWithValue("@idSource", idSource);
-                    await insertProvenirCmd.ExecuteNonQueryAsync();
+
+                    // Mettre à jour resCreationLienSources si l'insertion marche pas
+                    if (await insertProvenirCmd.ExecuteNonQueryAsync() <= 0)
+                    {
+                        resCreationLienSources = false;
+                    }
                 }
 
 
@@ -125,6 +100,12 @@ namespace Serveur.Data
             }
 
         }
+
+        /// <summary>
+        /// Récupère la liste des sources associées à un prospect.
+        /// </summary>
+        /// <param name="id">L'ID du prospect.</param>
+        /// <returns>Une liste de chaînes de caractères contenant les noms des sources.</returns>
         public async Task<List<string>> RecupererSourcesDeProspect(int id)
         {
             List<string> sources = new List<string>();
