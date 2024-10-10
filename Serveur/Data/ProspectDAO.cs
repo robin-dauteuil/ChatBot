@@ -84,7 +84,7 @@ namespace Serveur.Data
         /// <summary>
         /// Méthode pour ajouter un prospect individuellement. Elle gère l'ouverture/fermeture de la connexion si nécessaire.
         /// </summary>
-        public bool AjouterProspect(Prospect prospect)
+        public async Task<bool> AjouterProspect(Prospect prospect)
         {
             bool result = false;
 
@@ -96,7 +96,7 @@ namespace Serveur.Data
                 // Vérifier si la connexion est déjà ouverte ; sinon, l'ouvrir localement
                 if (_connection.State != System.Data.ConnectionState.Open)
                 {
-                    _connection.Open();
+                    await _connection.OpenAsync();
                     openedLocally = true;
                 }
 
@@ -123,7 +123,7 @@ namespace Serveur.Data
                     command.Parameters.AddWithValue("@idStatus", prospect.statut);
 
                     // Exécuter l'insertion. Si le prospect existe déjà (numéro unique), cette commande sera ignorée.
-                    command.ExecuteNonQuery();
+                    command.ExecuteNonQueryAsync();
                 }
 
                 // 3. Récupérer l'ID du prospect s'il a été inséré (ou qu'il existait déjà)
@@ -142,7 +142,7 @@ namespace Serveur.Data
                             commandProvenir.Parameters.AddWithValue("@idSource", idSource);
 
                             // Exécuter la commande d'insertion dans Provenir
-                            commandProvenir.ExecuteNonQuery();
+                            commandProvenir.ExecuteNonQueryAsync();
                         }
                     }
                 }
@@ -203,7 +203,7 @@ namespace Serveur.Data
         /// <summary>
         /// Méthode principale pour importer plusieurs prospects avec une seule ouverture de connexion.
         /// </summary>
-        public bool ImporterProspects(List<Prospect> prospects)
+        public async Task<bool> ImporterProspects(List<Prospect> prospects)
         {
             bool result = false;
 
@@ -212,7 +212,7 @@ namespace Serveur.Data
                 // Ouvrir la connexion une fois pour l'importation globale
                 if (_connection.State != System.Data.ConnectionState.Open)
                 {
-                    _connection.Open();
+                    await _connection.OpenAsync();
                 }
 
                 foreach (var prospect in prospects)
