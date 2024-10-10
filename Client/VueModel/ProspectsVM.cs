@@ -7,6 +7,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Documents;
 
 namespace Client.VueModel
 {
@@ -28,8 +29,9 @@ namespace Client.VueModel
         }
 
 
-        public ProspectsVM(ProspectsVM model) 
+        public ProspectsVM(Prospects model) 
         {
+            this._model = model;
             this._model.PropertyChanged += Model_PropertyChanged;
 
         }
@@ -61,6 +63,16 @@ namespace Client.VueModel
                 _listeProspects.Add(new ProspectVM(prospect));
             }
             Notifier("listeProspects");
+        }
+
+        public async void ModifierProspect(ProspectVM prospectVM)
+        {
+            await _prospectDAO.ModifierProspect(prospectVM.model);
+        }
+
+        public async Task<List<string>> RecupererSourcesDeProspect(int id)
+        {
+            return await _prospectDAO.RecupererSourcesDeProspect(id);
         }
 
 

@@ -61,17 +61,39 @@ namespace Serveur.Controllers
             return response;
         }
 
-        [HttpGet("ModifierProspect")]
-        public IActionResult ModifierProspect(int? id, string nom, string prenom, string telephone, string dateImport, bool estBloque, int idStatus)
+        [HttpPut("ModifierProspect")]
+        public IActionResult ModifierProspect(int? id, string nom, string prenom, string telephone, [FromBody] List<string> sources)
         {
             IActionResult response = BadRequest("Pas de id specifier");
             if (id.HasValue)
             {
                 response = NotFound();
-                Prospect prospect = new Prospect(id.Value, nom, prenom, telephone, System.DateTime.Parse(dateImport), estBloque, (Statut)idStatus);
+                Prospect prospect = new Prospect();
+                prospect.idProspect = id.Value;
+                prospect.nom = nom;
+                prospect.prenom = prenom;
+                prospect.telephone = telephone;
+                prospect.sources = sources;
+
                 if (ProspectManager.Instance.ModifierProspect(prospect).Result)
                 {
                     response = Ok("Utilisateur Modifier");
+                }
+            }
+            return response;
+        }
+
+        [HttpGet("RecupererSourcesDeProspect")]
+        public IActionResult RecupererSourcesDeProspect(int? id)
+        {
+            IActionResult response = BadRequest("Pas de id specifier");
+            if (id.HasValue)
+            {
+                response = NotFound();
+                List<string> sources = ProspectManager.Instance.RecupererSourcesDeProspect(id.Value).Result;
+                if (sources != null)
+                {
+                    response = Ok(sources);
                 }
             }
             return response;

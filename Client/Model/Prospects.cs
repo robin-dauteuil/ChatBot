@@ -18,6 +18,10 @@ namespace Client.Model
 
         public List<Prospect> listeProspects { get => _listeProspects; set => _listeProspects = value; }
 
+        public Prospects()
+        {
+            _listeProspects = new List<Prospect>();
+        }
 
         public void AjouterProspect(Prospect prospect)
         {

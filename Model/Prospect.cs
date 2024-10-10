@@ -41,6 +41,10 @@ namespace Model
             this.statut = statut;
             //this.sources = sources;
         }
+        public Prospect()
+        {
+            
+        }
 
         public event PropertyChangedEventHandler? PropertyChanged;
 

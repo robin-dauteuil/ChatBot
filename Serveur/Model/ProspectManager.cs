@@ -41,8 +41,13 @@ namespace Serveur.Model
 
         public async Task<bool> ModifierProspect(Prospect prospect)
         {
-            bool test = await Task.Run(() => prospectDAO.ModifierProspect(prospect));
-            return test;
+            bool res = await Task.Run(() => prospectDAO.ModifierProspect(prospect));
+            return res;
+        }
+        public async Task<List<string>> RecupererSourcesDeProspect(int id)
+        {
+            List<string> res = await Task.Run(() => prospectDAO.RecupererSourcesDeProspect(id));
+            return res;
         }
 
 
