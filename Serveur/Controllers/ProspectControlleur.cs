@@ -53,7 +53,7 @@ namespace Serveur.Controllers
             if (id.HasValue)
             {
                 response = NotFound();
-                if (ProspectManager.Instance.DeleteInvite(id.Value))
+                if (ProspectManager.Instance.SupprimerProspect(id.Value))
                 {
                     response = Ok("User Deleted");
                 }

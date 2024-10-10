@@ -48,7 +48,7 @@ namespace Serveur.Data
                             DateTime.Parse(reader.GetString("dateImport")), // Conversion de la date
                             reader.GetBoolean("isBlacklisted"),
                             (Statut)reader.GetInt32("idStatus") // Associer le statut à partir de l'ID
-                            
+
                         );
 
                         // Ajouter le prospect à la liste
@@ -59,7 +59,7 @@ namespace Serveur.Data
             }
             finally
             {
-                
+
                 conn.Close();
             }
 
@@ -72,8 +72,81 @@ namespace Serveur.Data
 
         public bool AjouterProspect(Prospect? prospect)
         {
-            throw new NotImplementedException();
+            MySqlConnection conn = CreateConn();
+
+            bool result = false;
+
+            using (conn)
+            {
+                // Ouvrir la connexion
+                conn.Open();
+
+
+                try
+                {
+                    List<int> idSources = new List<int>();
+                    // 1. Insérer la source si elle n'existe pas encore
+                    foreach(string source in prospect.sources)
+                    {
+                        idSources.Add(InsererSourceSiInexistante(conn, source));
+
+                    }
+                    
+
+                    // 2. Insérer le prospect dans la table `Prospects` seulement s'il n'existe pas (basé sur le téléphone)
+                    string insertProspectQuery = @"INSERT IGNORE INTO Prospects (nom, prenom, telephone, dateImport, isBlacklisted, idStatus) 
+                                                           VALUES (@nom, @prenom, @telephone, @dateImport, @estBloque, @idStatus);";
+
+                    using (var command = new MySqlCommand(insertProspectQuery, conn))
+                    {
+                        // Ajouter les paramètres à la commande SQL
+                        command.Parameters.AddWithValue("@nom", prospect.nom);
+                        command.Parameters.AddWithValue("@prenom", prospect.prenom);
+                        command.Parameters.AddWithValue("@telephone", prospect.telephone);
+                        command.Parameters.AddWithValue("@dateImport", prospect.dateImport);
+                        command.Parameters.AddWithValue("@estBloque", prospect.estBloque);
+                        command.Parameters.AddWithValue("@idStatus", prospect.statut);
+
+                        // Exécuter l'insertion. Si le prospect existe déjà (numéro unique), cette commande sera ignorée.
+                        command.ExecuteNonQuery();
+                    }
+
+                    // 3. Récupérer l'ID du prospect s'il a été inséré (ou qu'il existait déjà)
+                    int idProspect = RecupererIdProspect(conn, prospect.telephone);
+                    if (idProspect > 0)
+                    {
+                        // 4. Associer le prospect à la source dans la table `Provenir`
+                        string insertProvenirQuery = @"INSERT IGNORE INTO Provenir (idProspect, idSource) 
+                                                               VALUES (@idProspect, @idSource)";
+
+
+                        foreach(int idSource in idSources)
+                        {
+                            using (var commandProvenir = new MySqlCommand(insertProvenirQuery, conn))
+                            {
+                                commandProvenir.Parameters.AddWithValue("@idProspect", idProspect);
+                                commandProvenir.Parameters.AddWithValue("@idSource", idSource);
+
+                                // Exécuter la commande d'insertion dans Provenir
+                                commandProvenir.ExecuteNonQuery();
+                            }
+
+                        }
+                        
+                    }
+
+                    result = true;
+                }
+                finally
+                {
+                    conn.Close();
+                }
+
+                return result;
+            }
         }
+    
+
 
 
         /// <summary>
