@@ -1,0 +1,307 @@
+﻿<Page x:Class="Client.Vue.ProfilProspect"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:Client.Vue"
+      mc:Ignorable="d" 
+      d:DesignHeight="600" d:DesignWidth="800"
+      Title="ProfilProspect">
+
+    <Page.Resources>
+
+        <Style x:Key="EditButton" TargetType="Button">
+            <Style.Resources>
+                <Style TargetType="Border">
+                    <Setter Property="CornerRadius" Value="20"/>
+                </Style>
+            </Style.Resources>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Width" Value="37"/>
+                    <Setter Property="Height" Value="37"/>
+                    <Setter Property="FontSize" Value="22"/>
+                </Trigger>
+            </Style.Triggers>
+
+            <Setter Property="Width" Value="35"/>
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="Content" Value="&#xE70F;"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="BorderBrush" Value="Gray"/>
+            <Setter Property="Background" Value="LightGray"/>
+            <Setter Property="Foreground" Value="Gray"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        
+    </Page.Resources>
+    
+    <Grid Background="#f1f1f1">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="4*" MaxHeight="60" MinHeight="40"/>
+            <RowDefinition Height="*" MinHeight="30"/>
+            <RowDefinition Height="24*" MaxHeight="500" MinHeight="450"/>
+            <RowDefinition Height="3*"/>
+        </Grid.RowDefinitions>
+
+        <!--#region Menu -->
+        <Border Grid.Row="0" 
+                Background="White"
+                BorderBrush="#D8D8D8" 
+                BorderThickness="0">
+            
+            <Border.Effect>
+                <DropShadowEffect Color="Black" 
+                          Opacity="0.15" 
+                          BlurRadius="10" 
+                          ShadowDepth="0"
+                          Direction="270"/>
+            </Border.Effect>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="2*" MinWidth="165"/>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="2*" MinWidth="165"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="2"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Column="1" Grid.Row="0"
+                       Text="Profil"
+                       FontSize="24"
+                       FontWeight="DemiBold"
+                       Foreground="DodgerBlue"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       />
+
+                <TextBlock Grid.Column="3" Grid.Row="0"
+                       Text="Conversation"
+                       FontSize="28"
+                       Foreground="LightGray"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       />
+
+                <Border Grid.Row="1" Grid.Column="1" BorderBrush="DodgerBlue" BorderThickness="1"/>
+            </Grid>
+        </Border>
+        <!--#endregion-->
+
+        <!--#region Body -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="5*" MinWidth="350" MaxWidth="400"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="5*" MinWidth="350" MaxWidth="600"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+
+            <!--#region Carte de profil -->
+            <Border Grid.Column="1" 
+                    Background="White"
+                    CornerRadius="14"
+                    BorderBrush="#D8D8D8" 
+                    BorderThickness="0"
+                    Padding="20">
+                
+                <Border.Effect>
+                    <DropShadowEffect Color="Black" 
+                          Opacity="0.15" 
+                          BlurRadius="10" 
+                          ShadowDepth="0"
+                          Direction="270"/>
+                </Border.Effect>
+                
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="*" MinHeight="20"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0"
+                               FontFamily="Segoe MDL2 Assets"
+                               Text="&#xEA8C;"
+                               Foreground="DarkBlue"
+                               FontSize="48"
+                               HorizontalAlignment="Center"
+                               Margin="15"
+                               />
+
+
+                    <Button HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            x:Name="EditButton"
+                            Style="{StaticResource EditButton}"
+                            Click="EditButton_Click"
+                            />
+
+                    <!-- Nom -->
+                    <TextBlock Grid.Row="1"
+                               Text="{Binding NomComplet}"
+                               FontSize="22"
+                               FontWeight="DemiBold"
+                               HorizontalAlignment="Center"
+                               Foreground="DarkBlue"
+                               Margin="15"
+                               />
+
+                    <!-- Tel -->
+                    <DockPanel Grid.Row="2" Margin="15" HorizontalAlignment="Center">
+                        <TextBlock FontFamily="Segoe MDL2 Assets"
+                                   Text="&#xE717;"
+                                   Foreground="DarkBlue"
+                                   FontSize="28"
+                                   />
+                        <TextBlock Text="{Binding Telephone}"
+                                   FontSize="20"
+                                   Margin="5 0 0 0"
+                                   />
+                    </DockPanel>
+
+                    <!-- Sources -->
+                    <DockPanel Grid.Row="3" Margin="15" HorizontalAlignment="Center">
+                        <TextBlock FontFamily="Segoe MDL2 Assets"
+                                   Text="&#xF78B;"
+                                   Foreground="DarkBlue"
+                                   FontSize="28"
+                                   />
+                        <!-- Stack Panel pour multi-sources ? -->
+                        <ListView ItemsSource="{Binding Sources}"
+                                  Margin="5 0 0 0"
+                                  BorderThickness="0"/>
+                    </DockPanel>
+
+                    <!-- Messages -->
+                    <DockPanel Grid.Row="4" Margin="15" HorizontalAlignment="Center">
+                        <TextBlock FontFamily="Segoe MDL2 Assets"
+                                   Text="&#xE8BD;"
+                                   Foreground="DarkBlue"
+                                   FontSize="28"
+                                   VerticalAlignment="Center"
+                                   />
+
+                        <StackPanel Margin="10 0 0 0">
+                            <DockPanel>
+                                <TextBlock FontFamily="Segoe MDL2 Assets"
+                                           Text="&#xE76C;"
+                                           Foreground="DodgerBlue"
+                                           FontSize="20"
+                                           VerticalAlignment="Center"
+                                           FontWeight="DemiBold"
+                                           />
+
+                                <TextBlock Text="{Binding DernierEnvoi}"
+                                           FontSize="20"
+                                           VerticalAlignment="Center"
+                                           Margin="5 0 0 0"
+                                           />
+                            </DockPanel>
+
+                            <DockPanel>
+                                <TextBlock FontFamily="Segoe MDL2 Assets"
+                                           Text="&#xE76B;"
+                                           Foreground="DodgerBlue"
+                                           FontSize="20"
+                                           VerticalAlignment="Center"
+                                           FontWeight="DemiBold"
+                                           />
+
+                                <TextBlock Text="{Binding DernierRecu}"
+                                           FontSize="20"
+                                           Margin="5 0 0 0"
+                                           />
+                            </DockPanel>
+
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Date import -->
+                    <TextBlock Grid.Row="5" 
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Bottom"
+                               Text="{Binding DateImport}"
+                               FontSize="13"
+                               Foreground="Gray"
+                               />
+
+                </Grid>
+            </Border>
+            <!--#endregion-->
+            
+            <!--#region Carte de bien -->
+            <Grid Grid.Column="3">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="50"/>
+                    <RowDefinition Height="*" MinHeight="23"/>
+                    <RowDefinition Height="16*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0"
+                        MaxWidth="250"
+                        Width="auto"
+                        CornerRadius="14"
+                        BorderBrush="{Binding StatutContrasteBrush}"
+                        BorderThickness="3"
+                        Background="{Binding StatutBrush}">
+
+                    <TextBlock Foreground="{Binding StatutContrasteBrush}"
+                               Text="{Binding StatutStr}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               />
+                </Border>
+
+                <Border Grid.Row="2"
+                    Background="White"
+                    CornerRadius="14"
+                    BorderBrush="#D8D8D8" 
+                    BorderThickness="0"
+                    Padding="20">
+                    <!-- Ombre légère ajoutée -->
+                    <Border.Effect>
+                        <DropShadowEffect Color="Black" 
+                          Opacity="0.15" 
+                          BlurRadius="10" 
+                          ShadowDepth="0"
+                          Direction="270"/>
+                    </Border.Effect>
+
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="auto"/>
+                            <RowDefinition Height="auto"/>
+                            <RowDefinition Height="auto"/>
+                            <RowDefinition Height="auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock FontFamily="Segoe MDL2 Assets"
+                                   Text="&#xEA8A;"
+								   Grid.Row="0"
+                                   Foreground="DarkBlue"
+                                   FontSize="48"
+                                   HorizontalAlignment="Center"
+                                   />
+                    </Grid>
+                </Border>
+            </Grid>
+            <!--#endregion-->
+            
+        </Grid>
+        <!--#endregion-->
+        
+    </Grid>
+</Page>
