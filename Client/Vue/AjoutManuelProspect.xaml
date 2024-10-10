@@ -30,7 +30,7 @@
                           ShadowDepth="0"
                           Direction="270"/>
                 </Border.Effect>
-                <TextBox Name="NomTextBox" Background="Transparent" Text ="{Binding nom}"  BorderThickness="0" VerticalContentAlignment="Center"/>
+                <TextBox Name="NomTextBox" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Text ="{Binding nom}"/>
             </Border>
         </StackPanel>
 
@@ -44,7 +44,7 @@
                           ShadowDepth="0"
                           Direction="270"/>
                 </Border.Effect>
-                <TextBox Name="PrenomTextBox" Background="Transparent" Text ="{Binding prenom}" BorderThickness="0" VerticalContentAlignment="Center"/>
+                <TextBox Name="PrenomTextBox" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Text ="{Binding prenom}"/>
             </Border>
         </StackPanel>
 
@@ -58,7 +58,7 @@
                           ShadowDepth="0"
                           Direction="270"/>
                 </Border.Effect>
-                <TextBox Name="TelephoneTextBox" Background="Transparent" Text ="{Binding telephone}" BorderThickness="0" VerticalContentAlignment="Center"/>
+                <TextBox Name="TelephoneTextBox" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Text ="{Binding telephone}"/>
             </Border>
         </StackPanel>
 
@@ -96,12 +96,12 @@
                 <ColumnDefinition></ColumnDefinition>
             </Grid.ColumnDefinitions>
             <Border Grid.Column="0" BorderThickness="0" CornerRadius="5" Padding="0" Width="90" Height="25" Margin="0,15" Background="#d8d8d8">
-                <Button BorderThickness="0" Background="Transparent" Content="Annuler" Foreground="#7f7f7f"></Button>
+                <Button Name="ButtonAnnuler"  BorderThickness="0" Background="Transparent" Content="Annuler" Foreground="#7f7f7f"></Button>
             </Border>
 
             <Border Grid.Column="1" BorderThickness="0" CornerRadius="5" Padding="0" Width="90" Height="25" Margin="0,15" Background="#0070c0">
-                <Button BorderThickness="0" Background="Transparent" Content="Ajouter" Foreground="White" Click="BoutonAjouterClick"></Button>
-            </Border>
+                <Button Name="ButtonAjouter" Click="BoutonAjouterClick" BorderThickness="0" Background="Transparent" Content="Ajouter" Foreground="White"></Button>
+            </Border> 
         </Grid>
     </Grid>
 </Window>

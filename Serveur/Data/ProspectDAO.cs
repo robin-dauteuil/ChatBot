@@ -74,15 +74,12 @@ namespace Serveur.Data
         public bool AjouterProspect(Prospect? prospect)
         {
             MySqlConnection conn = CreateConn();
-
             bool result = false;
 
             using (conn)
             {
                 // Ouvrir la connexion
                 conn.Open();
-
-
                 try
                 {
                     List<int> idSources = new List<int>();
@@ -90,9 +87,7 @@ namespace Serveur.Data
                     foreach(string source in prospect.sources)
                     {
                         idSources.Add(InsererSourceSiInexistante(conn, source));
-
                     }
-                    
 
                     // 2. Insérer le prospect dans la table `Prospects` seulement s'il n'existe pas (basé sur le téléphone)
                     string insertProspectQuery = @"INSERT IGNORE INTO Prospects (nom, prenom, telephone, dateImport, isBlacklisted, idStatus) 
@@ -119,8 +114,6 @@ namespace Serveur.Data
                         // 4. Associer le prospect à la source dans la table `Provenir`
                         string insertProvenirQuery = @"INSERT IGNORE INTO Provenir (idProspect, idSource) 
                                                                VALUES (@idProspect, @idSource)";
-
-
                         foreach(int idSource in idSources)
                         {
                             using (var commandProvenir = new MySqlCommand(insertProvenirQuery, conn))
@@ -131,18 +124,14 @@ namespace Serveur.Data
                                 // Exécuter la commande d'insertion dans Provenir
                                 commandProvenir.ExecuteNonQuery();
                             }
-
-                        }
-                        
+                        }                    
                     }
-
                     result = true;
                 }
                 finally
                 {
                     conn.Close();
                 }
-
                 return result;
             }
         }
@@ -178,7 +167,6 @@ namespace Serveur.Data
                 return Convert.ToInt32(commandSelect.ExecuteScalar()); // Retourner l'ID de la source
             }
         }
-
 
 
         public bool ImporterProspects(List<Prospect> prospects)

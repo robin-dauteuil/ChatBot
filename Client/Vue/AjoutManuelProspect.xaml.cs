@@ -40,7 +40,6 @@ namespace Client.Vue
             this.prospectVueModel = new ProspectVM();
             this.DataContext = this.prospectVueModel;
             this.vueModel = vueModel;
-            this.textBoxCount = textBoxCount;
             sourcesTextBoxes.Add(this.SourceTextBox);
         }
 
@@ -138,6 +137,7 @@ namespace Client.Vue
         {
             RecupererSources(this.prospectVueModel);
             this.vueModel.AjouterProspect(this.prospectVueModel);
+            MessageBox.Show("Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.");
             this.Close();
         }
 
