@@ -2,6 +2,7 @@
 using Client.VueModel;
 using Microsoft.Win32;
 using System;
+using System.IO;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -31,6 +32,7 @@ namespace Client.Vue
             InitializeComponent();  
 
             this.viewModel = viewModel;
+            btnValidate.IsEnabled = false; // Désactiver le bouton Valider au démarrage
         }
 
 
@@ -51,10 +53,23 @@ namespace Client.Vue
             {
                 // Affiche le chemin du fichier sélectionné dans le label
                 chemin = openFileDialog.FileName;
-                lblFilePath.Content = chemin;
+                string fileName = System.IO.Path.GetFileName(chemin);
+
+                // Afficher uniquement le nom du fichier dans le TextBlock
+                lblFilePath.Text = $"Fichier sélectionné : {fileName}";
+                VerifierEtatBoutonValider();
             }
 
 
+        }
+
+        /// <summary>
+        /// Événement déclenché lorsque le texte de la source change.
+        /// </summary>
+        private void source_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            // Vérifier si les conditions pour activer le bouton Valider sont remplies
+            VerifierEtatBoutonValider();
         }
 
         private async void Importer_Click(object sender, RoutedEventArgs e)
@@ -82,6 +97,15 @@ namespace Client.Vue
                 exception.GererException(ex);
             }
 
+        }
+
+        /// <summary>
+        /// Vérifie si les conditions pour activer le bouton Valider sont remplies (fichier sélectionné et source renseignée).
+        /// </summary>
+        private void VerifierEtatBoutonValider()
+        {
+            // Activer le bouton Valider seulement si un fichier est sélectionné et une source est renseignée
+            btnValidate.IsEnabled = !string.IsNullOrEmpty(chemin) && !string.IsNullOrEmpty(source.Text);
         }
     }
 }
