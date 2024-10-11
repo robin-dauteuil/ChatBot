@@ -62,6 +62,42 @@ namespace Serveur.Controllers
         }
 
 
+        /// <summary>
+        /// Renvoie tous les invités
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost("ImporterProspects")]
+        public async Task<ActionResult> ImporterProspect(List<Prospect> prospects)
+        {
+            ActionResult result = new BadRequestResult();
+            bool isSuccess = await prospectManager.ImporterProspects(prospects);
+
+            if (isSuccess)
+            {
+                result = Ok();
+            }
+
+            return result;
+        }
+
+
+
+
+        /// <summary>
+        /// Ajout d'un invité
+        /// </summary>
+        /// <param name="invite">invité à ajouter</param>
+        /// <returns></returns>
+        [HttpPost("AjouterProspect")]
+        public async Task<ActionResult> AddUser([FromBody] Prospect? prospect)
+        {
+            ActionResult result = BadRequest();
+
+            if (await ProspectManager.Instance.AjouterProspect(prospect)) result = Ok(prospect);
+
+            return result;
+        }
+
 
     }
 }

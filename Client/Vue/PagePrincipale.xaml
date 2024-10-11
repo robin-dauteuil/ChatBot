@@ -8,7 +8,7 @@
       mc:Ignorable="d" 
       d:DesignHeight="650" d:DesignWidth="1000"
       Title="PagePrincipale">
-
+       
     <Page.Resources>
         <!-- Style générique pour les boutons arrondis -->
         <Style x:Key="RoundedButtonStyle" TargetType="Button">

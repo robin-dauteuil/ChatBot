@@ -1,5 +1,5 @@
-﻿using Client.VueModel;
-using Model;
+﻿using Client.Model;
+using Client.VueModel;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -27,7 +27,6 @@ namespace Client.Vue
     public partial class PagePrincipale : Page
     {
         private ProspectsVM prospectsVM;
-
         public PagePrincipale()
         {
             InitializeComponent();
@@ -212,6 +211,13 @@ namespace Client.Vue
 
             // Gérer l'ajout à partir d'un CSV ici
             MessageBox.Show("Ajout à partir d'un CSV sélectionné");
+        }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+            AjoutManuelProspect window = new AjoutManuelProspect(prospectsVM);
+
+            window.Show();
         }
     }
 }

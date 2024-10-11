@@ -17,7 +17,7 @@ namespace Model
         private DateTime _dateImport;
         private bool _estBloque;
         private Statut _statut;
-        private List<string> _sources;
+        private List<string> _sources  = new List<string>();
 
         public int idProspect { get => _idProspect; set => _idProspect = value; }
         public string nom { get => _nom; set => _nom = value; }

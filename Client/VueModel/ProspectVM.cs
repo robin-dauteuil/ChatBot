@@ -120,10 +120,16 @@ namespace Client.VueModel
                 return string.Join(", ", sources);
             }
         }
-
+        
         public ProspectVM(Prospect model)
         {
             this._model = model;
+            this._model.PropertyChanged += Model_PropertyChanged;
+        }
+
+        public ProspectVM()
+        {
+            this._model = new Prospect(0,"","","",DateTime.Today,false,Statut.NON_CONTACTE);
             this._model.PropertyChanged += Model_PropertyChanged;
         }
 
@@ -146,5 +152,7 @@ namespace Client.VueModel
         {
             if (e.PropertyName != null) Notifier(e.PropertyName);
         }
+
+
     }
 }

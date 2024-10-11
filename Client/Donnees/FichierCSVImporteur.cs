@@ -1,0 +1,67 @@
+﻿using Client.Model;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Model;
+using System.IO;
+using Client.VueModel;
+
+namespace Client.Donnees
+{
+    internal class FichierCSVImporteur : FichierImporteur//,IFichierImporteur 
+    {
+        public FichierCSVImporteur()
+        {
+            enTetesAttendus = new string[] { "Nom", "Prenom", "Telephone" };
+            format = "CSV";
+
+        }
+
+
+        public override List<ProspectVM>  ImporterFichier(string chemin, string source)
+        {
+            List<ProspectVM> listeProspects = new List<ProspectVM>();
+
+
+           
+            using (var reader = new StreamReader(chemin))
+            {
+                // Lire la première ligne du fichier (en-tête)
+                var enTete = reader.ReadLine();
+
+                // Vérifier les en-têtes
+                if (!EstEnTeteValide(enTete))
+                {
+                    string enTetes = string.Join(", ", enTetesAttendus);
+                    throw new FormatException($"Les en-têtes du fichier {format} ne sont pas valides. Les en-têtes attendus sont : {enTetes}.");
+                }
+
+                // Lire les lignes suivantes (données)
+                while (!reader.EndOfStream)
+                {
+                    var line = reader.ReadLine();
+                    var values = line.Split(',');
+
+                    // Vérifier que toutes les colonnes requises sont présentes
+                    if (values.Length < 3)
+                    {
+                        throw new FormatException("Le fichier contient une ligne avec un nombre de colonnes insuffisant.");
+                    }
+
+                    // Créer un objet ProspectVM pour chaque ligne du CSV
+                    ProspectVM prospectVM = new ProspectVM(new Prospect(0, values[0], values[1], values[2], DateTime.Now, false, Statut.NON_CONTACTE));
+                    prospectVM.sources.Add(source);
+
+                    // Ajouter le prospect à la liste
+                    listeProspects.Add(prospectVM);
+                }
+            }
+           
+            return listeProspects;
+        }
+      
+    }
+    
+}

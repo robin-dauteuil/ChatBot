@@ -37,15 +37,19 @@ namespace Serveur.Model
         /// </summary>
         /// <param name="id">id de l'invité à supprimer</param>
         /// <returns></returns>
-        public bool DeleteInvite(int id)
+        public bool SupprimerProspect(int id)
         {
-            //return inviteDAO.DeleteInvite(id);
-            throw new NotImplementedException();
+            return prospectDAO.SupprimerProspect(id);
         }
 
-        internal bool SupprimerProspect(int value)
+        public async Task<bool> ImporterProspects(List<Prospect> prospects) 
         {
-            throw new NotImplementedException();
+            return await prospectDAO.ImporterProspects(prospects);
+        }
+
+        public async Task<bool> AjouterProspect(Prospect? prospect)
+        {
+            return await prospectDAO.AjouterProspect(prospect);
         }
     }
 }

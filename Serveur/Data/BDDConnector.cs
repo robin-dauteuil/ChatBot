@@ -6,8 +6,8 @@ namespace Serveur.Data
     {
         private string server = "localhost";
         string database = "chatbotRCS";
-        string user = "user";
-        string password = "login";
+        string user = "root";
+        string password = "";
         string port = "3306";
         string sslM = "none";
 
