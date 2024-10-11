@@ -23,6 +23,7 @@ namespace Serveur.Data
             List<Prospect> prospects = new List<Prospect>();
 
             MySqlConnection conn = CreateConn();
+            MySqlConnection conn2 = CreateConn();
 
             try
             {
@@ -57,12 +58,38 @@ namespace Serveur.Data
                     }
                 }
 
+                conn2.Open();
+
+                foreach (Prospect prospect in prospects)
+                {
+                    string query2 = "SELECT S.Nom " +
+                        "FROM Sources S " +
+                        "INNER JOIN Provenir P ON S.idSource = P.idSource " +
+                        "WHERE P.idProspect = @idProspect;";
+
+                    // Créer la commande SQL
+                    MySqlCommand cmd2 = new MySqlCommand(query2, conn2);
+
+                    // Ajouter le paramètre
+                    cmd2.Parameters.AddWithValue("@idProspect", prospect.idProspect);
+
+                    // Exécuter la commande et lire les résultats
+                    using (MySqlDataReader reader = cmd2.ExecuteReader())
+                    {
+                        // Parcourir les enregistrements
+                        while (reader.Read())
+                        {
+                            prospect.sources.Add(reader.GetString(0));
+                        }
+                    }
+                }
             }
             finally
             {
                 if (conn != null)
                 {
                     conn.Close();
+                    conn2.Close();
                 }
             }
 

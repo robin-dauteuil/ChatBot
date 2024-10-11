@@ -15,8 +15,112 @@ namespace Client.VueModel
 
         private Prospect _model;
 
-
         public Prospect model { get { return _model; } }
+
+        /// <summary>
+        /// Identifiant du prospect
+        /// </summary>
+        public int idProspect
+        {
+            get { return _model.idProspect; }
+            set { _model.idProspect = value; }
+        }
+
+        /// <summary>
+        /// Nom de famille du prospect
+        /// </summary>
+        public string nom
+        {
+            get { return _model.nom; }
+            set { _model.nom = value; }
+        }
+
+        /// <summary>
+        /// Prénom du prospect
+        /// </summary>
+        public string prenom
+        {
+            get { return _model.prenom; }
+            set { _model.prenom = value; }
+        }
+
+        /// <summary>
+        /// Numéro de téléphone du prospect
+        /// </summary>
+        public string telephone
+        {
+            get { return _model.telephone; }
+            set { _model.telephone = value; }
+        }
+
+        /// <summary>
+        /// Numéro de téléphone du prospect, formaté (## ## ## ## ##)
+        /// </summary>
+        public string telephoneFormatte
+        {
+            get
+            {
+                string res = telephone;
+                if (telephone.Length == 10)
+                {
+                    res = string.Format("{0} {1} {2} {3} {4}",
+                                         telephone.Substring(0, 2),
+                                         telephone.Substring(2, 2),
+                                         telephone.Substring(4, 2),
+                                         telephone.Substring(6, 2),
+                                         telephone.Substring(8, 2));
+                }
+                return res;
+            }
+        }
+
+        /// <summary>
+        /// Date d'importation du prospect
+        /// </summary>
+        public DateTime dateImport
+        {
+            get { return _model.dateImport; }
+            set { _model.dateImport = value; }
+        }
+
+        /// <summary>
+        /// Indique si le prospect est bloqué
+        /// </summary>
+        public bool estBloque
+        {
+            get { return _model.estBloque; }
+            set { _model.estBloque = value; }
+        }
+
+        /// <summary>
+        /// Statut actuel du prospect
+        /// </summary>
+        public Statut statut
+        {
+            get { return _model.statut; }
+            set { _model.statut = value; }
+        }
+
+        /// <summary>
+        /// Liste des sources associées au prospect
+        /// </summary>
+        public List<string> sources
+        {
+            get { return _model.sources; }
+            set { _model.sources = value; }
+        }
+
+        /// <summary>
+        /// Chaine de caractères des sources associées au prospect, séparées par des virgules
+        /// </summary>
+        public string sourcesFormatees
+        {
+            get
+            {
+                return string.Join(", ", sources);
+            }
+        }
+
         public ProspectVM(Prospect model)
         {
             this._model = model;

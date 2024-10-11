@@ -26,7 +26,7 @@ namespace Serveur.Controllers
         /// Renvoie tous les prospects
         /// </summary>
         /// <returns>La liste de tous les prospects</returns>
-        [HttpGet("RecuperProspects")]
+        [HttpGet("RecupererTousProspects")]
         public ActionResult<IEnumerable<string>> RecupererTousProspects()
         {
             ActionResult<IEnumerable<string>> result = new BadRequestResult();

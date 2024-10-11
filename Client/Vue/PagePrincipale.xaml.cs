@@ -1,6 +1,9 @@
-﻿using Model;
+﻿using Client.VueModel;
+using Model;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -13,6 +16,8 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Color = System.Windows.Media.Color;
+using ColorConverter = System.Windows.Media.ColorConverter;
 
 namespace Client.Vue
 {
@@ -21,14 +26,82 @@ namespace Client.Vue
     /// </summary>
     public partial class PagePrincipale : Page
     {
+        private ProspectsVM prospectsVM;
+
         public PagePrincipale()
         {
             InitializeComponent();
 
-            this.Loaded += PagePrincipale_Loaded;
+            // Récupération des prospects depuis le serveur
+            this.prospectsVM = new ProspectsVM(new Model.Prospects());
+            this.prospectsVM.PropertyChanged += prospectsVM_PropertyChanged;
+            this.prospectsVM.SetProspects();
+            DataContext = this;
+
+            this.DefaultSortDataGridProspects();
+
+            // Capture l'événement SizeChanged pour fermer le popup lors du redimensionnement de la fenêtre
+            this.SizeChanged += OnWindowSizeChanged;
+
+            // Gère la perte de focus de la fenêtre pour fermer le popup
+            Window? parentWindow = Application.Current.MainWindow;
+            if (parentWindow != null)
+            {
+                parentWindow.Deactivated += OnWindowDeactivated;
+            }
+
+            //this.Loaded += PagePrincipale_Loaded;
         }
 
-        // Méthode qui se déclenche lorsque la page est chargée
+        /// <summary>
+        /// Met à jour la liste des prospects à chaque modification de celle-ci
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void prospectsVM_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == "listeProspects")
+            {
+                this.UpdateProspects();
+            }
+        }
+
+        /// <summary>
+        /// Met à jour l'affichage de la liste des prospects dans le datagrid
+        /// </summary>
+        private void UpdateProspects()
+        {
+            this.DataGridProspects.Items.Clear();
+            IEnumerable<ProspectVM> listProspects = this.prospectsVM.listeProspects;
+
+            foreach (ProspectVM prospect in listProspects)
+            {
+                this.DataGridProspects.Items.Add(prospect);
+            }
+
+            if (DataGridProspects.Items.Count == 0) TexteAucunProspect.Visibility = Visibility.Visible;
+            else TexteAucunProspect.Visibility = Visibility.Hidden;
+        }
+
+        /// <summary>
+        /// Permet de trier le datagrid par date d'import (tri décroissant)
+        /// </summary>
+        private void DefaultSortDataGridProspects()
+        {
+            var column = DataGridProspects.Columns.FirstOrDefault(c => c.SortMemberPath == "dateImport");
+            if (column != null)
+            {
+                DataGridProspects.Items.SortDescriptions.Clear();
+                DataGridProspects.Items.SortDescriptions.Add(new SortDescription(column.SortMemberPath, ListSortDirection.Descending));
+                column.SortDirection = ListSortDirection.Descending;
+            }
+        }
+
+        /// <summary>
+        /// Méthode qui se déclenche lorsque la page est chargée (pour test en dur)
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void PagePrincipale_Loaded(object sender, RoutedEventArgs e)
         {
             // Créer une liste de prospects (par exemple)
@@ -50,11 +123,93 @@ namespace Client.Vue
             DataGridProspects.ItemsSource = prospects;
         }
 
-        private void DataGridProspects_SelectionChanged(object sender, SelectionChangedEventArgs e)
+
+        /// <summary>
+        /// Logique lors du clic sur le bouton "Ajouter"
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement</param>
+        private void AjouterButton_Click(object sender, RoutedEventArgs e)
         {
-            
+            // Si le popup est déjà ouvert, on le ferme
+            if (PopupMenu.IsOpen)
+            {
+                ClosePopup();
+            }
+            // Sinon, on l'ouvre
+            else
+            {
+                OpenPopup();
+            }
         }
 
+        /// <summary>
+        /// Méthode pour ouvrir le popup
+        /// </summary>
+        private void OpenPopup()
+        {
+            PopupMenu.IsOpen = true;
+            AjouterButton.Content = "Ajouter ▲";
+            AjouterButton.Style = (Style)Resources["BoutonAjouterPressed"];
+            PopupMenu.Focus();
+        }
 
+        /// <summary>
+        /// Méthode pour fermer le popup
+        /// </summary>
+        private void ClosePopup()
+        {
+            PopupMenu.IsOpen = false;
+            AjouterButton.Content = "Ajouter ▼";
+            AjouterButton.Style = (Style)Resources["BoutonAjouter"];
+        }
+
+        /// <summary>
+        /// Ferme le popup lors du redimensionnement de la fenêtre
+        /// </summary>
+        private void OnWindowSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (PopupMenu.IsOpen)
+            {
+                ClosePopup();
+            }
+        }
+
+        /// <summary>
+        /// Ferme le popup si la fenêtre perd le focus
+        /// </summary>
+        private void OnWindowDeactivated(object? sender, EventArgs e)
+        {
+            if (PopupMenu.IsOpen)
+            {
+                ClosePopup();
+            }
+        }
+
+        /// <summary>
+        /// Clic sur le bouton "Ajouter manuellement"
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void AjouterManuellement_Click(object sender, RoutedEventArgs e)
+        {
+            this.AjouterButton_Click(AjouterButton, new RoutedEventArgs()); // Ne pas enlever
+
+            // Gérer l'ajout manuel ici
+            MessageBox.Show("Ajout manuel sélectionné");
+        }
+
+        /// <summary>
+        /// Clic sur le bouton "Ajouter à partir d'un CSV"
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void AjouterCSV_Click(object sender, RoutedEventArgs e)
+        {
+            this.AjouterButton_Click(AjouterButton, new RoutedEventArgs()); // Ne pas enlever
+
+            // Gérer l'ajout à partir d'un CSV ici
+            MessageBox.Show("Ajout à partir d'un CSV sélectionné");
+        }
     }
 }

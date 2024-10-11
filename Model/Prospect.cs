@@ -39,7 +39,12 @@ namespace Model
             this.dateImport = dateImport;
             this.estBloque = estBloque;
             this.statut = statut;
-            //this.sources = sources;
+            this.sources = new List<string>();
+        }
+
+        public Prospect()
+        {
+
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
