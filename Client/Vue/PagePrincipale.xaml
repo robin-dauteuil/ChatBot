@@ -3,13 +3,538 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
       xmlns:local="clr-namespace:Client.Vue"
       mc:Ignorable="d" 
-      d:DesignHeight="450" d:DesignWidth="800"
+      d:DesignHeight="650" d:DesignWidth="1000"
       Title="PagePrincipale">
 
-    <Grid>
-        <Button Content="Button" HorizontalAlignment="Left" Margin="378,191,0,0" VerticalAlignment="Top"/>
+    <Page.Resources>
+        <!-- Style générique pour les boutons arrondis -->
+        <Style x:Key="RoundedButtonStyle" TargetType="Button">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="17" 
+                                BorderBrush="Transparent" 
+                                BorderThickness="0">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                              VerticalAlignment="Center" 
+                                              Content="{TemplateBinding Content}"
+                                              Margin="15,0,15,0"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="20"/>
+        </Style>
+
+        <!-- 2ème style générique pour les boutons arrondis (arrondi moins important) -->
+        <Style x:Key="RoundedButtonStyle2" TargetType="Button">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                        CornerRadius="10" 
+                        BorderBrush="Transparent" 
+                        BorderThickness="0">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                      VerticalAlignment="Center" 
+                                      Content="{TemplateBinding Content}"
+                                      Margin="15,0,15,0"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="20"/>
+        </Style>
+
+        <!-- Style spécifique pour le boutons supprimer -->
+        <Style x:Key="BoutonSupprimer" BasedOn="{StaticResource RoundedButtonStyle}" TargetType="Button">
+            <Setter Property="Background" Value="#F2F2F2"/>
+            <Setter Property="Foreground" Value="#D8D8D8"/>
+        </Style>
+
+        <!-- Style spécifique pour le bouton lancer une conversation -->
+        <Style x:Key="BoutonConv" BasedOn="{StaticResource RoundedButtonStyle2}" TargetType="Button">
+            <Setter Property="Background" Value="#BBE2FF"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <!-- Style spécifique pour le bouton ajouter -->
+        <Style x:Key="BoutonAjouter" BasedOn="{StaticResource RoundedButtonStyle}" TargetType="Button">
+            <Setter Property="Background" Value="#bbe2ff"/>
+            <Setter Property="Foreground" Value="#0070C0"/>
+
+            <Style.Triggers>
+                <!-- Changement de couleur au survol de la souris -->
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#A0D1F8"/>
+                    <Setter Property="Foreground" Value="#00508A"/>
+                </Trigger>
+
+                <!-- Changement de couleur lorsque le bouton est cliqué -->
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#89C4F4"/>
+                    <Setter Property="Foreground" Value="#003B6A"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="BoutonAjouterPressed" BasedOn="{StaticResource RoundedButtonStyle}" TargetType="Button">
+            <Setter Property="Background" Value="#89C4F4"/>
+            <Setter Property="Foreground" Value="#003B6A"/>
+        </Style>
+
+        <!-- Style spécifique pour le bouton trier/filtrer -->
+        <Style x:Key="BoutonTriFiltre" BasedOn="{StaticResource RoundedButtonStyle2}" TargetType="Button">
+            <Setter Property="Background" Value="#0070c0"/>
+            <Setter Property="Foreground" Value="White"/>
+
+            <Style.Triggers>
+                <!-- Changement de couleur au survol de la souris -->
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#005A9E"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+
+                <!-- Changement de couleur lorsque le bouton est cliqué -->
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#004F89"/>
+                    <Setter Property="Foreground" Value="white"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Style personnalisé pour les boutons dans le popup -->
+        <Style x:Key="PopupButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#003B6A"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="20"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="13"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                            CornerRadius="0" 
+                            BorderBrush="{TemplateBinding BorderBrush}" 
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="10,5">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+
+            <Style.Triggers>
+                <!-- Changement de couleur au survol de la souris -->
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <SolidColorBrush Color="#BBE2FF" Opacity="0.5"/>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="Foreground" Value="#003B6A"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Style pour les en-têtes de colonnes du DataGrid -->
+        <Style x:Key="DefaultDataGridColumnHeader" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#A5A5A5"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+            <Setter Property="Height" Value="30"/>
+        </Style>
+
+        <!-- Style pour les en-têtes de colonnes cliquables et triables du DataGrid -->
+        <Style x:Key="SortableColumnHeaderStyle" TargetType="DataGridColumnHeader" BasedOn="{StaticResource DefaultDataGridColumnHeader}">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridColumnHeader">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <!-- Contenu de l'en-tête (texte, etc.) -->
+                            <ContentPresenter Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center" />
+
+                            <!-- Triangle pour tri croissant (pointe vers le haut) -->
+                            <Path x:Name="AscendingSortArrow" Grid.Column="1" Data="M 0 4 L 4 0 L 8 4 Z" Fill="Gray" 
+                          HorizontalAlignment="Left" VerticalAlignment="Center" 
+                          Visibility="Collapsed" Margin="5,0,0,0"/>
+
+                            <!-- Triangle pour tri décroissant (pointe vers le bas) -->
+                            <Path x:Name="DescendingSortArrow" Grid.Column="1" Data="M 0 0 L 4 4 L 8 0 Z" Fill="Gray" 
+                          HorizontalAlignment="Left" VerticalAlignment="Center" 
+                          Visibility="Collapsed" Margin="5,0,0,0"/>
+                        </Grid>
+
+                        <ControlTemplate.Triggers>
+                            <!-- Si la colonne est triée par ordre croissant -->
+                            <Trigger Property="SortDirection" Value="Ascending">
+                                <Setter TargetName="AscendingSortArrow" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+
+                            <!-- Si la colonne est triée par ordre décroissant -->
+                            <Trigger Property="SortDirection" Value="Descending">
+                                <Setter TargetName="DescendingSortArrow" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Style pour le TextBox avec coins arrondis -->
+        <Style TargetType="xctk:WatermarkTextBox" x:Key="RoundedWatermarkTextBoxStyle">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="xctk:WatermarkTextBox">
+                        <Border Background="#f2f2f2" BorderBrush="#f2f2f2" BorderThickness="1" CornerRadius="6">
+                            <Grid>
+                                <ScrollViewer x:Name="PART_ContentHost" Margin="5"/>
+                                <TextBlock x:Name="PART_WatermarkHost"
+                                   Text="{TemplateBinding Watermark}"
+                                   Visibility="Collapsed"
+                                   Opacity="0.5"
+                                   Margin="11,0,0,0"
+                                   VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="Text" Value=""/>
+                                    <Condition Property="IsFocused" Value="False"/>
+                                </MultiTrigger.Conditions>
+                                <Setter Property="Visibility" TargetName="PART_WatermarkHost" Value="Visible"/>
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+
+        <!-- Style pour centrer le contenu de l'en-tête de colonne -->
+        <Style x:Key="CenteredHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <!-- Style pour enlever l'indicateur de sélection d'une cellule (rectangle noir) -->
+        <Style TargetType="DataGridCell">
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="BorderThickness" Value="0"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Styles pour la scrollbar (thumb, repeatbutton, scrollbar) -->
+        <Style x:Key="ScrollBarThumb" TargetType="{x:Type Thumb}">
+            <Setter Property="OverridesDefaultStyle" Value="true"/>
+            <Setter Property="IsTabStop" Value="false"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Thumb}">
+                        <Rectangle Fill="#BFBFBF" RadiusX="4" RadiusY="4" Width="8"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ScrollBarPageButton" TargetType="{x:Type RepeatButton}">
+            <Setter Property="OverridesDefaultStyle" Value="true"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Focusable" Value="false"/>
+            <Setter Property="IsTabStop" Value="false"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type RepeatButton}">
+                        <Rectangle Fill="{TemplateBinding Background}" Width="{TemplateBinding Width}" Height="{TemplateBinding Height}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="{x:Type ScrollBar}">
+            <Setter Property="Background" Value="#F0F0F0"/>
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid>
+                            <Rectangle Width="8" Fill="{TemplateBinding Background}" RadiusX="4" RadiusY="4"/>
+                            <Track x:Name="PART_Track" IsDirectionReversed="true">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource ScrollBarPageButton}"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource ScrollBarPageButton}"/>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource ScrollBarThumb}"/>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Page.Resources>
+    
+    <Grid Background="#FAFBFF">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="75"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Bandeau en haut -->
+        <DockPanel Grid.Row="0" Background="White">
+            <!-- Ombre légère ajoutée -->
+            <DockPanel.Effect>
+                <DropShadowEffect Color="Black" 
+                      Opacity="0.15" 
+                      BlurRadius="10" 
+                      ShadowDepth="0"
+                      Direction="270"/>
+            </DockPanel.Effect>
+
+            <!-- Bouton Lancer une conversation (docké à gauche) -->
+            <Button Content="Lancer une conversation avec le chatbot" 
+                    Style="{StaticResource BoutonConv}" 
+                    DockPanel.Dock="Left"
+                    Margin="35,20,20,20"/>
+
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right" Margin="0,0,20,0">
+                <!-- Bouton Supprimer (docké à droite) -->
+                <Button Content="Supprimer" 
+                        Style="{StaticResource BoutonSupprimer}"/>
+
+                <!-- Bouton Ajouter (docké à droite) -->
+                <Button Content="Ajouter ▼" 
+                        Style="{StaticResource BoutonAjouter}"
+                        Cursor="Hand"
+                        Click="AjouterButton_Click"
+                        x:Name="AjouterButton"/>
+
+                <!-- Popup personnalisé -->
+                <Popup x:Name="PopupMenu" Placement="Bottom" HorizontalOffset="-85" StaysOpen="True" AllowsTransparency="True" PopupAnimation="Slide" PlacementTarget="{Binding ElementName=AjouterButton}">
+                    <Border Background="#89C4F4" 
+                        CornerRadius="10" 
+                        BorderBrush="white" 
+                        BorderThickness="0"
+                        Padding="7">
+
+                        <StackPanel>
+                            <Button Content="Ajouter manuellement"
+                                Style="{StaticResource PopupButton}"
+                                Cursor="Hand"
+                                Click="AjouterManuellement_Click"
+                                HorizontalContentAlignment="Left"
+                                Margin="0"/>
+
+                            <!-- Barre horizontale de séparation -->
+                            <Separator Height="0.6" Background="#003B6A" Opacity="0.5" Margin="10,5"/>
+
+                            <Button Content="Ajouter à partir d'un CSV"
+                                Style="{StaticResource PopupButton}"
+                                Cursor="Hand"
+                                Click="AjouterCSV_Click"
+                                HorizontalContentAlignment="Left"
+                                Margin="0"/>
+                        </StackPanel>
+                    </Border>
+                </Popup>
+
+            </StackPanel>
+
+        </DockPanel>
+
+        <!-- Liste défilable (Tableau des prospects) avec barre de recherche et tri/filtre inclus dans le même cadre -->
+        <Border Grid.Row="1" Background="White" CornerRadius="20" Margin="50" BorderBrush="#D8D8D8" BorderThickness="0">
+            <!-- Ombre légère ajoutée -->
+            <Border.Effect>
+                <DropShadowEffect Color="Black" 
+                                  Opacity="0.15" 
+                                  BlurRadius="10" 
+                                  ShadowDepth="0"
+                                  Direction="270"/>
+            </Border.Effect>
+
+            <DockPanel Margin="20">
+
+                <!-- Barre de recherche et bouton de tri/filtre docké en haut -->
+                <Grid DockPanel.Dock="Top" Margin="0,10,0,30">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="0.1*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="0.4*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- TextBox pour la recherche -->
+                    <xctk:WatermarkTextBox Grid.Column="1" Height="35"
+                         Style="{StaticResource RoundedWatermarkTextBoxStyle}" 
+                         Watermark="Rechercher..."
+                         Margin="0,0,25,0"
+                         VerticalAlignment="Center"
+                         TextAlignment="Left"
+                         VerticalContentAlignment="Center"
+                         Padding="5,0,0,0"/>
+
+                    <!-- Bouton Trier/Filtrer -->
+                    <Button Grid.Column="2" Content="Trier / Filtrer" 
+                        Style="{StaticResource BoutonTriFiltre}" 
+                        Margin="2" Cursor="Hand"/>
+                </Grid>
+
+                <!-- Tableau de prospects avec DataGrid -->
+                <DataGrid Name="DataGridProspects"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          CanUserResizeColumns="False"  
+                          CanUserResizeRows="False"
+                          IsReadOnly="True"
+                          RowHeight="30"
+                          RowHeaderWidth="0"
+                          SelectionUnit="FullRow"
+                          SelectionMode="Single"
+                          VerticalScrollBarVisibility="Auto"
+                          FocusVisualStyle="{x:Null}"
+                          Background="Transparent"
+                          BorderBrush="Transparent"
+                          GridLinesVisibility="None"
+                          Margin="0,0,0,20">
+
+                    <DataGrid.Resources>
+                        <!-- Application du style de la scrollbar -->
+                        <Style TargetType="{x:Type ScrollViewer}">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="{x:Type ScrollViewer}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="*"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <ScrollContentPresenter Grid.Column="0"/>
+                                            <ScrollBar x:Name="PART_VerticalScrollBar"
+                                       Grid.Column="1"
+                                       Value="{TemplateBinding VerticalOffset}"
+                                       Maximum="{TemplateBinding ScrollableHeight}"
+                                       ViewportSize="{TemplateBinding ViewportHeight}"
+                                       Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+                                        </Grid>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </DataGrid.Resources>
+
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource DefaultDataGridColumnHeader}"/>
+                    </DataGrid.ColumnHeaderStyle>
+
+                    <DataGrid.Columns>
+                        <!-- Définition des colonnes -->
+                        <!-- Colonne avec case à cocher -->
+                        <DataGridTemplateColumn Width="0.3*" HeaderStyle="{StaticResource CenteredHeaderStyle}">
+                            <DataGridTemplateColumn.Header>
+                                <CheckBox IsChecked="False" HorizontalAlignment="Center"/>
+                            </DataGridTemplateColumn.Header>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="Nom" Binding="{Binding nom}" Width="*">
+                            <DataGridTextColumn.HeaderStyle>
+                                <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource SortableColumnHeaderStyle}"/>
+                            </DataGridTextColumn.HeaderStyle>
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="TextWrapping" Value="Wrap" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Prénom" Binding="{Binding prenom}" Width="*">
+                            <DataGridTextColumn.HeaderStyle>
+                                <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource SortableColumnHeaderStyle}"/>
+                            </DataGridTextColumn.HeaderStyle>
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="TextWrapping" Value="Wrap" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Téléphone" Binding="{Binding telephoneFormatte}" Width="*" CanUserSort="False">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="TextWrapping" Value="Wrap" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Date d'importation" SortMemberPath="dateImport" Binding="{Binding dateImport, StringFormat=\{0:dd/MM/yyyy\}}" Width="1.2*">
+                            <DataGridTextColumn.HeaderStyle>
+                                <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource SortableColumnHeaderStyle}"/>
+                            </DataGridTextColumn.HeaderStyle>
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="TextWrapping" Value="Wrap" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Source" Binding="{Binding sourcesFormatees}" Width="1.5*" CanUserSort="False">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="TextWrapping" Value="NoWrap" />
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+                
+            </DockPanel>
+        </Border>
+
+        <!-- Texte "Aucun prospect" qui apparait si le datagrid est vide -->
+        <TextBlock x:Name="TexteAucunProspect" Margin="0,80,0,0" Visibility="Hidden" FontSize="30" Grid.Row="1" Text="Aucun prospect" HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
     </Grid>
 </Page>

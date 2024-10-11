@@ -22,7 +22,10 @@ namespace Serveur.Model
             }
         }
 
-
+        /// <summary>
+        /// Renvoie la liste de tous les prospects
+        /// </summary>
+        /// <returns>Liste de tous les prospects</returns>
         public IEnumerable<Prospect> RecupererTousProspects()
         {
             return prospectDAO.RécupererTousProspects();
@@ -36,11 +39,13 @@ namespace Serveur.Model
         /// <returns></returns>
         public bool DeleteInvite(int id)
         {
-            return inviteDAO.DeleteInvite(id);
+            //return inviteDAO.DeleteInvite(id);
+            throw new NotImplementedException();
         }
 
-
-
-
+        internal bool SupprimerProspect(int value)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

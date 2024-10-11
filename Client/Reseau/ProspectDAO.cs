@@ -28,9 +28,15 @@ namespace Client.Reseau
             throw new NotImplementedException();
         }
 
-        public async Task<IEnumerable<Prospect>?> RécupererTousProspects()
+        public async Task<IEnumerable<Prospect>?> RecupererTousProspects()
         {
-            throw new NotImplementedException();
+            string adresse = String.Format("https://localhost:7277/ProspectControlleur/RecupererTousProspects");
+
+            HttpResponseMessage responseHttp = await client.GetAsync(adresse);
+            string response = await responseHttp.Content.ReadAsStringAsync();
+            List<Prospect> prospects = System.Text.Json.JsonSerializer.Deserialize<List<Prospect>>(response);
+
+            return prospects;
         }
 
 

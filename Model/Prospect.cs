@@ -30,7 +30,7 @@ namespace Model
 
 
         // Constructeur paramétré
-        public Prospect(int id, string nom, string prenom, string telephone, DateTime dateImport, bool estBloque, Statut statut)
+        public Prospect(int id, string nom, string prenom, string telephone, DateTime dateImport, bool estBloque = false, Statut statut = Statut.NON_CONTACTE)
         {
             this.idProspect = id;
             this.nom = nom;
@@ -39,7 +39,12 @@ namespace Model
             this.dateImport = dateImport;
             this.estBloque = estBloque;
             this.statut = statut;
-            //this.sources = sources;
+            this.sources = new List<string>();
+        }
+
+        public Prospect()
+        {
+
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

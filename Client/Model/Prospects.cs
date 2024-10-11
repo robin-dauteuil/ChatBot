@@ -16,8 +16,12 @@ namespace Client.Model
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        public List<Prospect> listeProspects { get => _listeProspects; set => _listeProspects = value; }
+        public List<Prospect> listeProspects { get => _listeProspects; }
 
+        public Prospects()
+        {
+            _listeProspects = new List<Prospect>();
+        }
 
         public void AjouterProspect(Prospect prospect)
         {
@@ -40,6 +44,7 @@ namespace Client.Model
         {
 
         }
+
         protected void Notifier(string nom)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nom));

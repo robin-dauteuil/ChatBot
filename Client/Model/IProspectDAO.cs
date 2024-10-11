@@ -27,7 +27,7 @@ namespace Client.Model
         /// Récupère tous les prospects.
         /// </summary>
         /// <returns>Une tâche retournant une liste de prospects.</returns>
-        Task<IEnumerable<Prospect>?> RécupererTousProspects();
+        Task<IEnumerable<Prospect>?> RecupererTousProspects();
 
         /// <summary>
         /// Supprime un prospect.
