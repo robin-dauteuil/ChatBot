@@ -17,7 +17,7 @@ namespace Client.VueModel
 
         private Prospects _model;
 
-        private List<ProspectVM> _listeProspects;
+        private List<ProspectVM> _listeProspects = new List<ProspectVM>();
 
         private IProspectDAO _prospectDAO = new ProspectDAO();
 
@@ -51,6 +51,80 @@ namespace Client.VueModel
         protected void Notifier(string name)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+Ster2Lune
+En direct
+Ster2Lune
+ 
+ 
+Ster2Lune
+ 
+Lucas Lefaure
+ 
+Robin78
+Equipe Innova
+ 
+Écran de Ster2Lune
+ 
+ 
+1080p
+30 FPS
+En direct
+Discussion de Equipe Innova
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+ — 
+﻿
+pour sélectionner
         }
 
         #region --------------- Methodes ---------------
@@ -141,6 +215,16 @@ namespace Client.VueModel
         {
             await _prospectDAO.AjouterProspect(vueModel.model);
             await SetProspects();
+        }
+
+
+        public void FiltrerProspect(string nom = "", string prenom = "", List<string> sourcesFiltrees = null) 
+        {
+            FiltreurProspect filtreur = new FiltreurProspect();
+
+            List<ProspectVM> listeFilter = filtreur.Filtrer(this._listeProspects, nom, prenom, sourcesFiltrees);
+            List<Prospect> prospectsFiltres = listeFilter.Select(vm => vm.model).ToList();
+            _model.SetProspects(prospectsFiltres);
         }
 
         #endregion
