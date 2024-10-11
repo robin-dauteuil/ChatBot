@@ -1,5 +1,7 @@
-﻿using Client.Vue;
+﻿using Client.Model;
+using Client.Vue;
 using Client.VueModel;
+using Model;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -30,12 +32,6 @@ namespace Client.Vue
         private async void OnMainWindowLoaded(object sender, RoutedEventArgs e)
         {
             ContentFrame.Navigate(new PagePrincipale());
-        }
-
-        private void Button_Click(object sender, RoutedEventArgs e)
-        {
-            FenetreImporterFichier f = new FenetreImporterFichier(prospectsVM);
-            f.Show();
         }
     }
 }

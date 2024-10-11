@@ -8,6 +8,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Documents;
 
 namespace Client.VueModel
 {
@@ -72,6 +73,25 @@ namespace Client.VueModel
             Notifier("listeProspects");
         }
 
+        /// <summary>
+        /// Modifie un prospect existant en utilisant le DAO.
+        /// </summary>
+        /// <param name="prospectVM">Le ViewModel du prospect à modifier.</param>
+        public async Task<bool> ModifierProspect(ProspectVM prospectVM)
+        {
+            return await _prospectDAO.ModifierProspect(prospectVM.model);
+        }
+
+        /// <summary>
+        /// Récupère la liste des sources associées à un prospect en utilisant le DAO.
+        /// </summary>
+        /// <param name="id">L'ID du prospect.</param>
+        /// <returns>Une liste de chaînes de caractères représentant les sources du prospect.</returns>
+        public async Task<List<string>> RecupererSourcesDeProspect(int id)
+        {
+            return await _prospectDAO.RecupererSourcesDeProspect(id);
+        }
+        
         /// <summary>
         /// Modifie la liste des prospects à l'aide du DAO
         /// </summary>

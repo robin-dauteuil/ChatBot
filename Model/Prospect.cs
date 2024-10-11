@@ -46,6 +46,10 @@ namespace Model
         {
 
         }
+        public Prospect()
+        {
+            
+        }
 
         public event PropertyChangedEventHandler? PropertyChanged;
 

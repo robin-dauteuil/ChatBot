@@ -24,7 +24,7 @@ namespace Serveur
             }
 
             app.UseHttpsRedirection();
-
+            app.UseCors(options => options.AllowAnyHeader().AllowAnyHeader().AllowAnyOrigin());
             app.UseAuthorization();
 
 

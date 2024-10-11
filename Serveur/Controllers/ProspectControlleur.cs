@@ -53,7 +53,7 @@ namespace Serveur.Controllers
             if (id.HasValue)
             {
                 response = NotFound();
-                if (ProspectManager.Instance.SupprimerProspect(id.Value))
+                if (ProspectManager.Instance.DeleteProspect(id.Value))
                 {
                     response = Ok("User Deleted");
                 }
@@ -61,6 +61,47 @@ namespace Serveur.Controllers
             return response;
         }
 
+        /// <summary>
+        /// Modifie un prospect existant.
+        /// </summary>
+        /// <param name="prospect">Le prospect avec les informations modifiées.</param>
+        /// <returns>Un IActionResult indiquant le résultat de la modification.</returns>
+        [HttpPut("ModifierProspect")]
+        public IActionResult ModifierProspect([FromBody] Prospect prospect)
+        {
+            IActionResult response = BadRequest("Prospect invalide");
+
+            if (prospect != null && prospect.idProspect > 0)
+            {
+                if (ProspectManager.Instance.ModifierProspect(prospect).Result)
+                {
+                    response = Ok("Utilisateur Modifié");
+                }
+            }
+
+            return response;
+        }
+
+        /// <summary>
+        /// Récupère les sources associées à un prospect.
+        /// </summary>
+        /// <param name="id">L'ID du prospect.</param>
+        /// <returns>Un IActionResult contenant la liste des sources ou un message d'erreur.</returns>
+        [HttpGet("RecupererSourcesDeProspect")]
+        public IActionResult RecupererSourcesDeProspect(int? id)
+        {
+            IActionResult response = BadRequest("Pas de id specifier");
+            if (id.HasValue)
+            {
+                response = NotFound();
+                List<string> sources = ProspectManager.Instance.RecupererSourcesDeProspect(id.Value).Result;
+                if (sources != null)
+                {
+                    response = Ok(sources);
+                }
+            }
+            return response;
+        }
 
         /// <summary>
         /// Renvoie tous les invités

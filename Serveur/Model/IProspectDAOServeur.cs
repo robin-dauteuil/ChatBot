@@ -1,4 +1,5 @@
 ﻿using Model;
+using System.ComponentModel;
 
 namespace Serveur.Model
 {
@@ -15,7 +16,7 @@ namespace Serveur.Model
         /// </summary>
         /// <param name="invite">invité modifié</param>
         /// <returns></returns>
-        public bool ModifierProspect(Prospect prospect);
+        public Task<bool> ModifierProspect(Prospect prospect);
 
         /// <summary>
         /// Supprime un invité
@@ -29,9 +30,15 @@ namespace Serveur.Model
         /// </summary>
         /// <param name="invite">invité à ajouter</param>
         /// <returns></returns>
+
+
+        public Task<List<string>> RecupererSourcesDeProspect(int id);
+
+
         public Task<bool> AjouterProspect(Prospect? prospect);
 
 
         public Task<bool> ImporterProspects(List<Prospect> prospects);
+
     }
 }
