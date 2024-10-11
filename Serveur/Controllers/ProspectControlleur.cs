@@ -27,10 +27,10 @@ namespace Serveur.Controllers
         /// </summary>
         /// <returns>La liste de tous les prospects</returns>
         [HttpGet("RecupererTousProspects")]
-        public ActionResult<IEnumerable<string>> RecupererTousProspects()
+        public async Task<ActionResult<IEnumerable<string>>> RecupererTousProspects()
         {
             ActionResult<IEnumerable<string>> result = new BadRequestResult();
-            IEnumerable<Prospect> prospects = prospectManager.RecupererTousProspects();
+            IEnumerable<Prospect> prospects = await prospectManager.RecupererTousProspects();
 
             if (prospects != null)
             {
@@ -47,13 +47,13 @@ namespace Serveur.Controllers
         /// <param name="id">id de l'invité à supprimer</param>
         /// <returns></returns>
         [HttpGet("SupprimerProspect")]
-        public IActionResult SupprimerProspect(int? id)
+        public async Task<IActionResult> SupprimerProspect(int? id)
         {
             IActionResult response = BadRequest("No id specified");
             if (id.HasValue)
             {
                 response = NotFound();
-                if (ProspectManager.Instance.DeleteProspect(id.Value))
+                if (await ProspectManager.Instance.SupprimerProspect(id.Value))
                 {
                     response = Ok("User Deleted");
                 }

@@ -83,6 +83,7 @@ namespace Client.Vue
                 if (result)
                 {
                     MessageBox.Show("L'importation des prospects a réussi !", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                    this.Close();
                 }
                 else
                 {

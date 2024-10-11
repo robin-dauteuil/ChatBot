@@ -1,5 +1,6 @@
 ﻿using Client.Model;
 using Client.VueModel;
+using Model;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -27,10 +28,12 @@ namespace Client.Vue
     public partial class PagePrincipale : Page
     {
         private ProspectsVM prospectsVM;
-        public PagePrincipale()
+        private Frame parent;
+        private ProspectVM prospectVMSelected;
+        public PagePrincipale(Frame frame)
         {
             InitializeComponent();
-
+            this.parent = frame;
             // Récupération des prospects depuis le serveur
             this.prospectsVM = new ProspectsVM(new Model.Prospects());
             this.prospectsVM.PropertyChanged += prospectsVM_PropertyChanged;
@@ -197,7 +200,9 @@ namespace Client.Vue
             this.AjouterButton_Click(AjouterButton, new RoutedEventArgs()); // Ne pas enlever
 
             // Gérer l'ajout manuel ici
-            MessageBox.Show("Ajout manuel sélectionné");
+            AjoutManuelProspect window = new AjoutManuelProspect(prospectsVM);
+            window.Show();
+            
         }
 
         /// <summary>
@@ -210,14 +215,31 @@ namespace Client.Vue
             this.AjouterButton_Click(AjouterButton, new RoutedEventArgs()); // Ne pas enlever
 
             // Gérer l'ajout à partir d'un CSV ici
-            MessageBox.Show("Ajout à partir d'un CSV sélectionné");
+            FenetreImporterFichier fenetreImporterFichier = new FenetreImporterFichier(prospectsVM);
+            fenetreImporterFichier.Show();
+        }
+        private void DataGridProspects_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            // Vérifier si la source de l'événement est bien une ligne du DataGrid
+            if (sender is DataGrid datagrid && datagrid.SelectedItem is ProspectVM prospectVM)
+            {
+                // Récupérer le prospect sélectionné
+
+                // Ouvrir la nouvelle page en passant le prospect en paramètre
+                // Remplacez 'NouvellePage' par le nom de votre page
+                ProfilProspect page = new ProfilProspect(parent, prospectsVM, prospectVM);
+                parent.Navigate(page);
+            }
         }
 
-        private void Button_Click(object sender, RoutedEventArgs e)
+        private async void SuppressionProspect_Button(object sender, RoutedEventArgs e)
         {
-            AjoutManuelProspect window = new AjoutManuelProspect(prospectsVM);
+            await prospectsVM.SupprimerProspect(prospectVMSelected);
+        }
 
-            window.Show();
+        private void DataGridProspects_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            prospectVMSelected = (ProspectVM)DataGridProspects.SelectedItem;
         }
     }
 }

@@ -9,7 +9,7 @@ namespace Serveur.Model
         /// Renvoie la liste de tous les invités
         /// </summary>
         /// <returns></returns>
-        public IEnumerable<Prospect> RécupererTousProspects();
+        public Task<IEnumerable<Prospect>> RécupererTousProspects();
 
         /// <summary>
         /// Modifie un invité
@@ -23,7 +23,7 @@ namespace Serveur.Model
         /// </summary>
         /// <param name="id">id de l'invité à supprimer</param>
         /// <returns></returns>
-        public bool SupprimerProspect(int id);
+        public Task<bool> SupprimerProspect(int id);
 
         /// <summary>
         /// Ajout d'un invité

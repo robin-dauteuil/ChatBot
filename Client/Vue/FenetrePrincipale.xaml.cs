@@ -31,7 +31,7 @@ namespace Client.Vue
 
         private async void OnMainWindowLoaded(object sender, RoutedEventArgs e)
         {
-            ContentFrame.Navigate(new PagePrincipale());
+            ContentFrame.Navigate(new PagePrincipale(ContentFrame));
         }
     }
 }

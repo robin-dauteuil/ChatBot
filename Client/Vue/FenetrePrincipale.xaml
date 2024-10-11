@@ -7,7 +7,6 @@
         mc:Ignorable="d"
         Title="FenetrePrincipale" Height="650" Width="1000">
     <Grid>
-        <Button Content="ImporterCSV" HorizontalAlignment="Left"  VerticalAlignment="Top" Click="Button_Click"/>
         <Frame x:Name="ContentFrame" NavigationUIVisibility="Hidden"/>
     </Grid>
 </Window>

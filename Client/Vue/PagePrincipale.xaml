@@ -328,7 +328,8 @@
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right" Margin="0,0,20,0">
                 <!-- Bouton Supprimer (docké à droite) -->
                 <Button Content="Supprimer" 
-                        Style="{StaticResource BoutonSupprimer}"/>
+                        Style="{StaticResource BoutonSupprimer}"
+                        Click="SuppressionProspect_Button"/>
 
                 <!-- Bouton Ajouter (docké à droite) -->
                 <Button Content="Ajouter ▼" 
@@ -421,9 +422,11 @@
                           SelectionMode="Single"
                           VerticalScrollBarVisibility="Auto"
                           FocusVisualStyle="{x:Null}"
+                          SelectionChanged="DataGridProspects_SelectionChanged"
                           Background="Transparent"
                           BorderBrush="Transparent"
                           GridLinesVisibility="None"
+                          MouseDoubleClick="DataGridProspects_MouseDoubleClick"
                           Margin="0,0,0,20">
 
                     <DataGrid.Resources>

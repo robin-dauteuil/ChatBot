@@ -34,7 +34,7 @@ namespace Client.Vue
         private List<string> sources;
         private int maxSources;
 
-        public FenetreModificationProspect(ProspectsVM prospectsvm, ProspectVM prospectvm)
+        public FenetreModificationProspect (ProspectsVM prospectsvm, ProspectVM prospectvm)
         {
             InitializeComponent();
             this.ResizeMode = ResizeMode.NoResize;

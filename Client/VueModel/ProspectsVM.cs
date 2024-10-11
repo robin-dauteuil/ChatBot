@@ -20,7 +20,6 @@ namespace Client.VueModel
         private List<ProspectVM> _listeProspects;
 
         private IProspectDAO _prospectDAO = new ProspectDAO();
-        private Prospects prospects;
 
         public IEnumerable<ProspectVM> listeProspects
         {
@@ -37,11 +36,6 @@ namespace Client.VueModel
             this._listeProspects = new List<ProspectVM>();
             this._model.PropertyChanged += Model_PropertyChanged;
 
-        }
-
-        public ProspectsVM(Prospects prospects)
-        {
-            this.prospects = prospects;
         }
 
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -79,7 +73,9 @@ namespace Client.VueModel
         /// <param name="prospectVM">Le ViewModel du prospect à modifier.</param>
         public async Task<bool> ModifierProspect(ProspectVM prospectVM)
         {
-            return await _prospectDAO.ModifierProspect(prospectVM.model);
+            bool res = await _prospectDAO.ModifierProspect(prospectVM.model);
+            await SetProspects();
+            return res;
         }
 
         /// <summary>
@@ -106,10 +102,11 @@ namespace Client.VueModel
         /// Supprime un prospect à l'aide du DAO
         /// </summary>
         /// <param name="prospectVM">prospect à supprimer</param>
-        public async void SupprimerProspect(ProspectVM prospectVM)
+        public async Task SupprimerProspect(ProspectVM prospectVM)
         {
             await _prospectDAO.SupprimerProspect(prospectVM.model);
             //model.SetInvites(await new ProspectDAO().GetAllInvites());
+            await SetProspects();
         }
 
 
@@ -121,6 +118,8 @@ namespace Client.VueModel
             l =  importeurCSV.ImporterFichier(chemin,source);
 
             bool taskResult = await _prospectDAO.ImporterProspects(ConvertirListeEnProspects(l));
+
+            await SetProspects();
 
             return taskResult;
 
@@ -141,6 +140,7 @@ namespace Client.VueModel
         public async void AjouterProspect(ProspectVM vueModel)
         {
             await _prospectDAO.AjouterProspect(vueModel.model);
+            await SetProspects();
         }
 
         #endregion

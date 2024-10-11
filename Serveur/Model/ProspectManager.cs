@@ -26,9 +26,9 @@ namespace Serveur.Model
         /// Renvoie la liste de tous les prospects
         /// </summary>
         /// <returns>Liste de tous les prospects</returns>
-        public IEnumerable<Prospect> RecupererTousProspects()
+        public async Task<IEnumerable<Prospect>> RecupererTousProspects()
         {
-            return prospectDAO.RécupererTousProspects();
+            return await prospectDAO.RécupererTousProspects();
         }
 
 
@@ -37,9 +37,9 @@ namespace Serveur.Model
         /// </summary>
         /// <param name="id">id de l'invité à supprimer</param>
         /// <returns></returns>
-        public bool SupprimerProspect(int id)
+        public async Task<bool> SupprimerProspect(int id)
         {
-            return prospectDAO.SupprimerProspect(id);
+            return await prospectDAO.SupprimerProspect(id);
         }
 
         /// <summary>

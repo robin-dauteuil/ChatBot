@@ -22,7 +22,7 @@ namespace Client.Reseau
 
         public async Task AjouterProspect(Prospect? prospect)
         {
-            String adresseEnvoie = String.Format("https://localhost:7277/ProspectControlleur/AjouterProspect");
+            String adresseEnvoie = String.Format(Constants.API_URL + "/ ProspectControlleur/AjouterProspect");
             HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresseEnvoie, prospect);
         }
 
@@ -78,7 +78,7 @@ namespace Client.Reseau
 
         public async Task<IEnumerable<Prospect>?> RecupererTousProspects()
         {
-            string adresse = String.Format("https://localhost:7277/ProspectControlleur/RecupererTousProspects");
+            string adresse = String.Format(Constants.API_URL + "/ProspectControlleur/RecupererTousProspects");
 
             HttpResponseMessage responseHttp = await client.GetAsync(adresse);
             string response = await responseHttp.Content.ReadAsStringAsync();
@@ -91,7 +91,7 @@ namespace Client.Reseau
 
         public async Task SupprimerProspect(Prospect prospect)
         {
-            String adresseEnvoie = String.Format(Constants.API_URL + "/Invite/DeleteInvite?id={0}", prospect.idProspect);
+            String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/SupprimerProspect?id={0}", prospect.idProspect);
             HttpResponseMessage reponseHttp = await client.GetAsync(adresseEnvoie);
         }
 
@@ -104,7 +104,7 @@ namespace Client.Reseau
         public async Task<bool> ImporterProspects(List<Prospect> prospects)
         {
             bool result = false;
-            String adresseEnvoie = String.Format("https://localhost:7277/ProspectControlleur/ImporterProspects");
+            String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/ImporterProspects");
             HttpResponseMessage reponse = await client.PostAsJsonAsync(adresseEnvoie, prospects);
             // Vérification de la réponse
             if (reponse.IsSuccessStatusCode)
