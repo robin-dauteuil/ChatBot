@@ -22,7 +22,10 @@ namespace Serveur.Model
             }
         }
 
-
+        /// <summary>
+        /// Renvoie la liste de tous les prospects
+        /// </summary>
+        /// <returns>Liste de tous les prospects</returns>
         public IEnumerable<Prospect> RecupererTousProspects()
         {
             return prospectDAO.RécupererTousProspects();
@@ -38,7 +41,6 @@ namespace Serveur.Model
         {
             return prospectDAO.SupprimerProspect(id);
         }
-
 
         public async Task<bool> ImporterProspects(List<Prospect> prospects) 
         {

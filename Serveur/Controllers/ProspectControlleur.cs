@@ -23,10 +23,10 @@ namespace Serveur.Controllers
 
 
         /// <summary>
-        /// Renvoie tous les invités
+        /// Renvoie tous les prospects
         /// </summary>
-        /// <returns></returns>
-        [HttpGet("RecuperProspects")]
+        /// <returns>La liste de tous les prospects</returns>
+        [HttpGet("RecupererTousProspects")]
         public ActionResult<IEnumerable<string>> RecupererTousProspects()
         {
             ActionResult<IEnumerable<string>> result = new BadRequestResult();

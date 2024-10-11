@@ -30,8 +30,10 @@ namespace Client.VueModel
         }
 
 
-        public ProspectsVM(ProspectsVM model) 
+        public ProspectsVM(Prospects model) 
         {
+            this._model = model;
+            this._listeProspects = new List<ProspectVM>();
             this._model.PropertyChanged += Model_PropertyChanged;
 
         }
@@ -58,7 +60,7 @@ namespace Client.VueModel
 
         #region --------------- Methodes ---------------
         /// <summary>
-        /// Met à jour la liste visuelle des utilisateurs
+        /// Met à jour la liste visuelle des prospects
         /// </summary>
         private void UpdateListeProspects()
         {
@@ -70,11 +72,20 @@ namespace Client.VueModel
             Notifier("listeProspects");
         }
 
+        /// <summary>
+        /// Modifie la liste des prospects à l'aide du DAO
+        /// </summary>
+        /// <returns></returns>
+        public async Task SetProspects()
+        {
+            _model.SetProspects(await _prospectDAO.RecupererTousProspects());
+        }
+
 
         /// <summary>
-        /// Supprime un invité à l'aide du DAO
+        /// Supprime un prospect à l'aide du DAO
         /// </summary>
-        /// <param name="inviteVM">invité à supprimer</param>
+        /// <param name="prospectVM">prospect à supprimer</param>
         public async void SupprimerProspect(ProspectVM prospectVM)
         {
             await _prospectDAO.SupprimerProspect(prospectVM.model);
