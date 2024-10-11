@@ -10,7 +10,7 @@
       Title="PagePrincipale">
 
     <Page.Resources>
-        <!-- Style générique pour les boutons -->
+        <!-- Style générique pour les boutons arrondis -->
         <Style x:Key="RoundedButtonStyle" TargetType="Button">
             <Setter Property="Template">
                 <Setter.Value>
@@ -32,6 +32,7 @@
             <Setter Property="Margin" Value="20"/>
         </Style>
 
+        <!-- 2ème style générique pour les boutons arrondis (arrondi moins important) -->
         <Style x:Key="RoundedButtonStyle2" TargetType="Button">
             <Setter Property="Template">
                 <Setter.Value>
@@ -158,6 +159,7 @@
             <Setter Property="Height" Value="30"/>
         </Style>
 
+        <!-- Style pour les en-têtes de colonnes cliquables et triables du DataGrid -->
         <Style x:Key="SortableColumnHeaderStyle" TargetType="DataGridColumnHeader" BasedOn="{StaticResource DefaultDataGridColumnHeader}">
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -378,16 +380,8 @@
                                   ShadowDepth="0"
                                   Direction="270"/>
             </Border.Effect>
-            
-            <DockPanel Margin="20">
 
-                <!-- Barre de recherche et bouton de tri/filtre -->
-                <!-- <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Left" Margin="40,10,20,30" VerticalAlignment="Center" >
-                    <TextBox Width="350" Height="35"
-                             Style="{StaticResource RoundedTextBoxStyle}" 
-                             Margin="0,0,25,0" VerticalAlignment="Center" VerticalContentAlignment="Center" Padding="5,0,0,0"/>
-                    <Button Content="Trier / Filtrer" Style="{StaticResource BlueButtonStyle3}" Margin="2"/>
-                </StackPanel> -->
+            <DockPanel Margin="20">
 
                 <!-- Barre de recherche et bouton de tri/filtre docké en haut -->
                 <Grid DockPanel.Dock="Top" Margin="0,10,0,30">
@@ -433,6 +427,7 @@
                           Margin="0,0,0,20">
 
                     <DataGrid.Resources>
+                        <!-- Application du style de la scrollbar -->
                         <Style TargetType="{x:Type ScrollViewer}">
                             <Setter Property="Template">
                                 <Setter.Value>
@@ -538,6 +533,7 @@
             </DockPanel>
         </Border>
 
+        <!-- Texte "Aucun prospect" qui apparait si le datagrid est vide -->
         <TextBlock x:Name="TexteAucunProspect" Margin="0,80,0,0" Visibility="Hidden" FontSize="30" Grid.Row="1" Text="Aucun prospect" HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
     </Grid>

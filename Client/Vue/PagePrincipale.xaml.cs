@@ -38,6 +38,7 @@ namespace Client.Vue
             this.prospectsVM.SetProspects();
             DataContext = this;
 
+            // Tri par défault du datagrid (ordre décroissant des dates d'import)
             this.DefaultSortDataGridProspects();
 
             // Capture l'événement SizeChanged pour fermer le popup lors du redimensionnement de la fenêtre
@@ -79,6 +80,7 @@ namespace Client.Vue
                 this.DataGridProspects.Items.Add(prospect);
             }
 
+            // Affichage d'un texte "Aucun prospect" le datagrid est vide (pas de prospect)
             if (DataGridProspects.Items.Count == 0) TexteAucunProspect.Visibility = Visibility.Visible;
             else TexteAucunProspect.Visibility = Visibility.Hidden;
         }
