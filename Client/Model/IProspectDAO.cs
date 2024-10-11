@@ -27,7 +27,7 @@ namespace Client.Model
         /// Récupère tous les prospects.
         /// </summary>
         /// <returns>Une tâche retournant une liste de prospects.</returns>
-        Task<IEnumerable<Prospect>?> RécupererTousProspects();
+        Task<IEnumerable<Prospect>?> RecupererTousProspects();
 
         /// <summary>
         /// Supprime un prospect.
@@ -42,5 +42,10 @@ namespace Client.Model
         /// <param name="id">Id du prospect</param>
         /// <returns></returns>
         Task<List<string>> RecupererSourcesDeProspect(int id);
+
+
+
+        Task<bool> ImporterProspects(List<Prospect> prospects);
+
     }
 }

@@ -22,7 +22,10 @@ namespace Serveur.Model
             }
         }
 
-
+        /// <summary>
+        /// Renvoie la liste de tous les prospects
+        /// </summary>
+        /// <returns>Liste de tous les prospects</returns>
         public IEnumerable<Prospect> RecupererTousProspects()
         {
             return prospectDAO.RécupererTousProspects();
@@ -34,7 +37,7 @@ namespace Serveur.Model
         /// </summary>
         /// <param name="id">id de l'invité à supprimer</param>
         /// <returns></returns>
-        public bool DeleteProspect(int id)
+        public bool SupprimerProspect(int id)
         {
             return prospectDAO.SupprimerProspect(id);
         }
@@ -60,8 +63,16 @@ namespace Serveur.Model
             List<string> res = await Task.Run(() => prospectDAO.RecupererSourcesDeProspect(id));
             return res;
         }
+        
+        public async Task<bool> ImporterProspects(List<Prospect> prospects) 
+        {
+            return await prospectDAO.ImporterProspects(prospects);
 
+        }
 
-
+        public async Task<bool> AjouterProspect(Prospect? prospect)
+        {
+            return await prospectDAO.AjouterProspect(prospect);
+        }
     }
 }

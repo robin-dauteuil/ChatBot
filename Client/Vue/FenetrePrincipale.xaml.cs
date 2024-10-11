@@ -20,6 +20,8 @@ namespace Client.Vue
     /// </summary>
     public partial class FenetrePrincipale : Window
     {
+
+        private ProspectsVM prospectsVM = new ProspectsVM(new Model.Prospects());
         public FenetrePrincipale()
         {
             InitializeComponent();
@@ -31,6 +33,5 @@ namespace Client.Vue
         {
             ContentFrame.Navigate(new PagePrincipale());
         }
-
     }
 }

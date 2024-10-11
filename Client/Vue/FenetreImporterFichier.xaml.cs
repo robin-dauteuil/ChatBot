@@ -1,0 +1,111 @@
+﻿using Client.Exceptions;
+using Client.VueModel;
+using Microsoft.Win32;
+using System;
+using System.IO;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+
+namespace Client.Vue
+{
+    /// <summary>
+    /// Logique d'interaction pour FenetreImporterFichier.xaml
+    /// </summary>
+    public partial class FenetreImporterFichier : Window
+    {
+
+        private ProspectsVM viewModel;
+
+        private string chemin;
+        public FenetreImporterFichier(ProspectsVM viewModel)
+        {
+            InitializeComponent();  
+
+            this.viewModel = viewModel;
+            btnValidate.IsEnabled = false; // Désactiver le bouton Valider au démarrage
+        }
+
+
+        /// <summary>
+        /// Événement déclenché lorsque l'utilisateur clique sur le bouton "Choisir un Fichier CSV".
+        /// </summary>
+        private void btnSelectFile_Click(object sender, RoutedEventArgs e)
+        {
+            // Crée une nouvelle instance d'OpenFileDialog
+            OpenFileDialog openFileDialog = new OpenFileDialog
+            {
+                Filter = "Fichiers CSV (*.csv)|*.csv|Tous les fichiers (*.*)|*.*", // Filtre pour afficher uniquement les fichiers CSV
+                Title = "Sélectionner un fichier CSV"
+            };
+
+            // Ouvre l'explorateur de fichiers
+            if (openFileDialog.ShowDialog() == true)
+            {
+                // Affiche le chemin du fichier sélectionné dans le label
+                chemin = openFileDialog.FileName;
+                string fileName = System.IO.Path.GetFileName(chemin);
+
+                // Afficher uniquement le nom du fichier dans le TextBlock
+                lblFilePath.Text = $"Fichier sélectionné : {fileName}";
+                VerifierEtatBoutonValider();
+            }
+
+
+        }
+
+        /// <summary>
+        /// Événement déclenché lorsque le texte de la source change.
+        /// </summary>
+        private void source_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            // Vérifier si les conditions pour activer le bouton Valider sont remplies
+            VerifierEtatBoutonValider();
+        }
+
+        private async void Importer_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                // Appeler la méthode d'importation et récupérer les résultats
+                bool result = await this.viewModel.ImporterCSV(chemin, source.Text);
+
+                // Afficher un message en fonction du résultat
+                if (result)
+                {
+                    MessageBox.Show("L'importation des prospects a réussi !", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                else
+                {
+                    MessageBox.Show("L'importation a échoué. Veuillez vérifier les données.", "Échec", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Utiliser la méthode centralisée pour gérer l'affichage de l'exception
+
+                GestionExceptionFichier exception = new GestionExceptionFichier();
+                exception.GererException(ex);
+            }
+
+        }
+
+        /// <summary>
+        /// Vérifie si les conditions pour activer le bouton Valider sont remplies (fichier sélectionné et source renseignée).
+        /// </summary>
+        private void VerifierEtatBoutonValider()
+        {
+            // Activer le bouton Valider seulement si un fichier est sélectionné et une source est renseignée
+            btnValidate.IsEnabled = !string.IsNullOrEmpty(chemin) && !string.IsNullOrEmpty(source.Text);
+        }
+    }
+}
