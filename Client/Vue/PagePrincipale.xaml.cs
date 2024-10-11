@@ -1,4 +1,6 @@
-﻿using Model;
+﻿using Client.Model;
+using Client.VueModel;
+using Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,6 +23,9 @@ namespace Client.Vue
     /// </summary>
     public partial class PagePrincipale : Page
     {
+        private Prospects prospects;
+        private ProspectsVM prospectsVM;
+
         public PagePrincipale()
         {
             InitializeComponent();
@@ -31,7 +36,8 @@ namespace Client.Vue
         // Méthode qui se déclenche lorsque la page est chargée
         private void PagePrincipale_Loaded(object sender, RoutedEventArgs e)
         {
-            // Créer une liste de prospects (par exemple)
+            this.prospects = new Prospects();
+            this.prospectsVM = new ProspectsVM(this.prospects);
             List<Prospect> prospects = new List<Prospect>()
             {
                 new Prospect(0, "Dupont", "Jean", "0123456789", DateTime.Now.AddDays(-10)),
@@ -46,8 +52,17 @@ namespace Client.Vue
                 new Prospect(9, "Petit", "Camille", "0765432198", DateTime.Now.AddDays(-3))
             };
 
+            // Appeler la méthode SetProspects avec la liste initialisée
+            this.prospects.SetProspects(prospects);
+
+
+            // Créer une liste de prospects (par exemple)
+            ;
+
+
+
             // Assigner la liste de prospects au DataGrid
-            DataGridProspects.ItemsSource = prospects;
+            //DataGridProspects.ItemsSource = prospects;
         }
 
         private void DataGridProspects_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -55,6 +70,10 @@ namespace Client.Vue
             
         }
 
-
+        private void Click_Filtrer(object sender, RoutedEventArgs e)
+        {
+            FenetreFiltrerProspect fenetreFiltrer = new FenetreFiltrerProspect(this.prospectsVM);
+            fenetreFiltrer.Show();
+        }
     }
 }
