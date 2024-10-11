@@ -108,8 +108,8 @@ namespace Client.Vue
         /// <param name="e"></param>
         private void PagePrincipale_Loaded(object sender, RoutedEventArgs e)
         {
-            this.prospects = new Prospects();
-            this.prospectsVM = new ProspectsVM(this.prospects);
+            //this.prospects = new Prospects();
+            //this.prospectsVM = new ProspectsVM(this.prospects);
             List<Prospect> prospects = new List<Prospect>()
             {
                 new Prospect(0, "Dupont", "Jean", "0123456789", DateTime.Now.AddDays(-10)),
@@ -125,7 +125,7 @@ namespace Client.Vue
             };
 
             // Appeler la méthode SetProspects avec la liste initialisée
-            this.prospects.SetProspects(prospects);
+            //this.prospects.SetProspects(prospects);
 
 
             // Créer une liste de prospects (par exemple)
@@ -256,5 +256,7 @@ namespace Client.Vue
             FenetreFiltrerProspect fenetreFiltrer = new FenetreFiltrerProspect(this.prospectsVM);
             fenetreFiltrer.Show();
         }
+
+        
     }
 }

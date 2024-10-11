@@ -64,10 +64,9 @@ namespace Client.Vue
 
             this.vueModel.FiltrerProspect(nom, prenom, sourcesSelectionnees);
             // Afficher un message pour illustrer le lancement de la recherche
-            string message = $"Recherche lancée pour Nom: {nom}, Prénom: {prenom}, Sources: {string.Join(", ", sourcesSelectionnees)}";
-            MessageBox.Show(message, "Critères de Recherche", MessageBoxButton.OK, MessageBoxImage.Information);
+            
 
-            // Ajoute ici le code pour lancer la recherche réelle (appel BDD ou filtrage local)
+
         }
     }
 

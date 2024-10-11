@@ -52,79 +52,6 @@ namespace Client.VueModel
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 
-Ster2Lune
-En direct
-Ster2Lune
- 
- 
-Ster2Lune
- 
-Lucas Lefaure
- 
-Robin78
-Equipe Innova
- 
-Écran de Ster2Lune
- 
- 
-1080p
-30 FPS
-En direct
-Discussion de Equipe Innova
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
- — 
-﻿
-pour sélectionner
         }
 
         #region --------------- Methodes ---------------
@@ -169,6 +96,7 @@ pour sélectionner
         public async Task SetProspects()
         {
             _model.SetProspects(await _prospectDAO.RecupererTousProspects());
+
         }
 
 
@@ -214,7 +142,8 @@ pour sélectionner
         public async void AjouterProspect(ProspectVM vueModel)
         {
             await _prospectDAO.AjouterProspect(vueModel.model);
-            await SetProspects();
+            this._model.AjouterProspect(vueModel.model);
+            //await SetProspects();
         }
 
 
