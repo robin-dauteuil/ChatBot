@@ -108,5 +108,10 @@ namespace Client.Vue
             // Activer le bouton Valider seulement si un fichier est sélectionné et une source est renseignée
             btnValidate.IsEnabled = !string.IsNullOrEmpty(chemin) && !string.IsNullOrEmpty(source.Text);
         }
+
+        private void btnAnnuler_Click(object sender, RoutedEventArgs e)
+        {
+            this.Close();
+        }
     }
 }
