@@ -23,7 +23,7 @@ namespace Serveur.Model
         /// </summary>
         /// <param name="id">id de l'invité à supprimer</param>
         /// <returns></returns>
-        public Task<bool> SupprimerProspect(int id);
+        public Task<bool> SupprimerProspects(List<int> ids);
 
         /// <summary>
         /// Ajout d'un invité

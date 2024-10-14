@@ -37,8 +37,11 @@ namespace Client.Vue
             // Récupération des prospects depuis le serveur
             this.prospectsVM = new ProspectsVM(new Model.Prospects());
             this.prospectsVM.PropertyChanged += prospectsVM_PropertyChanged;
-            this.prospectsVM.SetProspects();
+            
             DataContext = this;
+            
+            this.prospectsVM.SetProspects();
+            
 
             // Tri par défault du datagrid (ordre décroissant des dates d'import)
             this.DefaultSortDataGridProspects();
@@ -218,12 +221,35 @@ namespace Client.Vue
 
         private async void SuppressionProspect_Button(object sender, RoutedEventArgs e)
         {
-            await prospectsVM.SupprimerProspect(prospectVMSelected);
+            //List<ProspectVM> list = prospectsVM.ListeProspectsSelectionnes();
+            await prospectsVM.SupprimerProspect();
         }
 
         private void DataGridProspects_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             prospectVMSelected = (ProspectVM)DataGridProspects.SelectedItem;
+        }
+
+
+        private void HeaderCheckbox_Checked(object sender, RoutedEventArgs e)
+        {
+            SetAllItemsSelection(true);
+        }
+
+        private void HeaderCheckbox_Unchecked(object sender, RoutedEventArgs e)
+        {
+            SetAllItemsSelection(false);
+        }
+
+        private void SetAllItemsSelection(bool isSelected)
+        {
+            foreach (var item in DataGridProspects.Items) // Remplacez 'myDataGrid' par le nom de votre DataGrid
+            {
+                if (item is ProspectVM prospect)
+                {
+                    prospect.EstSelectionne = isSelected;
+                }
+            }
         }
     }
 }

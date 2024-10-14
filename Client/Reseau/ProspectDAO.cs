@@ -89,10 +89,15 @@ namespace Client.Reseau
 
 
 
-        public async Task SupprimerProspect(Prospect prospect)
+        public async Task SupprimerProspect(List<Prospect> listeProspect)
         {
-            String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/SupprimerProspect?id={0}", prospect.idProspect);
-            HttpResponseMessage reponseHttp = await client.GetAsync(adresseEnvoie);
+
+            // Extraire les IDs des prospects
+            var ids = listeProspect.Select(p => p.idProspect).ToList();
+            // Envoyer la liste d'ID dans le corps de la requête en POST
+            String adresseEnvoie = Constants.API_URL + "/ProspectControlleur/SupprimerProspect";
+
+            HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresseEnvoie, ids);
         }
 
 

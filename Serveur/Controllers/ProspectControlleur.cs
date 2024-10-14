@@ -46,18 +46,16 @@ namespace Serveur.Controllers
         /// </summary>
         /// <param name="id">id de l'invité à supprimer</param>
         /// <returns></returns>
-        [HttpGet("SupprimerProspect")]
-        public async Task<IActionResult> SupprimerProspect(int? id)
+        [HttpPost("SupprimerProspect")]
+        public async Task<IActionResult> SupprimerProspect(List<int>? ids)
         {
             IActionResult response = BadRequest("No id specified");
-            if (id.HasValue)
-            {
-                response = NotFound();
-                if (await ProspectManager.Instance.SupprimerProspect(id.Value))
-                {
-                    response = Ok("User Deleted");
-                }
-            }
+
+
+            bool success = await ProspectManager.Instance.SupprimerProspects(ids);
+
+
+            if (success) response = Ok();
             return response;
         }
 

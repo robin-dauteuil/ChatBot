@@ -467,14 +467,17 @@
                         <!-- Colonne avec case à cocher -->
                         <DataGridTemplateColumn Width="0.3*" HeaderStyle="{StaticResource CenteredHeaderStyle}">
                             <DataGridTemplateColumn.Header>
-                                <CheckBox IsChecked="False" HorizontalAlignment="Center"/>
+                                <CheckBox IsChecked="False" Checked="HeaderCheckbox_Checked" Unchecked="HeaderCheckbox_Unchecked" HorizontalAlignment="Center"/>
                             </DataGridTemplateColumn.Header>
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <CheckBox IsChecked="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <CheckBox  IsChecked="{Binding EstSelectionne, Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" 
+                                          HorizontalAlignment="Center" 
+                                          VerticalAlignment="Center"/>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
+
 
                         <DataGridTextColumn Header="Nom" Binding="{Binding nom}" Width="*">
                             <DataGridTextColumn.HeaderStyle>

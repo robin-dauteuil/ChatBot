@@ -19,6 +19,8 @@ namespace Client.VueModel
 
         private List<ProspectVM> _listeProspects;
 
+        //private List<ProspectVM> _prospectsSelectionnes;
+
         private IProspectDAO _prospectDAO = new ProspectDAO();
 
         public IEnumerable<ProspectVM> listeProspects
@@ -29,6 +31,7 @@ namespace Client.VueModel
             }
         }
 
+        //public List<ProspectVM> ProspectsSelectionnes { get => _prospectsSelectionnes; set => _prospectsSelectionnes = value; }
 
         public ProspectsVM(Prospects model) 
         {
@@ -102,9 +105,9 @@ namespace Client.VueModel
         /// Supprime un prospect à l'aide du DAO
         /// </summary>
         /// <param name="prospectVM">prospect à supprimer</param>
-        public async Task SupprimerProspect(ProspectVM prospectVM)
+        public async Task SupprimerProspect()
         {
-            await _prospectDAO.SupprimerProspect(prospectVM.model);
+            await _prospectDAO.SupprimerProspect(ConvertirListeEnProspects(ListeProspectsSelectionnes()));
             //model.SetInvites(await new ProspectDAO().GetAllInvites());
             await SetProspects();
         }
@@ -141,6 +144,11 @@ namespace Client.VueModel
         {
             await _prospectDAO.AjouterProspect(vueModel.model);
             await SetProspects();
+        }
+
+        public List<ProspectVM> ListeProspectsSelectionnes()
+        {
+            return _listeProspects.Where(p => p.EstSelectionne).ToList();
         }
 
         #endregion
