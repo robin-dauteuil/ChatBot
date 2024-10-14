@@ -32,7 +32,7 @@ namespace Client.Vue
 
         private int textBoxCount = 1;
 
-        private List<TextBox> sourcesTextBoxes = new List<TextBox>(); // Liste pour stocker les TextBox créées
+        private List<WatermarkTextBox> sourcesTextBoxes = new List<WatermarkTextBox>(); // Liste pour stocker les TextBox créées
 
 
 
@@ -73,7 +73,7 @@ namespace Client.Vue
             if (textBoxCount < 3)
             {
                 //la nouvelle textbox et sa bordure
-                WatermarkTextBox newWatermarkTextBox = new WatermarkTextBox
+                WatermarkTextBox newTextBox = new WatermarkTextBox
                 {
                     Background = Brushes.Transparent,
                     Watermark = "Entrez la source...",
@@ -84,7 +84,7 @@ namespace Client.Vue
                     MaxLength = 50,
                 };
 
-                sourcesTextBoxes.Add(newWatermarkTextBox);
+                sourcesTextBoxes.Add(newTextBox);
 
                 Border newBorder = new Border
                 {
@@ -97,7 +97,7 @@ namespace Client.Vue
                     Height = 24,
                     HorizontalAlignment = HorizontalAlignment.Left,
                     Margin = new Thickness(22, 0, 10, 3),
-                    Child = newWatermarkTextBox,
+                    Child = newTextBox,
                     Effect = new DropShadowEffect 
                     {
                         Color = Colors.Black,
@@ -118,13 +118,13 @@ namespace Client.Vue
                 //le bouton pour enlever la textbox
                 Button removeButton = new Button
                 {
-                    Width = 10,
-                    Height = 10,
+                    Width = 15,
+                    Height = 15,
                     Background = new SolidColorBrush(Color.FromRgb(0, 112, 192)), //hexa : # 0070c0 = RGB : 0, 112, 192
                     BorderBrush = Brushes.Gray,
                     BorderThickness = new Thickness(0),
                     Foreground = Brushes.White,
-                    FontSize = 5,
+                    FontSize = 10,
                     FontWeight = FontWeights.Bold,
                     Content = "-",
                 };
@@ -134,9 +134,10 @@ namespace Client.Vue
                 removeButton.Click += (s, args) =>
                 {
                     SourceStackPanel.Children.Remove(textBoxPanel);
-                    sourcesTextBoxes.Remove(newWatermarkTextBox);
+                    sourcesTextBoxes.Remove(newTextBox);
                     textBoxCount--;
                     ((Button)sender).IsEnabled = true;
+                    ((Button)sender).Opacity = 1;
                 };
 
                 textBoxPanel.Children.Add(removeButton);
@@ -147,6 +148,7 @@ namespace Client.Vue
             if (textBoxCount >= 3)
             {
                 ((Button)sender).IsEnabled = false;
+                ((Button)sender).Opacity = 0.5;
             }
         }
 
@@ -168,9 +170,9 @@ namespace Client.Vue
 
         private void RecupererSources(ProspectVM prospectVM)
         {
-            foreach (TextBox textBoxSource in sourcesTextBoxes) {
+            foreach (WatermarkTextBox TextBoxSource in sourcesTextBoxes) {
 
-                prospectVM.sources.Add(textBoxSource.Text);
+                prospectVM.sources.Add(TextBoxSource.Text);
             }
         }
 
