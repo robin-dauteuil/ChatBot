@@ -9,8 +9,7 @@
       Title="ProfilProspect">
 
     <Page.Resources>
-
-        <Style x:Key="EditButton" TargetType="Button">
+        <Style x:Key="RoundButton" TargetType="Button">
             <Style.Resources>
                 <Style TargetType="Border">
                     <Setter Property="CornerRadius" Value="20"/>
@@ -21,47 +20,32 @@
                     <Setter Property="Width" Value="37"/>
                     <Setter Property="Height" Value="37"/>
                     <Setter Property="FontSize" Value="22"/>
+                    <Setter Property="Margin" Value="0"/>
                 </Trigger>
             </Style.Triggers>
 
             <Setter Property="Width" Value="35"/>
             <Setter Property="Height" Value="35"/>
+            <Setter Property="Margin" Value="1"/>
             <Setter Property="FontSize" Value="20"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="BorderBrush" Value="Gray"/>
+            <Setter Property="Background" Value="LightGray"/>
+            <Setter Property="Foreground" Value="Gray"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            
+        </Style>
+
+        <Style x:Key="EditButton" TargetType="Button" BasedOn="{StaticResource RoundButton}">
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
             <Setter Property="Content" Value="&#xE70F;"/>
-            <Setter Property="BorderThickness" Value="2"/>
-            <Setter Property="BorderBrush" Value="Gray"/>
-            <Setter Property="Background" Value="LightGray"/>
-            <Setter Property="Foreground" Value="Gray"/>
-            <Setter Property="Cursor" Value="Hand"/>
         </Style>
 
-        <Style x:Key="ReturnButtonStyle" TargetType="Button">
-            <Style.Resources>
-                <Style TargetType="Border">
-                    <Setter Property="CornerRadius" Value="20"/>
-                </Style>
-            </Style.Resources>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Width" Value="37"/>
-                    <Setter Property="Height" Value="37"/>
-                    <Setter Property="FontSize" Value="22"/>
-                </Trigger>
-            </Style.Triggers>
-
-            <Setter Property="Width" Value="35"/>
-            <Setter Property="Height" Value="35"/>
-            <Setter Property="FontSize" Value="20"/>
+        <Style x:Key="ReturnButtonStyle" TargetType="Button" BasedOn="{StaticResource RoundButton}">
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
             <Setter Property="Content" Value="&#xE845;"/>
-            <Setter Property="BorderThickness" Value="2"/>
-            <Setter Property="BorderBrush" Value="Gray"/>
-            <Setter Property="Background" Value="LightGray"/>
-            <Setter Property="Foreground" Value="Gray"/>
-            <Setter Property="Cursor" Value="Hand"/>
         </Style>
 
     </Page.Resources>
@@ -78,7 +62,7 @@
         <Border Grid.Row="0" 
                 Background="White"
                 BorderBrush="#D8D8D8" 
-                BorderThickness="0">
+                BorderThickness="0" Padding="10 0">
             
             <Border.Effect>
                 <DropShadowEffect Color="Black" 
@@ -101,9 +85,8 @@
                     <RowDefinition Height="2"/>
                 </Grid.RowDefinitions>
 
-                <Button x:Name="ReturnButton"
+                <Button x:Name="ReturnButton" 
                         HorizontalAlignment="Left"
-                        Margin="10 0 0 0"
                         VerticalAlignment="Center"
                         Style="{StaticResource ReturnButtonStyle}"
                         Click="ReturnButton_Click"
@@ -212,7 +195,7 @@
                                    Foreground="DarkBlue"
                                    FontSize="28"
                                    />
-                        <!-- Stack Panel pour multi-sources ? -->
+                        
                         <ListView ItemsSource="{Binding Sources}"
                                   Margin="5 0 0 0"
                                   BorderThickness="0"/>
