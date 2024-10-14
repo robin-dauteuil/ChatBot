@@ -16,6 +16,8 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using Xceed.Wpf.Toolkit;
+
 
 namespace Client.Vue
 {
@@ -71,17 +73,18 @@ namespace Client.Vue
             if (textBoxCount < 3)
             {
                 //la nouvelle textbox et sa bordure
-                TextBox newTextBox = new TextBox
+                WatermarkTextBox newWatermarkTextBox = new WatermarkTextBox
                 {
                     Background = Brushes.Transparent,
+                    Watermark = "Entrez la source...",
                     BorderThickness = new Thickness(0),
                     VerticalContentAlignment = VerticalAlignment.Center,
                     Width = 205,
                     Height = 24,
-                    MaxLength = 50
+                    MaxLength = 50,
                 };
 
-                sourcesTextBoxes.Add(newTextBox);
+                sourcesTextBoxes.Add(newWatermarkTextBox);
 
                 Border newBorder = new Border
                 {
@@ -94,7 +97,7 @@ namespace Client.Vue
                     Height = 24,
                     HorizontalAlignment = HorizontalAlignment.Left,
                     Margin = new Thickness(22, 0, 10, 3),
-                    Child = newTextBox,
+                    Child = newWatermarkTextBox,
                     Effect = new DropShadowEffect 
                     {
                         Color = Colors.Black,
@@ -131,7 +134,7 @@ namespace Client.Vue
                 removeButton.Click += (s, args) =>
                 {
                     SourceStackPanel.Children.Remove(textBoxPanel);
-                    sourcesTextBoxes.Remove(newTextBox);
+                    sourcesTextBoxes.Remove(newWatermarkTextBox);
                     textBoxCount--;
                     ((Button)sender).IsEnabled = true;
                 };
@@ -152,13 +155,13 @@ namespace Client.Vue
             //vérifie chaque textbox
             if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text) || sourcesTextBoxes.Any(tb => string.IsNullOrWhiteSpace(tb.Text)))
             {
-                MessageBox.Show("Veuillez remplir tous les champs avant de continuer.", "Champs manquants", MessageBoxButton.OK, MessageBoxImage.Warning);
+                System.Windows.MessageBox.Show("Veuillez remplir tous les champs avant de continuer.", "Champs manquants", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             else
             {
                 RecupererSources(this.prospectVueModel);
                 this.vueModel.AjouterProspect(this.prospectVueModel);
-                MessageBox.Show("Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.", "Prospect ajouté");
+                System.Windows.MessageBox.Show("Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.", "Prospect ajouté");
                 this.Close();
             }
         }
