@@ -1,0 +1,241 @@
+﻿using Client.Model;
+using Client.VueModel;
+using Model;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+
+namespace Client.Vue
+{
+    /// <summary>
+    /// Logique d'interaction pour FenetreModificationProspect.xaml
+    /// </summary>
+    public partial class FenetreModificationProspect : Window
+    {
+        private ProspectsVM prospectsVM;
+        private ProspectVM prospectVM;
+        private Prospect prospectEtatInitial;
+        private Prospect prospectAModifier;
+
+        private int textBoxCount;
+        private List<string> sources;
+        private int maxSources;
+
+        public FenetreModificationProspect (ProspectsVM prospectsvm, ProspectVM prospectvm)
+        {
+            InitializeComponent();
+            this.ResizeMode = ResizeMode.NoResize;
+
+            prospectsVM = prospectsvm; //liste de prospects pour mettre à jour la liste (si modification)
+            prospectVM = prospectvm; // ProspectVM du model a modifier
+
+            prospectEtatInitial = prospectVM.model; // Pour vérifier si des modifications ont été faites
+            prospectAModifier = prospectVM.model; // Prospect à modifier avec les nouvelles données
+
+
+            //Préremplissage des TextBox avec les données du prospect
+            NomTextBox.Text = prospectAModifier.nom;
+            PrenomTextBox.Text = prospectAModifier.prenom;
+            TelephoneTextBox.Text = prospectAModifier.telephone;
+
+            //Initialisation info textbox des sources
+            maxSources = 3; //Nombre maximum de textbox
+
+            Loaded += InitialisationSourcesTextBox;
+
+        }
+
+        /// <summary>
+        /// Initialise les TextBox pour les sources du prospect.
+        /// </summary>
+        private async void InitialisationSourcesTextBox(object sender, RoutedEventArgs e)
+        {
+            sources = (await prospectsVM.RecupererSourcesDeProspect(prospectVM.model.idProspect));
+
+            // verifier si des sources existent mais il y en a forcément une
+            if (sources.Count > 0)
+            {
+                TextBox premiereTextBox = (TextBox)((Border)SourceStackPanel.Children[1]).Child;
+                premiereTextBox.Text = sources[0];
+                textBoxCount = 1; // textBoxCount à 1 car la premiere TextBox est déjà forcément remplie
+
+                for (int i = 1; i < sources.Count && textBoxCount < maxSources; i++)
+                {
+                    addSourcesTextBox();
+                    TextBox newTextBox = (TextBox)((Border)((StackPanel)SourceStackPanel.Children[i + 1]).Children[0]).Child;
+                    newTextBox.Text = sources[i];
+                }
+            }
+        }
+        /// <summary>
+        /// Permet de vérifier si l'entrée dans la textbox est bien un chiffre
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void TelephoneTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            Regex regex = new Regex("[^0-9]+");
+            e.Handled = regex.IsMatch(e.Text);
+        }
+
+        /// <summary>
+        /// Valide et enregistre les modifications du prospect.
+        /// </summary>
+        private async void Button_ModifierProspect(object sender, RoutedEventArgs e)
+        {
+            // Verifier si tous les champs sont rempli
+            if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text) || string.IsNullOrWhiteSpace(SourceTextBox.Text))
+            {
+                MessageBox.Show("Veuillez remplir tous les champs.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            // confirmation par l'utilisateur
+            MessageBoxResult result = MessageBox.Show("Voulez-vous vraiment modifier ce prospect ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (result == MessageBoxResult.No)
+            {
+                return; // on annule la modification
+            }
+
+            prospectAModifier.nom = NomTextBox.Text;
+            prospectAModifier.prenom = PrenomTextBox.Text;
+            prospectAModifier.telephone = TelephoneTextBox.Text;
+
+            List<string> sources = new List<string>();
+
+            TextBox firstTextBox = (TextBox)((Border)SourceStackPanel.Children[1]).Child;
+            sources.Add(firstTextBox.Text);
+
+            for (int i = 2; i < SourceStackPanel.Children.Count; i++) // Commencer à 2 pour ignorer la première TextBox et le StackPanel contenant le label et le bouton
+            {
+                if (SourceStackPanel.Children[i] is StackPanel stackPanel && stackPanel.Children.Count > 0 && stackPanel.Children[0] is Border border && border.Child is TextBox textBox)
+                {
+                    sources.Add(textBox.Text);
+                }
+            }
+
+            prospectAModifier.sources = sources;
+            bool success = await prospectsVM.ModifierProspect(prospectVM);
+
+            // Afficher un message de succès ou d'erreur
+            if (success)
+            {
+                MessageBox.Show("Prospect modifié avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                MessageBox.Show("Erreur lors de la modification du prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+
+            this.Close();
+
+        }
+
+        /// <summary>
+        /// Ferme la fenêtre sans enregistrer les modifications.
+        /// </summary>
+        private void Button_Annuler(object sender, RoutedEventArgs e)
+        {
+            this.Close();
+        }
+
+        /// <summary>
+        /// Ajoute une nouvelle TextBox pour saisir une source.
+        /// </summary>
+        private void AddSourceButton(object sender, RoutedEventArgs e)
+        {
+            addSourcesTextBox();
+        }
+
+        /// <summary>
+        /// Crée et ajoute une nouvelle TextBox pour une source.
+        /// </summary>
+        private void addSourcesTextBox()
+        {
+            if (textBoxCount < maxSources)
+            {
+                //la nouvelle textbox et sa bordure
+                TextBox newTextBox = new TextBox
+                {
+                    Background = Brushes.Transparent,
+                    BorderThickness = new Thickness(0),
+                    VerticalContentAlignment = VerticalAlignment.Center,
+                    Width = 205,
+                    Height = 24
+                };
+
+                Border newBorder = new Border
+                {
+                    BorderBrush = Brushes.Gray,
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(5),
+                    Background = Brushes.White,
+                    Padding = new Thickness(0),
+                    Width = 205,
+                    Height = 24,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    Margin = new Thickness(22, 0, 10, 3), 
+                    Child = newTextBox,
+                    Effect = new DropShadowEffect 
+                    {
+                        Color = Colors.Black,
+                        Opacity = 0.15,
+                        BlurRadius = 10,
+                        ShadowDepth = 0,
+                        Direction = 270
+                    }
+                };
+
+                StackPanel textBoxPanel = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                };
+
+                textBoxPanel.Children.Add(newBorder);
+
+                //le bouton pour enlever la textbox
+                Button removeButton = new Button
+                {
+                    Width = 10,
+                    Height = 10,
+                    Background = new SolidColorBrush(Color.FromRgb(0, 112, 192)),
+                    BorderBrush = Brushes.Gray,
+                    BorderThickness = new Thickness(0),
+                    Foreground = Brushes.White,
+                    FontSize = 5,
+                    FontWeight = FontWeights.Bold,
+                    Content = "-",
+                };
+
+                //l'action du clic du bouton
+                removeButton.Click += (s, args) =>
+                {
+                    SourceStackPanel.Children.Remove(textBoxPanel);
+                    textBoxCount--;
+                    ((Button)ButtonAddSource).IsEnabled = true;
+                };
+
+                textBoxPanel.Children.Add(removeButton);
+                SourceStackPanel.Children.Add(textBoxPanel);
+                textBoxCount++;
+            }
+
+            if (textBoxCount >= 3)
+            {
+                ((Button)ButtonAddSource).IsEnabled = false;
+            }
+        }
+    }
+}

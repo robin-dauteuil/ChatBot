@@ -5,7 +5,8 @@ USE chatbotRCS;
 CREATE TABLE Sources(
    idSource INT auto_increment,
    Nom VARCHAR(50),
-   PRIMARY KEY(idSource)
+   PRIMARY KEY(idSource),
+   UNIQUE(Nom)  -- Empêche l'insertion de sources avec des noms dupliqués
 );
 
 CREATE TABLE Prospects(
@@ -16,13 +17,14 @@ CREATE TABLE Prospects(
    dateImport VARCHAR(50),
    isBlacklisted BOOLEAN,
    idStatus INT,
-   PRIMARY KEY(idProspect)
+   PRIMARY KEY(idProspect),
+   UNIQUE(telephone)  -- Empêche l'insertion de prospects avec des téléphones dupliqués
 );
 
 CREATE TABLE Provenir(
    idProspect INT,
    idSource INT,
    PRIMARY KEY(idProspect, idSource),
-   FOREIGN KEY(idProspect) REFERENCES Prospects(idProspect),
-   FOREIGN KEY(idSource) REFERENCES Sources(idSource)
+   FOREIGN KEY(idProspect) REFERENCES Prospects(idProspect) ON DELETE CASCADE,
+   FOREIGN KEY(idSource) REFERENCES Sources(idSource) ON DELETE CASCADE
 );

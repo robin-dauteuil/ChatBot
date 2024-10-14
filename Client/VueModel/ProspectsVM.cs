@@ -1,4 +1,5 @@
-﻿using Client.Model;
+﻿using Client.Donnees;
+using Client.Model;
 using Client.Reseau;
 using Model;
 using System;
@@ -7,6 +8,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Documents;
 
 namespace Client.VueModel
 {
@@ -28,8 +30,10 @@ namespace Client.VueModel
         }
 
 
-        public ProspectsVM(ProspectsVM model) 
+        public ProspectsVM(Prospects model) 
         {
+            this._model = model;
+            this._listeProspects = new List<ProspectVM>();
             this._model.PropertyChanged += Model_PropertyChanged;
 
         }
@@ -51,7 +55,7 @@ namespace Client.VueModel
 
         #region --------------- Methodes ---------------
         /// <summary>
-        /// Met à jour la liste visuelle des utilisateurs
+        /// Met à jour la liste visuelle des prospects
         /// </summary>
         private void UpdateListeProspects()
         {
@@ -63,15 +67,80 @@ namespace Client.VueModel
             Notifier("listeProspects");
         }
 
+        /// <summary>
+        /// Modifie un prospect existant en utilisant le DAO.
+        /// </summary>
+        /// <param name="prospectVM">Le ViewModel du prospect à modifier.</param>
+        public async Task<bool> ModifierProspect(ProspectVM prospectVM)
+        {
+            bool res = await _prospectDAO.ModifierProspect(prospectVM.model);
+            await SetProspects();
+            return res;
+        }
 
         /// <summary>
-        /// Supprime un invité à l'aide du DAO
+        /// Récupère la liste des sources associées à un prospect en utilisant le DAO.
         /// </summary>
-        /// <param name="inviteVM">invité à supprimer</param>
-        public async void SupprimerProspect(ProspectVM prospectVM)
+        /// <param name="id">L'ID du prospect.</param>
+        /// <returns>Une liste de chaînes de caractères représentant les sources du prospect.</returns>
+        public async Task<List<string>> RecupererSourcesDeProspect(int id)
+        {
+            return await _prospectDAO.RecupererSourcesDeProspect(id);
+        }
+        
+        /// <summary>
+        /// Modifie la liste des prospects à l'aide du DAO
+        /// </summary>
+        /// <returns></returns>
+        public async Task SetProspects()
+        {
+            _model.SetProspects(await _prospectDAO.RecupererTousProspects());
+        }
+
+
+        /// <summary>
+        /// Supprime un prospect à l'aide du DAO
+        /// </summary>
+        /// <param name="prospectVM">prospect à supprimer</param>
+        public async Task SupprimerProspect(ProspectVM prospectVM)
         {
             await _prospectDAO.SupprimerProspect(prospectVM.model);
             //model.SetInvites(await new ProspectDAO().GetAllInvites());
+            await SetProspects();
+        }
+
+
+
+        public async Task<bool> ImporterCSV(string chemin, string source)
+        {
+            IFichierImporteur importeurCSV = new FichierCSVImporteur();
+            List<ProspectVM> l = new List<ProspectVM>();
+            l =  importeurCSV.ImporterFichier(chemin,source);
+
+            bool taskResult = await _prospectDAO.ImporterProspects(ConvertirListeEnProspects(l));
+
+            await SetProspects();
+
+            return taskResult;
+
+        }
+
+        // <summary>
+        /// Méthode statique pour convertir une liste de ProspectVM en liste de Prospect.
+        /// </summary>
+        public List<Prospect> ConvertirListeEnProspects(List<ProspectVM> prospectVMs)
+        {
+            List<Prospect> prospects = new List<Prospect>();
+            foreach (var prospectVM in prospectVMs)
+            {
+                prospects.Add(prospectVM.model);
+            }
+            return prospects;
+        }
+        public async void AjouterProspect(ProspectVM vueModel)
+        {
+            await _prospectDAO.AjouterProspect(vueModel.model);
+            await SetProspects();
         }
 
         #endregion

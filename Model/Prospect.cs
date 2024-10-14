@@ -17,7 +17,7 @@ namespace Model
         private DateTime _dateImport;
         private bool _estBloque;
         private Statut _statut;
-        private List<string> _sources;
+        private List<string> _sources  = new List<string>();
 
         public int idProspect { get => _idProspect; set => _idProspect = value; }
         public string nom { get => _nom; set => _nom = value; }
@@ -30,7 +30,7 @@ namespace Model
 
 
         // Constructeur paramétré
-        public Prospect(int id, string nom, string prenom, string telephone, DateTime dateImport, bool estBloque, Statut statut)
+        public Prospect(int id, string nom, string prenom, string telephone, DateTime dateImport, bool estBloque = false, Statut statut = Statut.NON_CONTACTE)
         {
             this.idProspect = id;
             this.nom = nom;
@@ -39,7 +39,12 @@ namespace Model
             this.dateImport = dateImport;
             this.estBloque = estBloque;
             this.statut = statut;
-            //this.sources = sources;
+            this.sources = new List<string>();
+        }
+
+        public Prospect()
+        {
+
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

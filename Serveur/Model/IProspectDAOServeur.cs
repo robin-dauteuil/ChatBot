@@ -1,4 +1,5 @@
 ﻿using Model;
+using System.ComponentModel;
 
 namespace Serveur.Model
 {
@@ -8,27 +9,36 @@ namespace Serveur.Model
         /// Renvoie la liste de tous les invités
         /// </summary>
         /// <returns></returns>
-        public IEnumerable<Prospect> RécupererTousProspects();
+        public Task<IEnumerable<Prospect>> RécupererTousProspects();
 
         /// <summary>
         /// Modifie un invité
         /// </summary>
         /// <param name="invite">invité modifié</param>
         /// <returns></returns>
-        public bool ModifierProspect(Prospect prospect);
+        public Task<bool> ModifierProspect(Prospect prospect);
 
         /// <summary>
         /// Supprime un invité
         /// </summary>
         /// <param name="id">id de l'invité à supprimer</param>
         /// <returns></returns>
-        public bool SupprimerProspect(int id);
+        public Task<bool> SupprimerProspect(int id);
 
         /// <summary>
         /// Ajout d'un invité
         /// </summary>
         /// <param name="invite">invité à ajouter</param>
         /// <returns></returns>
-        public bool AjouterProspect(Prospect? prospect);
+
+
+        public Task<List<string>> RecupererSourcesDeProspect(int id);
+
+
+        public Task<bool> AjouterProspect(Prospect? prospect);
+
+
+        public Task<bool> ImporterProspects(List<Prospect> prospects);
+
     }
 }

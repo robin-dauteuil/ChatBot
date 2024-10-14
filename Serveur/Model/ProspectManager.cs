@@ -22,10 +22,13 @@ namespace Serveur.Model
             }
         }
 
-
-        public IEnumerable<Prospect> RecupererTousProspects()
+        /// <summary>
+        /// Renvoie la liste de tous les prospects
+        /// </summary>
+        /// <returns>Liste de tous les prospects</returns>
+        public async Task<IEnumerable<Prospect>> RecupererTousProspects()
         {
-            return prospectDAO.RécupererTousProspects();
+            return await prospectDAO.RécupererTousProspects();
         }
 
 
@@ -34,13 +37,42 @@ namespace Serveur.Model
         /// </summary>
         /// <param name="id">id de l'invité à supprimer</param>
         /// <returns></returns>
-        public bool DeleteInvite(int id)
+        public async Task<bool> SupprimerProspect(int id)
         {
-            return inviteDAO.DeleteInvite(id);
+            return await prospectDAO.SupprimerProspect(id);
         }
 
+        /// <summary>
+        /// Modifie un prospect existant.
+        /// </summary>
+        /// <param name="prospect">Le prospect avec les informations modifiées.</param>
+        /// <returns>True si la modification a réussi, False sinon.</returns>
+        public async Task<bool> ModifierProspect(Prospect prospect)
+        {
+            bool res = await Task.Run(() => prospectDAO.ModifierProspect(prospect));
+            return res;
+        }
 
+        /// <summary>
+        /// Récupère la liste des sources associées à un prospect.
+        /// </summary>
+        /// <param name="id">L'ID du prospect.</param>
+        /// <returns>Une liste de chaînes de caractères contenant les noms des sources.</returns>
+        public async Task<List<string>> RecupererSourcesDeProspect(int id)
+        {
+            List<string> res = await Task.Run(() => prospectDAO.RecupererSourcesDeProspect(id));
+            return res;
+        }
+        
+        public async Task<bool> ImporterProspects(List<Prospect> prospects) 
+        {
+            return await prospectDAO.ImporterProspects(prospects);
 
+        }
 
+        public async Task<bool> AjouterProspect(Prospect? prospect)
+        {
+            return await prospectDAO.AjouterProspect(prospect);
+        }
     }
 }

@@ -1,4 +1,7 @@
-﻿using Client.Vue;
+﻿using Client.Model;
+using Client.Vue;
+using Client.VueModel;
+using Model;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -17,6 +20,8 @@ namespace Client.Vue
     /// </summary>
     public partial class FenetrePrincipale : Window
     {
+
+        private ProspectsVM prospectsVM = new ProspectsVM(new Model.Prospects());
         public FenetrePrincipale()
         {
             InitializeComponent();
@@ -26,7 +31,7 @@ namespace Client.Vue
 
         private async void OnMainWindowLoaded(object sender, RoutedEventArgs e)
         {
-            ContentFrame.Navigate(new PagePrincipale());
+            ContentFrame.Navigate(new PagePrincipale(ContentFrame));
         }
     }
 }

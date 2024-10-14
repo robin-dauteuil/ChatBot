@@ -21,13 +21,13 @@ namespace Client.Model
         /// </summary>
         /// <param name="prospect">Objet Prospect à modifier</param>
         /// <returns>Tâche asynchrone</returns>
-        Task ModifierProspect(Prospect prospect);
+        Task<bool> ModifierProspect(Prospect prospect);
 
         /// <summary>
         /// Récupère tous les prospects.
         /// </summary>
         /// <returns>Une tâche retournant une liste de prospects.</returns>
-        Task<IEnumerable<Prospect>?> RécupererTousProspects();
+        Task<IEnumerable<Prospect>?> RecupererTousProspects();
 
         /// <summary>
         /// Supprime un prospect.
@@ -35,5 +35,17 @@ namespace Client.Model
         /// <param name="prospect">Objet Prospect à supprimer</param>
         /// <returns>Tâche asynchrone</returns>
         Task SupprimerProspect(Prospect prospect);
+
+        /// <summary>
+        /// Récupère les sources d'un prospect.
+        /// </summary>
+        /// <param name="id">Id du prospect</param>
+        /// <returns></returns>
+        Task<List<string>> RecupererSourcesDeProspect(int id);
+
+
+
+        Task<bool> ImporterProspects(List<Prospect> prospects);
+
     }
 }
