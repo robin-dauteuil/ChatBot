@@ -49,7 +49,7 @@
             </Setter>
         </Style>
 
-        <!-- Bouton styles -->
+        <!-- Style du bouton parcourir (bleu) -->
         <Style x:Key="BrowseButtonStyle" BasedOn="{StaticResource RoundedButtonStyle}" TargetType="Button">
             <Setter Property="Background" Value="#0070C0"/>
             <Setter Property="Foreground" Value="White"/>
@@ -63,76 +63,53 @@
             </Style.Triggers>
         </Style>
 
+        <!-- Style du bouton valider (vert) -->
         <Style x:Key="ValidateButtonStyle" BasedOn="{StaticResource RoundedButtonStyle}" TargetType="Button">
-            <!-- Définir les propriétés par défaut (quand IsEnabled est True) -->
             <Setter Property="Background" Value="#66BB6A"/>
-            <!-- Couleur par défaut (vert) -->
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderBrush" Value="#43A047"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="3" Direction="320" Opacity="0.5"/>
-                </Setter.Value>
-            </Setter>
-
-            <!-- Triggers pour changer la couleur selon l'état du bouton -->
             <Style.Triggers>
-                <!-- Changer de couleur si IsEnabled est False -->
+                <!-- Si le bouton est désactivé -->
                 <Trigger Property="IsEnabled" Value="False">
                     <Setter Property="Background" Value="#B0BEC5"/>
-                    <!-- Couleur grise quand désactivé -->
                     <Setter Property="Foreground" Value="#ECEFF1"/>
-                    <!-- Couleur texte plus claire -->
                     <Setter Property="BorderBrush" Value="#B0BEC5"/>
                 </Trigger>
-
-                <!-- Changer de couleur lors du survol de la souris quand IsEnabled est True -->
+                <!-- Si la souris est sur le bouton -->
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="#43A047"/>
                     <Setter Property="BorderBrush" Value="#1B5E20"/>
                     <Setter Property="Foreground" Value="White"/>
                 </Trigger>
-
-                <!-- Changer de couleur quand le bouton est pressé et IsEnabled est True -->
+                <!-- Si le bouton est pressé -->
                 <Trigger Property="IsPressed" Value="True">
                     <Setter Property="Background" Value="#2E7D32"/>
                     <Setter Property="BorderBrush" Value="#1B5E20"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
+
+        <!-- Style du bouton annuler (gris clair) -->
         <Style x:Key="CancelButtonStyle" BasedOn="{StaticResource RoundedButtonStyle}" TargetType="Button">
             <Setter Property="Background" Value="#CFD8DC"/>
-            <!-- Couleur par défaut (gris clair) -->
             <Setter Property="Foreground" Value="#263238"/>
             <Setter Property="BorderBrush" Value="#78909C"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="3" Direction="320" Opacity="0.5"/>
-                </Setter.Value>
-            </Setter>
-
-            <!-- Triggers pour changer la couleur selon l'état du bouton -->
             <Style.Triggers>
-                <!-- Changer de couleur lors du survol de la souris -->
+                <!-- Si la souris est sur le bouton -->
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="#90A4AE"/>
-                    <!-- Gris plus foncé au survol -->
                     <Setter Property="BorderBrush" Value="#607D8B"/>
                     <Setter Property="Foreground" Value="White"/>
                 </Trigger>
-
-                <!-- Changer de couleur quand le bouton est pressé -->
+                <!-- Si le bouton est pressé -->
                 <Trigger Property="IsPressed" Value="True">
                     <Setter Property="Background" Value="#78909C"/>
-                    <!-- Gris encore plus foncé quand pressé -->
                     <Setter Property="BorderBrush" Value="#546E7A"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
-
-
     </Window.Resources>
 
     <Grid Margin="20">
@@ -181,9 +158,10 @@
                     Style="{StaticResource ValidateButtonStyle}" 
                     Click="Importer_Click"/>
 
+            <!-- Bouton pour annuler -->
             <Button x:Name="btnAnnuler" Content="Annuler" Width="120" Height="35"
-            Style="{StaticResource CancelButtonStyle}" 
-            Click="btnAnnuler_Click"/>
+                    Style="{StaticResource CancelButtonStyle}" 
+                    Click="btnAnnuler_Click"/>
         </StackPanel>
     </Grid>
 </Window>
