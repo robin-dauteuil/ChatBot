@@ -140,5 +140,24 @@ namespace Serveur.Controllers
         }
 
 
+        /// <summary>
+        /// Récupère les sources associées à un prospect.
+        /// </summary>
+        /// <param name="id">L'ID du prospect.</param>
+        /// <returns>Un IActionResult contenant la liste des sources ou un message d'erreur.</returns>
+        [HttpGet("RecupererToutesSources")]
+        public IActionResult RecupererToutesSources()
+        {
+            IActionResult response = NotFound();
+
+            List<string> sources = ProspectManager.Instance.RécupererToutesSources().Result;
+            if (sources != null)
+            {
+                response = Ok(sources);
+            }
+            
+            return response;
+        }
+
     }
 }

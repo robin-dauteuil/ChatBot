@@ -31,14 +31,13 @@ namespace Serveur.Model
         /// <param name="invite">invité à ajouter</param>
         /// <returns></returns>
 
-
-        public Task<List<string>> RecupererSourcesDeProspect(int id);
-
-
         public Task<bool> AjouterProspect(Prospect? prospect);
 
 
         public Task<bool> ImporterProspects(List<Prospect> prospects);
+
+
+       
 
     }
 }
