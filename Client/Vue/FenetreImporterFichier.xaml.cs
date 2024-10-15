@@ -45,7 +45,8 @@ namespace Client.Vue
             OpenFileDialog openFileDialog = new OpenFileDialog
             {
                 Filter = "Fichiers CSV (*.csv)|*.csv|Tous les fichiers (*.*)|*.*", // Filtre pour afficher uniquement les fichiers CSV
-                Title = "Sélectionner un fichier CSV"
+                Title = "Sélectionner un fichier CSV",
+                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop) // Démarrer depuis le bureau
             };
 
             // Ouvre l'explorateur de fichiers
