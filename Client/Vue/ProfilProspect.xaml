@@ -196,9 +196,9 @@
                                    FontSize="28"
                                    />
                         
-                        <ListView ItemsSource="{Binding Sources}"
-                                  Margin="5 0 0 0"
-                                  BorderThickness="0"/>
+                        <TextBlock Text="{Binding Sources}"
+                                   FontSize="16"
+                                   Margin="5 0 0 0"/>
                     </DockPanel>
 
                     <!-- Messages -->

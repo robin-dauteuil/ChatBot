@@ -23,7 +23,7 @@ namespace Client.VueModel
 
         public String DateImport { get; private set; }
 
-        public IEnumerable<String> Sources { get; private set; }
+        public String Sources { get; private set; }
 
         public String DernierEnvoi { get; private set; }
 
@@ -58,12 +58,23 @@ namespace Client.VueModel
         private void SetInfosProspect()
         {
             NomComplet = $"{prospect.prenom} {prospect.nom}";
+
             Telephone = prospect.telephone;
+
             DateImport = "Importé le "
                 + prospect.dateImport.ToString("dd/MM/yyyy", CultureInfo.InstalledUICulture)
                 + " à "
                 + prospect.dateImport.ToString("t", CultureInfo.InstalledUICulture);
-            Sources = prospect.sources;
+            Sources = "";
+
+            int count = prospect.sources.Count;
+            for (int i = 0; i < count - 1; i++)
+            {
+                String source = prospect.sources[i];
+                Sources += $"{source}, ";
+            }
+            Sources += prospect.sources[count - 1];
+
             //temp
             DernierEnvoi = "-";
             DernierRecu = "-";
