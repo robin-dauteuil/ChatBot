@@ -155,8 +155,17 @@ namespace Client.VueModel
 
         public async void FiltrerProspect(FiltresProspects filtres) 
         {
-            FiltreurProspect filtreur = new FiltreurProspect();           
-            List<ProspectVM> listeFilter = filtreur.Filtrer(this._listeProspects, filtres);
+            IFiltreurProspect filtreur = new FiltreurProspect();           
+            List<ProspectVM> listeFilter = await filtreur.Filtrer(this._listeProspects, filtres);
+            List<Prospect> prospectsFiltres = listeFilter.Select(vm => vm.model).ToList();
+            _model.SetProspects(prospectsFiltres);
+        }
+
+
+        public async Task RechercherProspect(string recherche)
+        {
+            IFiltreurProspect filtreur = new FiltreurProspect();
+            List<ProspectVM> listeFilter = await filtreur.Rechercher(this._listeProspects, recherche);
             List<Prospect> prospectsFiltres = listeFilter.Select(vm => vm.model).ToList();
             _model.SetProspects(prospectsFiltres);
         }

@@ -17,6 +17,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Xceed.Wpf.Toolkit;
 using Color = System.Windows.Media.Color;
 using ColorConverter = System.Windows.Media.ColorConverter;
 
@@ -231,6 +232,26 @@ namespace Client.Vue
             fenetreFiltrer.Show();
         }
 
-        
+        private async void rechercheTextChange(object sender, TextChangedEventArgs e)
+        {
+            WatermarkTextBox textBox = sender as WatermarkTextBox;
+
+            if (textBox != null)
+            {
+                // Vérifiez si le texte est vide
+                if (string.IsNullOrWhiteSpace(textBox.Text))
+                {
+                    // Appeler la méthode souhaitée si la TextBox est vide
+                    await prospectsVM.SetProspects();
+                }
+            }
+
+            await this.prospectsVM.RechercherProspect(rechercheTextBox.Text);
+        }
+
+        private async void Click_Reinit(object sender, RoutedEventArgs e)
+        {
+            await prospectsVM.SetProspects();
+        }
     }
 }

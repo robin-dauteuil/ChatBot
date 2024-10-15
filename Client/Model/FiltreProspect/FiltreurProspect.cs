@@ -11,7 +11,7 @@ namespace Client.Model.FiltreProspect
     public class FiltreurProspect : IFiltreurProspect
     {
 
-        public List<ProspectVM> Filtrer(List<ProspectVM> prospects, FiltresProspects filtres)
+        public async Task<List<ProspectVM>> Filtrer(List<ProspectVM> prospects, FiltresProspects filtres)
         {
 
             // Utiliser LINQ pour appliquer les filtres optionnels
@@ -47,6 +47,21 @@ namespace Client.Model.FiltreProspect
             // Retourner la liste filtrée
             return query.ToList();
 
+        }
+
+        public async  Task<List<ProspectVM>> Rechercher(List<ProspectVM>prospects, string recherche)
+        {
+            // Diviser la chaîne de recherche par les espaces pour obtenir chaque partie
+            string[] termesRecherche = recherche.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+
+
+            List<ProspectVM> resultats = prospects.Where(p =>
+                termesRecherche.All(term =>
+                    p.nom.StartsWith(term, StringComparison.OrdinalIgnoreCase) ||
+                    p.prenom.StartsWith(term, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+
+            return resultats; // Retourne la liste des résultats filtrés.
         }
 
     }

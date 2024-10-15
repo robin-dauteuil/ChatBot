@@ -9,6 +9,8 @@ namespace Client.Model.FiltreProspect
 {
     public interface IFiltreurProspect
     {
-        List<ProspectVM> Filtrer(List<ProspectVM> prospects, FiltresProspects filtres);
+        Task<List<ProspectVM>> Filtrer(List<ProspectVM> prospects, FiltresProspects filtres);
+
+        Task<List<ProspectVM>> Rechercher(List<ProspectVM> prospects, string recherche);
     }
 }

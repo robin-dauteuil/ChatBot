@@ -57,7 +57,12 @@
         <!-- Style spécifique pour le boutons supprimer -->
         <Style x:Key="BoutonSupprimer" BasedOn="{StaticResource RoundedButtonStyle}" TargetType="Button">
             <Setter Property="Background" Value="#F2F2F2"/>
-            <Setter Property="Foreground" Value="#D8D8D8"/>
+            <Setter Property="Foreground" Value="#2B2B2B"/>
+        </Style>
+
+        <Style x:Key="BoutonReinitialiser" BasedOn="{StaticResource RoundedButtonStyle2}" TargetType="Button">
+            <Setter Property="Background" Value="#F2F2F2"/>
+            <Setter Property="Foreground" Value="#2B2B2B"/>
         </Style>
 
         <!-- Style spécifique pour le bouton lancer une conversation -->
@@ -390,23 +395,31 @@
                         <ColumnDefinition Width="0.1*"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="0.4*" />
+                        <ColumnDefinition Width="0.3*" />
                     </Grid.ColumnDefinitions>
 
                     <!-- TextBox pour la recherche -->
-                    <xctk:WatermarkTextBox Grid.Column="1" Height="35"
+                    <xctk:WatermarkTextBox 
+                         x:Name="rechercheTextBox"
+                         Grid.Column="1" Height="35"
                          Style="{StaticResource RoundedWatermarkTextBoxStyle}" 
                          Watermark="Rechercher..."
                          Margin="0,0,25,0"
                          VerticalAlignment="Center"
                          TextAlignment="Left"
                          VerticalContentAlignment="Center"
-                         Padding="5,0,0,0"/>
+                         Padding="5,0,0,0"
+                        TextChanged="rechercheTextChange"
+                        />
 
                     <!-- Bouton Trier/Filtrer -->
                     <Button Grid.Column="2" Content="Trier / Filtrer" 
                         Style="{StaticResource BoutonTriFiltre}" 
                         Margin="2" Cursor="Hand" Click="Click_Filtrer"/>
+
+                    <Button Grid.Column="3" Content="Réinitialiser" 
+                        Style="{StaticResource BoutonReinitialiser}" 
+                        Margin="2" Cursor="Hand" Click="Click_Reinit"/>
                 </Grid>
 
                 <!-- Tableau de prospects avec DataGrid -->
