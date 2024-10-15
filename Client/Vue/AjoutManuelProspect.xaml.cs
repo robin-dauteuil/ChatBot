@@ -34,8 +34,6 @@ namespace Client.Vue
 
         private List<WatermarkTextBox> sourcesTextBoxes = new List<WatermarkTextBox>(); // Liste pour stocker les TextBox créées
 
-
-
         public AjoutManuelProspect(ProspectsVM vueModel)
         {
             InitializeComponent();
@@ -120,15 +118,30 @@ namespace Client.Vue
                 {
                     Width = 15,
                     Height = 15,
-                    Background = new SolidColorBrush(Color.FromRgb(0, 112, 192)), //hexa : # 0070c0 = RGB : 0, 112, 192
                     BorderBrush = Brushes.Gray,
                     BorderThickness = new Thickness(0),
+                    Background = new SolidColorBrush(Color.FromRgb(0,112,192)),
                     Foreground = Brushes.White,
                     FontSize = 10,
                     FontWeight = FontWeights.Bold,
                     Content = "-",
+                    VerticalContentAlignment = VerticalAlignment.Center,
+                    HorizontalContentAlignment = HorizontalAlignment.Center,
                 };
 
+                // Changer la couleur lors du over
+                removeButton.MouseEnter += (s, args) =>
+                {
+                    //la couleur ne change pas ?????
+                    removeButton.Background = new SolidColorBrush(Color.FromRgb(0, 90, 158)); // hexa : #005a9e
+                    Mouse.OverrideCursor = Cursors.Hand; 
+                };
+
+                removeButton.MouseLeave += (s, args) =>
+                {
+                    removeButton.Background = new SolidColorBrush(Color.FromRgb(0, 112, 192)); //hexa : # 0070c0 = RGB : 0, 112, 192
+                    Mouse.OverrideCursor = null;
+                };
 
                 //l'action du clic du bouton pour supprimer
                 removeButton.Click += (s, args) =>
@@ -151,6 +164,7 @@ namespace Client.Vue
                 ((Button)sender).Opacity = 0.5;
             }
         }
+
 
         private void BoutonAjouterClick(object sender, RoutedEventArgs e)
         {
