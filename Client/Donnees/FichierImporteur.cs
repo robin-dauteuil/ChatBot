@@ -30,5 +30,25 @@ namespace Client.Donnees
             // Utiliser `SequenceEqual` pour comparer les deux séquences de chaînes
             return enTetesTrouves.Length == enTetesAttendus.Length && enTetesTrouves.SequenceEqual(enTetesAttendus, StringComparer.OrdinalIgnoreCase);
         }
+
+        protected string ConvertirNumeroFormatFrancaisSansEspace(string numero)
+        {
+            // Retirer tous les espaces en début et en fin de chaîne
+            numero = numero.Trim();
+
+            // Retirer tous les espaces présents dans la chaîne
+            numero = numero.Replace(" ", "");
+
+            // Vérifier si le numéro commence par +33
+            if (numero.StartsWith("+33"))
+            {
+                // Retirer le préfixe +33 et ajouter un zéro au début
+                numero = "0" + numero.Substring(3);
+            }
+
+            // Retourner le numéro formaté sans espaces
+            return numero;
+        }
+
     }
 }
