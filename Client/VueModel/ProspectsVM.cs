@@ -144,7 +144,7 @@ namespace Client.VueModel
         public async void AjouterProspect(ProspectVM vueModel)
         {
             await _prospectDAO.AjouterProspect(vueModel.model);
-            this._model.AjouterProspect(vueModel.model);
+            
             //await SetProspects();
         }
 
