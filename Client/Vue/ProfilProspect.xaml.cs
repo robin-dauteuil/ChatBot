@@ -14,7 +14,7 @@ namespace Client.Vue
         private Frame parent;
         public ProfilProspect(Frame parent, ProspectsVM prospectsVM, ProspectVM prospectVM)
         {
-            DataContext = new ProfilProspectVM(parent, prospectVM);
+            DataContext = new ProfilProspectVM(prospectVM);
 
             InitializeComponent();
             this.parent = parent;
@@ -29,7 +29,6 @@ namespace Client.Vue
             fenetreModificationProspect.ShowDialog();
             ProfilProspect page = new ProfilProspect(parent, prospectsVM, prospectVM);
             parent.Navigate(page);
-            
         }
 
         private void ReturnButton_Click(object sender, System.Windows.RoutedEventArgs e)

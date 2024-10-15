@@ -5,10 +5,12 @@ using System.Windows.Media;
 
 namespace Client.VueModel
 {
+    /// <summary>
+    /// Vue-modèle de la page profil prospect
+    /// </summary>
     internal class ProfilProspectVM
     {
 
-        private readonly Frame parent;
         private readonly ProspectVM prospect;
 
         public Brush StatutContrasteBrush { get; private set; }
@@ -30,10 +32,12 @@ namespace Client.VueModel
         public String StatutStr { get; private set; }
 
 
-
-        public ProfilProspectVM(Frame parent, ProspectVM prospect)
+        /// <summary>
+        /// Crée une instance de la classe ProfilProspectVM
+        /// </summary>
+        /// <param name="prospect"> prospect </param>
+        public ProfilProspectVM(ProspectVM prospect)
         {
-            this.parent = parent;
             this.prospect = prospect;
 
             SetProperties();
@@ -53,13 +57,13 @@ namespace Client.VueModel
 
         private void SetInfosProspect()
         {
-            NomComplet = $"{prospect.model.prenom} {prospect.model.nom}";
-            Telephone = prospect.model.telephone;
+            NomComplet = $"{prospect.prenom} {prospect.nom}";
+            Telephone = prospect.telephone;
             DateImport = "Importé le "
-                + prospect.model.dateImport.ToString("dd/MM/yyyy", CultureInfo.InstalledUICulture)
+                + prospect.dateImport.ToString("dd/MM/yyyy", CultureInfo.InstalledUICulture)
                 + " à "
-                + prospect.model.dateImport.ToString("t", CultureInfo.InstalledUICulture);
-            Sources = prospect.model.sources;
+                + prospect.dateImport.ToString("t", CultureInfo.InstalledUICulture);
+            Sources = prospect.sources;
             //temp
             DernierEnvoi = "-";
             DernierRecu = "-";
@@ -67,7 +71,7 @@ namespace Client.VueModel
 
         private void SetStatut()
         {
-            switch (prospect.model.statut)
+            switch (prospect.statut)
             {
                 case Statut.EN_COURS:
                     StatutStr = "En cours";

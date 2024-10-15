@@ -17,17 +17,17 @@
             </Style.Resources>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Width" Value="37"/>
-                    <Setter Property="Height" Value="37"/>
-                    <Setter Property="FontSize" Value="22"/>
+                    <Setter Property="Width" Value="40"/>
+                    <Setter Property="Height" Value="40"/>
+                    <Setter Property="FontSize" Value="24"/>
                     <Setter Property="Margin" Value="0"/>
                 </Trigger>
             </Style.Triggers>
 
-            <Setter Property="Width" Value="35"/>
-            <Setter Property="Height" Value="35"/>
+            <Setter Property="Width" Value="38"/>
+            <Setter Property="Height" Value="38"/>
             <Setter Property="Margin" Value="1"/>
-            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontSize" Value="22"/>
             <Setter Property="BorderThickness" Value="2"/>
             <Setter Property="BorderBrush" Value="Gray"/>
             <Setter Property="Background" Value="LightGray"/>
@@ -52,9 +52,9 @@
     
     <Grid Background="#f1f1f1">
         <Grid.RowDefinitions>
-            <RowDefinition Height="4*" MaxHeight="60" MinHeight="40"/>
+            <RowDefinition Height="60"/>
             <RowDefinition Height="*" MinHeight="30"/>
-            <RowDefinition Height="24*" MaxHeight="500" MinHeight="450"/>
+            <RowDefinition Height="24*" MaxHeight="500" MinHeight="410"/>
             <RowDefinition Height="3*"/>
         </Grid.RowDefinitions>
 
@@ -278,7 +278,7 @@
                                Text="{Binding StatutStr}"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"
-                               FontSize="16"
+                               FontSize="20"
                                FontWeight="Bold"
                                />
                 </Border>
@@ -306,7 +306,7 @@
                             <RowDefinition Height="auto"/>
                         </Grid.RowDefinitions>
                         <TextBlock FontFamily="Segoe MDL2 Assets"
-                                   Text="&#xEA8A;"
+                                   Text="&#xE8BD;"
 								   Grid.Row="0"
                                    Foreground="DarkBlue"
                                    FontSize="48"
