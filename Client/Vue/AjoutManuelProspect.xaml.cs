@@ -62,13 +62,16 @@ namespace Client.Vue
         /// <param name="e"></param>
         private void TelephoneTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
-            Regex regex = new Regex("[^0-9]+");
-            e.Handled = regex.IsMatch(e.Text);
+            if (!char.IsDigit(e.Text, e.Text.Length - 1))
+            {
+                Regex regex = new Regex("[^0-9]+");
+                e.Handled = regex.IsMatch(e.Text);
+            }             
         }
 
         private void AddSourceButton(object sender, RoutedEventArgs e)
         {
-            if (textBoxCount < 3)
+            if (textBoxCount < 2)
             {
                 //la nouvelle textbox et sa bordure
                 WatermarkTextBox newTextBox = new WatermarkTextBox
@@ -158,7 +161,7 @@ namespace Client.Vue
                 textBoxCount++;
             }
 
-            if (textBoxCount >= 3)
+            if (textBoxCount >= 2)
             {
                 ((Button)sender).IsEnabled = false;
                 ((Button)sender).Opacity = 0.5;
@@ -177,7 +180,7 @@ namespace Client.Vue
             {
                 RecupererSources(this.prospectVueModel);
                 vueModel.AjouterProspect(this.prospectVueModel);
-                System.Windows.MessageBox.Show("Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.", "Prospect ajouté");
+                System.Windows.MessageBox.Show("Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.", "Prospect ajouté", MessageBoxButton.OK, MessageBoxImage.Information);
                 this.Close();
             }
         }
