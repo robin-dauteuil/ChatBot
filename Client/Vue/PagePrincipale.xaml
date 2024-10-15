@@ -406,7 +406,7 @@
                     <!-- Bouton Trier/Filtrer -->
                     <Button Grid.Column="2" Content="Trier / Filtrer" 
                         Style="{StaticResource BoutonTriFiltre}" 
-                        Margin="2" Cursor="Hand"/>
+                        Margin="2" Cursor="Hand" Click="Click_Filtrer"/>
                 </Grid>
 
                 <!-- Tableau de prospects avec DataGrid -->

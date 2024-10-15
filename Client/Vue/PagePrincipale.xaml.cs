@@ -225,5 +225,12 @@ namespace Client.Vue
         {
             prospectVMSelected = (ProspectVM)DataGridProspects.SelectedItem;
         }
+        private void Click_Filtrer(object sender, RoutedEventArgs e)
+        {
+            FenetreFiltrerProspect fenetreFiltrer = new FenetreFiltrerProspect(this.prospectsVM);
+            fenetreFiltrer.Show();
+        }
+
+        
     }
 }

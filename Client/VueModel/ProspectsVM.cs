@@ -17,7 +17,7 @@ namespace Client.VueModel
 
         private Prospects _model;
 
-        private List<ProspectVM> _listeProspects;
+        private List<ProspectVM> _listeProspects = new List<ProspectVM>();
 
         private IProspectDAO _prospectDAO = new ProspectDAO();
 
@@ -51,6 +51,7 @@ namespace Client.VueModel
         protected void Notifier(string name)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
         }
 
         #region --------------- Methodes ---------------
@@ -95,6 +96,7 @@ namespace Client.VueModel
         public async Task SetProspects()
         {
             _model.SetProspects(await _prospectDAO.RecupererTousProspects());
+
         }
 
 
@@ -140,7 +142,18 @@ namespace Client.VueModel
         public async void AjouterProspect(ProspectVM vueModel)
         {
             await _prospectDAO.AjouterProspect(vueModel.model);
-            await SetProspects();
+            this._model.AjouterProspect(vueModel.model);
+            //await SetProspects();
+        }
+
+
+        public void FiltrerProspect(string nom = "", string prenom = "", List<string> sourcesFiltrees = null) 
+        {
+            FiltreurProspect filtreur = new FiltreurProspect();
+
+            List<ProspectVM> listeFilter = filtreur.Filtrer(this._listeProspects, nom, prenom, sourcesFiltrees);
+            List<Prospect> prospectsFiltres = listeFilter.Select(vm => vm.model).ToList();
+            _model.SetProspects(prospectsFiltres);
         }
 
         #endregion

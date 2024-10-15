@@ -1,0 +1,54 @@
+﻿<Window x:Class="Client.Vue.FenetreFiltrerProspect"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Client.Vue"
+        mc:Ignorable="d"
+        Title="FenetreFiltrerProspect" Height="450" Width="800">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="150" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- TextBox pour le Nom -->
+        <Label Grid.Row="0" Grid.Column="0" Content="Nom:" VerticalAlignment="Center" Margin="5"/>
+        <TextBox x:Name="txtNom" Grid.Row="0" Grid.Column="1" Margin="5" Width="250" />
+
+        <!-- TextBox pour le Prénom -->
+        <Label Grid.Row="1" Grid.Column="0" Content="Prénom:" VerticalAlignment="Center" Margin="5"/>
+        <TextBox x:Name="txtPrenom" Grid.Row="1" Grid.Column="1" Margin="5" Width="250" />
+
+        <!-- ComboBox pour la sélection de Source -->
+        <Label Grid.Row="2" Grid.Column="0" Content="Source:" VerticalAlignment="Center" Margin="5"/>
+        <ComboBox x:Name="cmbSources" Grid.Row="2" Grid.Column="1" Margin="5" Width="250">
+            <!-- Valeurs par défaut (à remplacer par un binding en C# si besoin) -->
+            <ComboBoxItem>Site Web</ComboBoxItem>
+            <ComboBoxItem>Réseau Social</ComboBoxItem>
+            <ComboBoxItem>Événement</ComboBoxItem>
+        </ComboBox>
+
+        <!-- Bouton pour ajouter la source à la ListBox -->
+        <Button Grid.Row="3" Grid.Column="0" Content="Ajouter Source" Margin="5" Width="120" 
+                Click="btnAjouterSource_Click" />
+
+        <!-- ListBox pour afficher les sources sélectionnées -->
+        <Label Grid.Row="3" Grid.Column="1" Content="Sources Sélectionnées:" VerticalAlignment="Top" Margin="5"/>
+        <ListBox x:Name="lstSourcesSelectionnees" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" 
+                 Height="100" Margin="5" />
+
+        <!-- Bouton pour lancer la recherche -->
+        <Button Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" Content="Lancer la Recherche" 
+                Margin="5,20,5,0" Width="200" HorizontalAlignment="Center" 
+                Click="btnLancerRecherche_Click" />
+        
+    </Grid>
+</Window>
