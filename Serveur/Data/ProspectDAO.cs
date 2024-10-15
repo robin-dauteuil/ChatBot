@@ -11,7 +11,7 @@ namespace Serveur.Data
 {
     public class ProspectDAO : BDDConnector, IProspectDAOServeur
     {
-        private MySqlConnection _connection;
+        //private MySqlConnection _connection;
 
         public ProspectDAO()
         {
@@ -314,7 +314,9 @@ namespace Serveur.Data
                 // Vérifier si la connexion est déjà ouverte ; sinon, l'ouvrir localement
                 if (_connection.State != System.Data.ConnectionState.Open)
                 {
-                    await _connection.OpenAsync();
+                    
+                    
+                    await OuvrirConnexionAsync();
                     openedLocally = true;
                 }
 
@@ -440,8 +442,5 @@ namespace Serveur.Data
             }
         }
 
-
-
-        
     } 
 }

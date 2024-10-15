@@ -22,7 +22,7 @@ namespace Client.Reseau
 
         public async Task AjouterProspect(Prospect? prospect)
         {
-            String adresseEnvoie = String.Format(Constants.API_URL + "/ ProspectControlleur/AjouterProspect");
+            String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/AjouterProspect");
             HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresseEnvoie, prospect);
         }
 
@@ -71,6 +71,26 @@ namespace Client.Reseau
                 {
 
                 }
+            }
+
+            return sources;
+        }
+
+
+        public async Task<List<string>> RecupererToutesSources()
+        {
+            List<string> sources = new List<string>();
+
+            using (HttpClient client = new HttpClient())
+            {
+                
+                string apiUrl = Constants.API_URL + $"/ProspectControlleur/RecupererToutesSources";
+
+                HttpResponseMessage response = await client.GetAsync(apiUrl);
+                response.EnsureSuccessStatusCode();
+
+                sources = await response.Content.ReadFromJsonAsync<List<string>>();
+                
             }
 
             return sources;

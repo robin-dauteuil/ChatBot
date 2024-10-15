@@ -1,4 +1,5 @@
-﻿using Client.VueModel;
+﻿using Client.Model.FiltreProspect;
+using Client.VueModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,6 +26,7 @@ namespace Client.Vue
         {
             InitializeComponent();
             this.vueModel = vueModel;
+            this.InitialiserSources();
         }
 
         /// <summary>
@@ -32,17 +34,19 @@ namespace Client.Vue
         /// </summary>
         private void btnAjouterSource_Click(object sender, RoutedEventArgs e)
         {
-            // Récupérer la source sélectionnée
-            var selectedSource = cmbSources.SelectedItem;
+            TransfererSource(listeboxSources, listeSourcesSelectionnees, "sources disponibles");
+        }
 
-            // Ajouter la source à la ListBox si elle n'est pas déjà présente
-            if (selectedSource != null && !lstSourcesSelectionnees.Items.Contains(selectedSource))
+        /// <summary>
+        /// Initialise les sources en récupérant la liste de toutes les sources disponibles.
+        /// </summary>
+        private async void InitialiserSources()
+        {
+            List<string> sources = await vueModel.RecupererToutesSources();
+            listeboxSources.Items.Clear();
+            foreach (string source in sources)
             {
-                lstSourcesSelectionnees.Items.Add(selectedSource);
-            }
-            else
-            {
-                MessageBox.Show("Veuillez sélectionner une source valide ou vérifier si elle est déjà ajoutée.", "Source non valide", MessageBoxButton.OK, MessageBoxImage.Warning);
+                listeboxSources.Items.Add(source);
             }
         }
 
@@ -51,23 +55,70 @@ namespace Client.Vue
         /// </summary>
         private void btnLancerRecherche_Click(object sender, RoutedEventArgs e)
         {
-            // Récupérer les valeurs saisies
-            string nom = txtNom.Text;
-            string prenom = txtPrenom.Text;
+            try
+            {
+                // Créer une instance de FiltreProspect et récupérer les valeurs saisies
+                FiltresProspects filtre = new FiltresProspects
+                {
+                    nom = txtNom.Text,
+                    prenom = txtPrenom.Text,
+                    sourcesFiltrees = RecupererSourcesSelectionnees(),
+                    dateDebut = dateDebut.SelectedDate,
+                    dateFin = dateFin.SelectedDate
+                };
 
-            // Récupérer les sources sélectionnées
-            var sourcesSelectionnees = new System.Collections.Generic.List<string>();
-            foreach (var item in lstSourcesSelectionnees.Items)
+                // Appeler la méthode de filtre avec l'instance de `FiltreProspect`
+                this.vueModel.FiltrerProspect(filtre);
+            }
+            catch (ArgumentException ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur de validation des dates", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        /// <summary>
+        /// Retire la source sélectionnée de la ListBox des sources sélectionnées.
+        /// </summary>
+        private void btnRetirerSource_Click(object sender, RoutedEventArgs e)
+        {
+            TransfererSource(listeSourcesSelectionnees, listeboxSources, "sources sélectionnées");
+        }
+
+        /// <summary>
+        /// Transfère une source entre deux ListBox.
+        /// </summary>
+        /// <param name="sourceListBox">La ListBox d'origine où la source est sélectionnée.</param>
+        /// <param name="targetListBox">La ListBox cible où la source sera ajoutée.</param>
+        private void TransfererSource(ListBox sourceListBox, ListBox targetListBox, string message)
+        {
+            // Récupérer l'élément sélectionné dans la ListBox source
+            var selectedSource = sourceListBox.SelectedItem;
+
+            // Si l'élément est valide et n'existe pas encore dans la ListBox cible
+            if (selectedSource != null && !targetListBox.Items.Contains(selectedSource))
+            {
+                targetListBox.Items.Add(selectedSource);  // Ajouter à la ListBox cible
+                sourceListBox.Items.Remove(selectedSource);  // Retirer de la ListBox source
+            }
+            else
+            {
+                MessageBox.Show($"Veuillez sélectionner une source dans la liste de {message}",
+                                "Source non valide", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        /// <summary>
+        /// Récupère les sources sélectionnées dans la ListBox des sources sélectionnées.
+        /// </summary>
+        /// <returns>Une liste des noms des sources sélectionnées.</returns>
+        private List<string> RecupererSourcesSelectionnees()
+        {
+            List<string> sourcesSelectionnees = new List<string>();
+            foreach (var item in listeSourcesSelectionnees.Items)
             {
                 sourcesSelectionnees.Add(item.ToString());
             }
-
-            this.vueModel.FiltrerProspect(nom, prenom, sourcesSelectionnees);
-            // Afficher un message pour illustrer le lancement de la recherche
-            
-
-
+            return sourcesSelectionnees;
         }
     }
-
 }

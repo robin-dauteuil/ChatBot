@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Client.Vue"
         mc:Ignorable="d"
-        Title="FenetreFiltrerProspect" Height="450" Width="800">
+        Title="Filtrer les prospects" Height="450" Width="800">
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="150" />
@@ -17,6 +17,10 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            
+            
         </Grid.RowDefinitions>
 
         <!-- TextBox pour le Nom -->
@@ -27,28 +31,39 @@
         <Label Grid.Row="1" Grid.Column="0" Content="Prénom:" VerticalAlignment="Center" Margin="5"/>
         <TextBox x:Name="txtPrenom" Grid.Row="1" Grid.Column="1" Margin="5" Width="250" />
 
-        <!-- ComboBox pour la sélection de Source -->
-        <Label Grid.Row="2" Grid.Column="0" Content="Source:" VerticalAlignment="Center" Margin="5"/>
-        <ComboBox x:Name="cmbSources" Grid.Row="2" Grid.Column="1" Margin="5" Width="250">
-            <!-- Valeurs par défaut (à remplacer par un binding en C# si besoin) -->
-            <ComboBoxItem>Site Web</ComboBoxItem>
-            <ComboBoxItem>Réseau Social</ComboBoxItem>
-            <ComboBoxItem>Événement</ComboBoxItem>
-        </ComboBox>
+        <Grid Grid.Column="1" Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition></ColumnDefinition>
+                <ColumnDefinition></ColumnDefinition>
+                <ColumnDefinition></ColumnDefinition>
+            </Grid.ColumnDefinitions>
+            <ListBox Grid.Column="0" x:Name="listeboxSources"   
+            Height="100" Margin="15" />
+            <Label Grid.Column="2"  Content="Sources Sélectionnées:" VerticalAlignment="Top" />
+            <ListBox Grid.Column="2" x:Name="listeSourcesSelectionnees"   
+            Height="100" Margin="15" />
+            <Button  Grid.Column="1" Content="Ajouter Source" VerticalAlignment="Top" Height="50" Margin="10" Width="120" 
+            Click="btnAjouterSource_Click" />
+            <Button  Grid.Column="1" Content="Retirer Source" Margin="10" VerticalAlignment="Bottom" Height="50" Width="120" 
+            Click="btnRetirerSource_Click" />
 
-        <!-- Bouton pour ajouter la source à la ListBox -->
-        <Button Grid.Row="3" Grid.Column="0" Content="Ajouter Source" Margin="5" Width="120" 
-                Click="btnAjouterSource_Click" />
-
-        <!-- ListBox pour afficher les sources sélectionnées -->
-        <Label Grid.Row="3" Grid.Column="1" Content="Sources Sélectionnées:" VerticalAlignment="Top" Margin="5"/>
-        <ListBox x:Name="lstSourcesSelectionnees" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" 
-                 Height="100" Margin="5" />
-
+        </Grid>
         <!-- Bouton pour lancer la recherche -->
-        <Button Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" Content="Lancer la Recherche" 
-                Margin="5,20,5,0" Width="200" HorizontalAlignment="Center" 
+        <Button Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2" Content="Lancer la Recherche" 
+                 Width="200" HorizontalAlignment="Center" 
                 Click="btnLancerRecherche_Click" />
+
+        <Grid Grid.Row="5" Grid.Column="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition></ColumnDefinition>
+                <ColumnDefinition></ColumnDefinition>
+            </Grid.ColumnDefinitions>
+            <Label Grid.Column="0" VerticalAlignment="Center">Date de début</Label>
+            <DatePicker Name="dateDebut" Grid.Column="0"  HorizontalAlignment="Center" Margin="15"  VerticalAlignment="Center"/>
+            <Label Grid.Column="1" VerticalAlignment="Center">Date de fin</Label>
+            <DatePicker Name="dateFin" Grid.Column="1" HorizontalAlignment="Center" Margin="15"  VerticalAlignment="Center"/>
+        </Grid>
         
+
     </Grid>
 </Window>

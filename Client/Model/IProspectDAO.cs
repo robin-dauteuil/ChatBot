@@ -47,5 +47,7 @@ namespace Client.Model
 
         Task<bool> ImporterProspects(List<Prospect> prospects);
 
+        Task<List<string>> RecupererToutesSources();
+
     }
 }

@@ -46,8 +46,6 @@ namespace Serveur.Data
         /// Insère la source dans la table `Sources` si elle n'existe pas, et retourne son ID.
         /// Utilise `INSERT IGNORE` pour éviter d'insérer des doublons.
         /// </summary>
-        /// <param name="conn">Connexion à la base de données</param>
-        /// <param name="transaction">Transaction en cours</param>
         /// <param name="nomSource">Nom de la source à insérer</param>
         /// <returns>ID de la source existante ou nouvellement créée</returns>
         public async Task<int> InsererSourceSiInexistante(string nomSource)
@@ -55,6 +53,7 @@ namespace Serveur.Data
             // Insérer la source si elle n'existe pas encore avec `INSERT IGNORE`
             string insertSourceQuery = @"INSERT IGNORE INTO Sources (Nom) VALUES (@Nom);";
 
+            await OuvrirConnexionAsync();
             using (var commandInsert = new MySqlCommand(insertSourceQuery, _connection))
             {
                 commandInsert.Parameters.AddWithValue("@Nom", nomSource);

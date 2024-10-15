@@ -1,5 +1,6 @@
 ﻿using Client.Donnees;
 using Client.Model;
+using Client.Model.FiltreProspect;
 using Client.Reseau;
 using Model;
 using System;
@@ -9,6 +10,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Documents;
+using Xceed.Wpf.AvalonDock.Properties;
 
 namespace Client.VueModel
 {
@@ -146,12 +148,15 @@ namespace Client.VueModel
             //await SetProspects();
         }
 
-
-        public void FiltrerProspect(string nom = "", string prenom = "", List<string> sourcesFiltrees = null) 
+        public async Task<List<string>> RecupererToutesSources()
         {
-            FiltreurProspect filtreur = new FiltreurProspect();
+            return await _prospectDAO.RecupererToutesSources();
+        }
 
-            List<ProspectVM> listeFilter = filtreur.Filtrer(this._listeProspects, nom, prenom, sourcesFiltrees);
+        public async void FiltrerProspect(FiltresProspects filtres) 
+        {
+            FiltreurProspect filtreur = new FiltreurProspect();           
+            List<ProspectVM> listeFilter = filtreur.Filtrer(this._listeProspects, filtres);
             List<Prospect> prospectsFiltres = listeFilter.Select(vm => vm.model).ToList();
             _model.SetProspects(prospectsFiltres);
         }
