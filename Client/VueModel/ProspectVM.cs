@@ -129,7 +129,6 @@ namespace Client.VueModel
             set
             { 
                 estSelectionne = value;
-                Notifier("EstSelectionne");
             } 
         }
 
@@ -147,13 +146,7 @@ namespace Client.VueModel
 
         public void copy(ProspectVM copy) { }
 
-        /*
-        public object Clone()
-        {
-            return new ProspectVM((Prospect)_model.Clone());
-        }*/
-
-        
+                
 
         protected void Notifier(string name)
         {

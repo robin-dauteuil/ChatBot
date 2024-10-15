@@ -123,12 +123,12 @@ namespace Serveur.Controllers
 
 
         /// <summary>
-        /// Ajout d'un invité
+        /// Ajout d'un prospect
         /// </summary>
-        /// <param name="invite">invité à ajouter</param>
-        /// <returns></returns>
+        /// <param name="prospect">prospect à ajouter</param>
+        /// <returns>Task<ActionResult> resulat de l'ajout en bdd</returns>
         [HttpPost("AjouterProspect")]
-        public async Task<ActionResult> AddUser([FromBody] Prospect? prospect)
+        public async Task<ActionResult> AjouterProspect([FromBody] Prospect? prospect)
         {
             ActionResult result = BadRequest();
 
@@ -136,7 +136,5 @@ namespace Serveur.Controllers
 
             return result;
         }
-
-
     }
 }

@@ -98,13 +98,9 @@ namespace Serveur.Data
 
                 return resProspect && resSuppressionLienSources && resCreationLienSources;
             }
-            catch (MySqlException ex)
-            {
-                return false;
-            }
             finally
             {
-                conn.Close();
+                 await conn.CloseAsync();
             }
 
         }
@@ -144,10 +140,6 @@ namespace Serveur.Data
                             }
                         }
                     }
-                }
-                catch (MySqlException ex)
-                {
-
                 }
                 finally
                 {
@@ -261,6 +253,7 @@ namespace Serveur.Data
         public async Task<bool> SupprimerProspect(int prospectId)
         {
 
+            bool result = false;
             
             // Requête SQL pour anonymiser le prospect (ne conserver que le numéro de téléphone)
             string requeteUpdateProspect = @"UPDATE Prospects 
@@ -285,72 +278,75 @@ namespace Serveur.Data
             // Requête SQL pour supprimer la source de la table `Sources`
             string requeteSupprimerSource = "DELETE FROM Sources WHERE idSource = @idSource";
 
-            
-                try
+            bool ouvertLocalement = false;
+            try
+            {
+                
+                if (_connection.State != System.Data.ConnectionState.Open)
                 {
-                    if (_connection.State != System.Data.ConnectionState.Open) await _connection.OpenAsync();
-                    int idSource = -1;
+                    await _connection.OpenAsync();
+                    ouvertLocalement = true;
+                }
+                int idSource = -1;
 
-                    // Récupérer l'ID de la source associée à ce prospect
-                    using (MySqlCommand commandRecupererSource = new MySqlCommand(requeteRecupererSource, _connection))
+                // Récupérer l'ID de la source associée à ce prospect
+                using (MySqlCommand commandRecupererSource = new MySqlCommand(requeteRecupererSource, _connection))
+                {
+                    commandRecupererSource.Parameters.AddWithValue("@idProspect", prospectId);
+
+                    using (var reader = await commandRecupererSource.ExecuteReaderAsync())
                     {
-                        commandRecupererSource.Parameters.AddWithValue("@idProspect", prospectId);
-
-                        using (var reader = await commandRecupererSource.ExecuteReaderAsync())
+                        if (await reader.ReadAsync())
                         {
-                            if (await reader.ReadAsync())
-                            {
-                                idSource = Convert.ToInt32(reader["idSource"]);
-                            }
+                            idSource = Convert.ToInt32(reader["idSource"]);
                         }
                     }
+                }
 
+                // Anonymiser le prospect (ne conserver que le numéro de téléphone)
+                using (MySqlCommand commandUpdateProspect = new MySqlCommand(requeteUpdateProspect, _connection))
+                {
+                    commandUpdateProspect.Parameters.AddWithValue("@isBlacklisted", true);    // Marquer le prospect comme blacklisté
+                    commandUpdateProspect.Parameters.AddWithValue("@idProspect", prospectId); // ID du prospect à anonymiser
+                    await commandUpdateProspect.ExecuteNonQueryAsync();
+                }
 
+                // Supprimer l'association entre le prospect et la source dans `Provenir`
+                using (MySqlCommand commandSupprimerAssociation = new MySqlCommand(requeteSupprimerAssociation, _connection))
+                {
+                    commandSupprimerAssociation.Parameters.AddWithValue("@idProspect", prospectId);
+                    await commandSupprimerAssociation.ExecuteNonQueryAsync();
+                }
 
-                    // Anonymiser le prospect (ne conserver que le numéro de téléphone)
-                    using (MySqlCommand commandUpdateProspect = new MySqlCommand(requeteUpdateProspect, _connection))
+                // Vérifier s'il reste d'autres prospects associés à cette source
+                using (MySqlCommand commandVerifierAutresProspects = new MySqlCommand(requeteVerifierAutresProspects, _connection))
+                {
+                    commandVerifierAutresProspects.Parameters.AddWithValue("@idSource", idSource);
+                    int count = Convert.ToInt32(await commandVerifierAutresProspects.ExecuteScalarAsync());
+
+                    if (count == 0) // S'il ne reste aucun autre prospect pour cette source
                     {
-                        commandUpdateProspect.Parameters.AddWithValue("@isBlacklisted", true);    // Marquer le prospect comme blacklisté
-                        commandUpdateProspect.Parameters.AddWithValue("@idProspect", prospectId); // ID du prospect à anonymiser
-                        await commandUpdateProspect.ExecuteNonQueryAsync();
-                    }
-
-                    // Supprimer l'association entre le prospect et la source dans `Provenir`
-                    using (MySqlCommand commandSupprimerAssociation = new MySqlCommand(requeteSupprimerAssociation, _connection))
-                    {
-                        commandSupprimerAssociation.Parameters.AddWithValue("@idProspect", prospectId);
-                        await commandSupprimerAssociation.ExecuteNonQueryAsync();
-                    }
-
-                    // Vérifier s'il reste d'autres prospects associés à cette source
-                    using (MySqlCommand commandVerifierAutresProspects = new MySqlCommand(requeteVerifierAutresProspects, _connection))
-                    {
-                        commandVerifierAutresProspects.Parameters.AddWithValue("@idSource", idSource);
-                        int count = Convert.ToInt32(await commandVerifierAutresProspects.ExecuteScalarAsync());
-
-                        if (count == 0) // S'il ne reste aucun autre prospect pour cette source
+                        // Supprimer la source de la table `Sources`
+                        using (MySqlCommand commandSupprimerSource = new MySqlCommand(requeteSupprimerSource, _connection))
                         {
-                            // Supprimer la source de la table `Sources`
-                            using (MySqlCommand commandSupprimerSource = new MySqlCommand(requeteSupprimerSource, _connection))
-                            {
-                                commandSupprimerSource.Parameters.AddWithValue("@idSource", idSource);
-                                int rowsAffected = await commandSupprimerSource.ExecuteNonQueryAsync();
+                            commandSupprimerSource.Parameters.AddWithValue("@idSource", idSource);
+                            int rowsAffected = await commandSupprimerSource.ExecuteNonQueryAsync();
 
-                            }
                         }
                     }
-
-                    
-
-                }
-                finally 
-                {
-                    
-                    if(_connection.State!=System.Data.ConnectionState.Open) await _connection.CloseAsync();
-
                 }
 
-                return true;
+
+                result = true;
+            }
+            finally 
+            {
+                    
+                if(_connection.State!=System.Data.ConnectionState.Open && ouvertLocalement) await _connection.CloseAsync();
+
+            }
+
+            return result;
             
         }
 
@@ -365,7 +361,7 @@ namespace Serveur.Data
             bool result = false;
 
             // Variable pour suivre si la connexion a été ouverte localement
-            bool openedLocally = false;
+            bool ouvertLocalement = false;
 
             try
             {
@@ -373,7 +369,7 @@ namespace Serveur.Data
                 if (_connection.State != System.Data.ConnectionState.Open)
                 {
                     await _connection.OpenAsync();
-                    openedLocally = true;
+                    ouvertLocalement = true;
                 }
 
                 List<int> idSources = new List<int>();
@@ -425,16 +421,12 @@ namespace Serveur.Data
 
                 result = true;
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de l'ajout du prospect : {ex.Message}");
-            }
             finally
             {
                 // Fermer la connexion seulement si elle a été ouverte localement
-                if (openedLocally && _connection.State == System.Data.ConnectionState.Open)
+                if (ouvertLocalement && _connection.State == System.Data.ConnectionState.Open)
                 {
-                    _connection.Close();
+                    await _connection.CloseAsync();
                 }
             }
 
@@ -496,10 +488,6 @@ namespace Serveur.Data
 
                 result = true;
                 Console.WriteLine("Tous les prospects ont été insérés avec succès dans la base de données.");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de l'insertion des prospects : {ex.Message}");
             }
             finally
             {

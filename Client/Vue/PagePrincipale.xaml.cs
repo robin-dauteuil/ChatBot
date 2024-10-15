@@ -1,4 +1,5 @@
-﻿using Client.Model;
+﻿using Client.Exceptions;
+using Client.Model;
 using Client.VueModel;
 using Model;
 using System;
@@ -221,8 +222,29 @@ namespace Client.Vue
 
         private async void SuppressionProspect_Button(object sender, RoutedEventArgs e)
         {
-            //List<ProspectVM> list = prospectsVM.ListeProspectsSelectionnes();
-            await prospectsVM.SupprimerProspect();
+
+            try
+            {
+                List<ProspectVM> listeVM = prospectsVM.ListeProspectsSelectionnes();
+                if (listeVM.Count == 0) { throw new InvalidOperationException(); }
+
+                // Afficher le message de confirmation
+                bool confirmation = AfficherMessageConfirmation("Êtes-vous sûr de vouloir supprimer les prospects sélectionnés ?", "Confirmation de suppression");
+
+                // Si l'utilisateur confirme, procéder à la suppression
+                if (confirmation)
+                {
+                    await prospectsVM.SupprimerProspect();
+                    MessageBox.Show("Prospects supprimés avec succès.", "Suppression réussie", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Gérer les exceptions en appelant GestionExceptionProspect
+                GestionExceptionProspect.GererException(ex);
+            }
+
+
         }
 
         private void DataGridProspects_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -250,6 +272,16 @@ namespace Client.Vue
                     prospect.EstSelectionne = isSelected;
                 }
             }
+        }
+
+
+        private  bool AfficherMessageConfirmation(string message, string titre)
+        {
+            // Affiche une boîte de message avec Oui et Non
+            MessageBoxResult result = MessageBox.Show(message, titre, MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+            // Si l'utilisateur clique sur Oui, retourner true, sinon false
+            return result == MessageBoxResult.Yes;
         }
     }
 }
