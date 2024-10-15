@@ -84,6 +84,14 @@ namespace Client.VueModel
         }
 
         /// <summary>
+        /// Formatte la date d'importation pour afficher la date et l'heure
+        /// </summary>
+        public string dateImportFormatee
+        {
+            get { return dateImport.ToString("dd/MM/yyyy HH:mm:ss"); } 
+        }
+
+        /// <summary>
         /// Indique si le prospect est bloqué
         /// </summary>
         public bool estBloque
@@ -129,7 +137,7 @@ namespace Client.VueModel
 
         public ProspectVM()
         {
-            this._model = new Prospect(0,"","","",DateTime.Today,false,Statut.NON_CONTACTE);
+            this._model = new Prospect(0,"","","",DateTime.Now,false,Statut.NON_CONTACTE);
             this._model.PropertyChanged += Model_PropertyChanged;
         }
 

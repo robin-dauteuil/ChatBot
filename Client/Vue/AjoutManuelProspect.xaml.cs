@@ -126,7 +126,7 @@ namespace Client.Vue
                     FontWeight = FontWeights.Bold,
                     Content = "-",
                     VerticalContentAlignment = VerticalAlignment.Center,
-                    HorizontalContentAlignment = HorizontalAlignment.Center,
+                    HorizontalContentAlignment = HorizontalAlignment.Center
                 };
 
                 // Changer la couleur lors du over
@@ -176,7 +176,7 @@ namespace Client.Vue
             else
             {
                 RecupererSources(this.prospectVueModel);
-                this.vueModel.AjouterProspect(this.prospectVueModel);
+                vueModel.AjouterProspect(this.prospectVueModel);
                 System.Windows.MessageBox.Show("Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.", "Prospect ajouté");
                 this.Close();
             }
