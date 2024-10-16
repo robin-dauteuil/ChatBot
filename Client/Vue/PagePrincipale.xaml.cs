@@ -253,25 +253,27 @@ namespace Client.Vue
         }
 
 
-        private void HeaderCheckbox_Checked(object sender, RoutedEventArgs e)
+        private void HeaderCheckBox_Checked(object sender, RoutedEventArgs e)
         {
             SetAllItemsSelection(true);
         }
 
-        private void HeaderCheckbox_Unchecked(object sender, RoutedEventArgs e)
+        private void HeaderCheckBox_Unchecked(object sender, RoutedEventArgs e)
         {
             SetAllItemsSelection(false);
         }
 
         private void SetAllItemsSelection(bool isSelected)
         {
-            foreach (var item in DataGridProspects.Items) // Remplacez 'myDataGrid' par le nom de votre DataGrid
+            
+            foreach (var item in DataGridProspects.Items) 
             {
                 if (item is ProspectVM prospect)
                 {
                     prospect.EstSelectionne = isSelected;
                 }
             }
+            DataGridProspects.Items.Refresh();
         }
 
 

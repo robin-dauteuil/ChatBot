@@ -22,7 +22,7 @@ namespace Client.Reseau
 
         public async Task AjouterProspect(Prospect? prospect)
         {
-            String adresseEnvoie = String.Format(Constants.API_URL + "/ ProspectControlleur/AjouterProspect");
+            String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/AjouterProspect");
             HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresseEnvoie, prospect);
         }
 

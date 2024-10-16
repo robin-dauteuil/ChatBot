@@ -323,7 +323,16 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
-
+        <Style x:Key="NoHighlightCheckboxCellStyle2" TargetType="DataGridCell">
+            <Setter Property="Focusable" Value="False"/>
+            <!-- Empêche la cellule d'être focusable -->
+            <Setter Property="IsHitTestVisible" Value="True"/>
+            <!-- Permet le clic sur la `CheckBox` -->
+            <Setter Property="Background" Value="Transparent"/>
+            <!-- Enlève le fond de sélection -->
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <!-- Enlève les bordures -->
+        </Style>
     </Page.Resources>
     
     <Grid Background="#FAFBFF">
@@ -441,10 +450,10 @@
                     CanUserResizeColumns="False"  
                     CanUserResizeRows="False"
                     IsReadOnly="True" 
-                            RowHeight="30"
+                    RowHeight="30"
                     RowHeaderWidth="0"
                     SelectionMode="Single"
-                    SelectionUnit="Cell"
+                    SelectionUnit="FullRow"
                     VerticalScrollBarVisibility="Auto"
                     FocusVisualStyle="{x:Null}"
                     SelectionChanged="DataGridProspects_SelectionChanged"
@@ -481,6 +490,9 @@
                                 </Setter.Value>
                             </Setter>
                         </Style>
+
+                        <!-- Style pour empêcher la coloration des cellules contenant des `CheckBox` -->
+                        
                     </DataGrid.Resources>
 
                     <DataGrid.ColumnHeaderStyle>
@@ -491,20 +503,19 @@
                         <!-- Colonne avec case à cocher qui reste interactive -->
                         <DataGridTemplateColumn Width="0.3*" HeaderStyle="{StaticResource CenteredHeaderStyle}">
                             <DataGridTemplateColumn.Header>
-                                <CheckBox IsChecked="False" HorizontalAlignment="Center"/>
+                                <CheckBox IsChecked="False" HorizontalAlignment="Center" Checked="HeaderCheckBox_Checked" Unchecked="HeaderCheckBox_Unchecked"/>
                             </DataGridTemplateColumn.Header>
                             <DataGridTemplateColumn.CellTemplate>
-                                
                                 <DataTemplate>
                                     <CheckBox IsChecked="{Binding EstSelectionne, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                               HorizontalAlignment="Center" 
                               VerticalAlignment="Center"/>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
+                            <!-- Appliquer le style pour empêcher la surbrillance -->
                             <DataGridTemplateColumn.CellStyle>
-                                <StaticResource ResourceKey="NoHighlightCheckboxCellStyle"/>
+                                <StaticResource ResourceKey="NoHighlightCheckboxCellStyle2"/>
                             </DataGridTemplateColumn.CellStyle>
-
                         </DataGridTemplateColumn>
 
                         <!-- Colonne Nom (Non interactive) -->
