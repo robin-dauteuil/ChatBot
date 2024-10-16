@@ -14,7 +14,7 @@ namespace Client.Model.FiltreProspect
         public async Task<List<ProspectVM>> Filtrer(List<ProspectVM> prospects, FiltresProspects filtres)
         {
 
-            // Utiliser LINQ pour appliquer les filtres optionnels
+            // Utiliser LINQ pour appliquer les filtres 
             var query = prospects.AsQueryable();
 
             // Filtrer par nom si spécifié
@@ -44,10 +44,11 @@ namespace Client.Model.FiltreProspect
                 query = query.Where(p => p.dateImport <= filtres.dateFin.Value);
             }
 
-            // Retourner la liste filtrée
-            return query.ToList();
+            // Retourner la liste filtrée sous forme asynchrone
+            return await Task.FromResult(query.ToList());
 
         }
+
 
         public async  Task<List<ProspectVM>> Rechercher(List<ProspectVM>prospects, string recherche)
         {
@@ -55,11 +56,14 @@ namespace Client.Model.FiltreProspect
             string[] termesRecherche = recherche.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
 
-            List<ProspectVM> resultats = prospects.Where(p =>
-                termesRecherche.All(term =>
-                    p.nom.StartsWith(term, StringComparison.OrdinalIgnoreCase) ||
-                    p.prenom.StartsWith(term, StringComparison.OrdinalIgnoreCase)))
-                .ToList();
+            var resultats = await Task.Run(() =>
+            {
+                return prospects.Where(p =>
+                    termesRecherche.All(term =>
+                        p.nom.StartsWith(term, StringComparison.OrdinalIgnoreCase) ||
+                        p.prenom.StartsWith(term, StringComparison.OrdinalIgnoreCase)))
+                    .ToList();
+            });
 
             return resultats; // Retourne la liste des résultats filtrés.
         }
