@@ -127,6 +127,58 @@ namespace Client.Vue
             DataGridProspects.ItemsSource = prospects;
         }
 
+        /// <summary>
+        /// Gère l'événement de défilement avec le pavé tactile pour le DataGrid pour le rendre l'ajuster à la bonne vitesse
+        /// </summary>
+        /// <param name="expediteur">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement du défilement avec le pavé tactile</param>
+        private void DataGrid_ApercuPaveTactile(object expediteur, MouseWheelEventArgs e)
+        {
+            // Récupère le ScrollViewer associé au DataGrid
+            ScrollViewer defileur = ObtenirDefileur(DataGridProspects);
+            if (defileur != null)
+            {
+                // Calcule le nouveau décalage vertical
+                // La division par 3.0 ralentit la vitesse de défilement. Ajustez cette valeur selon vos besoins.
+                double nouveauDecalageVertical = defileur.VerticalOffset - (e.Delta / 3.0);
+
+                // Applique le nouveau décalage vertical
+                defileur.ScrollToVerticalOffset(nouveauDecalageVertical);
+
+                // Marque l'événement comme traité pour empêcher le comportement par défaut
+                e.Handled = true;
+            }
+        }
+
+        /// <summary>
+        /// Recherche récursivement le ScrollViewer dans l'arbre visuel d'un élément
+        /// </summary>
+        /// <param name="objetDependance">L'objet de départ pour la recherche</param>
+        /// <returns>Le ScrollViewer trouvé, ou null s'il n'est pas trouvé</returns>
+        private ScrollViewer ObtenirDefileur(DependencyObject objetDependance)
+        {
+            ScrollViewer resultat = null;
+
+            if (objetDependance is ScrollViewer)
+            {
+                // Si l'objet est déjà un ScrollViewer, on l'assigne directement
+                resultat = objetDependance as ScrollViewer;
+            }
+            else
+            {
+                // Parcourt tous les enfants de l'objet
+                for (int i = 0; i < VisualTreeHelper.GetChildrenCount(objetDependance) && resultat == null; i++)
+                {
+                    var enfant = VisualTreeHelper.GetChild(objetDependance, i);
+
+                    // Appel récursif sur chaque enfant
+                    resultat = ObtenirDefileur(enfant);
+                }
+            }
+
+            // Retourne le ScrollViewer trouvé ou null si aucun n'a été trouvé
+            return resultat;
+        }
 
         /// <summary>
         /// Logique lors du clic sur le bouton "Ajouter"
