@@ -58,19 +58,15 @@ namespace Client.Reseau
 
             using (HttpClient client = new HttpClient())
             {
-                try
-                {
-                    string apiUrl =  Constants.API_URL +  $"/ProspectControlleur/RecupererSourcesDeProspect?id={id}";
+                
+                string apiUrl =  Constants.API_URL +  $"/ProspectControlleur/RecupererSourcesDeProspect?id={id}";
 
-                    HttpResponseMessage response = await client.GetAsync(apiUrl);
-                    response.EnsureSuccessStatusCode(); 
+                HttpResponseMessage response = await client.GetAsync(apiUrl);
+                response.EnsureSuccessStatusCode(); 
 
-                    sources = await response.Content.ReadFromJsonAsync<List<string>>();
-                }
-                catch (Exception ex)
-                {
-
-                }
+                sources = await response.Content.ReadFromJsonAsync<List<string>>();
+                
+                
             }
 
             return sources;

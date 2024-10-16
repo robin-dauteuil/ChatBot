@@ -31,6 +31,9 @@ namespace Client.Vue
         private ProspectsVM prospectsVM;
         private Frame parent;
         private ProspectVM prospectVMSelected;
+
+        private FenetreFiltrerProspect _fenetreFiltrer = null;
+        FenetreImporterFichier fenetreImporterFichier = null;
         public PagePrincipale(Frame frame)
         {
             InitializeComponent();
@@ -53,6 +56,8 @@ namespace Client.Vue
             {
                 parentWindow.Deactivated += OnWindowDeactivated;
             }
+
+
 
             //this.Loaded += PagePrincipale_Loaded;
         }
@@ -199,9 +204,17 @@ namespace Client.Vue
         {
             this.AjouterButton_Click(AjouterButton, new RoutedEventArgs()); // Ne pas enlever
 
-            // Gérer l'ajout à partir d'un CSV ici
-            FenetreImporterFichier fenetreImporterFichier = new FenetreImporterFichier(prospectsVM);
-            fenetreImporterFichier.Show();
+            if (fenetreImporterFichier != null) 
+            {
+                fenetreImporterFichier.Activate();
+            }
+            else
+            {
+                fenetreImporterFichier = new FenetreImporterFichier(prospectsVM);
+                fenetreImporterFichier.Show();
+                fenetreImporterFichier.Closed += (s, args) => fenetreImporterFichier = null;
+            }
+            
         }
         private void DataGridProspects_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
@@ -228,8 +241,17 @@ namespace Client.Vue
         }
         private void Click_Filtrer(object sender, RoutedEventArgs e)
         {
-            FenetreFiltrerProspect fenetreFiltrer = new FenetreFiltrerProspect(this.prospectsVM);
-            fenetreFiltrer.Show();
+            if (_fenetreFiltrer != null)
+            {
+                _fenetreFiltrer.Activate();
+            }
+            else
+            {
+                // Sinon, créer une nouvelle fenêtre et la stocker dans la variable
+                _fenetreFiltrer = new FenetreFiltrerProspect(this.prospectsVM);
+                _fenetreFiltrer.Show();
+                _fenetreFiltrer.Closed += (s, args) => _fenetreFiltrer = null;
+            }
         }
 
         private async void rechercheTextChange(object sender, TextChangedEventArgs e)
@@ -248,6 +270,7 @@ namespace Client.Vue
 
             await this.prospectsVM.RechercherProspect(rechercheTextBox.Text);
         }
+
 
         private async void Click_Reinit(object sender, RoutedEventArgs e)
         {
