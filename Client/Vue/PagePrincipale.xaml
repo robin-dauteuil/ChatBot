@@ -200,20 +200,39 @@
             </Setter>
         </Style>
 
-        <!-- Style pour le TextBox avec coins arrondis -->
+        <!-- Style pour la barre de recherche -->
         <Style TargetType="xctk:WatermarkTextBox" x:Key="RoundedWatermarkTextBoxStyle">
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="xctk:WatermarkTextBox">
-                        <Border Background="#f2f2f2" BorderBrush="#f2f2f2" BorderThickness="1" CornerRadius="6">
+                        <ControlTemplate.Resources>
+                            <Storyboard x:Key="FocusedStoryboard">
+                                <ColorAnimation Storyboard.TargetName="border" 
+                                        Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                        To="Transparent" Duration="0:0:0.2"/>
+                                <ColorAnimation Storyboard.TargetName="border" 
+                                        Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)"
+                                        To="Gray" Duration="0:0:0.2"/>
+                            </Storyboard>
+                            <Storyboard x:Key="UnFocusedStoryboard">
+                                <ColorAnimation Storyboard.TargetName="border" 
+                                        Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                        To="#f2f2f2" Duration="0:0:0.2"/>
+                                <ColorAnimation Storyboard.TargetName="border" 
+                                        Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)"
+                                        To="#f2f2f2" Duration="0:0:0.2"/>
+                            </Storyboard>
+                        </ControlTemplate.Resources>
+
+                        <Border x:Name="border" Background="#f2f2f2" BorderBrush="#f2f2f2" BorderThickness="1" CornerRadius="6">
                             <Grid>
                                 <ScrollViewer x:Name="PART_ContentHost" Margin="5"/>
                                 <TextBlock x:Name="PART_WatermarkHost"
-                                   Text="{TemplateBinding Watermark}"
-                                   Visibility="Collapsed"
-                                   Opacity="0.5"
-                                   Margin="11,0,0,0"
-                                   VerticalAlignment="Center"/>
+                           Text="{TemplateBinding Watermark}"
+                           Visibility="Collapsed"
+                           Opacity="0.5"
+                           Margin="11,0,0,0"
+                           VerticalAlignment="Center"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -224,6 +243,17 @@
                                 </MultiTrigger.Conditions>
                                 <Setter Property="Visibility" TargetName="PART_WatermarkHost" Value="Visible"/>
                             </MultiTrigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard Storyboard="{StaticResource FocusedStoryboard}"/>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard Storyboard="{StaticResource UnFocusedStoryboard}"/>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Cursor" Value="IBeam"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
