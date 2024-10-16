@@ -156,6 +156,9 @@ namespace Client.Vue
             AjouterButton.Content = "Ajouter ▲";
             AjouterButton.Style = (Style)Resources["BoutonAjouterPressed"];
             PopupMenu.Focus();
+
+            // Ajoute un gestionnaire d'événements pour les clics en dehors du popup
+            Mouse.AddMouseDownHandler(this, GestionnaireCLicsGlobauxPopup);
         }
 
         /// <summary>
@@ -166,6 +169,9 @@ namespace Client.Vue
             PopupMenu.IsOpen = false;
             AjouterButton.Content = "Ajouter ▼";
             AjouterButton.Style = (Style)Resources["BoutonAjouter"];
+
+            // Retire le gestionnaire d'événements pour les clics
+            Mouse.RemoveMouseDownHandler(this, GestionnaireCLicsGlobauxPopup);
         }
 
         /// <summary>
@@ -187,6 +193,56 @@ namespace Client.Vue
             if (PopupMenu.IsOpen)
             {
                 ClosePopup();
+            }
+        }
+
+        /// <summary>
+        /// Gère les clics globaux sur la fenêtre
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement de la souris</param>
+        private void GestionnaireCLicsGlobauxPopup(object sender, MouseButtonEventArgs e)
+        {
+            // Vérifie si le clic est en dehors du popup et du bouton
+            if (!PopupMenu.IsMouseOver && !AjouterButton.IsMouseOver)
+            {
+                ClosePopup();
+            }
+        }
+
+        /// <summary>
+        /// Gère l'événement quand la barre de recherche obtient le focus
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement</param>
+        private void TextBoxRecherche_GotFocus(object sender, RoutedEventArgs e)
+        {
+            // Ajoute un gestionnaire d'événements pour les clics en dehors de la barre de recherche
+            Mouse.AddMouseDownHandler(this, GestionnaireCLicsGlobauxRecherche);
+        }
+
+        /// <summary>
+        /// Gère l'événement quand la barre de recherche perd le focus
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement</param>
+        private void TextBoxRecherche_LostFocus(object sender, RoutedEventArgs e)
+        {
+            // Retire le gestionnaire d'événements pour les clics
+            Mouse.RemoveMouseDownHandler(this, GestionnaireCLicsGlobauxRecherche);
+        }
+
+        /// <summary>
+        /// Gère les clics globaux sur la fenêtre pour la barre de recherche
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement de la souris</param>
+        private void GestionnaireCLicsGlobauxRecherche(object sender, MouseButtonEventArgs e)
+        {
+            // Vérifie si le clic est en dehors de la barre de recherche
+            if (!TextBoxRecherche.IsMouseOver && TextBoxRecherche.IsFocused)
+            {
+                TextBoxRecherche.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
             }
         }
 

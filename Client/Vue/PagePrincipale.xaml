@@ -339,7 +339,13 @@
                         x:Name="AjouterButton"/>
 
                 <!-- Popup personnalisé -->
-                <Popup x:Name="PopupMenu" Placement="Bottom" HorizontalOffset="-85" StaysOpen="True" AllowsTransparency="True" PopupAnimation="Slide" PlacementTarget="{Binding ElementName=AjouterButton}">
+                <Popup x:Name="PopupMenu" 
+                       Placement="Bottom" 
+                       HorizontalOffset="-85" 
+                       StaysOpen="True" 
+                       AllowsTransparency="True" 
+                       PopupAnimation="Slide" 
+                       PlacementTarget="{Binding ElementName=AjouterButton}">
                     <Border Background="#89C4F4" 
                         CornerRadius="10" 
                         BorderBrush="white" 
@@ -394,14 +400,16 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- TextBox pour la recherche -->
-                    <xctk:WatermarkTextBox Grid.Column="1" Height="35"
+                    <xctk:WatermarkTextBox x:Name="TextBoxRecherche"  Grid.Column="1" Height="35"
                          Style="{StaticResource RoundedWatermarkTextBoxStyle}" 
                          Watermark="Rechercher..."
                          Margin="0,0,25,0"
                          VerticalAlignment="Center"
                          TextAlignment="Left"
                          VerticalContentAlignment="Center"
-                         Padding="5,0,0,0"/>
+                         Padding="5,0,0,0" 
+                         GotFocus="TextBoxRecherche_GotFocus"
+                         LostFocus="TextBoxRecherche_LostFocus"/>
 
                     <!-- Bouton Trier/Filtrer -->
                     <Button Grid.Column="2" Content="Trier / Filtrer" 
