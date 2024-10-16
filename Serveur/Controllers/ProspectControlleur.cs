@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Model;
 using Serveur.Model;
 using System.ComponentModel;
@@ -139,6 +140,13 @@ namespace Serveur.Controllers
             return result;
         }
 
+        [HttpPost("AjouterSourceProspectExistant")]
+        public async Task<ActionResult> AjouterSourceProspectExistant(Prospect prospect)
+        {
+            ActionResult result = BadRequest();
+            if(await ProspectManager.Instance.AjouterSourceProspectExistant(prospect)) result = Ok(prospect);
 
+            return result;
+        }
     }
 }

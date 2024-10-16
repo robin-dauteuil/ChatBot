@@ -137,12 +137,17 @@ namespace Client.VueModel
             }
             return prospects;
         }
-        public async void AjouterProspect(ProspectVM vueModel)
+        public async Task AjouterProspect(ProspectVM vueModel)
         {
             await _prospectDAO.AjouterProspect(vueModel.model);
             await SetProspects();
         }
 
+        public async Task AjouterSourceProspectExistant(ProspectVM vueModel)
+        {
+            await _prospectDAO.AjouterSourceProspectExistant(vueModel.model);
+            await SetProspects();
+        }
         #endregion
     }
 }

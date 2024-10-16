@@ -516,5 +516,43 @@ namespace Serveur.Data
                 return result != null ? Convert.ToInt32(result) : 0;
             }
         }
+
+        /// <summary>
+        /// Méthode pour ajouter les sources à un prospect si il existe déjà
+        /// </summary>
+        /// <param name="idProspect">L'ID du prospect à qui on va rajouter les sources</param>
+        /// <param name="sources">La liste des sources à ajouter au prospect</param>
+        /// <returns>True si l'ajout a réussi, sinon False</returns>
+        public async Task<bool> AjouterSourceProspectExistant(Prospect prospect)
+        {
+            await _connection.OpenAsync();
+
+            int idProspect = await RecupererIdProspect(_connection, prospect.telephone);
+            List<string> sources = prospect.sources;
+            bool result = false;
+
+            if (idProspect > 0)
+            {
+                string insertProvenirQuery = @"INSERT IGNORE INTO Provenir (idProspect, idSource) 
+                                        VALUES (@idProspect, @idSource)";
+                foreach (string source in sources)
+                {
+                    int idSource = await InsererSourceSiInexistante(_connection, source);
+                    if (idSource > 0)
+                    {
+                        using (var commandProvenir = new MySqlCommand(insertProvenirQuery, _connection))
+                        {
+                            commandProvenir.Parameters.AddWithValue("@idProspect", idProspect);
+                            commandProvenir.Parameters.AddWithValue("@idSource", idSource);
+
+                            await commandProvenir.ExecuteNonQueryAsync();
+                        }
+                    }
+                }
+                result = true;
+                await _connection.CloseAsync();
+            }
+            return result;
+        }
     } 
 }

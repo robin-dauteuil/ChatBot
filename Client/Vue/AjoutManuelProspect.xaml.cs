@@ -169,7 +169,7 @@ namespace Client.Vue
         }
 
 
-        private void BoutonAjouterClick(object sender, RoutedEventArgs e)
+        private async void BoutonAjouterClick(object sender, RoutedEventArgs e)
         {
             //vérifie chaque textbox
             if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text) || sourcesTextBoxes.Any(tb => string.IsNullOrWhiteSpace(tb.Text)))
@@ -177,11 +177,29 @@ namespace Client.Vue
                 System.Windows.MessageBox.Show("Veuillez remplir tous les champs avant de continuer.", "Champs manquants", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             else
-            {
+            {          
                 RecupererSources(this.prospectVueModel);
-                vueModel.AjouterProspect(this.prospectVueModel);
-                System.Windows.MessageBox.Show("Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.", "Prospect ajouté", MessageBoxButton.OK, MessageBoxImage.Information);
-                this.Close();
+                if (vueModel.listeProspects != null)
+                {
+                    ProspectVM prospectvm = vueModel.listeProspects.FirstOrDefault(model => model.telephone == (TelephoneTextBox.Text));
+                    if (prospectvm != null)
+                    {
+                        // confirmation par l'utilisateur
+                        MessageBoxResult result = System.Windows.MessageBox.Show("Ce prospect existe déjà. Voulez vous lui rajouter comme nouvelle source " + prospectvm.sources.ToString() + " ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                        if (result == MessageBoxResult.No)
+                        {
+                            return;
+                        }
+                        //await vueModel.AjouterProspect(this.prospectVueModel);
+                        await vueModel.AjouterSourceProspectExistant(this.prospectVueModel);
+                    }
+                    else
+                    {
+                        await vueModel.AjouterProspect(this.prospectVueModel);
+                        System.Windows.MessageBox.Show("Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.", "Prospect ajouté", MessageBoxButton.OK, MessageBoxImage.Information);
+                    }
+                    this.Close();
+                }     
             }
         }
 

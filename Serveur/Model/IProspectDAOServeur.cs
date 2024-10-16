@@ -40,5 +40,7 @@ namespace Serveur.Model
 
         public Task<bool> ImporterProspects(List<Prospect> prospects);
 
+
+        public Task<bool> AjouterSourceProspectExistant(Prospect prospect);
     }
 }
