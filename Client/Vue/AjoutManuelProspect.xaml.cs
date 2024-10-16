@@ -181,7 +181,8 @@ namespace Client.Vue
                 RecupererSources(this.prospectVueModel);
                 if (vueModel.listeProspects != null)
                 {
-                    ProspectVM prospectvm = vueModel.listeProspects.FirstOrDefault(model => model.telephone == (TelephoneTextBox.Text));
+                    ///récupère premier prospect qui a son téléphone égal au téléphone rentré
+                    ProspectVM? prospectvm = vueModel.listeProspects.FirstOrDefault(model => model.telephone == TelephoneTextBox.Text);
                     if (prospectvm != null)
                     {
                         // confirmation par l'utilisateur
@@ -190,7 +191,6 @@ namespace Client.Vue
                         {
                             return;
                         }
-                        //await vueModel.AjouterProspect(this.prospectVueModel);
                         await vueModel.AjouterSourceProspectExistant(this.prospectVueModel);
                     }
                     else
