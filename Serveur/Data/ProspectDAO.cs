@@ -414,10 +414,6 @@ namespace Serveur.Data
 
                 result = true;
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de l'ajout du prospect : {ex.Message}");
-            }
             finally
             {
                 // Fermer la connexion seulement si elle a été ouverte localement
