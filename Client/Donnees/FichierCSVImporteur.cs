@@ -51,7 +51,7 @@ namespace Client.Donnees
                     }
 
                     // Créer un objet ProspectVM pour chaque ligne du CSV
-                    ProspectVM prospectVM = new ProspectVM(new Prospect(0, values[0], values[1], values[2], DateTime.Now, false, Statut.NON_CONTACTE));
+                    ProspectVM prospectVM = new ProspectVM(new Prospect(0, values[0], values[1], values[2], DateTime.Now, Statut.NON_CONTACTE));
                     prospectVM.sources.Add(source);
 
                     // Ajouter le prospect à la liste

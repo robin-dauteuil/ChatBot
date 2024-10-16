@@ -40,5 +40,9 @@ namespace Serveur.Model
 
         public Task<bool> ImporterProspects(List<Prospect> prospects);
 
+        public Task<bool> AjouterListeNoireProspect(int id);
+
+        public Task<bool> RetirerListeNoireProspect(int id);
+
     }
 }

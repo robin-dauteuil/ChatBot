@@ -77,20 +77,13 @@ namespace Client.VueModel
         /// <summary>
         /// Date d'importation du prospect
         /// </summary>
-        public DateTime dateImport
+        public DateTime? dateImport
         {
             get { return _model.dateImport; }
             set { _model.dateImport = value; }
         }
 
-        /// <summary>
-        /// Indique si le prospect est bloqué
-        /// </summary>
-        public bool estBloque
-        {
-            get { return _model.estBloque; }
-            set { _model.estBloque = value; }
-        }
+        
 
         /// <summary>
         /// Statut actuel du prospect
@@ -129,7 +122,7 @@ namespace Client.VueModel
 
         public ProspectVM()
         {
-            this._model = new Prospect(0,"","","",DateTime.Today,false,Statut.NON_CONTACTE);
+            this._model = new Prospect(0,"","","",DateTime.Today,Statut.NON_CONTACTE);
             this._model.PropertyChanged += Model_PropertyChanged;
         }
 

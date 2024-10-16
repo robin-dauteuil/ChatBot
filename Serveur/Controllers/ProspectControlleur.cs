@@ -42,20 +42,20 @@ namespace Serveur.Controllers
 
 
         /// <summary>
-        /// Supprime un invité
+        /// Met un prospect dans la liste noire
         /// </summary>
-        /// <param name="id">id de l'invité à supprimer</param>
-        /// <returns></returns>
-        [HttpGet("SupprimerProspect")]
-        public async Task<IActionResult> SupprimerProspect(int? id)
+        /// <param name="id">id du prospect</param>
+        /// <returns>Un IActionResult indiquant le résultat de l'ajout en liste noire</returns>
+        [HttpGet("AjouterListeNoireProspect")]
+        public async Task<IActionResult> AjouterListeNoireProspect(int? id)
         {
             IActionResult response = BadRequest("No id specified");
             if (id.HasValue)
             {
                 response = NotFound();
-                if (await ProspectManager.Instance.SupprimerProspect(id.Value))
+                if (await ProspectManager.Instance.AjouterListeNoireProspect(id.Value))
                 {
-                    response = Ok("User Deleted");
+                    response = Ok("Utilisateur ajoute a la liste noire");
                 }
             }
             return response;
@@ -73,6 +73,7 @@ namespace Serveur.Controllers
 
             if (prospect != null && prospect.idProspect > 0)
             {
+                
                 if (ProspectManager.Instance.ModifierProspect(prospect).Result)
                 {
                     response = Ok("Utilisateur Modifié");
@@ -125,10 +126,10 @@ namespace Serveur.Controllers
 
 
         /// <summary>
-        /// Ajout d'un invité
+        /// Ajoute un prospect.
         /// </summary>
-        /// <param name="invite">invité à ajouter</param>
-        /// <returns></returns>
+        /// <param name="prospect">Le prospect à ajouter.</param>
+        /// <returns>Un IActionResult indiquant le résultat de l'ajout.</returns>
         [HttpPost("AjouterProspect")]
         public async Task<ActionResult> AddUser([FromBody] Prospect? prospect)
         {
@@ -139,6 +140,45 @@ namespace Serveur.Controllers
             return result;
         }
 
+        /// <summary>
+        /// Supprime un prospect.
+        /// </summary>
+        /// <param name="id">L'ID du prospect à supprimer.</param>
+        /// <returns>Un IActionResult indiquant le résultat de la suppression.</returns>
+        [HttpGet("SupprimerProspect")]
+        public async Task<IActionResult> SupprimerProspect(int? id)
+        {
+            IActionResult response = BadRequest("No id specified");
+            if (id.HasValue)
+            {
+                response = NotFound();
+                if (await ProspectManager.Instance.SupprimerProspect(id.Value))
+                {
+                    response = Ok("Utilisateur supprime");
+                }
+            }
+            return response;
+        }
+
+        /// <summary>
+        /// Met un prospect dans la liste noire
+        /// </summary>
+        /// <param name="id">id du prospect</param>
+        /// <returns>Un IActionResult indiquant le résultat de l'ajout en liste noire</returns>
+        [HttpGet("RetirerListeNoireProspect")]
+        public async Task<IActionResult> RetirerListeNoireProspect(int? id)
+        {
+            IActionResult response = BadRequest("No id specified");
+            if (id.HasValue)
+            {
+                response = NotFound();
+                if (await ProspectManager.Instance.RetirerListeNoireProspect(id.Value))
+                {
+                    response = Ok("Utilisateur retirer de la liste noire");
+                }
+            }
+            return response;
+        }
 
     }
 }

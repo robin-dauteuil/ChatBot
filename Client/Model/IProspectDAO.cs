@@ -34,7 +34,7 @@ namespace Client.Model
         /// </summary>
         /// <param name="prospect">Objet Prospect à supprimer</param>
         /// <returns>Tâche asynchrone</returns>
-        Task SupprimerProspect(Prospect prospect);
+        Task<bool> SupprimerProspect(Prospect prospect);
 
         /// <summary>
         /// Récupère les sources d'un prospect.
@@ -46,6 +46,10 @@ namespace Client.Model
 
 
         Task<bool> ImporterProspects(List<Prospect> prospects);
+
+        Task<bool> AjouterListeNoireProspect(int id);
+
+        Task<bool> RetirerListeNoireProspect(int id);
 
     }
 }

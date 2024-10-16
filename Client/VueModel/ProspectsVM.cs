@@ -102,11 +102,12 @@ namespace Client.VueModel
         /// Supprime un prospect à l'aide du DAO
         /// </summary>
         /// <param name="prospectVM">prospect à supprimer</param>
-        public async Task SupprimerProspect(ProspectVM prospectVM)
+        public async Task<bool> SupprimerProspect(ProspectVM prospectVM)
         {
-            await _prospectDAO.SupprimerProspect(prospectVM.model);
+            bool res = await _prospectDAO.SupprimerProspect(prospectVM.model);
             //model.SetInvites(await new ProspectDAO().GetAllInvites());
             await SetProspects();
+            return res;
         }
 
 
@@ -141,6 +142,20 @@ namespace Client.VueModel
         {
             await _prospectDAO.AjouterProspect(vueModel.model);
             await SetProspects();
+        }
+
+        public async Task<bool> AjouterListeNoireProspect(ProspectVM prospectVM)
+        {
+            bool res = await _prospectDAO.AjouterListeNoireProspect(prospectVM.model.idProspect);
+            await SetProspects();
+            return res;
+        }
+
+        public async Task<bool> RetirerListeNoireProspect(int id)
+        {
+            bool res = await _prospectDAO.RetirerListeNoireProspect(id);
+            await SetProspects();
+            return res;
         }
 
         #endregion

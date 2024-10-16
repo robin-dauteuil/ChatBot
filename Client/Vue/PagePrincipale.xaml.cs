@@ -40,6 +40,7 @@ namespace Client.Vue
             this.prospectsVM.SetProspects();
             DataContext = this;
 
+            VoirAvecListeNoire.IsChecked = false;
             // Tri par défault du datagrid (ordre décroissant des dates d'import)
             this.DefaultSortDataGridProspects();
 
@@ -52,6 +53,7 @@ namespace Client.Vue
             {
                 parentWindow.Deactivated += OnWindowDeactivated;
             }
+             
 
             //this.Loaded += PagePrincipale_Loaded;
         }
@@ -75,7 +77,20 @@ namespace Client.Vue
         private void UpdateProspects()
         {
             this.DataGridProspects.Items.Clear();
-            IEnumerable<ProspectVM> listProspects = this.prospectsVM.listeProspects;
+
+            //Code a enlever après
+            IEnumerable<ProspectVM> listProspects = Enumerable.Empty<ProspectVM>();
+            if (VoirAvecListeNoire.IsChecked.HasValue)
+            {
+                if (VoirAvecListeNoire.IsChecked.Value)
+                {
+                    listProspects = this.prospectsVM.listeProspects;
+                }
+                else
+                {
+                    listProspects = this.prospectsVM.listeProspects.Where(prospect => prospect.statut != Statut.LISTE_NOIRE);
+                }
+            }
 
             foreach (ProspectVM prospect in listProspects)
             {
@@ -240,6 +255,96 @@ namespace Client.Vue
         private void DataGridProspects_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             prospectVMSelected = (ProspectVM)DataGridProspects.SelectedItem;
+            if (prospectVMSelected != null)
+            {
+                if (prospectVMSelected.statut == Statut.LISTE_NOIRE)
+                {
+                    listeNoireMenuItem.Header = "Retirer de la liste noire";
+                    ModifierProspectMenuItem.Visibility = Visibility.Collapsed;
+                    SupprimerProspectMenuItem.Visibility = Visibility.Collapsed;
+                }
+                else
+                {
+                    listeNoireMenuItem.Header = "Ajouter à la liste noire";
+                    ModifierProspectMenuItem.Visibility = Visibility.Visible;
+                    SupprimerProspectMenuItem.Visibility = Visibility.Visible;
+                }
+            }
+        }
+        private void ModifierProspect_Click(object sender, RoutedEventArgs e)
+        {
+            // Get the selected ProspectVM
+            if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
+            {
+                FenetreModificationProspect fenetreModificationProspect = new FenetreModificationProspect(prospectsVM, prospectVM);
+                fenetreModificationProspect.Show();
+            }
+        }
+
+        private async void ListeNoireProspect_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
+            {
+                if (prospectVM.statut != Statut.LISTE_NOIRE)
+                {
+                    await prospectsVM.AjouterListeNoireProspect(prospectVM);
+                }
+                else
+                {
+                    FenetreModificationProspect fenetreModificationProspect = new FenetreModificationProspect(prospectsVM, prospectVM, true);
+                    fenetreModificationProspect.ShowDialog();
+
+                    
+                    if (fenetreModificationProspect.ModificationEffectue)
+                    {
+                        bool res = await prospectsVM.RetirerListeNoireProspect(prospectVM.idProspect);
+
+                        if (res)
+                        {
+                            MessageBox.Show("Prospect retiré de la liste noire avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                        }
+                        else
+                        {
+                            MessageBox.Show("Erreur lors du retrait du prospect de la liste noire.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                        }
+                    }
+                }
+            }
+        }
+
+        private async void SupprimerProspect_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
+            {
+                // confirmation par l'utilisateur
+                MessageBoxResult result = MessageBox.Show("Voulez-vous vraiment supprimer définitivement ce prospect ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                if (result == MessageBoxResult.No)
+                {
+                    return; // on annule la modification
+                }
+                else
+                {
+                    bool res = await prospectsVM.SupprimerProspect(prospectVM);
+                    if (res)
+                    {
+                        MessageBox.Show("Prospect supprimé avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                    }
+                    else
+                    {
+                        MessageBox.Show("Erreur lors de la suppression du prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+                }
+            }
+        }
+
+        private void VoirAvecListeNoire_Checked(object sender, RoutedEventArgs e)
+        {
+            UpdateProspects();
+        }
+
+        private void VoirAvecListeNoire_Unchecked(object sender, RoutedEventArgs e)
+        {
+            UpdateProspects();
         }
     }
 }

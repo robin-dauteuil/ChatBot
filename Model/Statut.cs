@@ -11,6 +11,7 @@ namespace Model
         NON_CONTACTE,
         EN_COURS,
         ACCEPTE,
-        REFUSE
+        REFUSE,
+        LISTE_NOIRE
     }
 }

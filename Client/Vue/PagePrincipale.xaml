@@ -407,6 +407,7 @@
                     <Button Grid.Column="2" Content="Trier / Filtrer" 
                         Style="{StaticResource BoutonTriFiltre}" 
                         Margin="2" Cursor="Hand"/>
+                    <CheckBox x:Name="VoirAvecListeNoire" Margin="20,0,0,0" VerticalAlignment="Center" Grid.Column="3" Content="Voir avec la liste noire ?" Checked="VoirAvecListeNoire_Checked" Unchecked="VoirAvecListeNoire_Unchecked"  />
                 </Grid>
 
                 <!-- Tableau de prospects avec DataGrid -->
@@ -428,7 +429,13 @@
                           GridLinesVisibility="None"
                           MouseDoubleClick="DataGridProspects_MouseDoubleClick"
                           Margin="0,0,0,20">
-
+                    <DataGrid.ContextMenu>
+                        <ContextMenu x:Name="contextMenuClicDroit">
+                            <MenuItem x:Name="ModifierProspectMenuItem" Header="Modifier le prospect" Click="ModifierProspect_Click" />
+                            <MenuItem x:Name="listeNoireMenuItem" Header="Ajouter à la Liste Noire" Click="ListeNoireProspect_Click" />
+                            <MenuItem x:Name="SupprimerProspectMenuItem" Header="Supprimer définitivement" Click="SupprimerProspect_Click" />
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
                     <DataGrid.Resources>
                         <!-- Application du style de la scrollbar -->
                         <Style TargetType="{x:Type ScrollViewer}">

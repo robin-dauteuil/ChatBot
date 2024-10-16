@@ -32,32 +32,25 @@ namespace Serveur.Data
             {
                 await conn.OpenAsync();
 
+                // Mettre à jour les informations du prospect
                 string requete = "UPDATE Prospects SET nom = @nom, prenom = @prenom, telephone = @telephone WHERE idProspect = @idProspect";
-
                 MySqlCommand cmd = new MySqlCommand(requete, conn);
-
-                cmd.Parameters.AddWithValue("@nom", prospect.nom);
-                cmd.Parameters.AddWithValue("@prenom", prospect.prenom);
-                cmd.Parameters.AddWithValue("@telephone", prospect.telephone);
-                //cmd.Parameters.AddWithValue("@idStatus", prospect.statut);
-                //A voir pour sources
+                cmd.Parameters.AddWithValue("@nom", prospect.nom ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@prenom", prospect.prenom ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@telephone", prospect.telephone ?? (object)DBNull.Value);
                 cmd.Parameters.AddWithValue("@idProspect", prospect.idProspect);
+                bool resProspect = await cmd.ExecuteNonQueryAsync() > 0;
 
-                bool resProspect = await cmd.ExecuteNonQueryAsync() > 0; //si = 1 alors true, sinon false
-
-
-
+                // Supprimer les anciennes associations de sources (si elles existent)
                 string deleteQuery = "DELETE FROM provenir WHERE idProspect = @idProspect";
                 MySqlCommand deleteCmd = new MySqlCommand(deleteQuery, conn);
                 deleteCmd.Parameters.AddWithValue("@idProspect", prospect.idProspect);
-                bool resSuppressionLienSources = await deleteCmd.ExecuteNonQueryAsync() > 0;
-                bool resCreationLienSources = true;
-
+                await deleteCmd.ExecuteNonQueryAsync();
 
                 // Ajouter les nouvelles associations de sources
                 foreach (string sourceNom in prospect.sources)
                 {
-                    // Vérifier si la source existe déjà
+                    // Vérifier si la source existe deja
                     int idSource;
                     string selectQuery = "SELECT idSource FROM sources WHERE Nom = @sourceNom";
                     MySqlCommand selectCmd = new MySqlCommand(selectQuery, conn);
@@ -66,37 +59,30 @@ namespace Serveur.Data
 
                     if (result != null)
                     {
-                        // La source existe déjà, récupérer son ID
+                        // La source existe déjà, récuperer son ID
                         idSource = Convert.ToInt32(result);
                     }
                     else
                     {
-                        // La source n'existe pas, on l'ajoute à la table sources
+                        // La source n'existe pas, on l'ajoute a la table sources
                         string insertSourceQuery = "INSERT INTO sources (Nom) VALUES (@sourceNom)";
                         MySqlCommand insertSourceCmd = new MySqlCommand(insertSourceQuery, conn);
                         insertSourceCmd.Parameters.AddWithValue("@sourceNom", sourceNom);
                         await insertSourceCmd.ExecuteNonQueryAsync();
 
-                        // Récupérer l'ID de la nouvelle source
+                        // Récuperer l'ID de la nouvelle source
                         idSource = (int)insertSourceCmd.LastInsertedId;
                     }
 
-                    // Insérer l'association dans la table provenir
+                    // Inserer l'association dans la table provenir
                     string insertProvenirQuery = "INSERT INTO provenir (idProspect, idSource) VALUES (@idProspect, @idSource)";
                     MySqlCommand insertProvenirCmd = new MySqlCommand(insertProvenirQuery, conn);
                     insertProvenirCmd.Parameters.AddWithValue("@idProspect", prospect.idProspect);
                     insertProvenirCmd.Parameters.AddWithValue("@idSource", idSource);
-
-                    // Mettre à jour resCreationLienSources si l'insertion marche pas
-                    if (await insertProvenirCmd.ExecuteNonQueryAsync() <= 0)
-                    {
-                        resCreationLienSources = false;
-                    }
+                    await insertProvenirCmd.ExecuteNonQueryAsync();
                 }
 
-
-
-                return resProspect && resSuppressionLienSources && resCreationLienSources;
+                return true;
             }
             catch (MySqlException ex)
             {
@@ -173,14 +159,7 @@ namespace Serveur.Data
                 await conn.OpenAsync();
 
                 // Requête SQL pour récupérer tous les prospects
-                string query = "SELECT idProspect, nom, prenom, telephone, dateImport, isBlacklisted, idStatus FROM Prospects WHERE " +
-                    "idProspect IS NOT NULL AND " +
-                    "nom IS NOT NULL " +
-                    "AND prenom IS NOT NULL " +
-                    "AND telephone IS NOT NULL " +
-                    "AND dateImport IS NOT NULL " +
-                    "AND isBlacklisted IS NOT NULL " +
-                    "AND idStatus IS NOT NULL;";
+                string query = "SELECT idProspect, nom, prenom, telephone, dateImport, idStatus FROM Prospects";
 
                 // Créer la commande SQL
                 MySqlCommand cmd = new MySqlCommand(query, conn);
@@ -195,12 +174,12 @@ namespace Serveur.Data
                         Prospect prospect = new Prospect
                         (
                             reader.GetInt32(0),
-                            reader.GetString(1),
-                            reader.GetString(2),
+                            reader.IsDBNull(1) ? "" : reader.GetString(1),
+                            reader.IsDBNull(2) ? "" : reader.GetString(2),
                             reader.GetString(3),
-                            DateTime.Parse(reader.GetString(4)), // Conversion de la date
-                            reader.GetBoolean(5),
-                            (Statut)Enum.Parse(typeof(Statut), reader.GetInt32(6).ToString()) // Associer le statut à partir de l'ID
+                            reader.IsDBNull(4) ? DateTime.MinValue : DateTime.Parse(reader.GetString(4)), // Conversion de la date
+                            reader.IsDBNull(5) ? Statut.NON_CONTACTE : (Statut)reader.GetInt32(5) // Associer le statut à partir de l'ID,
+                                                                                                  // si c'est null on prend NON_CONTACTE
                         );
 
                         // Ajouter le prospect à la liste
@@ -243,18 +222,15 @@ namespace Serveur.Data
             return prospects.AsEnumerable();
         }
 
-        public async Task<bool> SupprimerProspect(int prospectId)
+        public async Task<bool> AjouterListeNoireProspect(int prospectId)
         {
 
             MySqlConnection conn = CreateConn();
             // Requête SQL pour anonymiser le prospect (ne conserver que le numéro de téléphone)
             string requeteUpdateProspect = @"UPDATE Prospects 
                                             SET nom = NULL, 
-                                            prenom = NULL, 
-                                            dateImport = NULL, 
-                                            isBlacklisted = @isBlacklisted,
-                                            idStatus = NULL
-
+                                            prenom = NULL,  
+                                            idStatus = @idStatus
                                             WHERE idProspect = @idProspect";
 
 
@@ -296,7 +272,7 @@ namespace Serveur.Data
                     // Anonymiser le prospect (ne conserver que le numéro de téléphone)
                     using (MySqlCommand commandUpdateProspect = new MySqlCommand(requeteUpdateProspect, conn))
                     {
-                        commandUpdateProspect.Parameters.AddWithValue("@isBlacklisted", true);    // Marquer le prospect comme blacklisté
+                        commandUpdateProspect.Parameters.AddWithValue("@idStatus", 4);    // Marquer le prospect comme blacklisté
                         commandUpdateProspect.Parameters.AddWithValue("@idProspect", prospectId); // ID du prospect à anonymiser
                         await commandUpdateProspect.ExecuteNonQueryAsync();
                     }
@@ -374,8 +350,8 @@ namespace Serveur.Data
                 }
 
                 // 2. Insérer le prospect dans la table `Prospects` seulement s'il n'existe pas (basé sur le téléphone)
-                string insertProspectQuery = @"INSERT IGNORE INTO Prospects (nom, prenom, telephone, dateImport, isBlacklisted, idStatus) 
-                                           VALUES (@nom, @prenom, @telephone, @dateImport, @estBloque, @idStatus);";
+                string insertProspectQuery = @"INSERT IGNORE INTO Prospects (nom, prenom, telephone, dateImport, idStatus) 
+                                           VALUES (@nom, @prenom, @telephone, @dateImport, @idStatus);";
 
                 using (var command = new MySqlCommand(insertProspectQuery, _connection))
                 {
@@ -384,7 +360,6 @@ namespace Serveur.Data
                     command.Parameters.AddWithValue("@prenom", prospect.prenom);
                     command.Parameters.AddWithValue("@telephone", prospect.telephone);
                     command.Parameters.AddWithValue("@dateImport", prospect.dateImport);
-                    command.Parameters.AddWithValue("@estBloque", prospect.estBloque);
                     command.Parameters.AddWithValue("@idStatus", prospect.statut);
 
                     // Exécuter l'insertion. Si le prospect existe déjà (numéro unique), cette commande sera ignorée.
@@ -514,6 +489,123 @@ namespace Serveur.Data
                 commandSelect.Parameters.AddWithValue("@telephone", telephone);
                 var result = await commandSelect.ExecuteScalarAsync();
                 return result != null ? Convert.ToInt32(result) : 0;
+            }
+        }
+
+        public async Task<bool> SupprimerProspect(int idProspect)
+        {
+            MySqlConnection conn = CreateConn();
+
+            // Requête SQL pour supprimer le prospect de la table `Prospects`
+            string requeteSupprimerProspect = "DELETE FROM Prospects WHERE idProspect = @idProspect";
+
+            // Requête SQL pour supprimer les associations du prospect dans la table `Provenir`
+            string requeteSupprimerAssociations = "DELETE FROM Provenir WHERE idProspect = @idProspect";
+
+            // Requête SQL pour récupérer les IDs des sources associées au prospect
+            string requeteRecupererSources = "SELECT idSource FROM Provenir WHERE idProspect = @idProspect";
+
+            // Requête SQL pour vérifier s'il reste des prospects associés à une source
+            string requeteVerifierAutresProspects = "SELECT COUNT(*) FROM Provenir WHERE idSource = @idSource";
+
+            // Requête SQL pour supprimer une source de la table `Sources`
+            string requeteSupprimerSource = "DELETE FROM Sources WHERE idSource = @idSource";
+
+            using (conn)
+            {
+                try
+                {
+                    await conn.OpenAsync();
+
+                    // 1. Supprimer les associations du prospect dans la table `Provenir`
+                    using (MySqlCommand commandSupprimerAssociations = new MySqlCommand(requeteSupprimerAssociations, conn))
+                    {
+                        commandSupprimerAssociations.Parameters.AddWithValue("@idProspect", idProspect);
+                        await commandSupprimerAssociations.ExecuteNonQueryAsync();
+                    }
+
+                    // 2. Supprimer le prospect de la table `Prospects`
+                    using (MySqlCommand commandSupprimerProspect = new MySqlCommand(requeteSupprimerProspect, conn))
+                    {
+                        commandSupprimerProspect.Parameters.AddWithValue("@idProspect", idProspect);
+                        await commandSupprimerProspect.ExecuteNonQueryAsync();
+                    }
+
+                    // 3. Récupérer les IDs des sources associées au prospect
+                    List<int> idSources = new List<int>();
+                    using (MySqlCommand commandRecupererSources = new MySqlCommand(requeteRecupererSources, conn))
+                    {
+                        commandRecupererSources.Parameters.AddWithValue("@idProspect", idProspect);
+                        using (var reader = await commandRecupererSources.ExecuteReaderAsync())
+                        {
+                            while (await reader.ReadAsync())
+                            {
+                                idSources.Add(reader.GetInt32(0));
+                            }
+                        }
+                    }
+
+                    // 4. Vérifier si les sources doivent être supprimées
+                    foreach (int idSource in idSources)
+                    {
+                        using (MySqlCommand commandVerifierAutresProspects = new MySqlCommand(requeteVerifierAutresProspects, conn))
+                        {
+                            commandVerifierAutresProspects.Parameters.AddWithValue("@idSource", idSource);
+                            int count = Convert.ToInt32(await commandVerifierAutresProspects.ExecuteScalarAsync());
+
+                            // Si aucun autre prospect n'est associé à la source, la supprimer
+                            if (count == 0)
+                            {
+                                using (MySqlCommand commandSupprimerSource = new MySqlCommand(requeteSupprimerSource, conn))
+                                {
+                                    commandSupprimerSource.Parameters.AddWithValue("@idSource", idSource);
+                                    await commandSupprimerSource.ExecuteNonQueryAsync();
+                                }
+                            }
+                        }
+                    }
+
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Erreur lors de la suppression du prospect : {ex.Message}");
+                    return false;
+                }
+                finally
+                {
+                    await conn.CloseAsync();
+                }
+            }
+        }
+        public async Task<bool> RetirerListeNoireProspect(int id)
+        {
+            MySqlConnection conn = CreateConn();
+
+            using(conn)
+            {
+                try
+                {
+                    await conn.OpenAsync();
+
+                    string requeteStatusA_NON_CONTACTE = "UPDATE Prospects SET idStatus = 0 WHERE idProspect = @idProspect";
+                    bool res = false;
+                    using (MySqlCommand commandStatusA_NON_CONTACTE = new MySqlCommand(requeteStatusA_NON_CONTACTE, conn))
+                    {
+                        commandStatusA_NON_CONTACTE.Parameters.AddWithValue("@idProspect", id);
+                        res = await commandStatusA_NON_CONTACTE.ExecuteNonQueryAsync() > 0;
+                    }
+                    return res;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Erreur lors de de l'enlèvement du prospect en liste noire : {ex.Message}");
+                    return false;
+                }
+                finally
+                {
+                    await conn.CloseAsync();
+                }
             }
         }
     } 

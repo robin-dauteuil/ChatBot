@@ -33,8 +33,14 @@ namespace Client.Vue
         private int textBoxCount;
         private List<string> sources;
         private int maxSources;
+        private bool numTelIdentique;
 
-        public FenetreModificationProspect (ProspectsVM prospectsvm, ProspectVM prospectvm)
+        private bool modificationEffectue;
+        public bool ModificationEffectue { get { return modificationEffectue; } }
+        public event EventHandler ProspectModifie;
+
+
+        public FenetreModificationProspect (ProspectsVM prospectsvm, ProspectVM prospectvm, bool NumTelIdentique = false)
         {
             InitializeComponent();
             this.ResizeMode = ResizeMode.NoResize;
@@ -44,8 +50,11 @@ namespace Client.Vue
 
             prospectEtatInitial = prospectVM.model; // Pour vérifier si des modifications ont été faites
             prospectAModifier = prospectVM.model; // Prospect à modifier avec les nouvelles données
-
-
+            TelephoneTextBox.IsReadOnly = NumTelIdentique; // Empêcher la modification du numéro de téléphone
+            if(TelephoneTextBox.IsReadOnly)
+            {
+                TelephoneTextBox.Background = Brushes.LightGray;
+            }
             //Préremplissage des TextBox avec les données du prospect
             NomTextBox.Text = prospectAModifier.nom;
             PrenomTextBox.Text = prospectAModifier.prenom;
@@ -96,6 +105,8 @@ namespace Client.Vue
         /// </summary>
         private async void Button_ModifierProspect(object sender, RoutedEventArgs e)
         {
+            ProspectModifie?.Invoke(this, EventArgs.Empty);
+
             // Verifier si tous les champs sont rempli
             if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text) || string.IsNullOrWhiteSpace(SourceTextBox.Text))
             {
@@ -133,10 +144,12 @@ namespace Client.Vue
             if (success)
             {
                 MessageBox.Show("Prospect modifié avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                modificationEffectue = true;
             }
             else
             {
                 MessageBox.Show("Erreur lors de la modification du prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                modificationEffectue = false;
             }
 
             this.Close();

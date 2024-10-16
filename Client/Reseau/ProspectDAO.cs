@@ -22,7 +22,7 @@ namespace Client.Reseau
 
         public async Task AjouterProspect(Prospect? prospect)
         {
-            String adresseEnvoie = String.Format(Constants.API_URL + "/ ProspectControlleur/AjouterProspect");
+            String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/AjouterProspect");
             HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresseEnvoie, prospect);
         }
 
@@ -32,23 +32,18 @@ namespace Client.Reseau
         /// <param name="prospect">Le prospect avec les informations modifiées.</param>
         public async Task<bool> ModifierProspect(Prospect prospect)
         {
-            string url = string.Format(
-                Constants.API_URL + "/ProspectControlleur/ModifierProspect",
-                prospect.idProspect,
-                Uri.EscapeDataString(prospect.nom),
-                Uri.EscapeDataString(prospect.prenom),
-                Uri.EscapeDataString(prospect.telephone),
-                prospect.dateImport.ToString("yyyy-MM-dd"), // Format ISO 8601 (conventionnel)
-                prospect.estBloque,
-                prospect.statut
-            );
+            string url = string.Format(Constants.API_URL + "/ProspectControlleur/ModifierProspect");
 
-            StringContent content = new StringContent(JsonSerializer.Serialize(prospect), Encoding.UTF8, "application/json");
+            var options = new JsonSerializerOptions
+            {
+                Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping 
+            };
+
+            StringContent content = new StringContent(JsonSerializer.Serialize(prospect, options), Encoding.UTF8, "application/json");
             string contentstring = await content.ReadAsStringAsync();
 
             HttpResponseMessage reponse = await client.PutAsync(url, content);
 
-            reponse.EnsureSuccessStatusCode();
             return reponse.IsSuccessStatusCode;
         }
 
@@ -89,10 +84,11 @@ namespace Client.Reseau
 
 
 
-        public async Task SupprimerProspect(Prospect prospect)
+        public async Task<bool> SupprimerProspect(Prospect prospect)
         {
             String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/SupprimerProspect?id={0}", prospect.idProspect);
             HttpResponseMessage reponseHttp = await client.GetAsync(adresseEnvoie);
+            return reponseHttp.IsSuccessStatusCode;
         }
 
 
@@ -113,10 +109,23 @@ namespace Client.Reseau
                 result = true;
             }
 
-            return result ;
-
-
+            return result;
         }
 
+
+        public async Task<bool> AjouterListeNoireProspect(int id)
+        {
+            string adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/AjouterListeNoireProspect?id={0}", id);
+            HttpResponseMessage reponseHttp = await client.GetAsync(adresseEnvoie);
+            return reponseHttp.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> RetirerListeNoireProspect(int id)
+        {
+            string adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/RetirerListeNoireProspect?id={0}", id);
+            HttpResponseMessage reponseHttp = await client.GetAsync(adresseEnvoie);
+            return reponseHttp.IsSuccessStatusCode;
+
+        }
     }
 }
