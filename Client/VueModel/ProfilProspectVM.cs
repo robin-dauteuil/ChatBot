@@ -1,8 +1,7 @@
-﻿using GalaSoft.MvvmLight.Command;
+﻿using Client.Vue;
+using GalaSoft.MvvmLight.Command;
+using MigraDoc.DocumentObjectModel;
 using Model;
-using Syncfusion.DocIO.DLS;
-using Syncfusion.DocToPDFConverter;
-using Syncfusion.Pdf;
 using System.Globalization;
 using System.IO;
 using System.Windows.Input;
@@ -122,47 +121,24 @@ namespace Client.VueModel
 
         private void ImprimerProfil()
         {
-            WordDocument wordDocument = new WordDocument();
+            Document document = new Document();
+            Section section = document.AddSection();
+            Paragraph paragraph = section.AddParagraph();
 
-            WParagraphStyle style = wordDocument.AddParagraphStyle("Normal") as WParagraphStyle;
-            style.CharacterFormat.FontName = "SegoeUI";
-            style.CharacterFormat.FontSize = 16f;
-            style.ParagraphFormat.HorizontalAlignment = HorizontalAlignment.Left;
-
-            style = wordDocument.AddParagraphStyle("Titre") as WParagraphStyle;
-            style.CharacterFormat.FontName = "SegoeUI";
-            style.CharacterFormat.FontSize = 20f;
-            style.ParagraphFormat.HorizontalAlignment = HorizontalAlignment.Center;
-
-            style = wordDocument.AddParagraphStyle("Icone") as WParagraphStyle;
-            style.CharacterFormat.FontName = "SegoeMDL2Assets";
-            style.CharacterFormat.FontSize = 24f;
-
-            IWSection section = wordDocument.AddSection();
-
-            IWParagraph paragraph = section.AddParagraph();
-            paragraph.ApplyStyle("Icone");
-            paragraph.AppendText("\uE77B");
+            paragraph.AddFormattedText("Profil de " + prospect.nom + " " + prospect.prenom, new Font("Arial", 24));
 
             paragraph = section.AddParagraph();
-            paragraph.ApplyStyle("Titre");
-            paragraph.AppendText(prospect.nomComplet);
+            paragraph.AddFormattedText("Téléphone : " + prospect.telephone, new Font("Arial", 12));
+            paragraph = section.AddParagraph();
+            paragraph.AddFormattedText("Date d'import : " + prospect.dateImport.ToString("dd/MM/yyyy"), new Font("Arial", 12));
+            paragraph = section.AddParagraph();
+            paragraph.AddFormattedText("Statut : " + StatutMessage, new Font("Arial", 12));
 
-
-
-
-            //Impression
-            DocToPDFConverter converter = new DocToPDFConverter();
-            PdfDocument pdfDocument = converter.ConvertToPDF(wordDocument);
-            converter.Dispose();
-            wordDocument.Dispose();
-
-            //Save the document into stream.
-            MemoryStream stream = new MemoryStream();
-            pdfDocument.Save(stream);
-            //Close the documents.
-            pdfDocument.Close(true);
-
+            PdfDocumentRenderer pdfRenderer = new PdfDocumentRenderer(true);
+            pdfRenderer.Document = document;
+            pdfRenderer.RenderDocument();
+            pdfRenderer.PdfDocument.Save("profil_prospect.pdf");
+            System.Diagnostics.Process.Start("profil_prospect.pdf");
         }
     }
 }
