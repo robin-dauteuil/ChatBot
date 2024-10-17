@@ -128,19 +128,18 @@ namespace Client.Vue
         }
 
         /// <summary>
-        /// Gère l'événement de défilement avec le pavé tactile pour le DataGrid pour le rendre l'ajuster à la bonne vitesse
+        /// Gère l'événement de défilement de la molette de la souris ou du pavé tactile pour le DataGrid
         /// </summary>
         /// <param name="expediteur">L'objet qui a déclenché l'événement</param>
-        /// <param name="e">Les arguments de l'événement du défilement avec le pavé tactile</param>
-        private void DataGrid_ApercuPaveTactile(object expediteur, MouseWheelEventArgs e)
+        /// <param name="e">Les arguments de l'événement de la molette de la souris</param>
+        private void DataGrid_ApercuMoletteSouris(object expediteur, MouseWheelEventArgs e)
         {
             // Récupère le ScrollViewer associé au DataGrid
             ScrollViewer defileur = ObtenirDefileur(DataGridProspects);
             if (defileur != null)
             {
                 // Calcule le nouveau décalage vertical
-                // La division par 3.0 ralentit la vitesse de défilement. Ajustez cette valeur selon vos besoins.
-                double nouveauDecalageVertical = defileur.VerticalOffset - (e.Delta / 3.0);
+                double nouveauDecalageVertical = defileur.VerticalOffset - (e.Delta / 7.0);
 
                 // Applique le nouveau décalage vertical
                 defileur.ScrollToVerticalOffset(nouveauDecalageVertical);

@@ -212,7 +212,7 @@
                                         To="Transparent" Duration="0:0:0.2"/>
                                 <ColorAnimation Storyboard.TargetName="border" 
                                         Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)"
-                                        To="Gray" Duration="0:0:0.2"/>
+                                        To="#00508a" Duration="0:0:0.2"/>
                             </Storyboard>
                             <Storyboard x:Key="UnFocusedStoryboard">
                                 <ColorAnimation Storyboard.TargetName="border" 
@@ -468,7 +468,7 @@
                           MouseDoubleClick="DataGridProspects_MouseDoubleClick"
                           Margin="0,0,0,20"
                           VirtualizingPanel.ScrollUnit="Pixel"
-                          PreviewMouseWheel="DataGrid_ApercuPaveTactile">
+                          PreviewMouseWheel="DataGrid_ApercuMoletteSouris">
 
                     <DataGrid.Resources>
                         <!-- Application du style de la scrollbar -->
@@ -496,7 +496,6 @@
                                     </ControlTemplate>
                                 </Setter.Value>
                             </Setter>
-                            <Setter Property="PanningRatio" Value="0.1"/>
                         </Style>
                     </DataGrid.Resources>
 
