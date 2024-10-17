@@ -36,7 +36,7 @@
             
         </Style>
 
-        <Style x:Key="EditButton" TargetType="Button" BasedOn="{StaticResource RoundButton}">
+        <Style x:Key="EditButtonStyle" TargetType="Button" BasedOn="{StaticResource RoundButton}">
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
             <Setter Property="Content" Value="&#xE70F;"/>
@@ -46,6 +46,16 @@
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
             <Setter Property="Content" Value="&#xE845;"/>
+        </Style>
+        
+        <Style x:Key="PrintButtonStyle" TargetType="Button" BasedOn="{StaticResource RoundButton}">
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="Content" Value="&#xEA90;"/>
+            <Setter Property="Background" Value="#e5e5e5"/>
+            <Setter Property="Foreground" Value="#F02426"/>
+            <Setter Property="BorderBrush" Value="#F02426"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
         </Style>
 
     </Page.Resources>
@@ -158,11 +168,17 @@
                                Margin="15"
                                />
 
+                    <Button HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            x:Name="PrintButton"
+                            Style="{StaticResource PrintButtonStyle}"
+                            Command="{Binding ImprimerCommande}"
+                            />
 
                     <Button HorizontalAlignment="Right"
                             VerticalAlignment="Top"
                             x:Name="EditButton"
-                            Style="{StaticResource EditButton}"
+                            Style="{StaticResource EditButtonStyle}"
                             Click="EditButton_Click"
                             />
 
