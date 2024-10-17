@@ -88,9 +88,9 @@ namespace Client.VueModel
         /// <summary>
         /// Formatte la date d'importation pour afficher la date et l'heure
         /// </summary>
-        public string dateImportFormatee
+        public string? dateImportFormatee
         {
-            get { return dateImport.ToString("dd/MM/yyyy HH:mm:ss"); } 
+            get { return dateImport?.ToString("dd/MM/yyyy HH:mm:ss"); } 
         }
 
         /// <summary>

@@ -95,46 +95,45 @@ namespace Client.Vue
             //permet d'avoir le numéro de téléphone sans espace (le formatage dans la page rajoute des espaces)
             string telephoneSansEspaces = TelephoneTextBox.Text.Replace(" ", "");
             prospectVueModel.telephone = telephoneSansEspaces;
-            
+
             //vérifie chaque textbox
             if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text))
             {
                 System.Windows.MessageBox.Show("Veuillez remplir tous les champs avant de continuer.", "Champs manquants", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
-            else if(telephoneSansEspaces.Length < 10)
+            else if (telephoneSansEspaces.Length < 10)
             {
                 System.Windows.MessageBox.Show("Le téléphone n'est pas valide, il doit contenir 10 caractères.", "Téléphone invalide", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             else
-            {          
+            {
                 if (vueModel.listeProspects != null)
                 {
                     RecupererSource(this.prospectVueModel);
-
+                    MessageBoxResult? result = null;
                     ///récupère premier prospect qui a son téléphone égal au téléphone rentré
                     ProspectVM? prospectvm = vueModel.listeProspects.FirstOrDefault(model => model.telephone == telephoneSansEspaces);
                     if (prospectvm != null)
                     {
-                        if (prospectvm.sources.Count() >= 3) 
+                        if (prospectvm.sources.Count() >= 3)
                         {
                             System.Windows.MessageBox.Show("Ce prospect existe déjà et a 3 sources. Vous ne pouvez pas en rajouter plus.", "Maximum de sources pour le prospect", MessageBoxButton.OK, MessageBoxImage.Warning);
                             return;
                         }
                         // confirmation par l'utilisateur
-                        MessageBoxResult result = System.Windows.MessageBox.Show("Ce prospect existe déjà. Voulez vous lui rajouter comme nouvelle source " + SourceTextBox.Text + " ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
-                        if (result == MessageBoxResult.No)
+                        result = System.Windows.MessageBox.Show("Ce prospect existe déjà. Voulez vous lui rajouter comme nouvelle source " + SourceTextBox.Text + " ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                        if (result == MessageBoxResult.Yes)
                         {
-                            return;
+                            await vueModel.AjouterSourceProspect(this.prospectVueModel);
                         }
-                        await vueModel.AjouterSourceProspect(this.prospectVueModel);
                     }
                     else
                     {
                         await vueModel.AjouterProspect(this.prospectVueModel);
                         System.Windows.MessageBox.Show("Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.", "Prospect ajouté", MessageBoxButton.OK, MessageBoxImage.Information);
                     }
-                    this.Close();
-                }     
+                    if (result == MessageBoxResult.Yes) this.Close();
+                }
             }
         }
 

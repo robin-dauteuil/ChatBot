@@ -16,6 +16,8 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using Xceed.Wpf.Toolkit;
+using MessageBox = System.Windows.MessageBox;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Client.Vue
@@ -84,7 +86,7 @@ namespace Client.Vue
                 for (int i = 1; i < sources.Count && textBoxCount < maxSources; i++)
                 {
                     addSourcesTextBox();
-                    TextBox newTextBox = (TextBox)((Border)((StackPanel)SourceStackPanel.Children[i + 1]).Children[0]).Child;
+                    WatermarkTextBox newTextBox = (WatermarkTextBox)((Border)((StackPanel)SourceStackPanel.Children[i + 1]).Children[0]).Child;
                     newTextBox.Text = sources[i];
                 }
             }
@@ -106,13 +108,20 @@ namespace Client.Vue
         private async void Button_ModifierProspect(object sender, RoutedEventArgs e)
         {
             ProspectModifie?.Invoke(this, EventArgs.Empty);
-
+            //permet d'avoir le numéro de téléphone sans espace (le formatage dans la page rajoute des espaces)
+            string telephoneSansEspaces = TelephoneTextBox.Text.Replace(" ", "");
+            prospectAModifier.telephone = telephoneSansEspaces;
             // Verifier si tous les champs sont rempli
             if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text) || string.IsNullOrWhiteSpace(SourceTextBox.Text))
             {
                 MessageBox.Show("Veuillez remplir tous les champs.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
+            else if (telephoneSansEspaces.Length < 10)
+            {
+                System.Windows.MessageBox.Show("Le téléphone n'est pas valide, il doit contenir 10 caractères.", "Téléphone invalide", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+
             // confirmation par l'utilisateur
             MessageBoxResult result = MessageBox.Show("Voulez-vous vraiment modifier ce prospect ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (result == MessageBoxResult.No)
@@ -122,38 +131,42 @@ namespace Client.Vue
 
             prospectAModifier.nom = NomTextBox.Text;
             prospectAModifier.prenom = PrenomTextBox.Text;
-            prospectAModifier.telephone = TelephoneTextBox.Text;
 
             List<string> sources = new List<string>();
 
-            TextBox firstTextBox = (TextBox)((Border)SourceStackPanel.Children[1]).Child;
+            WatermarkTextBox firstTextBox = (WatermarkTextBox)((Border)SourceStackPanel.Children[1]).Child;
             sources.Add(firstTextBox.Text);
 
             for (int i = 2; i < SourceStackPanel.Children.Count; i++) // Commencer à 2 pour ignorer la première TextBox et le StackPanel contenant le label et le bouton
             {
-                if (SourceStackPanel.Children[i] is StackPanel stackPanel && stackPanel.Children.Count > 0 && stackPanel.Children[0] is Border border && border.Child is TextBox textBox)
+                if (SourceStackPanel.Children[i] is StackPanel stackPanel && stackPanel.Children.Count > 0 && stackPanel.Children[0] is Border border && border.Child is WatermarkTextBox textBox)
                 {
                     sources.Add(textBox.Text);
                 }
             }
-
+            bool success = false;
             prospectAModifier.sources = sources;
-            bool success = await prospectsVM.ModifierProspect(prospectVM);
-
-            // Afficher un message de succès ou d'erreur
-            if (success)
+            if(prospectsVM.listeProspects.Any(prospect => prospect.telephone == prospectAModifier.telephone))
             {
-                MessageBox.Show("Prospect modifié avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
-                modificationEffectue = true;
+                MessageBox.Show("Le numéro de téléphone est déjà utilisé par un autre prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
             }
             else
             {
-                MessageBox.Show("Erreur lors de la modification du prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
-                modificationEffectue = false;
+                 success = await prospectsVM.ModifierProspect(prospectVM);
+                // Afficher un message de succès ou d'erreur
+                if (success)
+                {
+                    MessageBox.Show("Prospect modifié avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                    modificationEffectue = true;
+                }
+                else
+                {
+                    MessageBox.Show("Erreur lors de la modification du prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                    modificationEffectue = false;
+                }
+                this.Close();
             }
-
-            this.Close();
-
         }
 
         /// <summary>
@@ -180,7 +193,7 @@ namespace Client.Vue
             if (textBoxCount < maxSources)
             {
                 //la nouvelle textbox et sa bordure
-                TextBox newTextBox = new TextBox
+                WatermarkTextBox newTextBox = new WatermarkTextBox
                 {
                     Background = Brushes.Transparent,
                     BorderThickness = new Thickness(0),
@@ -249,6 +262,31 @@ namespace Client.Vue
             {
                 ((Button)ButtonAddSource).IsEnabled = false;
             }
+        }
+
+        private void TelephoneTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            string currentText = new string(TelephoneTextBox.Text.Where(char.IsDigit).ToArray());
+            if (currentText.Length > 10)
+            {
+                currentText = currentText.Substring(0, 10);
+            }
+
+            // Formater le numéro de téléphone en groupes de 2 chiffres
+            if (currentText.Length > 0)
+            {
+                currentText = string.Format("{0} {1} {2} {3} {4}",
+                    currentText.Substring(0, Math.Min(2, currentText.Length)),
+                    currentText.Length > 2 ? currentText.Substring(2, Math.Min(2, currentText.Length - 2)) : "",
+                    currentText.Length > 4 ? currentText.Substring(4, Math.Min(2, currentText.Length - 4)) : "",
+                    currentText.Length > 6 ? currentText.Substring(6, Math.Min(2, currentText.Length - 6)) : "",
+                    currentText.Length > 8 ? currentText.Substring(8, Math.Min(2, currentText.Length - 8)) : "").Trim();
+            }
+
+            TelephoneTextBox.TextChanged -= TelephoneTextBox_TextChanged;
+            TelephoneTextBox.Text = currentText;
+            TelephoneTextBox.CaretIndex = TelephoneTextBox.Text.Length;
+            TelephoneTextBox.TextChanged += TelephoneTextBox_TextChanged;
         }
     }
 }

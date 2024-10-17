@@ -337,16 +337,6 @@ namespace Serveur.Data
                     ouvertLocalement = true;
                 }
 
-                List<int> idSources = new List<int>();
-
-                ISourceDAO sourceDAO = new SourceDAO();
-
-                // 1. Insérer la source si elle n'existe pas encore
-                foreach (string source in prospect.sources)
-                {
-                    idSources.Add(await sourceDAO.InsererSourceSiInexistante(source));
-                }
-
                 // 2. Insérer le prospect dans la table `Prospects` seulement s'il n'existe pas (basé sur le téléphone)
                 string insertProspectQuery = @"INSERT INTO prospects (nom, prenom, telephone, dateImport, idStatus) 
                                            VALUES (@nom, @prenom, @telephone, @dateImport, @idStatus) ON CONFLICT (telephone) DO NOTHING;";
@@ -364,30 +354,7 @@ namespace Serveur.Data
                     await command.ExecuteNonQueryAsync();
                 }
 
-                // 3. Récupérer l'ID du prospect s'il a été inséré (ou qu'il existait déjà)
-                int idProspect = await RecupererIdProspect(conn, prospect.telephone);
-                int statusProspect = await RecupererStatutProspect(conn, idProspect);
-                if (statusProspect != 4)
-                {
-                    if (idProspect > 0)
-                    {
-                        
-                        // 4. Associer le prospect à la source dans la table `Provenir`
-                        string insertProvenirQuery = @"INSERT INTO provenir (idProspect, idSource) VALUES (@idProspect, @idSource) ON CONFLICT DO NOTHING";
-
-                        foreach (int idSource in idSources)
-                        {
-                            using (var commandProvenir = new SqliteCommand(insertProvenirQuery, conn))
-                            {
-                                commandProvenir.Parameters.AddWithValue("@idProspect", idProspect);
-                                commandProvenir.Parameters.AddWithValue("@idSource", idSource);
-
-                                // Exécuter la commande d'insertion dans Provenir
-                                await commandProvenir.ExecuteNonQueryAsync();
-                            }
-                        }
-                    }
-                }
+                await AjouterSourceProspect(prospect);
                 result = true;
             }
 
@@ -592,6 +559,61 @@ namespace Serveur.Data
                     await conn.CloseAsync();
                 }
             }
+        }
+
+        /// <summary>
+        /// Méthode pour ajouter les sources à un prospect
+        /// </summary>
+        /// <param name="idProspect">L'ID du prospect à qui on va rajouter les sources</param>
+        /// <param name="sources">La liste des sources à ajouter au prospect</param>
+        /// <returns>True si l'ajout a réussi, sinon False</returns>
+        public async Task<bool> AjouterSourceProspect(Prospect prospect)
+        {
+            // Variable pour suivre si la connexion a été ouverte localement
+            bool openedLocally = false;
+            SqliteConnection conn = CreateSQLiteConn();
+            SourceDAO sourceDAO = new SourceDAO();
+            // Vérifier si la connexion est déjà ouverte ; sinon, l'ouvrir localement
+            if (conn.State != System.Data.ConnectionState.Open)
+            {
+                await conn.OpenAsync();
+                openedLocally = true;
+            }
+
+            //récupère l'id et les sources du prospect.
+            int idProspect = await RecupererIdProspect(conn, prospect.telephone);
+            int statusProspect = await RecupererStatutProspect(conn, idProspect);
+
+            bool result = false;
+            if(statusProspect != 4)
+            {
+                if (idProspect > 0)
+                {
+                    string insertProvenirQuery = @"INSERT INTO provenir (idProspect, idSource) VALUES (@idProspect, @idSource) ON CONFLICT DO NOTHING";
+                    foreach (string source in prospect.sources)
+                    {
+                        int idSource = await sourceDAO.InsererSourceSiInexistante(source);
+                        if (idSource > 0)
+                        {
+                            using (var commandProvenir = new SqliteCommand(insertProvenirQuery, conn))
+                            {
+                                commandProvenir.Parameters.AddWithValue("@idProspect", idProspect);
+                                commandProvenir.Parameters.AddWithValue("@idSource", idSource);
+
+                                await commandProvenir.ExecuteNonQueryAsync();
+                            }
+                        }
+                    }
+                    result = true;
+                }
+            }
+
+            // Fermer la connexion seulement si elle a été ouverte localement
+            if (openedLocally && conn.State == System.Data.ConnectionState.Open)
+            {
+                await conn.CloseAsync();
+            }
+            return result;
         }
     }
 }
