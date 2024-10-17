@@ -41,7 +41,7 @@ namespace Client.Vue
             this.prospectVueModel = new ProspectVM();
             this.DataContext = this.prospectVueModel;
             this.vueModel = vueModel;
-            sourcesTextBoxes.Add(this.SourceTextBox);
+            sourcesTextBoxes.Add(this.SourceTextBox);                   
         }
 
         public ProspectVM ProspectVueModel
@@ -68,6 +68,32 @@ namespace Client.Vue
                 e.Handled = regex.IsMatch(e.Text);
             }             
         }
+
+        private void TelephoneTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            string currentText = new string(TelephoneTextBox.Text.Where(char.IsDigit).ToArray());
+            if (currentText.Length > 10)
+            {
+                currentText = currentText.Substring(0, 10);
+            }
+
+            // Formater le numéro de téléphone en groupes de 2 chiffres
+            if (currentText.Length > 0)
+            {
+                currentText = string.Format("{0} {1} {2} {3} {4}",
+                    currentText.Substring(0, Math.Min(2, currentText.Length)),
+                    currentText.Length > 2 ? currentText.Substring(2, Math.Min(2, currentText.Length - 2)) : "",
+                    currentText.Length > 4 ? currentText.Substring(4, Math.Min(2, currentText.Length - 4)) : "",
+                    currentText.Length > 6 ? currentText.Substring(6, Math.Min(2, currentText.Length - 6)) : "",
+                    currentText.Length > 8 ? currentText.Substring(8, Math.Min(2, currentText.Length - 8)) : "").Trim();
+            }
+
+            TelephoneTextBox.TextChanged -= TelephoneTextBox_TextChanged;
+            TelephoneTextBox.Text = currentText;
+            TelephoneTextBox.CaretIndex = TelephoneTextBox.Text.Length;
+            TelephoneTextBox.TextChanged += TelephoneTextBox_TextChanged;
+        }
+
 
         private void AddSourceButton(object sender, RoutedEventArgs e)
         {
@@ -171,6 +197,10 @@ namespace Client.Vue
 
         private async void BoutonAjouterClick(object sender, RoutedEventArgs e)
         {
+            //permet d'avoir le numéro de téléphone sans espace (le formatage dans la page rajoute des espaces)
+            string telephoneSansEspaces = TelephoneTextBox.Text.Replace(" ", "");
+            prospectVueModel.telephone = telephoneSansEspaces;
+            
             //vérifie chaque textbox
             if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text) || sourcesTextBoxes.Any(tb => string.IsNullOrWhiteSpace(tb.Text)))
             {
