@@ -1,5 +1,4 @@
-﻿using Client.Exceptions;
-using Client.Model;
+﻿using Client.Model;
 using Client.VueModel;
 using Model;
 using System;
@@ -21,6 +20,7 @@ using System.Windows.Shapes;
 using Xceed.Wpf.Toolkit;
 using Color = System.Windows.Media.Color;
 using ColorConverter = System.Windows.Media.ColorConverter;
+using MessageBox = System.Windows.MessageBox;
 
 namespace Client.Vue
 {
@@ -32,9 +32,9 @@ namespace Client.Vue
         private ProspectsVM prospectsVM;
         private Frame parent;
         private ProspectVM prospectVMSelected;
+        private FenetreFiltrerProspect _fenetreFiltrer;
+        private FenetreImporterFichier fenetreImporterFichier;
 
-        private FenetreFiltrerProspect _fenetreFiltrer = null;
-        FenetreImporterFichier fenetreImporterFichier = null;
         public PagePrincipale(Frame frame)
         {
             InitializeComponent();
@@ -42,13 +42,9 @@ namespace Client.Vue
             // Récupération des prospects depuis le serveur
             this.prospectsVM = new ProspectsVM(new Model.Prospects());
             this.prospectsVM.PropertyChanged += prospectsVM_PropertyChanged;
-            
-            DataContext = this;
-            
             this.prospectsVM.SetProspects();
-            
+            DataContext = this;
 
-            VoirAvecListeNoire.IsChecked = false;
             // Tri par défault du datagrid (ordre décroissant des dates d'import)
             this.DefaultSortDataGridProspects();
 
@@ -62,8 +58,6 @@ namespace Client.Vue
                 parentWindow.Deactivated += OnWindowDeactivated;
             }
              
-
-
 
             //this.Loaded += PagePrincipale_Loaded;
         }
@@ -88,19 +82,7 @@ namespace Client.Vue
         {
             this.DataGridProspects.Items.Clear();
 
-            //Code a enlever après
-            IEnumerable<ProspectVM> listProspects = Enumerable.Empty<ProspectVM>();
-            if (VoirAvecListeNoire.IsChecked.HasValue)
-            {
-                if (VoirAvecListeNoire.IsChecked.Value)
-                {
-                    listProspects = this.prospectsVM.listeProspects;
-                }
-                else
-                {
-                    listProspects = this.prospectsVM.listeProspects.Where(prospect => prospect.statut != Statut.LISTE_NOIRE);
-                }
-            }
+            IEnumerable<ProspectVM> listProspects = this.prospectsVM.listeProspects;
 
             foreach (ProspectVM prospect in listProspects)
             {
@@ -133,7 +115,23 @@ namespace Client.Vue
         /// <param name="e"></param>
         private void PagePrincipale_Loaded(object sender, RoutedEventArgs e)
         {
-           
+            // Créer une liste de prospects (par exemple)
+            List<Prospect> prospects = new List<Prospect>()
+            {
+                new Prospect(0, "Dupont", "Jean", "0123456789", DateTime.Now.AddDays(-10)),
+                new Prospect(1, "Durand", "Sophie", "0987654321", DateTime.Now.AddDays(-5)),
+                new Prospect(2, "Martin", "Pierre", "0654321987", DateTime.Now.AddDays(-2)),
+                new Prospect(3, "Bernard", "Claire", "0612345678", DateTime.Now.AddDays(-15)),
+                new Prospect(4, "Roux", "Marc", "0634567890", DateTime.Now.AddDays(-20)),
+                new Prospect(5, "Leclerc", "Lucie", "0789456123", DateTime.Now.AddDays(-7)),
+                new Prospect(6, "Moreau", "Paul", "0623456789", DateTime.Now.AddDays(-30)),
+                new Prospect(7, "Lefevre", "Julie", "0745123487", DateTime.Now.AddDays(-25)),
+                new Prospect(8, "Giraud", "Vincent", "0756231987", DateTime.Now.AddDays(-18)),
+                new Prospect(9, "Petit", "Camille", "0765432198", DateTime.Now.AddDays(-3))
+            };
+
+            // Assigner la liste de prospects au DataGrid
+            DataGridProspects.ItemsSource = prospects;
         }
 
 
@@ -223,7 +221,7 @@ namespace Client.Vue
         {
             this.AjouterButton_Click(AjouterButton, new RoutedEventArgs()); // Ne pas enlever
 
-            if (fenetreImporterFichier != null) 
+            if (fenetreImporterFichier != null)
             {
                 fenetreImporterFichier.Activate();
             }
@@ -233,7 +231,6 @@ namespace Client.Vue
                 fenetreImporterFichier.Show();
                 fenetreImporterFichier.Closed += (s, args) => fenetreImporterFichier = null;
             }
-            
         }
         private void DataGridProspects_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
@@ -251,29 +248,7 @@ namespace Client.Vue
 
         private async void SuppressionProspect_Button(object sender, RoutedEventArgs e)
         {
-
-            try
-            {
-                List<ProspectVM> listeVM = prospectsVM.ListeProspectsSelectionnes();
-                if (listeVM.Count == 0) { throw new InvalidOperationException(); }
-
-                // Afficher le message de confirmation
-                bool confirmation = AfficherMessageConfirmation("Êtes-vous sûr de vouloir supprimer les prospects sélectionnés ?", "Confirmation de suppression");
-
-                // Si l'utilisateur confirme, procéder à la suppression
-                if (confirmation)
-                {
-                    await prospectsVM.SupprimerProspect();
-                    System.Windows.MessageBox.Show("Prospects supprimés avec succès.", "Suppression réussie", MessageBoxButton.OK, MessageBoxImage.Information);
-                }
-            }
-            catch (Exception ex)
-            {
-                // Gérer les exceptions en appelant GestionExceptionProspect
-                GestionExceptionProspect.GererException(ex);
-            }
-
-
+            await prospectsVM.SupprimerListProspects();
         }
 
         private void DataGridProspects_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -421,8 +396,8 @@ namespace Client.Vue
 
         private void SetAllItemsSelection(bool isSelected)
         {
-            
-            foreach (var item in DataGridProspects.Items) 
+
+            foreach (var item in DataGridProspects.Items)
             {
                 if (item is ProspectVM prospect)
                 {
@@ -433,7 +408,7 @@ namespace Client.Vue
         }
 
 
-        private  bool AfficherMessageConfirmation(string message, string titre)
+        private bool AfficherMessageConfirmation(string message, string titre)
         {
             // Affiche une boîte de message avec Oui et Non
             MessageBoxResult result = System.Windows.MessageBox.Show(message, titre, MessageBoxButton.YesNo, MessageBoxImage.Question);

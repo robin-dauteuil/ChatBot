@@ -27,6 +27,9 @@ namespace Client.Vue
             InitializeComponent();
             this.vueModel = vueModel;
             this.InitialiserSources();
+
+            VoirListeNoire.IsChecked = false;
+            VoirSansListeNoire.IsChecked = true;
         }
 
         /// <summary>
@@ -64,7 +67,9 @@ namespace Client.Vue
                     prenom = txtPrenom.Text,
                     sourcesFiltrees = RecupererSourcesSelectionnees(),
                     dateDebut = dateDebut.SelectedDate,
-                    dateFin = dateFin.SelectedDate
+                    dateFin = dateFin.SelectedDate,
+                    voirSansListeNoire = (bool)(VoirSansListeNoire.IsChecked.HasValue ? VoirSansListeNoire.IsChecked : true),
+                    voirListeNoire = (bool)(VoirListeNoire.IsChecked.HasValue ? VoirListeNoire.IsChecked : false)
                 };
 
                 // Appeler la méthode de filtre avec l'instance de `FiltreProspect`

@@ -9,7 +9,7 @@ namespace Serveur.Data
 
         public async Task<List<string>> RécupererToutesSources()
         {
-
+            MySqlConnection conn = CreateConn();
             List<string> sources = new List<string>();
 
             // Requête SQL pour sélectionner toutes les sources
@@ -17,9 +17,9 @@ namespace Serveur.Data
 
             try
             {
-                await this._connection.OpenAsync();  // Ouvrir la connexion de manière asynchrone
+                await conn.OpenAsync();  // Ouvrir la connexion de manière asynchrone
 
-                using (MySqlCommand cmd = new MySqlCommand(query, _connection))
+                using (MySqlCommand cmd = new MySqlCommand(query, conn))
                 {
                     using (MySqlDataReader reader = await cmd.ExecuteReaderAsync())
                     {
@@ -34,7 +34,7 @@ namespace Serveur.Data
             }
             finally
             {
-                _connection.CloseAsync();
+                await conn.CloseAsync();
             }
 
             return sources;
@@ -50,11 +50,12 @@ namespace Serveur.Data
         /// <returns>ID de la source existante ou nouvellement créée</returns>
         public async Task<int> InsererSourceSiInexistante(string nomSource)
         {
+            MySqlConnection conn = CreateConn();
             // Insérer la source si elle n'existe pas encore avec `INSERT IGNORE`
             string insertSourceQuery = @"INSERT IGNORE INTO Sources (Nom) VALUES (@Nom);";
 
-            await OuvrirConnexionAsync();
-            using (var commandInsert = new MySqlCommand(insertSourceQuery, _connection))
+            await conn.OpenAsync(); 
+            using (var commandInsert = new MySqlCommand(insertSourceQuery, conn))
             {
                 commandInsert.Parameters.AddWithValue("@Nom", nomSource);
                 await commandInsert.ExecuteNonQueryAsync(); // Exécuter l'insertion (ou l'ignorer si doublon)
@@ -63,7 +64,7 @@ namespace Serveur.Data
             // Récupérer l'ID de la source, que l'insertion ait eu lieu ou non
             string selectSourceQuery = @"SELECT idSource FROM Sources WHERE Nom = @Nom LIMIT 1";
 
-            using (var commandSelect = new MySqlCommand(selectSourceQuery, _connection))
+            using (var commandSelect = new MySqlCommand(selectSourceQuery, conn))
             {
                 commandSelect.Parameters.AddWithValue("@Nom", nomSource);
                 return Convert.ToInt32(await commandSelect.ExecuteScalarAsync()); // Retourner l'ID de la source

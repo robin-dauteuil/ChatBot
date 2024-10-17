@@ -164,6 +164,9 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            
         </Grid.RowDefinitions>
 
         <!-- TextBox pour le Nom -->
@@ -173,6 +176,9 @@
         <!-- TextBox pour le Prénom -->
         <Label Grid.Row="1" Grid.Column="0" Content="Prénom:" VerticalAlignment="Center" Margin="10" FontSize="14"/>
         <TextBox x:Name="txtPrenom" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Left" Margin="10" Width="300" Style="{StaticResource RoundedTextBoxStyle}"/>
+
+        <CheckBox x:Name="VoirListeNoire" Margin="20,10,0,10" VerticalAlignment="Center" Grid.Column="1" Grid.Row="5" Content="Voir uniquement la liste noire"  />
+        <CheckBox x:Name="VoirSansListeNoire" Margin="20,0,0,10" VerticalAlignment="Center" Grid.Column="1" Grid.Row="6" Content="Voir sans la liste noire" />
 
         <!-- Liste des sources disponibles et sélectionnées -->
         <Grid Grid.Column="0" Grid.Row="3" Margin="10" Grid.ColumnSpan="2">
@@ -215,7 +221,7 @@
         </Grid>
 
         <!-- Bouton pour lancer la recherche -->
-        <Button Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2" Content="Lancer la Recherche" 
+        <Button Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="2" Content="Lancer la Recherche" 
                 Width="200" Height="50" Style="{StaticResource BoutonRechercheStyle}"
                 HorizontalAlignment="Center" Click="btnLancerRecherche_Click"/>
     </Grid>

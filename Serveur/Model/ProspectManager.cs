@@ -45,7 +45,7 @@ namespace Serveur.Model
 
         public async Task<bool> SupprimerProspects(int id)
         {
-            return await prospectDAO.SupprimerProspects(id);
+            return await prospectDAO.SupprimerProspect(id);
         }
 
         public async Task<bool> SupprimerListProspects(List<int> ids)

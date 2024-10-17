@@ -58,6 +58,7 @@ namespace Serveur.Controllers
                     response = Ok("Utilisateur ajoute a la liste noire");
                 }
             }
+            return response;
         }
 
         /// <summary>
@@ -71,7 +72,7 @@ namespace Serveur.Controllers
             IActionResult response = BadRequest("No id specified");
 
 
-            bool success = await ProspectManager.Instance.SupprimerProspects(ids);
+            bool success = await ProspectManager.Instance.SupprimerListProspects(ids);
 
 
             if (success) response = Ok();

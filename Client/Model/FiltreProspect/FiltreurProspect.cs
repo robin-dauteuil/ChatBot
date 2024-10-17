@@ -34,14 +34,26 @@ namespace Client.Model.FiltreProspect
             {
                 query = query.Where(p => p.sources.Any(source => filtres.sourcesFiltrees.Contains(source)));
             }
+
             // Filtrer par intervalle de temps si les dates sont spécifiées
             if (filtres.dateDebut.HasValue)
             {
                 query = query.Where(p => p.dateImport >= filtres.dateDebut.Value);
             }
+
             if (filtres.dateFin.HasValue)
             {
                 query = query.Where(p => p.dateImport <= filtres.dateFin.Value);
+            }
+
+            if (filtres.voirListeNoire && !filtres.voirSansListeNoire)
+            {
+                query = query.Where(p => p.model.statut == Statut.LISTE_NOIRE);
+            }
+
+            if (filtres.voirSansListeNoire && !filtres.voirListeNoire)
+            {
+                query = query.Where(p => p.model.statut != Statut.LISTE_NOIRE);
             }
 
             // Retourner la liste filtrée sous forme asynchrone

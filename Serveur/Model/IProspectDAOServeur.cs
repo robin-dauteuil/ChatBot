@@ -16,14 +16,14 @@ namespace Serveur.Model
         /// </summary>
         /// <param name="invite">invité modifié</param>
         /// <returns></returns>
-        public Task<bool> ModifierProspect(Prospect prospect);
+        public Task<bool> ModifierProspect(Prospect? prospect);
 
         /// <summary>
         /// Supprime un invité
         /// </summary>
         /// <param name="id">id de l'invité à supprimer</param>
         /// <returns></returns>
-        public Task<bool> SupprimerProspects(List<int> ids);
+        public Task<bool> SupprimerProspect(int id);
 
         /// <summary>
         /// Ajout d'un invité

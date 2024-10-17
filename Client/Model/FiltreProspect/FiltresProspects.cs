@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Model;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,6 +16,8 @@ namespace Client.Model.FiltreProspect
         private List<string> _sourcesFiltrees = new List<string>();
         private DateTime? _dateDebut = null;
         private DateTime? _dateFin = null;
+        private bool _voirSansListeNoire = true;
+        private bool _voirListeNoire = false;
 
         // Propriété pour l'attribut `Nom`
         public string nom
@@ -56,6 +59,16 @@ namespace Client.Model.FiltreProspect
                 VerifierCohérenceDates();
             }
         }
+        public bool voirSansListeNoire
+        {
+            get => _voirSansListeNoire;
+            set => _voirSansListeNoire = value;
+        }
+        public bool voirListeNoire
+        {
+            get => _voirListeNoire;
+            set => _voirListeNoire = value;
+        }
 
         // Méthode pour vérifier la cohérence des dates
         private void VerifierCohérenceDates()
@@ -65,19 +78,5 @@ namespace Client.Model.FiltreProspect
                 throw new ArgumentException("La date de début ne peut pas être postérieure à la date de fin.");
             }
         }
-
-        // Constructeur par défaut
-        public FiltresProspects() { }
-
-        // Constructeur avec paramètres (facultatif, si vous voulez initialiser directement)
-        public FiltresProspects(string nom, string prenom, List<string> sourcesFiltrees, DateTime? dateDebut, DateTime? dateFin)
-        {
-            _nom = nom;
-            _prenom = prenom;
-            _sourcesFiltrees = sourcesFiltrees ?? new List<string>();
-            _dateDebut = dateDebut;
-            _dateFin = dateFin;
-        }
-
     }
 }

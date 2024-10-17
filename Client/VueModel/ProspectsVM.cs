@@ -112,19 +112,19 @@ namespace Client.VueModel
         public async Task<bool> SupprimerProspect(ProspectVM prospectVM)
         {
             bool res = await _prospectDAO.SupprimerProspect(prospectVM.model);
+            await SetProspects();
+            return res;
         }
         /// <summary>
         /// Supprime une liste de  prospects à l'aide du DAO
         /// </summary>
-        public async Task SupprimerProspect()
+        public async Task<bool> SupprimerListProspects()
         {
             List<ProspectVM> listeVm = ListeProspectsSelectionnes();
-            await _prospectDAO.SupprimerListProspect(ConvertirListeEnProspects(listeVm));
+            bool res = await _prospectDAO.SupprimerListProspects(ConvertirListeEnProspects(listeVm));
             await SetProspects();
             return res;
         }
-
-
 
         public async Task<bool> ImporterCSV(string chemin, string source)
         {
@@ -155,8 +155,7 @@ namespace Client.VueModel
         public async void AjouterProspect(ProspectVM vueModel)
         {
             await _prospectDAO.AjouterProspect(vueModel.model);
-            
-            //await SetProspects();
+            await SetProspects();
         }
 
         public async Task<List<string>> RecupererToutesSources()

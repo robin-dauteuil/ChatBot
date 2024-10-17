@@ -53,5 +53,7 @@ namespace Client.Model
         Task<bool> RetirerListeNoireProspect(int id);
 
         Task<List<string>> RecupererToutesSources();
+
+        Task<bool> SupprimerListProspects(List<Prospect> prospects);
     }
 }
