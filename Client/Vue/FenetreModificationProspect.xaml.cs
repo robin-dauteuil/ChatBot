@@ -146,7 +146,7 @@ namespace Client.Vue
             }
             bool success = false;
             prospectAModifier.sources = sources;
-            if(prospectsVM.listeProspects.Any(prospect => prospect.telephone == prospectAModifier.telephone))
+            if(prospectsVM.listeProspects.Any(prospect => prospect.telephone == prospectAModifier.telephone && prospect.idProspect != prospectAModifier.idProspect))
             {
                 MessageBox.Show("Le numéro de téléphone est déjà utilisé par un autre prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
