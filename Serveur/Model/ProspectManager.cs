@@ -23,6 +23,15 @@ namespace Serveur.Model
         }
 
         /// <summary>
+        /// Permet de changer le DAO utilisé par le manager pour les tests unitaires
+        /// </summary>
+        /// <param name="mockDAO"></param>
+        public void SetProspectDAO(IProspectDAOServeur mockDAO)
+        {
+            this.prospectDAO = mockDAO;
+        }
+
+        /// <summary>
         /// Renvoie la liste de tous les prospects
         /// </summary>
         /// <returns>Liste de tous les prospects</returns>

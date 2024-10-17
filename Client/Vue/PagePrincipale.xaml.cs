@@ -41,19 +41,17 @@ namespace Client.Vue
             DataContext = this;
 
             // Tri par défault du datagrid (ordre décroissant des dates d'import)
-            this.DefaultSortDataGridProspects();
+            this.TriParDefautDataGridProspects();
 
             // Capture l'événement SizeChanged pour fermer le popup lors du redimensionnement de la fenêtre
-            this.SizeChanged += OnWindowSizeChanged;
+            this.SizeChanged += LorsRedimensionnementFenetre;
 
             // Gère la perte de focus de la fenêtre pour fermer le popup
             Window? parentWindow = Application.Current.MainWindow;
             if (parentWindow != null)
             {
-                parentWindow.Deactivated += OnWindowDeactivated;
+                parentWindow.Deactivated += LorsDeLaPerteDeFocusDeLaFenetre;
             }
-
-            //this.Loaded += PagePrincipale_Loaded;
         }
 
         /// <summary>
@@ -65,14 +63,14 @@ namespace Client.Vue
         {
             if (e.PropertyName == "listeProspects")
             {
-                this.UpdateProspects();
+                this.MAJProspects();
             }
         }
 
         /// <summary>
         /// Met à jour l'affichage de la liste des prospects dans le datagrid
         /// </summary>
-        private void UpdateProspects()
+        private void MAJProspects()
         {
             this.DataGridProspects.Items.Clear();
             IEnumerable<ProspectVM> listProspects = this.prospectsVM.listeProspects;
@@ -90,7 +88,7 @@ namespace Client.Vue
         /// <summary>
         /// Permet de trier le datagrid par date d'import (tri décroissant)
         /// </summary>
-        private void DefaultSortDataGridProspects()
+        private void TriParDefautDataGridProspects()
         {
             var column = DataGridProspects.Columns.FirstOrDefault(c => c.SortMemberPath == "dateImport");
             if (column != null)
@@ -99,32 +97,6 @@ namespace Client.Vue
                 DataGridProspects.Items.SortDescriptions.Add(new SortDescription(column.SortMemberPath, ListSortDirection.Descending));
                 column.SortDirection = ListSortDirection.Descending;
             }
-        }
-
-        /// <summary>
-        /// Méthode qui se déclenche lorsque la page est chargée (pour test en dur)
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void PagePrincipale_Loaded(object sender, RoutedEventArgs e)
-        {
-            // Créer une liste de prospects (par exemple)
-            List<Prospect> prospects = new List<Prospect>()
-            {
-                new Prospect(0, "Dupont", "Jean", "0123456789", DateTime.Now.AddDays(-10)),
-                new Prospect(1, "Durand", "Sophie", "0987654321", DateTime.Now.AddDays(-5)),
-                new Prospect(2, "Martin", "Pierre", "0654321987", DateTime.Now.AddDays(-2)),
-                new Prospect(3, "Bernard", "Claire", "0612345678", DateTime.Now.AddDays(-15)),
-                new Prospect(4, "Roux", "Marc", "0634567890", DateTime.Now.AddDays(-20)),
-                new Prospect(5, "Leclerc", "Lucie", "0789456123", DateTime.Now.AddDays(-7)),
-                new Prospect(6, "Moreau", "Paul", "0623456789", DateTime.Now.AddDays(-30)),
-                new Prospect(7, "Lefevre", "Julie", "0745123487", DateTime.Now.AddDays(-25)),
-                new Prospect(8, "Giraud", "Vincent", "0756231987", DateTime.Now.AddDays(-18)),
-                new Prospect(9, "Petit", "Camille", "0765432198", DateTime.Now.AddDays(-3))
-            };
-
-            // Assigner la liste de prospects au DataGrid
-            DataGridProspects.ItemsSource = prospects;
         }
 
         /// <summary>
@@ -189,19 +161,19 @@ namespace Client.Vue
             // Si le popup est déjà ouvert, on le ferme
             if (PopupMenu.IsOpen)
             {
-                ClosePopup();
+                FermerPopup();
             }
             // Sinon, on l'ouvre
             else
             {
-                OpenPopup();
+                OuvrirPopup();
             }
         }
 
         /// <summary>
         /// Méthode pour ouvrir le popup
         /// </summary>
-        private void OpenPopup()
+        private void OuvrirPopup()
         {
             PopupMenu.IsOpen = true;
             AjouterButton.Content = "Ajouter ▲";
@@ -215,7 +187,7 @@ namespace Client.Vue
         /// <summary>
         /// Méthode pour fermer le popup
         /// </summary>
-        private void ClosePopup()
+        private void FermerPopup()
         {
             PopupMenu.IsOpen = false;
             AjouterButton.Content = "Ajouter ▼";
@@ -228,22 +200,22 @@ namespace Client.Vue
         /// <summary>
         /// Ferme le popup lors du redimensionnement de la fenêtre
         /// </summary>
-        private void OnWindowSizeChanged(object sender, SizeChangedEventArgs e)
+        private void LorsRedimensionnementFenetre(object sender, SizeChangedEventArgs e)
         {
             if (PopupMenu.IsOpen)
             {
-                ClosePopup();
+                FermerPopup();
             }
         }
 
         /// <summary>
         /// Ferme le popup si la fenêtre perd le focus
         /// </summary>
-        private void OnWindowDeactivated(object? sender, EventArgs e)
+        private void LorsDeLaPerteDeFocusDeLaFenetre(object? sender, EventArgs e)
         {
             if (PopupMenu.IsOpen)
             {
-                ClosePopup();
+                FermerPopup();
             }
         }
 
@@ -257,7 +229,7 @@ namespace Client.Vue
             // Vérifie si le clic est en dehors du popup et du bouton
             if (!PopupMenu.IsMouseOver && !AjouterButton.IsMouseOver)
             {
-                ClosePopup();
+                FermerPopup();
             }
         }
 
@@ -325,6 +297,7 @@ namespace Client.Vue
             FenetreImporterFichier fenetreImporterFichier = new FenetreImporterFichier(prospectsVM);
             fenetreImporterFichier.Show();
         }
+
         private void DataGridProspects_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             // Vérifier si la source de l'événement est bien une ligne du DataGrid
@@ -347,6 +320,28 @@ namespace Client.Vue
         private void DataGridProspects_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             prospectVMSelected = (ProspectVM)DataGridProspects.SelectedItem;
+        }
+
+        /// <summary>
+        /// Méthode appelée lors du clic sur le bouton "Filtrer"
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement</param>
+        private void Filtrer_Click(object sender, RoutedEventArgs e)
+        {
+            Overlay.Visibility = Visibility.Visible; // Affiche l'overlay
+            FilterPanel.Visibility = Visibility.Visible; // Affiche le panneau de filtre
+        }
+
+        /// <summary>
+        /// Méthode appelée lors du clic sur le bouton "Appliquer les filtres"
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement</param>
+        private void ApplyFilters_Click(object sender, RoutedEventArgs e)
+        {
+            Overlay.Visibility = Visibility.Collapsed;
+            FilterPanel.Visibility = Visibility.Collapsed;
         }
     }
 }
