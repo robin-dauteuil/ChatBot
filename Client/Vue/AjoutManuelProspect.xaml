@@ -59,7 +59,7 @@
                           ShadowDepth="0"
                           Direction="270"/>
                     </Border.Effect>
-                <xctk:WatermarkTextBox Name="TelephoneTextBox" Watermark="Entrez le téléphone (+33...)" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Text ="{Binding telephone}" MaxLength="10" PreviewTextInput="TelephoneTextBox_PreviewTextInput" /> 
+                <xctk:WatermarkTextBox Name="TelephoneTextBox" Watermark="Entrez le téléphone (06...)" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Text ="{Binding telephone}" MaxLength="10" PreviewTextInput="TelephoneTextBox_PreviewTextInput" /> 
             </Border>
         </StackPanel>
 

@@ -176,6 +176,10 @@ namespace Client.Vue
             {
                 System.Windows.MessageBox.Show("Veuillez remplir tous les champs avant de continuer.", "Champs manquants", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
+            else if(TelephoneTextBox.Text.Length < 10)
+            {
+                System.Windows.MessageBox.Show("Le téléphone n'est pas valide, il doit contenir 10 caractères.", "Téléphone invalide", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
             else
             {          
                 RecupererSources(this.prospectVueModel);
@@ -186,12 +190,12 @@ namespace Client.Vue
                     if (prospectvm != null)
                     {
                         // confirmation par l'utilisateur
-                        MessageBoxResult result = System.Windows.MessageBox.Show("Ce prospect existe déjà. Voulez vous lui rajouter comme nouvelle source " + prospectvm.sources.ToString() + " ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                        MessageBoxResult result = System.Windows.MessageBox.Show("Ce prospect existe déjà. Voulez vous lui rajouter comme nouvelle source " + SourceTextBox.Text + " ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
                         if (result == MessageBoxResult.No)
                         {
                             return;
                         }
-                        await vueModel.AjouterSourceProspectExistant(this.prospectVueModel);
+                        await vueModel.AjouterSourceProspect(this.prospectVueModel);
                     }
                     else
                     {

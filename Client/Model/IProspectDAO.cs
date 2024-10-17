@@ -47,7 +47,7 @@ namespace Client.Model
 
         Task<bool> ImporterProspects(List<Prospect> prospects);
 
-        Task<bool> AjouterSourceProspectExistant(Prospect prospect);
+        Task<bool> AjouterSourceProspect(Prospect prospect);
 
     }
 }

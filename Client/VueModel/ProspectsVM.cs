@@ -143,9 +143,9 @@ namespace Client.VueModel
             await SetProspects();
         }
 
-        public async Task AjouterSourceProspectExistant(ProspectVM vueModel)
+        public async Task AjouterSourceProspect(ProspectVM vueModel)
         {
-            await _prospectDAO.AjouterSourceProspectExistant(vueModel.model);
+            await _prospectDAO.AjouterSourceProspect(vueModel.model);
             await SetProspects();
         }
         #endregion

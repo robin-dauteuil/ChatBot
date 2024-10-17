@@ -75,9 +75,9 @@ namespace Serveur.Model
             return await prospectDAO.AjouterProspect(prospect);
         }
 
-        public async Task<bool> AjouterSourceProspectExistant(Prospect prospect)
+        public async Task<bool> AjouterSourceProspect(Prospect prospect)
         {
-            return await prospectDAO.AjouterSourceProspectExistant(prospect);
+            return await prospectDAO.AjouterSourceProspect(prospect);
         }
 
     }

@@ -116,10 +116,10 @@ namespace Client.Reseau
             return result ;
         }
 
-        public async Task<bool> AjouterSourceProspectExistant(Prospect prospect)
+        public async Task<bool> AjouterSourceProspect(Prospect prospect)
         {
             bool result = false;
-            String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/AjouterSourceProspectExistant");
+            String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/AjouterSourceProspect");
 
  
             HttpResponseMessage reponse = await client.PostAsJsonAsync(adresseEnvoie, prospect);

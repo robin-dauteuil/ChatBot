@@ -365,15 +365,7 @@ namespace Serveur.Data
                     openedLocally = true;
                 }
 
-                List<int> idSources = new List<int>();
-
-                // 1. Insérer la source si elle n'existe pas encore
-                foreach (string source in prospect.sources)
-                {
-                    idSources.Add(await InsererSourceSiInexistante(_connection, source));
-                }
-
-                // 2. Insérer le prospect dans la table `Prospects` seulement s'il n'existe pas (basé sur le téléphone)
+                // Insérer le prospect dans la table `Prospects` seulement s'il n'existe pas (basé sur le téléphone)
                 string insertProspectQuery = @"INSERT IGNORE INTO Prospects (nom, prenom, telephone, dateImport, isBlacklisted, idStatus) 
                                            VALUES (@nom, @prenom, @telephone, @dateImport, @estBloque, @idStatus);";
 
@@ -391,27 +383,8 @@ namespace Serveur.Data
                     await command.ExecuteNonQueryAsync();
                 }
 
-                // 3. Récupérer l'ID du prospect s'il a été inséré (ou qu'il existait déjà)
-                int idProspect = await RecupererIdProspect(_connection, prospect.telephone);
-                if (idProspect > 0)
-                {
-                    // 4. Associer le prospect à la source dans la table `Provenir`
-                    string insertProvenirQuery = @"INSERT IGNORE INTO Provenir (idProspect, idSource) 
-                                               VALUES (@idProspect, @idSource)";
-
-                    foreach (int idSource in idSources)
-                    {
-                        using (var commandProvenir = new MySqlCommand(insertProvenirQuery, _connection))
-                        {
-                            commandProvenir.Parameters.AddWithValue("@idProspect", idProspect);
-                            commandProvenir.Parameters.AddWithValue("@idSource", idSource);
-
-                            // Exécuter la commande d'insertion dans Provenir
-                            await commandProvenir.ExecuteNonQueryAsync();
-                        }
-                    }
-                }
-
+                //ajouter les sources au prospect
+                await AjouterSourceProspect(prospect);
                 result = true;
             }
             catch (Exception ex)
@@ -518,15 +491,25 @@ namespace Serveur.Data
         }
 
         /// <summary>
-        /// Méthode pour ajouter les sources à un prospect si il existe déjà
+        /// Méthode pour ajouter les sources à un prospect
         /// </summary>
         /// <param name="idProspect">L'ID du prospect à qui on va rajouter les sources</param>
         /// <param name="sources">La liste des sources à ajouter au prospect</param>
         /// <returns>True si l'ajout a réussi, sinon False</returns>
-        public async Task<bool> AjouterSourceProspectExistant(Prospect prospect)
+        public async Task<bool> AjouterSourceProspect(Prospect prospect)
         {
-            await _connection.OpenAsync();
 
+            // Variable pour suivre si la connexion a été ouverte localement
+            bool openedLocally = false;
+
+            // Vérifier si la connexion est déjà ouverte ; sinon, l'ouvrir localement
+            if (_connection.State != System.Data.ConnectionState.Open)
+            {
+                await _connection.OpenAsync();
+                openedLocally = true;
+            }
+
+            //récupère l'id et les sources du prospect.
             int idProspect = await RecupererIdProspect(_connection, prospect.telephone);
             List<string> sources = prospect.sources;
             bool result = false;
@@ -550,7 +533,11 @@ namespace Serveur.Data
                     }
                 }
                 result = true;
-                await _connection.CloseAsync();
+                // Fermer la connexion seulement si elle a été ouverte localement
+                if (openedLocally && _connection.State == System.Data.ConnectionState.Open)
+                {
+                    _connection.Close();
+                }
             }
             return result;
         }

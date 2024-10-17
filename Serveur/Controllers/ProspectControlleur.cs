@@ -140,11 +140,11 @@ namespace Serveur.Controllers
             return result;
         }
 
-        [HttpPost("AjouterSourceProspectExistant")]
+        [HttpPost("AjouterSourceProspect")]
         public async Task<ActionResult> AjouterSourceProspectExistant(Prospect prospect)
         {
             ActionResult result = BadRequest();
-            if(await ProspectManager.Instance.AjouterSourceProspectExistant(prospect)) result = Ok(prospect);
+            if(await ProspectManager.Instance.AjouterSourceProspect(prospect)) result = Ok(prospect);
 
             return result;
         }
