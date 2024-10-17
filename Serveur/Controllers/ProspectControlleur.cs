@@ -42,22 +42,40 @@ namespace Serveur.Controllers
 
 
         /// <summary>
-        /// Supprime un invité
+        /// Met un prospect dans la liste noire
         /// </summary>
-        /// <param name="id">id de l'invité à supprimer</param>
-        /// <returns></returns>
-        [HttpGet("SupprimerProspect")]
-        public async Task<IActionResult> SupprimerProspect(int? id)
+        /// <param name="id">id du prospect</param>
+        /// <returns>Un IActionResult indiquant le résultat de l'ajout en liste noire</returns>
+        [HttpGet("AjouterListeNoireProspect")]
+        public async Task<IActionResult> AjouterListeNoireProspect(int? id)
         {
             IActionResult response = BadRequest("No id specified");
             if (id.HasValue)
             {
                 response = NotFound();
-                if (await ProspectManager.Instance.SupprimerProspect(id.Value))
+                if (await ProspectManager.Instance.AjouterListeNoireProspect(id.Value))
                 {
-                    response = Ok("User Deleted");
+                    response = Ok("Utilisateur ajoute a la liste noire");
                 }
             }
+            return response;
+        }
+
+        /// <summary>
+        /// Supprime une liste de prospects
+        /// </summary>
+        /// <param name="id">id de l'invité à supprimer</param>
+        /// <returns></returns>
+        [HttpPost("SupprimerProspect")]
+        public async Task<IActionResult> SupprimerListProspect(List<int>? ids)
+        {
+            IActionResult response = BadRequest("No id specified");
+
+
+            bool success = await ProspectManager.Instance.SupprimerListProspects(ids);
+
+
+            if (success) response = Ok();
             return response;
         }
 
@@ -73,6 +91,7 @@ namespace Serveur.Controllers
 
             if (prospect != null && prospect.idProspect > 0)
             {
+                
                 if (ProspectManager.Instance.ModifierProspect(prospect).Result)
                 {
                     response = Ok("Utilisateur Modifié");
@@ -121,16 +140,13 @@ namespace Serveur.Controllers
             return result;
         }
 
-
-
-
         /// <summary>
-        /// Ajout d'un invité
+        /// Ajout d'un prospect
         /// </summary>
-        /// <param name="invite">invité à ajouter</param>
-        /// <returns></returns>
+        /// <param name="prospect">prospect à ajouter</param>
+        /// <returns>Task<ActionResult> resulat de l'ajout en bdd</returns>
         [HttpPost("AjouterProspect")]
-        public async Task<ActionResult> AddUser([FromBody] Prospect? prospect)
+        public async Task<ActionResult> AjouterProspect([FromBody] Prospect? prospect)
         {
             ActionResult result = BadRequest();
 
@@ -139,6 +155,64 @@ namespace Serveur.Controllers
             return result;
         }
 
+        /// <summary>
+        /// Supprime un prospect.
+        /// </summary>
+        /// <param name="id">L'ID du prospect à supprimer.</param>
+        /// <returns>Un IActionResult indiquant le résultat de la suppression.</returns>
+        [HttpGet("SupprimerProspect")]
+        public async Task<IActionResult> SupprimerProspect(int? id)
+        {
+            IActionResult response = BadRequest("No id specified");
+            if (id.HasValue)
+            {
+                response = NotFound();
+                if (await ProspectManager.Instance.SupprimerProspect(id.Value))
+                {
+                    response = Ok("Utilisateur supprime");
+                }
+            }
+            return response;
+        }
+
+        /// <summary>
+        /// Met un prospect dans la liste noire
+        /// </summary>
+        /// <param name="id">id du prospect</param>
+        /// <returns>Un IActionResult indiquant le résultat de l'ajout en liste noire</returns>
+        [HttpGet("RetirerListeNoireProspect")]
+        public async Task<IActionResult> RetirerListeNoireProspect(int? id)
+        {
+            IActionResult response = BadRequest("No id specified");
+            if (id.HasValue)
+            {
+                response = NotFound();
+                if (await ProspectManager.Instance.RetirerListeNoireProspect(id.Value))
+                {
+                    response = Ok("Utilisateur retirer de la liste noire");
+                }
+            }
+            return response;
+        }
+
+        /// <summary>
+        /// Récupère les sources associées à un prospect.
+        /// </summary>
+        /// <param name="id">L'ID du prospect.</param>
+        /// <returns>Un IActionResult contenant la liste des sources ou un message d'erreur.</returns>
+        [HttpGet("RecupererToutesSources")]
+        public IActionResult RecupererToutesSources()
+        {
+            IActionResult response = NotFound();
+
+            List<string> sources = ProspectManager.Instance.RécupererToutesSources().Result;
+            if (sources != null)
+            {
+                response = Ok(sources);
+            }
+            
+            return response;
+        }
 
     }
 }

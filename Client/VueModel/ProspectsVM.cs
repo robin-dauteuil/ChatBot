@@ -1,5 +1,6 @@
 ﻿using Client.Donnees;
 using Client.Model;
+using Client.Model.FiltreProspect;
 using Client.Reseau;
 using Model;
 using System;
@@ -9,6 +10,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Documents;
+using Xceed.Wpf.AvalonDock.Properties;
 
 namespace Client.VueModel
 {
@@ -17,7 +19,9 @@ namespace Client.VueModel
 
         private Prospects _model;
 
-        private List<ProspectVM> _listeProspects;
+        private List<ProspectVM> _listeProspects = new List<ProspectVM>();
+
+        //private List<ProspectVM> _prospectsSelectionnes;
 
         private IProspectDAO _prospectDAO = new ProspectDAO();
 
@@ -29,6 +33,7 @@ namespace Client.VueModel
             }
         }
 
+        //public List<ProspectVM> ProspectsSelectionnes { get => _prospectsSelectionnes; set => _prospectsSelectionnes = value; }
 
         public ProspectsVM(Prospects model) 
         {
@@ -51,6 +56,7 @@ namespace Client.VueModel
         protected void Notifier(string name)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
         }
 
         #region --------------- Methodes ---------------
@@ -95,6 +101,7 @@ namespace Client.VueModel
         public async Task SetProspects()
         {
             _model.SetProspects(await _prospectDAO.RecupererTousProspects());
+
         }
 
 
@@ -102,26 +109,34 @@ namespace Client.VueModel
         /// Supprime un prospect à l'aide du DAO
         /// </summary>
         /// <param name="prospectVM">prospect à supprimer</param>
-        public async Task SupprimerProspect(ProspectVM prospectVM)
+        public async Task<bool> SupprimerProspect(ProspectVM prospectVM)
         {
-            await _prospectDAO.SupprimerProspect(prospectVM.model);
-            //model.SetInvites(await new ProspectDAO().GetAllInvites());
+            bool res = await _prospectDAO.SupprimerProspect(prospectVM.model);
             await SetProspects();
+            return res;
         }
-
-
+        /// <summary>
+        /// Supprime une liste de  prospects à l'aide du DAO
+        /// </summary>
+        public async Task<bool> SupprimerListProspects()
+        {
+            List<ProspectVM> listeVm = ListeProspectsSelectionnes();
+            bool res = await _prospectDAO.SupprimerListProspects(ConvertirListeEnProspects(listeVm));
+            await SetProspects();
+            return res;
+        }
 
         public async Task<bool> ImporterCSV(string chemin, string source)
         {
             IFichierImporteur importeurCSV = new FichierCSVImporteur();
-            List<ProspectVM> l = new List<ProspectVM>();
-            l =  importeurCSV.ImporterFichier(chemin,source);
+            List<ProspectVM> listeVm = new List<ProspectVM>();
+            listeVm =  importeurCSV.ImporterFichier(chemin,source);
 
-            bool taskResult = await _prospectDAO.ImporterProspects(ConvertirListeEnProspects(l));
+            bool result = await _prospectDAO.ImporterProspects(ConvertirListeEnProspects(listeVm));
 
             await SetProspects();
 
-            return taskResult;
+            return result;
 
         }
 
@@ -141,6 +156,47 @@ namespace Client.VueModel
         {
             await _prospectDAO.AjouterProspect(vueModel.model);
             await SetProspects();
+        }
+
+        public async Task<List<string>> RecupererToutesSources()
+        {
+            return await _prospectDAO.RecupererToutesSources();
+        }
+
+        public async void FiltrerProspect(FiltresProspects filtres) 
+        {
+            IFiltreurProspect filtreur = new FiltreurProspect();           
+            List<ProspectVM> listeFilter = await filtreur.Filtrer(this._listeProspects, filtres);
+            List<Prospect> prospectsFiltres = listeFilter.Select(vm => vm.model).ToList();
+            _model.SetProspects(prospectsFiltres);
+        }
+
+
+        public async Task RechercherProspect(string recherche)
+        {
+            IFiltreurProspect filtreur = new FiltreurProspect();
+            List<ProspectVM> listeFilter = await filtreur.Rechercher(this._listeProspects, recherche);
+            List<Prospect> prospectsFiltres = listeFilter.Select(vm => vm.model).ToList();
+            _model.SetProspects(prospectsFiltres);
+        }
+
+        public List<ProspectVM> ListeProspectsSelectionnes()
+        {
+            return _listeProspects.Where(p => p.EstSelectionne).ToList();
+        }
+
+        public async Task<bool> AjouterListeNoireProspect(ProspectVM prospectVM)
+        {
+            bool res = await _prospectDAO.AjouterListeNoireProspect(prospectVM.model.idProspect);
+            await SetProspects();
+            return res;
+        }
+
+        public async Task<bool> RetirerListeNoireProspect(int id)
+        {
+            bool res = await _prospectDAO.RetirerListeNoireProspect(id);
+            await SetProspects();
+            return res;
         }
 
         #endregion

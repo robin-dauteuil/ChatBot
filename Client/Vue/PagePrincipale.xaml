@@ -10,6 +10,13 @@
       Title="PagePrincipale">
        
     <Page.Resources>
+        <Style x:Key="DisableSelection" TargetType="DataGridCell">
+            <Setter Property="Focusable" Value="False"/>
+            <!-- Désactive toutes les méthodes de sélection (y compris les entrées clavier) -->
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
         <!-- Style générique pour les boutons arrondis -->
         <Style x:Key="RoundedButtonStyle" TargetType="Button">
             <Setter Property="Template">
@@ -57,7 +64,12 @@
         <!-- Style spécifique pour le boutons supprimer -->
         <Style x:Key="BoutonSupprimer" BasedOn="{StaticResource RoundedButtonStyle}" TargetType="Button">
             <Setter Property="Background" Value="#F2F2F2"/>
-            <Setter Property="Foreground" Value="#D8D8D8"/>
+            <Setter Property="Foreground" Value="#2B2B2B"/>
+        </Style>
+
+        <Style x:Key="BoutonReinitialiser" BasedOn="{StaticResource RoundedButtonStyle2}" TargetType="Button">
+            <Setter Property="Background" Value="#F2F2F2"/>
+            <Setter Property="Foreground" Value="#2B2B2B"/>
         </Style>
 
         <!-- Style spécifique pour le bouton lancer une conversation -->
@@ -299,6 +311,33 @@
             </Setter>
         </Style>
 
+        <Style x:Key="NoHighlightCheckboxCellStyle" TargetType="DataGridCell">
+            <Setter Property="Background" Value="Transparent"/>
+            <!-- Fond transparent par défaut -->
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <!-- Bordure transparente par défaut -->
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <!-- Pas de focus visuel -->
+            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"/>
+
+            <Style.Triggers>
+                <!-- Lorsque la cellule est sélectionnée, ne change pas le fond (reste transparent) -->
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="BorderBrush" Value="Transparent"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="NoHighlightCheckboxCellStyle2" TargetType="DataGridCell">
+            <Setter Property="Focusable" Value="False"/>
+            <!-- Empêche la cellule d'être focusable -->
+            <Setter Property="IsHitTestVisible" Value="True"/>
+            <!-- Permet le clic sur la `CheckBox` -->
+            <Setter Property="Background" Value="Transparent"/>
+            <!-- Enlève le fond de sélection -->
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <!-- Enlève les bordures -->
+        </Style>
     </Page.Resources>
     
     <Grid Background="#FAFBFF">
@@ -390,23 +429,32 @@
                         <ColumnDefinition Width="0.1*"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="0.4*" />
+                        <ColumnDefinition Width="0.3*" />
                     </Grid.ColumnDefinitions>
 
                     <!-- TextBox pour la recherche -->
-                    <xctk:WatermarkTextBox Grid.Column="1" Height="35"
+                    <xctk:WatermarkTextBox 
+                         x:Name="rechercheTextBox"
+                         Grid.Column="1" Height="35"
                          Style="{StaticResource RoundedWatermarkTextBoxStyle}" 
                          Watermark="Rechercher..."
                          Margin="0,0,25,0"
                          VerticalAlignment="Center"
                          TextAlignment="Left"
                          VerticalContentAlignment="Center"
-                         Padding="5,0,0,0"/>
+                         Padding="5,0,0,0"
+                        TextChanged="rechercheTextChange"
+                        />
 
                     <!-- Bouton Trier/Filtrer -->
                     <Button Grid.Column="2" Content="Trier / Filtrer" 
                         Style="{StaticResource BoutonTriFiltre}" 
-                        Margin="2" Cursor="Hand"/>
+                        Margin="2" Cursor="Hand" Click="Click_Filtrer"/>
+
+
+                    <Button Grid.Column="3" Content="Réinitialiser" 
+                        Style="{StaticResource BoutonReinitialiser}" 
+                        Margin="2" Cursor="Hand" Click="Click_Reinit"/>
                 </Grid>
 
                 <!-- Tableau de prospects avec DataGrid -->
@@ -428,7 +476,13 @@
                           GridLinesVisibility="None"
                           MouseDoubleClick="DataGridProspects_MouseDoubleClick"
                           Margin="0,0,0,20">
-
+                    <DataGrid.ContextMenu>
+                        <ContextMenu x:Name="contextMenuClicDroit">
+                            <MenuItem x:Name="ModifierProspectMenuItem" Header="Modifier le prospect" Click="ModifierProspect_Click" />
+                            <MenuItem x:Name="listeNoireMenuItem" Header="Ajouter à la Liste Noire" Click="ListeNoireProspect_Click" />
+                            <MenuItem x:Name="SupprimerProspectMenuItem" Header="Supprimer définitivement" Click="SupprimerProspect_Click" />
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
                     <DataGrid.Resources>
                         <!-- Application du style de la scrollbar -->
                         <Style TargetType="{x:Type ScrollViewer}">
@@ -456,6 +510,9 @@
                                 </Setter.Value>
                             </Setter>
                         </Style>
+
+                        <!-- Style pour empêcher la coloration des cellules contenant des `CheckBox` -->
+                        
                     </DataGrid.Resources>
 
                     <DataGrid.ColumnHeaderStyle>
@@ -463,19 +520,25 @@
                     </DataGrid.ColumnHeaderStyle>
 
                     <DataGrid.Columns>
-                        <!-- Définition des colonnes -->
-                        <!-- Colonne avec case à cocher -->
+                        <!-- Colonne avec case à cocher qui reste interactive -->
                         <DataGridTemplateColumn Width="0.3*" HeaderStyle="{StaticResource CenteredHeaderStyle}">
                             <DataGridTemplateColumn.Header>
-                                <CheckBox IsChecked="False" HorizontalAlignment="Center"/>
+                                <CheckBox IsChecked="False" HorizontalAlignment="Center" Checked="HeaderCheckBox_Checked" Unchecked="HeaderCheckBox_Unchecked"/>
                             </DataGridTemplateColumn.Header>
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <CheckBox IsChecked="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <CheckBox IsChecked="{Binding EstSelectionne, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                              HorizontalAlignment="Center" 
+                              VerticalAlignment="Center"/>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
+                            <!-- Appliquer le style pour empêcher la surbrillance -->
+                            <DataGridTemplateColumn.CellStyle>
+                                <StaticResource ResourceKey="NoHighlightCheckboxCellStyle2"/>
+                            </DataGridTemplateColumn.CellStyle>
                         </DataGridTemplateColumn>
 
+                        <!-- Colonne Nom (Non interactive) -->
                         <DataGridTextColumn Header="Nom" Binding="{Binding nom}" Width="*">
                             <DataGridTextColumn.HeaderStyle>
                                 <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource SortableColumnHeaderStyle}"/>
@@ -486,8 +549,12 @@
                                     <Setter Property="TextWrapping" Value="Wrap" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
+                            <DataGridTextColumn.CellStyle>
+                                <StaticResource ResourceKey="DisableSelection"/>
+                            </DataGridTextColumn.CellStyle>
                         </DataGridTextColumn>
 
+                        <!-- Colonne Prénom (Non interactive) -->
                         <DataGridTextColumn Header="Prénom" Binding="{Binding prenom}" Width="*">
                             <DataGridTextColumn.HeaderStyle>
                                 <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource SortableColumnHeaderStyle}"/>
@@ -498,8 +565,12 @@
                                     <Setter Property="TextWrapping" Value="Wrap" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
+                            <DataGridTextColumn.CellStyle>
+                                <StaticResource ResourceKey="DisableSelection"/>
+                            </DataGridTextColumn.CellStyle>
                         </DataGridTextColumn>
 
+                        <!-- Autres colonnes qui ne doivent pas être cliquables -->
                         <DataGridTextColumn Header="Téléphone" Binding="{Binding telephoneFormatte}" Width="*" CanUserSort="False">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
@@ -507,8 +578,12 @@
                                     <Setter Property="TextWrapping" Value="Wrap" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
+                            <DataGridTextColumn.CellStyle>
+                                <StaticResource ResourceKey="DisableSelection"/>
+                            </DataGridTextColumn.CellStyle>
                         </DataGridTextColumn>
 
+                        <!-- Colonne Date d'importation (Non interactive) -->
                         <DataGridTextColumn Header="Date d'importation" SortMemberPath="dateImport" Binding="{Binding dateImport, StringFormat=\{0:dd/MM/yyyy\}}" Width="1.2*">
                             <DataGridTextColumn.HeaderStyle>
                                 <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource SortableColumnHeaderStyle}"/>
@@ -519,8 +594,12 @@
                                     <Setter Property="TextWrapping" Value="Wrap" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
+                            <DataGridTextColumn.CellStyle>
+                                <StaticResource ResourceKey="DisableSelection"/>
+                            </DataGridTextColumn.CellStyle>
                         </DataGridTextColumn>
 
+                        <!-- Colonne Source (Non interactive) -->
                         <DataGridTextColumn Header="Source" Binding="{Binding sourcesFormatees}" Width="1.5*" CanUserSort="False">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
@@ -529,10 +608,14 @@
                                     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
+                            <DataGridTextColumn.CellStyle>
+                                <StaticResource ResourceKey="DisableSelection"/>
+                            </DataGridTextColumn.CellStyle>
                         </DataGridTextColumn>
                     </DataGrid.Columns>
                 </DataGrid>
-                
+
+
             </DockPanel>
         </Border>
 

@@ -56,9 +56,9 @@ namespace Client.VueModel
             NomComplet = $"{prospect.model.prenom} {prospect.model.nom}";
             Telephone = prospect.model.telephone;
             DateImport = "Importé le "
-                + prospect.model.dateImport.ToString("dd/MM/yyyy", CultureInfo.InstalledUICulture)
+                + prospect.model.dateImport?.ToString("dd/MM/yyyy", CultureInfo.InstalledUICulture)
                 + " à "
-                + prospect.model.dateImport.ToString("t", CultureInfo.InstalledUICulture);
+                + prospect.model.dateImport?.ToString("t", CultureInfo.InstalledUICulture);
             Sources = prospect.model.sources;
             //temp
             DernierEnvoi = "-";
