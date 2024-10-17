@@ -152,7 +152,7 @@ namespace Client.VueModel
             }
             return prospects;
         }
-        public async void AjouterProspect(ProspectVM vueModel)
+        public async Task AjouterProspect(ProspectVM vueModel)
         {
             await _prospectDAO.AjouterProspect(vueModel.model);
             await SetProspects();
@@ -199,6 +199,11 @@ namespace Client.VueModel
             return res;
         }
 
+        public async Task AjouterSourceProspect(ProspectVM vueModel)
+        {
+            await _prospectDAO.AjouterSourceProspect(vueModel.model);
+            await SetProspects();
+        }
         #endregion
     }
 }

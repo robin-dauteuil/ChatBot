@@ -100,5 +100,10 @@ namespace Serveur.Model
         {
             return await sourceDAO.RécupererToutesSources();
         }
+        public async Task<bool> AjouterSourceProspect(Prospect prospect)
+        {
+            return await prospectDAO.AjouterSourceProspect(prospect);
+        }
+
     }
 }

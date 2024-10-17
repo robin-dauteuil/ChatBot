@@ -29,7 +29,7 @@ namespace Client.Reseau
         /// <summary>
         /// Modifie un prospect existant sur le serveur.
         /// </summary>
-        /// <param name="prospect">Le prospect avec les informations modifiées.</param>
+        /// <param name="prospect">Le prospect avec les informations modifiï¿½es.</param>
         public async Task<bool> ModifierProspect(Prospect prospect)
         {
             string url = string.Format(Constants.API_URL + "/ProspectControlleur/ModifierProspect");
@@ -93,19 +93,19 @@ namespace Client.Reseau
 
 
         /// <summary>
-        /// ajoute un invité
+        /// ajoute un invitï¿½
         /// </summary>
-        /// <param name="invite">l'invité à ajouter</param>
+        /// <param name="invite">l'invitï¿½ ï¿½ ajouter</param>
         /// <returns></returns>
         public async Task<bool> ImporterProspects(List<Prospect> prospects)
         {
             bool result = false;
             String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/ImporterProspects");
             HttpResponseMessage reponse = await client.PostAsJsonAsync(adresseEnvoie, prospects);
-            // Vérification de la réponse
+            // Vï¿½rification de la rï¿½ponse
             if (reponse.IsSuccessStatusCode)
             {
-                // Si le statut HTTP est 200 OK ou similaire, l'insertion a réussi
+                // Si le statut HTTP est 200 OK ou similaire, l'insertion a rï¿½ussi
                 result = true;
             }
             return result;
@@ -150,11 +150,27 @@ namespace Client.Reseau
         {
             // Extraire les IDs des prospects
             var ids = prospects.Select(p => p.idProspect).ToList();
-            // Envoyer la liste d'ID dans le corps de la requête en POST
+            // Envoyer la liste d'ID dans le corps de la requï¿½te en POST
             String adresseEnvoie = Constants.API_URL + "/ProspectControlleur/SupprimerProspect";
 
             HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresseEnvoie, ids);
             return reponseHttp.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> AjouterSourceProspect(Prospect prospect)
+        {
+            bool result = false;
+            String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/AjouterSourceProspect");
+
+ 
+            HttpResponseMessage reponse = await client.PostAsJsonAsync(adresseEnvoie, prospect);
+
+            if (reponse.IsSuccessStatusCode)
+            {
+                result = true;
+            }
+
+            return result;
         }
     }
 }
