@@ -371,7 +371,7 @@ namespace Serveur.Data
                     
                     
                     await OuvrirConnexionAsync();
-                    openedLocally = true;
+                    ouvertLocalement = true;
                 }
 
                 List<int> idSources = new List<int>();

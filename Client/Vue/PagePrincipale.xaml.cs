@@ -249,7 +249,7 @@ namespace Client.Vue
                 if (confirmation)
                 {
                     await prospectsVM.SupprimerProspect();
-                    MessageBox.Show("Prospects supprimés avec succès.", "Suppression réussie", MessageBoxButton.OK, MessageBoxImage.Information);
+                    System.Windows.MessageBox.Show("Prospects supprimés avec succès.", "Suppression réussie", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
             catch (Exception ex)
@@ -331,7 +331,7 @@ namespace Client.Vue
         private  bool AfficherMessageConfirmation(string message, string titre)
         {
             // Affiche une boîte de message avec Oui et Non
-            MessageBoxResult result = MessageBox.Show(message, titre, MessageBoxButton.YesNo, MessageBoxImage.Question);
+            MessageBoxResult result = System.Windows.MessageBox.Show(message, titre, MessageBoxButton.YesNo, MessageBoxImage.Question);
 
             // Si l'utilisateur clique sur Oui, retourner true, sinon false
             return result == MessageBoxResult.Yes;
