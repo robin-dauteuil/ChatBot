@@ -18,6 +18,10 @@
 
   <ItemGroup>
     <PackageReference Include="Extended.Wpf.Toolkit" Version="4.6.1" />
+    <PackageReference Include="MvvmLightLibs" Version="5.4.1.1" />
+    <PackageReference Include="Syncfusion.DocIO.Wpf" Version="27.1.53" />
+    <PackageReference Include="Syncfusion.DocToPDFConverter.Wpf" Version="27.1.53" />
+    <PackageReference Include="Syncfusion.Pdf.Wpf" Version="27.1.53" />
   </ItemGroup>
 
   <ItemGroup>

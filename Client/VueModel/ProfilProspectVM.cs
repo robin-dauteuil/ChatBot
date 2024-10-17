@@ -1,6 +1,11 @@
-﻿using Model;
+﻿using GalaSoft.MvvmLight.Command;
+using Model;
+using Syncfusion.DocIO.DLS;
+using Syncfusion.DocToPDFConverter;
+using Syncfusion.Pdf;
 using System.Globalization;
-using System.Windows.Controls;
+using System.IO;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace Client.VueModel
@@ -47,7 +52,7 @@ namespace Client.VueModel
         /// </summary>
         public String DernierRecu { get; private set; }
 
-
+        public ICommand ImprimerCommande { get => new RelayCommand(ImprimerProfil); }
 
         /// <summary>
         /// Crée une instance de la classe ProfilProspectVM
@@ -113,6 +118,51 @@ namespace Client.VueModel
                     StatutContrasteBrush = Brushes.Gray;
                     break;
             }
+        }
+
+        private void ImprimerProfil()
+        {
+            WordDocument wordDocument = new WordDocument();
+
+            WParagraphStyle style = wordDocument.AddParagraphStyle("Normal") as WParagraphStyle;
+            style.CharacterFormat.FontName = "SegoeUI";
+            style.CharacterFormat.FontSize = 16f;
+            style.ParagraphFormat.HorizontalAlignment = HorizontalAlignment.Left;
+
+            style = wordDocument.AddParagraphStyle("Titre") as WParagraphStyle;
+            style.CharacterFormat.FontName = "SegoeUI";
+            style.CharacterFormat.FontSize = 20f;
+            style.ParagraphFormat.HorizontalAlignment = HorizontalAlignment.Center;
+
+            style = wordDocument.AddParagraphStyle("Icone") as WParagraphStyle;
+            style.CharacterFormat.FontName = "SegoeMDL2Assets";
+            style.CharacterFormat.FontSize = 24f;
+
+            IWSection section = wordDocument.AddSection();
+
+            IWParagraph paragraph = section.AddParagraph();
+            paragraph.ApplyStyle("Icone");
+            paragraph.AppendText("\uE77B");
+
+            paragraph = section.AddParagraph();
+            paragraph.ApplyStyle("Titre");
+            paragraph.AppendText(prospect.nomComplet);
+
+
+
+
+            //Impression
+            DocToPDFConverter converter = new DocToPDFConverter();
+            PdfDocument pdfDocument = converter.ConvertToPDF(wordDocument);
+            converter.Dispose();
+            wordDocument.Dispose();
+
+            //Save the document into stream.
+            MemoryStream stream = new MemoryStream();
+            pdfDocument.Save(stream);
+            //Close the documents.
+            pdfDocument.Close(true);
+
         }
     }
 }
