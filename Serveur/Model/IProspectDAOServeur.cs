@@ -23,17 +23,13 @@ namespace Serveur.Model
         /// </summary>
         /// <param name="id">id de l'invité à supprimer</param>
         /// <returns></returns>
-        public Task<bool> SupprimerProspect(int id);
+        public Task<bool> SupprimerProspects(List<int> ids);
 
         /// <summary>
         /// Ajout d'un invité
         /// </summary>
         /// <param name="invite">invité à ajouter</param>
         /// <returns></returns>
-
-
-        public Task<List<string>> RecupererSourcesDeProspect(int id);
-
 
         public Task<bool> AjouterProspect(Prospect? prospect);
 
@@ -43,6 +39,10 @@ namespace Serveur.Model
         public Task<bool> AjouterListeNoireProspect(int id);
 
         public Task<bool> RetirerListeNoireProspect(int id);
+
+        public Task<bool> SupprimerListProspects(List<int> ids);
+
+
 
     }
 }

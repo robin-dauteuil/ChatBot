@@ -72,7 +72,7 @@ namespace Client.Vue
         /// </summary>
         private async void InitialisationSourcesTextBox(object sender, RoutedEventArgs e)
         {
-            sources = (await prospectsVM.RecupererSourcesDeProspect(prospectVM.model.idProspect));
+            sources = (await prospectsVM.RecupererSourcesDeProspect(prospectVM.idProspect));
 
             // verifier si des sources existent mais il y en a forcément une
             if (sources.Count > 0)

@@ -12,6 +12,7 @@ namespace Serveur.Model
         private static ProspectManager instance;
 
         private IProspectDAOServeur prospectDAO = new ProspectDAO();
+        private ISourceDAO sourceDAO = new SourceDAO();
 
         public static ProspectManager Instance
         {
@@ -42,6 +43,16 @@ namespace Serveur.Model
             return await prospectDAO.AjouterListeNoireProspect(id);
         }
 
+        public async Task<bool> SupprimerProspects(int id)
+        {
+            return await prospectDAO.SupprimerProspects(id);
+        }
+
+        public async Task<bool> SupprimerListProspects(List<int> ids)
+        {
+            return await prospectDAO.SupprimerListProspects(ids);
+        }
+
         /// <summary>
         /// Modifie un prospect existant.
         /// </summary>
@@ -60,7 +71,7 @@ namespace Serveur.Model
         /// <returns>Une liste de chaînes de caractères contenant les noms des sources.</returns>
         public async Task<List<string>> RecupererSourcesDeProspect(int id)
         {
-            List<string> res = await Task.Run(() => prospectDAO.RecupererSourcesDeProspect(id));
+            List<string> res = await Task.Run(() => sourceDAO.RecupererSourcesDeProspect(id));
             return res;
         }
         
@@ -83,6 +94,11 @@ namespace Serveur.Model
         public async Task<bool> RetirerListeNoireProspect(int id)
         {
             return await prospectDAO.RetirerListeNoireProspect(id);
+        }
+
+        public async Task<List<string>> RécupererToutesSources()
+        {
+            return await sourceDAO.RécupererToutesSources();
         }
     }
 }

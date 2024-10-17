@@ -11,7 +11,7 @@ namespace Serveur.Data
 {
     public class ProspectDAO : BDDConnector, IProspectDAOServeur
     {
-        private MySqlConnection _connection;
+        //private MySqlConnection _connection;
 
         public ProspectDAO()
         {
@@ -84,13 +84,9 @@ namespace Serveur.Data
 
                 return true;
             }
-            catch (MySqlException ex)
-            {
-                return false;
-            }
             finally
             {
-                conn.Close();
+                 await conn.CloseAsync();
             }
 
         }
@@ -130,10 +126,6 @@ namespace Serveur.Data
                             }
                         }
                     }
-                }
-                catch (MySqlException ex)
-                {
-
                 }
                 finally
                 {
@@ -225,7 +217,8 @@ namespace Serveur.Data
         public async Task<bool> AjouterListeNoireProspect(int prospectId)
         {
 
-            MySqlConnection conn = CreateConn();
+            bool result = false;
+            
             // Requête SQL pour anonymiser le prospect (ne conserver que le numéro de téléphone)
             string requeteUpdateProspect = @"UPDATE Prospects 
                                             SET nom = NULL, 
@@ -246,43 +239,45 @@ namespace Serveur.Data
             // Requête SQL pour supprimer la source de la table `Sources`
             string requeteSupprimerSource = "DELETE FROM Sources WHERE idSource = @idSource";
 
-            using (conn)
+            bool ouvertLocalement = false;
+            try
             {
-                try
+                
+                if (_connection.State != System.Data.ConnectionState.Open)
                 {
-                    conn.Open();
-                    int idSource = -1;
+                    await _connection.OpenAsync();
+                    ouvertLocalement = true;
+                }
+                int idSource = -1;
 
-                    // Récupérer l'ID de la source associée à ce prospect
-                    using (MySqlCommand commandRecupererSource = new MySqlCommand(requeteRecupererSource, conn))
+                // Récupérer l'ID de la source associée à ce prospect
+                using (MySqlCommand commandRecupererSource = new MySqlCommand(requeteRecupererSource, _connection))
+                {
+                    commandRecupererSource.Parameters.AddWithValue("@idProspect", prospectId);
+
+                    using (var reader = await commandRecupererSource.ExecuteReaderAsync())
                     {
-                        commandRecupererSource.Parameters.AddWithValue("@idProspect", prospectId);
-
-                        using (var reader = await commandRecupererSource.ExecuteReaderAsync())
+                        if (await reader.ReadAsync())
                         {
-                            if (await reader.ReadAsync())
-                            {
-                                idSource = Convert.ToInt32(reader["idSource"]);
-                            }
+                            idSource = Convert.ToInt32(reader["idSource"]);
                         }
                     }
+                }
 
-
-
-                    // Anonymiser le prospect (ne conserver que le numéro de téléphone)
-                    using (MySqlCommand commandUpdateProspect = new MySqlCommand(requeteUpdateProspect, conn))
-                    {
-                        commandUpdateProspect.Parameters.AddWithValue("@idStatus", 4);    // Marquer le prospect comme blacklisté
-                        commandUpdateProspect.Parameters.AddWithValue("@idProspect", prospectId); // ID du prospect à anonymiser
-                        await commandUpdateProspect.ExecuteNonQueryAsync();
-                    }
+                // Anonymiser le prospect (ne conserver que le numéro de téléphone)
+                using (MySqlCommand commandUpdateProspect = new MySqlCommand(requeteUpdateProspect, _connection))
+                {
+                    commandUpdateProspect.Parameters.AddWithValue("@idStatus", 4);    // Marquer le prospect comme blacklisté
+                    commandUpdateProspect.Parameters.AddWithValue("@idProspect", prospectId); // ID du prospect à anonymiser
+                    await commandUpdateProspect.ExecuteNonQueryAsync();
+                }
 
                     // Supprimer l'association entre le prospect et la source dans `Provenir`
-                    using (MySqlCommand commandSupprimerAssociation = new MySqlCommand(requeteSupprimerAssociation, conn))
-                    {
-                        commandSupprimerAssociation.Parameters.AddWithValue("@idProspect", prospectId);
-                        await commandSupprimerAssociation.ExecuteNonQueryAsync();
-                    }
+                using (MySqlCommand commandSupprimerAssociation = new MySqlCommand(requeteSupprimerAssociation, conn))
+                {
+                    commandSupprimerAssociation.Parameters.AddWithValue("@idProspect", prospectId);
+                    await commandSupprimerAssociation.ExecuteNonQueryAsync();
+                }
 
                     // Vérifier s'il reste d'autres prospects associés à cette source
                     using (MySqlCommand commandVerifierAutresProspects = new MySqlCommand(requeteVerifierAutresProspects, conn))
@@ -291,32 +286,24 @@ namespace Serveur.Data
                         int count = Convert.ToInt32(await commandVerifierAutresProspects.ExecuteScalarAsync());
 
                         if (count == 0) // S'il ne reste aucun autre prospect pour cette source
+                        // Supprimer la source de la table `Sources`
+                        using (MySqlCommand commandSupprimerSource = new MySqlCommand(requeteSupprimerSource, _connection))
                         {
-                            // Supprimer la source de la table `Sources`
-                            using (MySqlCommand commandSupprimerSource = new MySqlCommand(requeteSupprimerSource, conn))
-                            {
-                                commandSupprimerSource.Parameters.AddWithValue("@idSource", idSource);
-                                int rowsAffected = await commandSupprimerSource.ExecuteNonQueryAsync();
+                            commandSupprimerSource.Parameters.AddWithValue("@idSource", idSource);
+                            int rowsAffected = await commandSupprimerSource.ExecuteNonQueryAsync();
 
-                                if (rowsAffected > 0)
-                                {
-                                    Console.WriteLine($"La source avec ID {idSource} a été supprimée car le prospect était le dernier associé.");
-                                }
-                            }
                         }
                     }
-
-                    Console.WriteLine($"Le prospect avec ID {prospectId} a été anonymisé et l'association avec la source supprimée.");
-
                 }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Erreur lors de la mise à jour du prospect avec ID {prospectId}: {ex.Message}");
-
-                }
-
-                return true;
+                result = true;
             }
+            finally 
+            {
+                //if(_connection.State!=System.Data.ConnectionState.Open && ouvertLocalement) await _connection.CloseAsync();
+            }
+
+            return result;
+            
         }
 
 
@@ -330,23 +317,27 @@ namespace Serveur.Data
             bool result = false;
 
             // Variable pour suivre si la connexion a été ouverte localement
-            bool openedLocally = false;
+            bool ouvertLocalement = false;
 
             try
             {
                 // Vérifier si la connexion est déjà ouverte ; sinon, l'ouvrir localement
                 if (_connection.State != System.Data.ConnectionState.Open)
                 {
-                    await _connection.OpenAsync();
-                    openedLocally = true;
+                    
+                    
+                    await OuvrirConnexionAsync();
+                    ouvertLocalement = true;
                 }
 
                 List<int> idSources = new List<int>();
 
+                ISourceDAO sourceDAO = new SourceDAO();
+
                 // 1. Insérer la source si elle n'existe pas encore
                 foreach (string source in prospect.sources)
                 {
-                    idSources.Add(await InsererSourceSiInexistante(_connection, source));
+                    idSources.Add(await sourceDAO.InsererSourceSiInexistante(source));
                 }
 
                 // 2. Insérer le prospect dans la table `Prospects` seulement s'il n'existe pas (basé sur le téléphone)
@@ -389,54 +380,18 @@ namespace Serveur.Data
 
                 result = true;
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de l'ajout du prospect : {ex.Message}");
-            }
             finally
             {
                 // Fermer la connexion seulement si elle a été ouverte localement
-                if (openedLocally && _connection.State == System.Data.ConnectionState.Open)
+                if (ouvertLocalement && _connection.State == System.Data.ConnectionState.Open)
                 {
-                    _connection.Close();
+                    await _connection.CloseAsync();
                 }
             }
 
             return result;
         }
 
-
-
-
-
-        /// <summary>
-        /// Insère la source dans la table `Sources` si elle n'existe pas, et retourne son ID.
-        /// Utilise `INSERT IGNORE` pour éviter d'insérer des doublons.
-        /// </summary>
-        /// <param name="conn">Connexion à la base de données</param>
-        /// <param name="transaction">Transaction en cours</param>
-        /// <param name="nomSource">Nom de la source à insérer</param>
-        /// <returns>ID de la source existante ou nouvellement créée</returns>
-        private async Task<int> InsererSourceSiInexistante(MySqlConnection conn,string nomSource)
-        {
-            // Insérer la source si elle n'existe pas encore avec `INSERT IGNORE`
-            string insertSourceQuery = @"INSERT IGNORE INTO Sources (Nom) VALUES (@Nom);";
-
-            using (var commandInsert = new MySqlCommand(insertSourceQuery, conn))
-            {
-                commandInsert.Parameters.AddWithValue("@Nom", nomSource);
-                await commandInsert.ExecuteNonQueryAsync(); // Exécuter l'insertion (ou l'ignorer si doublon)
-            }
-
-            // Récupérer l'ID de la source, que l'insertion ait eu lieu ou non
-            string selectSourceQuery = @"SELECT idSource FROM Sources WHERE Nom = @Nom LIMIT 1";
-
-            using (var commandSelect = new MySqlCommand(selectSourceQuery, conn))
-            {
-                commandSelect.Parameters.AddWithValue("@Nom", nomSource);
-                return Convert.ToInt32(await commandSelect.ExecuteScalarAsync()); // Retourner l'ID de la source
-            }
-        }
 
         /// <summary>
         /// Méthode principale pour importer plusieurs prospects avec une seule ouverture de connexion.
@@ -460,10 +415,6 @@ namespace Serveur.Data
 
                 result = true;
                 Console.WriteLine("Tous les prospects ont été insérés avec succès dans la base de données.");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de l'insertion des prospects : {ex.Message}");
             }
             finally
             {
@@ -490,6 +441,17 @@ namespace Serveur.Data
                 var result = await commandSelect.ExecuteScalarAsync();
                 return result != null ? Convert.ToInt32(result) : 0;
             }
+        }
+
+        public async Task<bool> SupprimerProspects(List<int> ids)
+        {
+            bool result = true;
+            foreach (int id in ids)
+            {
+                if (!await this.SupprimerProspect(id)) { result = false; }
+            }
+
+            return result;
         }
 
         public async Task<bool> SupprimerProspect(int idProspect)
@@ -578,6 +540,7 @@ namespace Serveur.Data
                 }
             }
         }
+
         public async Task<bool> RetirerListeNoireProspect(int id)
         {
             MySqlConnection conn = CreateConn();

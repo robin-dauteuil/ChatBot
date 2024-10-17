@@ -58,6 +58,23 @@ namespace Serveur.Controllers
                     response = Ok("Utilisateur ajoute a la liste noire");
                 }
             }
+        }
+
+        /// <summary>
+        /// Supprime une liste de prospects
+        /// </summary>
+        /// <param name="id">id de l'invité à supprimer</param>
+        /// <returns></returns>
+        [HttpPost("SupprimerProspect")]
+        public async Task<IActionResult> SupprimerListProspect(List<int>? ids)
+        {
+            IActionResult response = BadRequest("No id specified");
+
+
+            bool success = await ProspectManager.Instance.SupprimerProspects(ids);
+
+
+            if (success) response = Ok();
             return response;
         }
 
@@ -122,16 +139,13 @@ namespace Serveur.Controllers
             return result;
         }
 
-
-
-
         /// <summary>
-        /// Ajoute un prospect.
+        /// Ajout d'un prospect
         /// </summary>
-        /// <param name="prospect">Le prospect à ajouter.</param>
-        /// <returns>Un IActionResult indiquant le résultat de l'ajout.</returns>
+        /// <param name="prospect">prospect à ajouter</param>
+        /// <returns>Task<ActionResult> resulat de l'ajout en bdd</returns>
         [HttpPost("AjouterProspect")]
-        public async Task<ActionResult> AddUser([FromBody] Prospect? prospect)
+        public async Task<ActionResult> AjouterProspect([FromBody] Prospect? prospect)
         {
             ActionResult result = BadRequest();
 
@@ -177,6 +191,25 @@ namespace Serveur.Controllers
                     response = Ok("Utilisateur retirer de la liste noire");
                 }
             }
+            return response;
+        }
+
+        /// <summary>
+        /// Récupère les sources associées à un prospect.
+        /// </summary>
+        /// <param name="id">L'ID du prospect.</param>
+        /// <returns>Un IActionResult contenant la liste des sources ou un message d'erreur.</returns>
+        [HttpGet("RecupererToutesSources")]
+        public IActionResult RecupererToutesSources()
+        {
+            IActionResult response = NotFound();
+
+            List<string> sources = ProspectManager.Instance.RécupererToutesSources().Result;
+            if (sources != null)
+            {
+                response = Ok(sources);
+            }
+            
             return response;
         }
 

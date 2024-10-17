@@ -36,6 +36,7 @@ namespace Client.Model
         /// <returns>Tâche asynchrone</returns>
         Task<bool> SupprimerProspect(Prospect prospect);
 
+
         /// <summary>
         /// Récupère les sources d'un prospect.
         /// </summary>
@@ -51,5 +52,6 @@ namespace Client.Model
 
         Task<bool> RetirerListeNoireProspect(int id);
 
+        Task<List<string>> RecupererToutesSources();
     }
 }

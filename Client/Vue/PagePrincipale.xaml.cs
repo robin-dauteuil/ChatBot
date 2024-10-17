@@ -1,4 +1,5 @@
-﻿using Client.Model;
+﻿using Client.Exceptions;
+using Client.Model;
 using Client.VueModel;
 using Model;
 using System;
@@ -17,6 +18,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Xceed.Wpf.Toolkit;
 using Color = System.Windows.Media.Color;
 using ColorConverter = System.Windows.Media.ColorConverter;
 
@@ -30,6 +32,9 @@ namespace Client.Vue
         private ProspectsVM prospectsVM;
         private Frame parent;
         private ProspectVM prospectVMSelected;
+
+        private FenetreFiltrerProspect _fenetreFiltrer = null;
+        FenetreImporterFichier fenetreImporterFichier = null;
         public PagePrincipale(Frame frame)
         {
             InitializeComponent();
@@ -37,8 +42,11 @@ namespace Client.Vue
             // Récupération des prospects depuis le serveur
             this.prospectsVM = new ProspectsVM(new Model.Prospects());
             this.prospectsVM.PropertyChanged += prospectsVM_PropertyChanged;
-            this.prospectsVM.SetProspects();
+            
             DataContext = this;
+            
+            this.prospectsVM.SetProspects();
+            
 
             VoirAvecListeNoire.IsChecked = false;
             // Tri par défault du datagrid (ordre décroissant des dates d'import)
@@ -54,6 +62,8 @@ namespace Client.Vue
                 parentWindow.Deactivated += OnWindowDeactivated;
             }
              
+
+
 
             //this.Loaded += PagePrincipale_Loaded;
         }
@@ -123,23 +133,7 @@ namespace Client.Vue
         /// <param name="e"></param>
         private void PagePrincipale_Loaded(object sender, RoutedEventArgs e)
         {
-            // Créer une liste de prospects (par exemple)
-            List<Prospect> prospects = new List<Prospect>()
-            {
-                new Prospect(0, "Dupont", "Jean", "0123456789", DateTime.Now.AddDays(-10)),
-                new Prospect(1, "Durand", "Sophie", "0987654321", DateTime.Now.AddDays(-5)),
-                new Prospect(2, "Martin", "Pierre", "0654321987", DateTime.Now.AddDays(-2)),
-                new Prospect(3, "Bernard", "Claire", "0612345678", DateTime.Now.AddDays(-15)),
-                new Prospect(4, "Roux", "Marc", "0634567890", DateTime.Now.AddDays(-20)),
-                new Prospect(5, "Leclerc", "Lucie", "0789456123", DateTime.Now.AddDays(-7)),
-                new Prospect(6, "Moreau", "Paul", "0623456789", DateTime.Now.AddDays(-30)),
-                new Prospect(7, "Lefevre", "Julie", "0745123487", DateTime.Now.AddDays(-25)),
-                new Prospect(8, "Giraud", "Vincent", "0756231987", DateTime.Now.AddDays(-18)),
-                new Prospect(9, "Petit", "Camille", "0765432198", DateTime.Now.AddDays(-3))
-            };
-
-            // Assigner la liste de prospects au DataGrid
-            DataGridProspects.ItemsSource = prospects;
+           
         }
 
 
@@ -229,9 +223,17 @@ namespace Client.Vue
         {
             this.AjouterButton_Click(AjouterButton, new RoutedEventArgs()); // Ne pas enlever
 
-            // Gérer l'ajout à partir d'un CSV ici
-            FenetreImporterFichier fenetreImporterFichier = new FenetreImporterFichier(prospectsVM);
-            fenetreImporterFichier.Show();
+            if (fenetreImporterFichier != null) 
+            {
+                fenetreImporterFichier.Activate();
+            }
+            else
+            {
+                fenetreImporterFichier = new FenetreImporterFichier(prospectsVM);
+                fenetreImporterFichier.Show();
+                fenetreImporterFichier.Closed += (s, args) => fenetreImporterFichier = null;
+            }
+            
         }
         private void DataGridProspects_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
@@ -249,7 +251,29 @@ namespace Client.Vue
 
         private async void SuppressionProspect_Button(object sender, RoutedEventArgs e)
         {
-            await prospectsVM.SupprimerProspect(prospectVMSelected);
+
+            try
+            {
+                List<ProspectVM> listeVM = prospectsVM.ListeProspectsSelectionnes();
+                if (listeVM.Count == 0) { throw new InvalidOperationException(); }
+
+                // Afficher le message de confirmation
+                bool confirmation = AfficherMessageConfirmation("Êtes-vous sûr de vouloir supprimer les prospects sélectionnés ?", "Confirmation de suppression");
+
+                // Si l'utilisateur confirme, procéder à la suppression
+                if (confirmation)
+                {
+                    await prospectsVM.SupprimerProspect();
+                    System.Windows.MessageBox.Show("Prospects supprimés avec succès.", "Suppression réussie", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Gérer les exceptions en appelant GestionExceptionProspect
+                GestionExceptionProspect.GererException(ex);
+            }
+
+
         }
 
         private void DataGridProspects_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -345,6 +369,77 @@ namespace Client.Vue
         private void VoirAvecListeNoire_Unchecked(object sender, RoutedEventArgs e)
         {
             UpdateProspects();
+        }
+        private void Click_Filtrer(object sender, RoutedEventArgs e)
+        {
+            if (_fenetreFiltrer != null)
+            {
+                _fenetreFiltrer.Activate();
+            }
+            else
+            {
+                // Sinon, créer une nouvelle fenêtre et la stocker dans la variable
+                _fenetreFiltrer = new FenetreFiltrerProspect(this.prospectsVM);
+                _fenetreFiltrer.Show();
+                _fenetreFiltrer.Closed += (s, args) => _fenetreFiltrer = null;
+            }
+        }
+
+        private async void rechercheTextChange(object sender, TextChangedEventArgs e)
+        {
+            WatermarkTextBox textBox = sender as WatermarkTextBox;
+
+            if (textBox != null)
+            {
+                // Vérifiez si le texte est vide
+                if (string.IsNullOrWhiteSpace(textBox.Text))
+                {
+                    // Appeler la méthode souhaitée si la TextBox est vide
+                    await prospectsVM.SetProspects();
+                }
+            }
+
+            await this.prospectsVM.RechercherProspect(rechercheTextBox.Text);
+        }
+
+
+        private async void Click_Reinit(object sender, RoutedEventArgs e)
+        {
+            await prospectsVM.SetProspects();
+        }
+
+
+        private void HeaderCheckBox_Checked(object sender, RoutedEventArgs e)
+        {
+            SetAllItemsSelection(true);
+        }
+
+        private void HeaderCheckBox_Unchecked(object sender, RoutedEventArgs e)
+        {
+            SetAllItemsSelection(false);
+        }
+
+        private void SetAllItemsSelection(bool isSelected)
+        {
+            
+            foreach (var item in DataGridProspects.Items) 
+            {
+                if (item is ProspectVM prospect)
+                {
+                    prospect.EstSelectionne = isSelected;
+                }
+            }
+            DataGridProspects.Items.Refresh();
+        }
+
+
+        private  bool AfficherMessageConfirmation(string message, string titre)
+        {
+            // Affiche une boîte de message avec Oui et Non
+            MessageBoxResult result = System.Windows.MessageBox.Show(message, titre, MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+            // Si l'utilisateur clique sur Oui, retourner true, sinon false
+            return result == MessageBoxResult.Yes;
         }
     }
 }
