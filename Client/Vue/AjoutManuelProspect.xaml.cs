@@ -31,9 +31,6 @@ namespace Client.Vue
         private ProspectVM prospectVueModel;
 
         private int textBoxCount = 1;
-
-        private List<WatermarkTextBox> sourcesTextBoxes = new List<WatermarkTextBox>(); // Liste pour stocker les TextBox créées
-
         public AjoutManuelProspect(ProspectsVM vueModel)
         {
             InitializeComponent();
@@ -41,7 +38,6 @@ namespace Client.Vue
             this.prospectVueModel = new ProspectVM();
             this.DataContext = this.prospectVueModel;
             this.vueModel = vueModel;
-            sourcesTextBoxes.Add(this.SourceTextBox);                   
         }
 
         public ProspectVM ProspectVueModel
@@ -94,107 +90,6 @@ namespace Client.Vue
             TelephoneTextBox.TextChanged += TelephoneTextBox_TextChanged;
         }
 
-
-        private void AddSourceButton(object sender, RoutedEventArgs e)
-        {
-            if (textBoxCount < 2)
-            {
-                //la nouvelle textbox et sa bordure
-                WatermarkTextBox newTextBox = new WatermarkTextBox
-                {
-                    Background = Brushes.Transparent,
-                    Watermark = "Entrez la source...",
-                    BorderThickness = new Thickness(0),
-                    VerticalContentAlignment = VerticalAlignment.Center,
-                    Width = 205,
-                    Height = 24,
-                    MaxLength = 50,
-                };
-
-                sourcesTextBoxes.Add(newTextBox);
-
-                Border newBorder = new Border
-                {
-                    BorderBrush = Brushes.Gray,
-                    BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(5),
-                    Background = Brushes.White,
-                    Padding = new Thickness(0),
-                    Width = 205,
-                    Height = 24,
-                    HorizontalAlignment = HorizontalAlignment.Left,
-                    Margin = new Thickness(22, 0, 10, 3),
-                    Child = newTextBox,
-                    Effect = new DropShadowEffect 
-                    {
-                        Color = Colors.Black,
-                        Opacity = 0.15,
-                        BlurRadius = 10,
-                        ShadowDepth = 0,
-                        Direction = 270
-                    }
-                };
-
-                StackPanel textBoxPanel = new StackPanel
-                {
-                    Orientation = Orientation.Horizontal,
-                };
-
-                textBoxPanel.Children.Add(newBorder);
-
-                //le bouton pour enlever la textbox
-                Button removeButton = new Button
-                {
-                    Width = 15,
-                    Height = 15,
-                    BorderBrush = Brushes.Gray,
-                    BorderThickness = new Thickness(0),
-                    Background = new SolidColorBrush(Color.FromRgb(0,112,192)),
-                    Foreground = Brushes.White,
-                    FontSize = 10,
-                    FontWeight = FontWeights.Bold,
-                    Content = "-",
-                    VerticalContentAlignment = VerticalAlignment.Center,
-                    HorizontalContentAlignment = HorizontalAlignment.Center
-                };
-
-                // Changer la couleur lors du over
-                removeButton.MouseEnter += (s, args) =>
-                {
-                    //la couleur ne change pas ?????
-                    removeButton.Background = new SolidColorBrush(Color.FromRgb(0, 90, 158)); // hexa : #005a9e
-                    Mouse.OverrideCursor = Cursors.Hand; 
-                };
-
-                removeButton.MouseLeave += (s, args) =>
-                {
-                    removeButton.Background = new SolidColorBrush(Color.FromRgb(0, 112, 192)); //hexa : # 0070c0 = RGB : 0, 112, 192
-                    Mouse.OverrideCursor = null;
-                };
-
-                //l'action du clic du bouton pour supprimer
-                removeButton.Click += (s, args) =>
-                {
-                    SourceStackPanel.Children.Remove(textBoxPanel);
-                    sourcesTextBoxes.Remove(newTextBox);
-                    textBoxCount--;
-                    ((Button)sender).IsEnabled = true;
-                    ((Button)sender).Opacity = 1;
-                };
-
-                textBoxPanel.Children.Add(removeButton);
-                SourceStackPanel.Children.Add(textBoxPanel);
-                textBoxCount++;
-            }
-
-            if (textBoxCount >= 2)
-            {
-                ((Button)sender).IsEnabled = false;
-                ((Button)sender).Opacity = 0.5;
-            }
-        }
-
-
         private async void BoutonAjouterClick(object sender, RoutedEventArgs e)
         {
             //permet d'avoir le numéro de téléphone sans espace (le formatage dans la page rajoute des espaces)
@@ -202,23 +97,29 @@ namespace Client.Vue
             prospectVueModel.telephone = telephoneSansEspaces;
             
             //vérifie chaque textbox
-            if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text) || sourcesTextBoxes.Any(tb => string.IsNullOrWhiteSpace(tb.Text)))
+            if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text))
             {
                 System.Windows.MessageBox.Show("Veuillez remplir tous les champs avant de continuer.", "Champs manquants", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
-            else if(TelephoneTextBox.Text.Length < 10)
+            else if(telephoneSansEspaces.Length < 10)
             {
                 System.Windows.MessageBox.Show("Le téléphone n'est pas valide, il doit contenir 10 caractères.", "Téléphone invalide", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             else
             {          
-                RecupererSources(this.prospectVueModel);
                 if (vueModel.listeProspects != null)
                 {
+                    RecupererSource(this.prospectVueModel);
+
                     ///récupère premier prospect qui a son téléphone égal au téléphone rentré
-                    ProspectVM? prospectvm = vueModel.listeProspects.FirstOrDefault(model => model.telephone == TelephoneTextBox.Text);
+                    ProspectVM? prospectvm = vueModel.listeProspects.FirstOrDefault(model => model.telephone == telephoneSansEspaces);
                     if (prospectvm != null)
                     {
+                        if (prospectvm.sources.Count() >= 3) 
+                        {
+                            System.Windows.MessageBox.Show("Ce prospect existe déjà et a 3 sources. Vous ne pouvez pas en rajouter plus.", "Maximum de sources pour le prospect", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            return;
+                        }
                         // confirmation par l'utilisateur
                         MessageBoxResult result = System.Windows.MessageBox.Show("Ce prospect existe déjà. Voulez vous lui rajouter comme nouvelle source " + SourceTextBox.Text + " ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
                         if (result == MessageBoxResult.No)
@@ -237,12 +138,9 @@ namespace Client.Vue
             }
         }
 
-        private void RecupererSources(ProspectVM prospectVM)
+        private void RecupererSource(ProspectVM prospectVM)
         {
-            foreach (WatermarkTextBox TextBoxSource in sourcesTextBoxes) {
-
-                prospectVM.sources.Add(TextBoxSource.Text);
-            }
+            prospectVM.sources.Add(SourceTextBox.Text);
         }
 
         private void BoutonAnnulerClick(object sender, RoutedEventArgs e)

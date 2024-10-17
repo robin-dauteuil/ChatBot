@@ -511,14 +511,13 @@ namespace Serveur.Data
 
             //récupère l'id et les sources du prospect.
             int idProspect = await RecupererIdProspect(_connection, prospect.telephone);
-            List<string> sources = prospect.sources;
             bool result = false;
 
             if (idProspect > 0)
             {
                 string insertProvenirQuery = @"INSERT IGNORE INTO Provenir (idProspect, idSource) 
                                         VALUES (@idProspect, @idSource)";
-                foreach (string source in sources)
+                foreach (string source in prospect.sources)
                 {
                     int idSource = await InsererSourceSiInexistante(_connection, source);
                     if (idSource > 0)
