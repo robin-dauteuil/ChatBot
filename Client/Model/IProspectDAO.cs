@@ -34,7 +34,7 @@ namespace Client.Model
         /// </summary>
         /// <param name="prospect">Objet Prospect à supprimer</param>
         /// <returns>Tâche asynchrone</returns>
-        Task SupprimerProspect(Prospect prospect);
+        Task SupprimerProspect(List<Prospect> prospects);
 
         /// <summary>
         /// Récupère les sources d'un prospect.

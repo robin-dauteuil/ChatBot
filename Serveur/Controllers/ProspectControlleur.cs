@@ -46,18 +46,16 @@ namespace Serveur.Controllers
         /// </summary>
         /// <param name="id">id de l'invité à supprimer</param>
         /// <returns></returns>
-        [HttpGet("SupprimerProspect")]
-        public async Task<IActionResult> SupprimerProspect(int? id)
+        [HttpPost("SupprimerProspect")]
+        public async Task<IActionResult> SupprimerProspect(List<int>? ids)
         {
             IActionResult response = BadRequest("No id specified");
-            if (id.HasValue)
-            {
-                response = NotFound();
-                if (await ProspectManager.Instance.SupprimerProspect(id.Value))
-                {
-                    response = Ok("User Deleted");
-                }
-            }
+
+
+            bool success = await ProspectManager.Instance.SupprimerProspects(ids);
+
+
+            if (success) response = Ok();
             return response;
         }
 
@@ -125,12 +123,12 @@ namespace Serveur.Controllers
 
 
         /// <summary>
-        /// Ajout d'un invité
+        /// Ajout d'un prospect
         /// </summary>
-        /// <param name="invite">invité à ajouter</param>
-        /// <returns></returns>
+        /// <param name="prospect">prospect à ajouter</param>
+        /// <returns>Task<ActionResult> resulat de l'ajout en bdd</returns>
         [HttpPost("AjouterProspect")]
-        public async Task<ActionResult> AddUser([FromBody] Prospect? prospect)
+        public async Task<ActionResult> AjouterProspect([FromBody] Prospect? prospect)
         {
             ActionResult result = BadRequest();
 

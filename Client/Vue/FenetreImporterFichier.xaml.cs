@@ -93,9 +93,7 @@ namespace Client.Vue
             catch (Exception ex)
             {
                 // Utiliser la méthode centralisée pour gérer l'affichage de l'exception
-
-                GestionExceptionFichier exception = new GestionExceptionFichier();
-                exception.GererException(ex);
+                GestionExceptionFichier.GererException(ex);
             }
 
         }

@@ -38,9 +38,9 @@ namespace Serveur.Model
         /// </summary>
         /// <param name="id">id de l'invité à supprimer</param>
         /// <returns></returns>
-        public async Task<bool> SupprimerProspect(int id)
+        public async Task<bool> SupprimerProspects(List<int> ids)
         {
-            return await prospectDAO.SupprimerProspect(id);
+            return await prospectDAO.SupprimerProspects(ids);
         }
 
         /// <summary>

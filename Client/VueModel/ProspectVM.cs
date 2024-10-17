@@ -15,6 +15,8 @@ namespace Client.VueModel
 
         private Prospect _model;
 
+        private bool estSelectionne;
+
         public Prospect model { get { return _model; } }
 
         /// <summary>
@@ -120,7 +122,16 @@ namespace Client.VueModel
                 return string.Join(", ", sources);
             }
         }
-        
+
+        public bool EstSelectionne 
+        { 
+            get => estSelectionne; 
+            set
+            { 
+                estSelectionne = value;
+            } 
+        }
+
         public ProspectVM(Prospect model)
         {
             this._model = model;
@@ -135,13 +146,7 @@ namespace Client.VueModel
 
         public void copy(ProspectVM copy) { }
 
-        /*
-        public object Clone()
-        {
-            return new ProspectVM((Prospect)_model.Clone());
-        }*/
-
-        
+                
 
         protected void Notifier(string name)
         {

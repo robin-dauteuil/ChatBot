@@ -21,6 +21,8 @@ namespace Client.VueModel
 
         private List<ProspectVM> _listeProspects = new List<ProspectVM>();
 
+        //private List<ProspectVM> _prospectsSelectionnes;
+
         private IProspectDAO _prospectDAO = new ProspectDAO();
 
         public IEnumerable<ProspectVM> listeProspects
@@ -31,6 +33,7 @@ namespace Client.VueModel
             }
         }
 
+        //public List<ProspectVM> ProspectsSelectionnes { get => _prospectsSelectionnes; set => _prospectsSelectionnes = value; }
 
         public ProspectsVM(Prospects model) 
         {
@@ -106,9 +109,11 @@ namespace Client.VueModel
         /// Supprime un prospect à l'aide du DAO
         /// </summary>
         /// <param name="prospectVM">prospect à supprimer</param>
-        public async Task SupprimerProspect(ProspectVM prospectVM)
+        public async Task SupprimerProspect()
         {
-            await _prospectDAO.SupprimerProspect(prospectVM.model);
+            List<ProspectVM> listeVm = ListeProspectsSelectionnes();
+          
+            await _prospectDAO.SupprimerProspect(ConvertirListeEnProspects(listeVm));
             //model.SetInvites(await new ProspectDAO().GetAllInvites());
             await SetProspects();
         }
@@ -118,14 +123,14 @@ namespace Client.VueModel
         public async Task<bool> ImporterCSV(string chemin, string source)
         {
             IFichierImporteur importeurCSV = new FichierCSVImporteur();
-            List<ProspectVM> l = new List<ProspectVM>();
-            l =  importeurCSV.ImporterFichier(chemin,source);
+            List<ProspectVM> listeVm = new List<ProspectVM>();
+            listeVm =  importeurCSV.ImporterFichier(chemin,source);
 
-            bool taskResult = await _prospectDAO.ImporterProspects(ConvertirListeEnProspects(l));
+            bool result = await _prospectDAO.ImporterProspects(ConvertirListeEnProspects(listeVm));
 
             await SetProspects();
 
-            return taskResult;
+            return result;
 
         }
 
@@ -168,6 +173,11 @@ namespace Client.VueModel
             List<ProspectVM> listeFilter = await filtreur.Rechercher(this._listeProspects, recherche);
             List<Prospect> prospectsFiltres = listeFilter.Select(vm => vm.model).ToList();
             _model.SetProspects(prospectsFiltres);
+        }
+
+        public List<ProspectVM> ListeProspectsSelectionnes()
+        {
+            return _listeProspects.Where(p => p.EstSelectionne).ToList();
         }
 
         #endregion
