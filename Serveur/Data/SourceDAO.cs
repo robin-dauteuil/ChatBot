@@ -1,5 +1,7 @@
-﻿using MySqlConnector;
+﻿using Microsoft.Data.Sqlite;
+using MySqlConnector;
 using Serveur.Model;
+using System.Data;
 using System.Data.Common;
 
 namespace Serveur.Data
@@ -9,19 +11,19 @@ namespace Serveur.Data
 
         public async Task<List<string>> RécupererToutesSources()
         {
-            MySqlConnection conn = CreateConn();
+            SqliteConnection conn = CreateSQLiteConn();
             List<string> sources = new List<string>();
 
             // Requête SQL pour sélectionner toutes les sources
-            string query = "SELECT Nom FROM Sources";
+            string query = "SELECT Nom FROM sources";
 
             try
             {
                 await conn.OpenAsync();  // Ouvrir la connexion de manière asynchrone
 
-                using (MySqlCommand cmd = new MySqlCommand(query, conn))
+                using (SqliteCommand cmd = new SqliteCommand(query, conn))
                 {
-                    using (MySqlDataReader reader = await cmd.ExecuteReaderAsync())
+                    using (SqliteDataReader reader = await cmd.ExecuteReaderAsync())
                     {
                         // Lire les résultats
                         while (await reader.ReadAsync())
@@ -50,21 +52,21 @@ namespace Serveur.Data
         /// <returns>ID de la source existante ou nouvellement créée</returns>
         public async Task<int> InsererSourceSiInexistante(string nomSource)
         {
-            MySqlConnection conn = CreateConn();
-            // Insérer la source si elle n'existe pas encore avec `INSERT IGNORE`
-            string insertSourceQuery = @"INSERT IGNORE INTO Sources (Nom) VALUES (@Nom);";
+            SqliteConnection conn = CreateSQLiteConn();
+            // Insérer la source si elle n'existe pas encore
+            string insertSourceQuery = @"INSERT INTO sources (Nom) VALUES (@Nom) ON CONFLICT (Nom) DO NOTHING;";
 
-            await conn.OpenAsync(); 
-            using (var commandInsert = new MySqlCommand(insertSourceQuery, conn))
+            await conn.OpenAsync();
+            using (var commandInsert = new SqliteCommand(insertSourceQuery, conn))
             {
                 commandInsert.Parameters.AddWithValue("@Nom", nomSource);
                 await commandInsert.ExecuteNonQueryAsync(); // Exécuter l'insertion (ou l'ignorer si doublon)
             }
 
             // Récupérer l'ID de la source, que l'insertion ait eu lieu ou non
-            string selectSourceQuery = @"SELECT idSource FROM Sources WHERE Nom = @Nom LIMIT 1";
+            string selectSourceQuery = @"SELECT idSource FROM sources WHERE Nom = @Nom LIMIT 1";
 
-            using (var commandSelect = new MySqlCommand(selectSourceQuery, conn))
+            using (var commandSelect = new SqliteCommand(selectSourceQuery, conn))
             {
                 commandSelect.Parameters.AddWithValue("@Nom", nomSource);
                 return Convert.ToInt32(await commandSelect.ExecuteScalarAsync()); // Retourner l'ID de la source
@@ -81,7 +83,7 @@ namespace Serveur.Data
         {
             List<string> sources = new List<string>();
 
-            using (MySqlConnection conn = CreateConn())
+            using (SqliteConnection conn = CreateSQLiteConn())
             {
                 try
                 {
@@ -95,11 +97,11 @@ namespace Serveur.Data
                         WHERE pr.idProspect = @idProspect;
                     ";
 
-                    using (MySqlCommand cmd = new MySqlCommand(requete, conn))
+                    using (SqliteCommand cmd = new SqliteCommand(requete, conn))
                     {
                         cmd.Parameters.AddWithValue("@idProspect", id);
 
-                        using (MySqlDataReader reader = await cmd.ExecuteReaderAsync())
+                        using (SqliteDataReader reader = await cmd.ExecuteReaderAsync())
                         {
                             while (await reader.ReadAsync())
                             {
@@ -117,6 +119,6 @@ namespace Serveur.Data
             return sources;
         }
 
-        
+
     }
 }
