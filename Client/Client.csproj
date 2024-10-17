@@ -9,11 +9,27 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Ressources\lense.png" />
+    <None Remove="Ressources\paper-plane.png" />
+    <None Remove="Ressources\phone.png" />
+    <None Remove="Ressources\up-left-arrow.png" />
+    <None Remove="Ressources\up-right-arrow.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Extended.Wpf.Toolkit" Version="4.6.1" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Model\Model.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Ressources\lense.png" />
+    <Resource Include="Ressources\paper-plane.png" />
+    <Resource Include="Ressources\phone.png" />
+    <Resource Include="Ressources\up-left-arrow.png" />
+    <Resource Include="Ressources\up-right-arrow.png" />
   </ItemGroup>
 
 </Project>

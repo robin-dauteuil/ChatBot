@@ -500,7 +500,7 @@
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
 
-                        <DataGridTextColumn Header="Téléphone" Binding="{Binding telephoneFormatte}" Width="*" CanUserSort="False">
+                        <DataGridTextColumn Header="Téléphone" Binding="{Binding telephoneFormate}" Width="*" CanUserSort="False">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="VerticalAlignment" Value="Center" />

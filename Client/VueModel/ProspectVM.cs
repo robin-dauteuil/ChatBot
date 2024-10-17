@@ -15,6 +15,9 @@ namespace Client.VueModel
 
         private Prospect _model;
 
+        /// <summary>
+        /// Prospect model
+        /// </summary>
         public Prospect model { get { return _model; } }
 
         /// <summary>
@@ -45,6 +48,14 @@ namespace Client.VueModel
         }
 
         /// <summary>
+        /// Nom complet du prospect
+        /// </summary>
+        public string nomComplet
+        {
+            get { return $"{_model.prenom} {_model.nom}"; }
+        }
+
+        /// <summary>
         /// Numéro de téléphone du prospect
         /// </summary>
         public string telephone
@@ -56,7 +67,7 @@ namespace Client.VueModel
         /// <summary>
         /// Numéro de téléphone du prospect, formaté (## ## ## ## ##)
         /// </summary>
-        public string telephoneFormatte
+        public string telephoneFormate
         {
             get
             {
@@ -70,6 +81,14 @@ namespace Client.VueModel
                                          telephone.Substring(6, 2),
                                          telephone.Substring(8, 2));
                 }
+                else if (telephone.StartsWith("+"))
+                    res = string.Format("0{0} {1} {2} {3} {4}",
+                                         telephone.Substring(3, 1),
+                                         telephone.Substring(4, 2),
+                                         telephone.Substring(6, 2),
+                                         telephone.Substring(8, 2),
+                                         telephone.Substring(10, 2));
+
                 return res;
             }
         }

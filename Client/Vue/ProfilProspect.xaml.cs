@@ -12,6 +12,7 @@ namespace Client.Vue
         private ProspectsVM prospectsVM;
         private ProspectVM prospectVM;
         private Frame parent;
+
         public ProfilProspect(Frame parent, ProspectsVM prospectsVM, ProspectVM prospectVM)
         {
             DataContext = new ProfilProspectVM(prospectVM);
@@ -22,16 +23,15 @@ namespace Client.Vue
             this.prospectVM = prospectVM;
         }
 
-        private void EditButton_Click(object sender, System.Windows.RoutedEventArgs e)
+        private void EditButton_Click(object sender, RoutedEventArgs e)
         {
-            //navigation vers page d'edit
             FenetreModificationProspect fenetreModificationProspect = new FenetreModificationProspect(prospectsVM, prospectVM);
             fenetreModificationProspect.ShowDialog();
             ProfilProspect page = new ProfilProspect(parent, prospectsVM, prospectVM);
             parent.Navigate(page);
         }
 
-        private void ReturnButton_Click(object sender, System.Windows.RoutedEventArgs e)
+        private void ReturnButton_Click(object sender, RoutedEventArgs e)
         {
             PagePrincipale page = new PagePrincipale(parent);
             parent.Navigate(page);

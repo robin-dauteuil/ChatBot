@@ -10,26 +10,43 @@ namespace Client.VueModel
     /// </summary>
     internal class ProfilProspectVM
     {
-
         private readonly ProspectVM prospect;
 
+        /// <summary>
+        /// Prospect
+        /// </summary>
+        public ProspectVM Prospect => prospect;
+        
+        /// <summary>
+        /// Couleur de contraste du panneau de statut
+        /// </summary>
         public Brush StatutContrasteBrush { get; private set; }
 
+        /// <summary>
+        /// Couleur de fond du panneau de statut
+        /// </summary>
         public Brush StatutBrush { get; private set; }
 
-        public String NomComplet { get; private set; }
+        /// <summary>
+        /// Message de la date d'import
+        /// </summary>
+        public String DateImportMessage { get; private set; }
 
-        public String Telephone { get; private set; }
+        /// <summary>
+        /// Message du panneau de statut
+        /// </summary>
+        public String StatutMessage { get; private set; }
 
-        public String DateImport { get; private set; }
-
-        public String Sources { get; private set; }
-
+        /// <summary>
+        /// Date du dernier message envoyé
+        /// </summary>
         public String DernierEnvoi { get; private set; }
 
+        /// <summary>
+        /// Date du dernier message reçu
+        /// </summary>
         public String DernierRecu { get; private set; }
 
-        public String StatutStr { get; private set; }
 
 
         /// <summary>
@@ -57,24 +74,11 @@ namespace Client.VueModel
 
         private void SetInfosProspect()
         {
-            NomComplet = $"{prospect.prenom} {prospect.nom}";
-
-            Telephone = prospect.telephone;
-
-            DateImport = "Importé le "
+            DateImportMessage = "Importé le "
                 + prospect.dateImport.ToString("dd/MM/yyyy", CultureInfo.InstalledUICulture)
                 + " à "
                 + prospect.dateImport.ToString("t", CultureInfo.InstalledUICulture);
-            Sources = "";
-
-            int count = prospect.sources.Count;
-            for (int i = 0; i < count - 1; i++)
-            {
-                String source = prospect.sources[i];
-                Sources += $"{source}, ";
-            }
-            Sources += prospect.sources[count - 1];
-
+            
             //temp
             DernierEnvoi = "-";
             DernierRecu = "-";
@@ -85,26 +89,26 @@ namespace Client.VueModel
             switch (prospect.statut)
             {
                 case Statut.EN_COURS:
-                    StatutStr = "En cours";
+                    StatutMessage = "En cours";
                     StatutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#fcde9c");
                     StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#f7ad0d");
                     break;
 
                 case Statut.ACCEPTE:
-                    StatutStr = "Accepté";
+                    StatutMessage = "Accepté";
                     StatutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#CCFCBB");
                     StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#5BE206");
                     break;
 
                 case Statut.REFUSE:
-                    StatutStr = "Refusé";
+                    StatutMessage = "Refusé";
                     StatutBrush = (SolidColorBrush) new BrushConverter().ConvertFrom("#FFCDCD");
                     StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#fc5121");
                     break;
 
                 case Statut.NON_CONTACTE:
                 default:
-                    StatutStr = "Non contacté";
+                    StatutMessage = "Non contacté";
                     StatutBrush = Brushes.LightGray;
                     StatutContrasteBrush = Brushes.Gray;
                     break;

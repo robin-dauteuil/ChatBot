@@ -92,21 +92,22 @@
                         Click="ReturnButton_Click"
                         />
                 <TextBlock Grid.Column="1" Grid.Row="0"
-                       Text="Profil"
-                       FontSize="24"
-                       FontWeight="DemiBold"
-                       Foreground="DodgerBlue"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"
-                       />
+                           Text="Profil"
+                           FontSize="24"
+                           FontWeight="DemiBold"
+                           Foreground="DodgerBlue"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           />
 
                 <TextBlock Grid.Column="3" Grid.Row="0"
-                       Text="Conversation"
-                       FontSize="28"
-                       Foreground="LightGray"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"
-                       />
+                           Text="Conversation"
+                           FontSize="28"
+                           Foreground="LightGray"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Cursor="Hand"
+                           />
 
                 <Border Grid.Row="1" Grid.Column="1" BorderBrush="DodgerBlue" BorderThickness="1"/>
             </Grid>
@@ -167,7 +168,7 @@
 
                     <!-- Nom -->
                     <TextBlock Grid.Row="1"
-                               Text="{Binding NomComplet}"
+                               Text="{Binding Prospect.nomComplet}"
                                FontSize="22"
                                FontWeight="DemiBold"
                                HorizontalAlignment="Center"
@@ -176,49 +177,30 @@
                                />
 
                     <!-- Tel -->
-                    <DockPanel Grid.Row="2" Margin="15" HorizontalAlignment="Center">
-                        <TextBlock FontFamily="Segoe MDL2 Assets"
-                                   Text="&#xE717;"
-                                   Foreground="DarkBlue"
-                                   FontSize="28"
-                                   />
-                        <TextBlock Text="{Binding Telephone}"
-                                   FontSize="20"
+                    <DockPanel Grid.Row="2" Margin="15" HorizontalAlignment="Left">
+                        <Image Source="/Ressources/phone.png" Width="30"/>
+                        <TextBlock Text="{Binding Prospect.telephoneFormate}"
+                                   FontSize="16"
                                    Margin="5 0 0 0"
                                    />
                     </DockPanel>
 
                     <!-- Sources -->
-                    <DockPanel Grid.Row="3" Margin="15" HorizontalAlignment="Center">
-                        <TextBlock FontFamily="Segoe MDL2 Assets"
-                                   Text="&#xF78B;"
-                                   Foreground="DarkBlue"
-                                   FontSize="28"
-                                   />
-                        
-                        <TextBlock Text="{Binding Sources}"
+                    <DockPanel Grid.Row="3" Margin="15" HorizontalAlignment="Left">
+                        <Image Source="/Ressources/lense.png" Width="30"/>
+
+                        <TextBlock Text="{Binding Prospect.sourcesFormatees}"
                                    FontSize="16"
                                    Margin="5 0 0 0"/>
                     </DockPanel>
 
                     <!-- Messages -->
-                    <DockPanel Grid.Row="4" Margin="15" HorizontalAlignment="Center">
-                        <TextBlock FontFamily="Segoe MDL2 Assets"
-                                   Text="&#xE8BD;"
-                                   Foreground="DarkBlue"
-                                   FontSize="28"
-                                   VerticalAlignment="Center"
-                                   />
+                    <DockPanel Grid.Row="4" Margin="15" HorizontalAlignment="Left">
+                        <Image Source="/Ressources/paper-plane.png" Width="30"/>
 
                         <StackPanel Margin="10 0 0 0">
                             <DockPanel>
-                                <TextBlock FontFamily="Segoe MDL2 Assets"
-                                           Text="&#xE76C;"
-                                           Foreground="DodgerBlue"
-                                           FontSize="20"
-                                           VerticalAlignment="Center"
-                                           FontWeight="DemiBold"
-                                           />
+                                <Image Source="/Ressources/up-right-arrow.png" Width="24"/>
 
                                 <TextBlock Text="{Binding DernierEnvoi}"
                                            FontSize="20"
@@ -228,13 +210,7 @@
                             </DockPanel>
 
                             <DockPanel>
-                                <TextBlock FontFamily="Segoe MDL2 Assets"
-                                           Text="&#xE76B;"
-                                           Foreground="DodgerBlue"
-                                           FontSize="20"
-                                           VerticalAlignment="Center"
-                                           FontWeight="DemiBold"
-                                           />
+                                <Image Source="/Ressources/up-left-arrow.png" Width="24"/>
 
                                 <TextBlock Text="{Binding DernierRecu}"
                                            FontSize="20"
@@ -249,7 +225,7 @@
                     <TextBlock Grid.Row="5" 
                                HorizontalAlignment="Right"
                                VerticalAlignment="Bottom"
-                               Text="{Binding DateImport}"
+                               Text="{Binding DateImportMessage}"
                                FontSize="13"
                                Foreground="Gray"
                                />
@@ -275,7 +251,7 @@
                         Background="{Binding StatutBrush}">
 
                     <TextBlock Foreground="{Binding StatutContrasteBrush}"
-                               Text="{Binding StatutStr}"
+                               Text="{Binding StatutMessage}"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"
                                FontSize="20"
