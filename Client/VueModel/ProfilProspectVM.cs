@@ -1,6 +1,5 @@
 ﻿using Client.Vue;
 using GalaSoft.MvvmLight.Command;
-using MigraDoc.DocumentObjectModel;
 using Model;
 using System.Globalization;
 using System.IO;
@@ -121,24 +120,24 @@ namespace Client.VueModel
 
         private void ImprimerProfil()
         {
-            Document document = new Document();
-            Section section = document.AddSection();
-            Paragraph paragraph = section.AddParagraph();
+            //Document document = new Document();
+            //Section section = document.AddSection();
+            //Paragraph paragraph = section.AddParagraph();
 
-            paragraph.AddFormattedText("Profil de " + prospect.nom + " " + prospect.prenom, new Font("Arial", 24));
+            //paragraph.AddFormattedText("Profil de " + prospect.nom + " " + prospect.prenom, new Font("Arial", 24));
 
-            paragraph = section.AddParagraph();
-            paragraph.AddFormattedText("Téléphone : " + prospect.telephone, new Font("Arial", 12));
-            paragraph = section.AddParagraph();
-            paragraph.AddFormattedText("Date d'import : " + prospect.dateImport.ToString("dd/MM/yyyy"), new Font("Arial", 12));
-            paragraph = section.AddParagraph();
-            paragraph.AddFormattedText("Statut : " + StatutMessage, new Font("Arial", 12));
+            //paragraph = section.AddParagraph();
+            //paragraph.AddFormattedText("Téléphone : " + prospect.telephone, new Font("Arial", 12));
+            //paragraph = section.AddParagraph();
+            //paragraph.AddFormattedText("Date d'import : " + prospect.dateImport.ToString("dd/MM/yyyy"), new Font("Arial", 12));
+            //paragraph = section.AddParagraph();
+            //paragraph.AddFormattedText("Statut : " + StatutMessage, new Font("Arial", 12));
 
-            PdfDocumentRenderer pdfRenderer = new PdfDocumentRenderer(true);
-            pdfRenderer.Document = document;
-            pdfRenderer.RenderDocument();
-            pdfRenderer.PdfDocument.Save("profil_prospect.pdf");
-            System.Diagnostics.Process.Start("profil_prospect.pdf");
+            //PdfDocumentRenderer pdfRenderer = new PdfDocumentRenderer(true);
+            //pdfRenderer.Document = document;
+            //pdfRenderer.RenderDocument();
+            //pdfRenderer.PdfDocument.Save("profil_prospect.pdf");
+            //System.Diagnostics.Process.Start("profil_prospect.pdf");
         }
     }
 }

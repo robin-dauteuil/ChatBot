@@ -149,8 +149,8 @@
                           ShadowDepth="0"
                           Direction="270"/>
                 </Border.Effect>
-                
-                <Grid>
+
+                <Grid x:Name="CarteProfil">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="auto"/>
                         <RowDefinition Height="auto"/>
@@ -172,7 +172,7 @@
                             VerticalAlignment="Top"
                             x:Name="PrintButton"
                             Style="{StaticResource PrintButtonStyle}"
-                            Command="{Binding ImprimerCommande}"
+                            Click="PrintButton_Click"
                             />
 
                     <Button HorizontalAlignment="Right"
