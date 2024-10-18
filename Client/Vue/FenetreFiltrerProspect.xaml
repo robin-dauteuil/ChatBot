@@ -222,7 +222,7 @@
 
         <!-- Bouton pour lancer la recherche -->
         <Button Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="2" Content="Lancer la Recherche" 
-                Width="200" Height="50" Style="{StaticResource BoutonRechercheStyle}"
+                Width="200" x:Name="lancerRechercheButton" Height="50" Style="{StaticResource BoutonRechercheStyle}"
                 HorizontalAlignment="Center" Click="btnLancerRecherche_Click"/>
     </Grid>
 </UserControl>

@@ -22,6 +22,7 @@ namespace Client.Vue
     public partial class FenetreFiltrerProspect : UserControl
     {
         ProspectsVM vueModel;
+
         public FenetreFiltrerProspect(ProspectsVM vueModel)
         {
             InitializeComponent();
@@ -30,6 +31,7 @@ namespace Client.Vue
 
             VoirListeNoire.IsChecked = false;
             VoirSansListeNoire.IsChecked = true;
+            
         }
 
         /// <summary>

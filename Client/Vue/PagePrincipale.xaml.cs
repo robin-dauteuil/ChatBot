@@ -491,10 +491,12 @@ namespace Client.Vue
         /// <param name="e">Les arguments de l'événement</param>
         private void Filtrer_Click(object sender, RoutedEventArgs e)
         {
-            Filtres = new FenetreFiltrerProspect(prospectsVM); 
-            Overlay.Visibility = Visibility.Visible; // Affiche l'overlay
-            FilterPanel.Visibility = Visibility.Visible; // Affiche le panneau de filtre
+            _fenetreFiltrer = new FenetreFiltrerProspect(prospectsVM);
+            FilterPanel.Child = _fenetreFiltrer; 
+            _fenetreFiltrer.lancerRechercheButton.Click += ApplyFilters_Click;
 
+            Overlay.Visibility = Visibility.Visible; 
+            FilterPanel.Visibility = Visibility.Visible;            
         }
 
         /// <summary>
