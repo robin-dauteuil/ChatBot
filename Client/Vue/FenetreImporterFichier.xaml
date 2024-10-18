@@ -142,7 +142,7 @@
         <!-- Champ de saisie pour la source avec style arrondi -->
         <TextBox x:Name="source" ToolTip="Entrez la provenance des prospects" Grid.Row="1" Grid.Column="1"
                  HorizontalAlignment="Left" VerticalContentAlignment="Center"
-                 Width="350" Height="30" Style="{StaticResource RoundedTextBoxStyle}" 
+                 Width="350" Height="30" TextChanged="source_TextChanged" Style="{StaticResource RoundedTextBoxStyle}" 
                  Margin="0,0,10,0"/>
 
         <!-- Conteneur pour les boutons -->
