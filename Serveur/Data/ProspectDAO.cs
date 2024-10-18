@@ -357,8 +357,6 @@ namespace Serveur.Data
                 await AjouterSourceProspect(prospect);
                 result = true;
             }
-
-
             catch (Exception ex)
             {
                 Console.WriteLine($"Erreur lors de l'ajout du prospect : {ex.Message}");
