@@ -472,13 +472,14 @@
                             <ColumnDefinition Width="0.1*"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="0.2*" />
-                            <ColumnDefinition Width="0.4*" />
+                            <ColumnDefinition Width="0.1*" />
+                            <ColumnDefinition Width="0.2*"/>
                         </Grid.ColumnDefinitions>
 
                         <!-- TextBox pour la recherche -->
                         <xctk:WatermarkTextBox x:Name="TextBoxRecherche"  Grid.Column="1" Height="35"
                              Style="{StaticResource RoundedWatermarkTextBoxStyle}" 
-                             Watermark="Rechercher..."
+                             Watermark="Rechercher un nom ou un prénom..."
                              Margin="0,0,25,0"
                              VerticalAlignment="Center"
                              TextAlignment="Left"
@@ -492,7 +493,7 @@
                             Style="{StaticResource BoutonTriFiltre}" 
                             Margin="2" Cursor="Hand" Click="Filtrer_Click"/>
                         
-                        <Button Grid.Column="3" Content="Réinitialiser" 
+                        <Button Grid.Column="4" Content="Réinitialiser" 
                             Style="{StaticResource BoutonReinitialiser}" 
                             Margin="2" Cursor="Hand" Click="Click_Reinit"/>
                     </Grid>
@@ -567,13 +568,18 @@
                             <!-- Colonne avec case à cocher -->
                             <DataGridTemplateColumn Width="0.3*" HeaderStyle="{StaticResource CenteredHeaderStyle}">
                                 <DataGridTemplateColumn.Header>
-                                    <CheckBox IsChecked="False" HorizontalAlignment="Center"/>
+                                    <CheckBox IsChecked="False" HorizontalAlignment="Center" Checked="HeaderCheckBox_Checked" Unchecked="HeaderCheckBox_Unchecked"/>
                                 </DataGridTemplateColumn.Header>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox IsChecked="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <CheckBox IsChecked="{Binding EstSelectionne, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </DataTemplate>
+                                    <!-- Appliquer le style pour empêcher la surbrillance -->
                                 </DataGridTemplateColumn.CellTemplate>
+                                <!-- Appliquer le style pour empêcher la surbrillance -->
+                                <DataGridTemplateColumn.CellStyle>
+                                    <StaticResource ResourceKey="NoHighlightCheckboxCellStyle2"/>
+                                </DataGridTemplateColumn.CellStyle>
                             </DataGridTemplateColumn>
 
                             <DataGridTextColumn Header="Nom" Binding="{Binding nom}" Width="*">

@@ -65,8 +65,6 @@ namespace Client.Vue
                 // Créer une instance de FiltreProspect et récupérer les valeurs saisies
                 FiltresProspects filtre = new FiltresProspects
                 {
-                    nom = txtNom.Text,
-                    prenom = txtPrenom.Text,
                     sourcesFiltrees = RecupererSourcesSelectionnees(),
                     dateDebut = dateDebut.SelectedDate,
                     dateFin = dateFin.SelectedDate,
