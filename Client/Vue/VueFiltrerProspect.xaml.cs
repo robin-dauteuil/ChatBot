@@ -19,11 +19,11 @@ namespace Client.Vue
     /// <summary>
     /// Logique d'interaction pour FiltrerProspect.xaml
     /// </summary>
-    public partial class FenetreFiltrerProspect : UserControl
+    public partial class VueFiltrerProspect : UserControl
     {
         ProspectsVM vueModel;
 
-        public FenetreFiltrerProspect(ProspectsVM vueModel)
+        public VueFiltrerProspect(ProspectsVM vueModel)
         {
             InitializeComponent();
             this.vueModel = vueModel;
@@ -31,7 +31,7 @@ namespace Client.Vue
 
             VoirListeNoire.IsChecked = false;
             VoirSansListeNoire.IsChecked = true;
-            
+
         }
 
         /// <summary>

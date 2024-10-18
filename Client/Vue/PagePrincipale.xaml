@@ -490,6 +490,7 @@
                              TextAlignment="Left"
                              VerticalContentAlignment="Center"
                              Padding="5,0,0,0" 
+                             TextChanged="rechercheTextChange"
                              GotFocus="TextBoxRecherche_GotFocus"
                              LostFocus="TextBoxRecherche_LostFocus"/>
 

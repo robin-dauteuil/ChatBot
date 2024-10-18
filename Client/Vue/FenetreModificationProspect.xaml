@@ -6,7 +6,6 @@
         xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         xmlns:local="clr-namespace:Client.Vue"
         mc:Ignorable="d"
-        Title="Modification de Prospect" 
         Height="Auto" Width="275" MinHeight="400" SizeToContent="Height" WindowStartupLocation="CenterScreen">
     <Grid>
         <Grid.RowDefinitions>

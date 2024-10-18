@@ -32,7 +32,7 @@ namespace Client.Vue
         private ProspectsVM prospectsVM;
         private Frame parent;
         private ProspectVM prospectVMSelected;
-        private FenetreFiltrerProspect _fenetreFiltrer;
+        private VueFiltrerProspect _fenetreFiltrer;
         private FenetreImporterFichier fenetreImporterFichier;
 
         public PagePrincipale(Frame frame)
@@ -44,11 +44,7 @@ namespace Client.Vue
             this.prospectsVM.PropertyChanged += prospectsVM_PropertyChanged;
             this.prospectsVM.SetProspects();
             DataContext = this;
-            
-
-            // Tri par défault du datagrid (ordre décroissant des dates d'import)
-            this.TriParDefautDataGridProspects();
-
+  
             // Capture l'événement SizeChanged pour fermer le popup lors du redimensionnement de la fenêtre
             this.SizeChanged += LorsRedimensionnementFenetre;
 
@@ -91,6 +87,9 @@ namespace Client.Vue
             // Affichage d'un texte "Aucun prospect" le datagrid est vide (pas de prospect)
             if (DataGridProspects.Items.Count == 0) TexteAucunProspect.Visibility = Visibility.Visible;
             else TexteAucunProspect.Visibility = Visibility.Hidden;
+
+            // Tri par défault du datagrid (ordre décroissant des dates d'import)
+            this.TriParDefautDataGridProspects();
         }
 
         /// <summary>
@@ -287,7 +286,7 @@ namespace Client.Vue
             this.AjouterButton_Click(AjouterButton, new RoutedEventArgs()); // Ne pas enlever
 
             // Gérer l'ajout manuel ici
-            AjoutManuelProspect window = new AjoutManuelProspect(prospectsVM);
+            FenetreAjoutManuel window = new FenetreAjoutManuel(prospectsVM);
             window.Show();
             
         }
@@ -322,7 +321,7 @@ namespace Client.Vue
 
                 // Ouvrir la nouvelle page en passant le prospect en paramètre
                 // Remplacez 'NouvellePage' par le nom de votre page
-                ProfilProspect page = new ProfilProspect(parent, prospectsVM, prospectVM);
+                PageProfilProspect page = new PageProfilProspect(parent, prospectsVM, prospectVM);
                 parent.Navigate(page);
             }
         }
@@ -437,16 +436,6 @@ namespace Client.Vue
             }
         }
 
-        private void VoirAvecListeNoire_Checked(object sender, RoutedEventArgs e)
-        {
-            MAJProspects();
-        }
-
-        private void VoirAvecListeNoire_Unchecked(object sender, RoutedEventArgs e)
-        {
-            MAJProspects();
-        }
-
         private async void rechercheTextChange(object sender, TextChangedEventArgs e)
         {
             WatermarkTextBox textBox = sender as WatermarkTextBox;
@@ -525,7 +514,7 @@ namespace Client.Vue
         /// <param name="e">Les arguments de l'événement</param>
         private void Filtrer_Click(object sender, RoutedEventArgs e)
         {
-            _fenetreFiltrer = new FenetreFiltrerProspect(prospectsVM);
+            _fenetreFiltrer = new VueFiltrerProspect(prospectsVM);
             FilterPanel.Child = _fenetreFiltrer; 
             _fenetreFiltrer.lancerRechercheButton.Click += ApplyFilters_Click;
 

@@ -24,17 +24,21 @@ namespace Client.Vue
     /// <summary>
     /// Logique d'interaction pour AjoutManuelProspect.xaml
     /// </summary>
-    public partial class AjoutManuelProspect : Window
+    public partial class FenetreAjoutManuel : Window
     {
         private ProspectsVM vueModel;
 
         private ProspectVM prospectVueModel;
 
         private int textBoxCount = 1;
-        public AjoutManuelProspect(ProspectsVM vueModel)
+        // ...
+
+        public FenetreAjoutManuel(ProspectsVM vueModel)
         {
             InitializeComponent();
+            this.Icon = new BitmapImage(new Uri("pack://application:,,,/Ressources/logo.png"));
             this.ResizeMode = ResizeMode.NoResize; //empêche le changement de taille de la fenêtre
+
             this.prospectVueModel = new ProspectVM();
             this.DataContext = this.prospectVueModel;
             this.vueModel = vueModel;
