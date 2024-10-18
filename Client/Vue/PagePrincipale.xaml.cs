@@ -336,6 +336,8 @@ namespace Client.Vue
             }
         }
 
+
+        /*
         private void VoirAvecListeNoire_Checked(object sender, RoutedEventArgs e)
         {
             UpdateProspects();
@@ -344,7 +346,9 @@ namespace Client.Vue
         private void VoirAvecListeNoire_Unchecked(object sender, RoutedEventArgs e)
         {
             UpdateProspects();
-        }
+        }*/
+
+
         private void Click_Filtrer(object sender, RoutedEventArgs e)
         {
             if (_fenetreFiltrer != null)
