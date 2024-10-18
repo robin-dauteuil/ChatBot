@@ -133,6 +133,7 @@ namespace Client.Vue
                     }
                     else
                     {
+                        result = MessageBoxResult.Yes;
                         await vueModel.AjouterProspect(this.prospectVueModel);
                         System.Windows.MessageBox.Show("Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.", "Prospect ajouté", MessageBoxButton.OK, MessageBoxImage.Information);
                     }

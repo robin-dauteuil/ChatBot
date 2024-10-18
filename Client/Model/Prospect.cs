@@ -45,22 +45,9 @@ namespace Model
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
-
-
-        /*public object Clone()
-        {
-            Prospect p = new Prospect();
-
-            return p;
-        }
-        */
-        
-
         protected void Notifier(string name)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
-
-       
     }
 }

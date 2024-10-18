@@ -252,7 +252,9 @@ namespace Serveur.Data
                     ouvertLocalement = true;
                 }
                 int idSource = -1;
+                List<int> idSources = new List<int>();
 
+               
                 // Récupérer l'ID de la source associée à ce prospect
                 using (SqliteCommand commandRecupererSource = new SqliteCommand(requeteRecupererSource, conn))
                 {
@@ -262,7 +264,7 @@ namespace Serveur.Data
                     {
                         if (await reader.ReadAsync())
                         {
-                            idSource = Convert.ToInt32(reader["idSource"]);
+                            idSources.Add(Convert.ToInt32(reader["idSource"]));
                         }
                     }
                 }
@@ -281,21 +283,23 @@ namespace Serveur.Data
                     commandSupprimerAssociation.Parameters.AddWithValue("@idProspect", prospectId);
                     await commandSupprimerAssociation.ExecuteNonQueryAsync();
                 }
-
-                // Vérifier s'il reste d'autres prospects associés à cette source
-                using (SqliteCommand commandVerifierAutresProspects = new SqliteCommand(requeteVerifierAutresProspects, conn))
+                foreach (int id in idSources)
                 {
-                    commandVerifierAutresProspects.Parameters.AddWithValue("@idSource", idSource);
-                    int count = Convert.ToInt32(await commandVerifierAutresProspects.ExecuteScalarAsync());
+                    // Vérifier s'il reste d'autres prospects associés à cette source
+                    using (SqliteCommand commandVerifierAutresProspects = new SqliteCommand(requeteVerifierAutresProspects, conn))
+                    {
+                        commandVerifierAutresProspects.Parameters.AddWithValue("@idSource", id);
+                        int count = Convert.ToInt32(await commandVerifierAutresProspects.ExecuteScalarAsync());
 
-                    if (count == 0) // S'il ne reste aucun autre prospect pour cette source
-                        // Supprimer la source de la table `Sources`
-                        using (SqliteCommand commandSupprimerSource = new SqliteCommand(requeteSupprimerSource, conn))
-                        {
-                            commandSupprimerSource.Parameters.AddWithValue("@idSource", idSource);
-                            int rowsAffected = await commandSupprimerSource.ExecuteNonQueryAsync();
+                        if (count == 0) // S'il ne reste aucun autre prospect pour cette source
+                            // Supprimer la source de la table `Sources`
+                            using (SqliteCommand commandSupprimerSource = new SqliteCommand(requeteSupprimerSource, conn))
+                            {
+                                commandSupprimerSource.Parameters.AddWithValue("@idSource", id);
+                                int rowsAffected = await commandSupprimerSource.ExecuteNonQueryAsync();
 
-                        }
+                            }
+                    }
                 }
                 result = true;
 
@@ -466,6 +470,19 @@ namespace Serveur.Data
                 {
                     await conn.OpenAsync();
 
+                    // 3. Récupérer les IDs des sources associées au prospect
+                    List<int> idSources = new List<int>();
+                    using (SqliteCommand commandRecupererSources = new SqliteCommand(requeteRecupererSources, conn))
+                    {
+                        commandRecupererSources.Parameters.AddWithValue("@idProspect", id);
+                        using (var reader = await commandRecupererSources.ExecuteReaderAsync())
+                        {
+                            while (await reader.ReadAsync())
+                            {
+                                idSources.Add(reader.GetInt32(0));
+                            }
+                        }
+                    }
                     // 1. Supprimer les associations du prospect dans la table `Provenir`
                     using (SqliteCommand commandSupprimerAssociations = new SqliteCommand(requeteSupprimerAssociations, conn))
                     {
@@ -480,19 +497,7 @@ namespace Serveur.Data
                         await commandSupprimerProspect.ExecuteNonQueryAsync();
                     }
 
-                    // 3. Récupérer les IDs des sources associées au prospect
-                    List<int> idSources = new List<int>();
-                    using (SqliteCommand commandRecupererSources = new SqliteCommand(requeteRecupererSources, conn))
-                    {
-                        commandRecupererSources.Parameters.AddWithValue("@idProspect", id);
-                        using (var reader = await commandRecupererSources.ExecuteReaderAsync())
-                        {
-                            while (await reader.ReadAsync())
-                            {
-                                idSources.Add(reader.GetInt32(0));
-                            }
-                        }
-                    }
+                    
 
                     // 4. Vérifier si les sources doivent être supprimées
                     foreach (int idSource in idSources)
@@ -508,12 +513,11 @@ namespace Serveur.Data
                                 using (SqliteCommand commandSupprimerSource = new SqliteCommand(requeteSupprimerSource, conn))
                                 {
                                     commandSupprimerSource.Parameters.AddWithValue("@idSource", idSource);
-                                    await commandSupprimerSource.ExecuteNonQueryAsync();
+                                    bool res = await commandSupprimerSource.ExecuteNonQueryAsync() > 0;
                                 }
                             }
                         }
                     }
-
                     return true;
                 }
                 catch (Exception ex)

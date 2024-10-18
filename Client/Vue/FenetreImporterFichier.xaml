@@ -51,14 +51,14 @@
 
         <!-- Style du bouton parcourir (bleu) -->
         <Style x:Key="BrowseButtonStyle" BasedOn="{StaticResource RoundedButtonStyle}" TargetType="Button">
-            <Setter Property="Background" Value="#22891F"/>
+            <Setter Property="Background" Value="#418545"/>
             <Setter Property="Foreground" Value="White"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#005A9E"/>
+                    <Setter Property="Background" Value="#22891F"/>
                 </Trigger>
                 <Trigger Property="IsPressed" Value="True">
-                    <Setter Property="Background" Value="#004F89"/>
+                    <Setter Property="Background" Value="#22891F"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -67,7 +67,7 @@
         <Style x:Key="ValidateButtonStyle" BasedOn="{StaticResource RoundedButtonStyle}" TargetType="Button">
             <Setter Property="Background" Value="#0070C0"/>
             <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#43A047"/>
+            <Setter Property="BorderBrush" Value="#0070C0"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Style.Triggers>
                 <!-- Si le bouton est désactivé -->
@@ -148,6 +148,12 @@
         <!-- Conteneur pour les boutons -->
         <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal"
                     HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,10,0,0">
+            <!-- Bouton pour annuler -->
+            <Button x:Name="btnAnnuler" Content="Annuler" Width="120" Height="35"
+                Style="{StaticResource CancelButtonStyle}" 
+                Cursor="Hand"
+                Click="btnAnnuler_Click"/>
+            
             <!-- Bouton pour parcourir les fichiers -->
             <Button x:Name="btnBrowse" Content="Parcourir" Width="120" Height="35"
                     Style="{StaticResource BrowseButtonStyle}" 
@@ -158,12 +164,6 @@
             <Button x:Name="btnValidate" Content="Valider" Width="120" Height="35" 
                     Style="{StaticResource ValidateButtonStyle}" 
                     Click="Importer_Click"/>
-
-            <!-- Bouton pour annuler -->
-            <Button x:Name="btnAnnuler" Content="Annuler" Width="120" Height="35"
-                    Style="{StaticResource CancelButtonStyle}" 
-                    Cursor="Hand"
-                    Click="btnAnnuler_Click"/>
         </StackPanel>
     </Grid>
 </Window>
