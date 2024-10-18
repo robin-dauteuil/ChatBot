@@ -569,9 +569,7 @@
                                 <StaticResource ResourceKey="DisableSelection"/>
                             </DataGridTextColumn.CellStyle>
                         </DataGridTextColumn>
-
-                        <!-- Autres colonnes qui ne doivent pas être cliquables -->
-                        <DataGridTextColumn Header="Téléphone" Binding="{Binding telephoneFormatte}" Width="*" CanUserSort="False">
+                        <DataGridTextColumn Header="Téléphone" Binding="{Binding telephoneFormate}" Width="*" CanUserSort="False">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="VerticalAlignment" Value="Center" />

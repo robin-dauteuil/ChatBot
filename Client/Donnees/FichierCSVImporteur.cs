@@ -45,13 +45,14 @@ namespace Client.Donnees
                     var values = line.Split(',');
 
                     // Vérifier que toutes les colonnes requises sont présentes
-                    if (values.Length < 3)
+                    if (values.Length < enTetesAttendus.Length)
                     {
                         throw new FormatException("Le fichier contient une ligne avec un nombre de colonnes insuffisant.");
                     }
 
+                    string numTelFormat = ConvertirNumeroFormatFrancaisSansEspace(values[2]);
                     // Créer un objet ProspectVM pour chaque ligne du CSV
-                    ProspectVM prospectVM = new ProspectVM(new Prospect(0, values[0], values[1], values[2], DateTime.Now, Statut.NON_CONTACTE));
+                    ProspectVM prospectVM = new ProspectVM(new Prospect(0, values[0], values[1], numTelFormat, DateTime.Now, Statut.NON_CONTACTE));
                     prospectVM.sources.Add(source);
 
                     // Ajouter le prospect à la liste

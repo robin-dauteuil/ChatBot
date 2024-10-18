@@ -45,7 +45,8 @@ namespace Client.Vue
             OpenFileDialog openFileDialog = new OpenFileDialog
             {
                 Filter = "Fichiers CSV (*.csv)|*.csv|Tous les fichiers (*.*)|*.*", // Filtre pour afficher uniquement les fichiers CSV
-                Title = "Sélectionner un fichier CSV"
+                Title = "Sélectionner un fichier CSV",
+                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop) // Démarrer depuis le bureau
             };
 
             // Ouvre l'explorateur de fichiers
@@ -105,6 +106,11 @@ namespace Client.Vue
         {
             // Activer le bouton Valider seulement si un fichier est sélectionné et une source est renseignée
             btnValidate.IsEnabled = !string.IsNullOrEmpty(chemin) && !string.IsNullOrEmpty(source.Text);
+        }
+
+        private void btnAnnuler_Click(object sender, RoutedEventArgs e)
+        {
+            this.Close();
         }
     }
 }
