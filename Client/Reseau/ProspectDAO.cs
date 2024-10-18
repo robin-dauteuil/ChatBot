@@ -20,8 +20,21 @@ namespace Client.Reseau
         /// <summary>
         /// Client http
         /// </summary>
-        private HttpClient client = new HttpClient();
-
+        private HttpClient client;
+        public ProspectDAO()
+        {
+            HttpClientHandler handler = new HttpClientHandler();
+            handler.ServerCertificateCustomValidationCallback = (message, cert, chain,
+           sslPolicyErrors) => {
+               if (cert.GetCertHashString() ==
+   "0478871b56c1a9750431154484bdd2ee7acff24646b7fcf49b4f0e7fcd1d94db") 
+               {
+                   return true;
+               }
+               return false;
+           };
+            this.client = new HttpClient(handler);
+        }
         public async Task AjouterProspect(Prospect? prospect)
         {
             try
