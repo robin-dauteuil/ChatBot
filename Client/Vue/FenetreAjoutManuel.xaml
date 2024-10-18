@@ -1,0 +1,136 @@
+﻿<Window x:Class="Client.Vue.FenetreAjoutManuel"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+        xmlns:local="clr-namespace:Client.Vue"
+        mc:Ignorable="d"
+        Height="Auto" Width="275" MinHeight="350" SizeToContent="Height" WindowStartupLocation="CenterScreen">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"></RowDefinition>
+            <RowDefinition Height="Auto"></RowDefinition>
+            <RowDefinition Height="Auto"></RowDefinition>
+            <RowDefinition Height="Auto"></RowDefinition>
+            <RowDefinition Height="Auto"></RowDefinition>
+            <RowDefinition Height="*"></RowDefinition>
+        </Grid.RowDefinitions>
+
+        <Label Content="Ajouter un prospect" VerticalAlignment="Center" HorizontalAlignment="Left" FontSize="20" FontFamily="Segoe UI" FontWeight="Bold" Margin="15,0,0,0"/>
+
+        <StackPanel Grid.Row="1" Margin="0,10,0,0">
+            <Label Content="Nom" HorizontalAlignment="Left" FontSize="12" Margin="15,0"/>
+            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,0">
+                <Border.Effect>
+                    <DropShadowEffect Color="Black" 
+                          Opacity="0.15" 
+                          BlurRadius="10" 
+                          ShadowDepth="0"
+                          Direction="270"/>
+                </Border.Effect>
+                <xctk:WatermarkTextBox Name="NomTextBox" Watermark="Entrez le nom..." Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Text ="{Binding nom}" MaxLength="50"/>
+            </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Margin="0,10,0,0">
+
+            <Label Content="Prénom" HorizontalAlignment="Left" FontSize="12" Margin="15,0"/>
+            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,0">
+                <Border.Effect>
+                    <DropShadowEffect Color="Black" 
+                          Opacity="0.15" 
+                          BlurRadius="10" 
+                          ShadowDepth="0"
+                          Direction="270"/>
+                </Border.Effect>
+                <xctk:WatermarkTextBox Name="PrenomTextBox" Watermark="Entrez le prénom..." Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Text ="{Binding prenom}" MaxLength="50"/>
+            </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Row="3" Margin="0,10,0,0">
+            <Label Content="Téléphone" HorizontalAlignment="Left" FontSize="12" Margin="15,0"/>
+            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,0">
+                    <Border.Effect>
+                        <DropShadowEffect Color="Black" 
+                          Opacity="0.15" 
+                          BlurRadius="10" 
+                          ShadowDepth="0"
+                          Direction="270"/>
+                    </Border.Effect>
+                <xctk:WatermarkTextBox Name="TelephoneTextBox" Watermark="Entrez le téléphone (06...)" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Text ="{Binding telephone}" MaxLength="14" PreviewTextInput="TelephoneTextBox_PreviewTextInput" TextChanged="TelephoneTextBox_TextChanged" /> 
+            </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Row="4" Margin="0,10,0,0" Name="SourceStackPanel" VerticalAlignment="Top">
+                <Label Content="Source" HorizontalAlignment="Left" FontSize="12" Margin="15,0"/>
+            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,3">
+                <Border.Effect>
+                    <DropShadowEffect Color="Black" 
+                          Opacity="0.15" 
+                          BlurRadius="10" 
+                          ShadowDepth="0"
+                          Direction="270"/>
+                </Border.Effect>
+                <xctk:WatermarkTextBox Name="SourceTextBox" Watermark="Entrez la source..." Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" MaxLength="50"/>
+            </Border>
+        </StackPanel>
+
+
+        <Grid Grid.Row="6" Margin="0,20,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition></ColumnDefinition>
+                <ColumnDefinition></ColumnDefinition>
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" BorderThickness="0" CornerRadius="5" Padding="0" Width="90" Height="25" Margin="0,15" Background="#d8d8d8">
+                <Button Name="ButtonAnnuler" Click="BoutonAnnulerClick" Foreground="#4A4A4A" Cursor="Hand">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="border" Background="#d8d8d8" CornerRadius="5">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="border" Property="Background" Value="#c0c0c0"/>
+                                                
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </Button.Style>
+                    Annuler
+                </Button>
+            </Border>
+
+            <Border Grid.Column="1" BorderThickness="0" CornerRadius="5" Padding="0" Width="90" Height="25" Margin="0,15" Background="#0070c0">
+                <Button Name="ButtonAjouter" Click="BoutonAjouterClick" Foreground="White" Cursor="Hand">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="border" Background="Transparent" CornerRadius="5">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="border" Property="Background" Value="#005a9e"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </Button.Style>
+                    Ajouter
+                </Button>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

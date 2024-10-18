@@ -19,10 +19,11 @@ namespace Client.Vue
     /// <summary>
     /// Logique d'interaction pour FiltrerProspect.xaml
     /// </summary>
-    public partial class FenetreFiltrerProspect : Window
+    public partial class VueFiltrerProspect : UserControl
     {
         ProspectsVM vueModel;
-        public FenetreFiltrerProspect(ProspectsVM vueModel)
+
+        public VueFiltrerProspect(ProspectsVM vueModel)
         {
             InitializeComponent();
             this.vueModel = vueModel;
@@ -30,6 +31,7 @@ namespace Client.Vue
 
             VoirListeNoire.IsChecked = false;
             VoirSansListeNoire.IsChecked = true;
+
         }
 
         /// <summary>
@@ -63,8 +65,6 @@ namespace Client.Vue
                 // Créer une instance de FiltreProspect et récupérer les valeurs saisies
                 FiltresProspects filtre = new FiltresProspects
                 {
-                    nom = txtNom.Text,
-                    prenom = txtPrenom.Text,
                     sourcesFiltrees = RecupererSourcesSelectionnees(),
                     dateDebut = dateDebut.SelectedDate,
                     dateFin = dateFin.SelectedDate,

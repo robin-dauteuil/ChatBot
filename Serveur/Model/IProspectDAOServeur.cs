@@ -42,7 +42,6 @@ namespace Serveur.Model
 
         public Task<bool> SupprimerListProspects(List<int> ids);
 
-
-
+        public Task<bool> AjouterSourceProspect(Prospect prospect);
     }
 }

@@ -1,5 +1,4 @@
-﻿using Client.Donnees;
-using Client.Model;
+﻿using Client.Model;
 using Client.Model.FiltreProspect;
 using Client.Reseau;
 using Model;
@@ -152,7 +151,7 @@ namespace Client.VueModel
             }
             return prospects;
         }
-        public async void AjouterProspect(ProspectVM vueModel)
+        public async Task AjouterProspect(ProspectVM vueModel)
         {
             await _prospectDAO.AjouterProspect(vueModel.model);
             await SetProspects();
@@ -199,6 +198,11 @@ namespace Client.VueModel
             return res;
         }
 
+        public async Task AjouterSourceProspect(ProspectVM vueModel)
+        {
+            await _prospectDAO.AjouterSourceProspect(vueModel.model);
+            await SetProspects();
+        }
         #endregion
     }
 }

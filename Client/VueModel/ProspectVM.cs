@@ -17,6 +17,10 @@ namespace Client.VueModel
 
         private bool estSelectionne;
 
+
+        /// <summary>
+        /// Prospect model
+        /// </summary>
         public Prospect model { get { return _model; } }
 
         /// <summary>
@@ -47,6 +51,14 @@ namespace Client.VueModel
         }
 
         /// <summary>
+        /// Nom complet du prospect
+        /// </summary>
+        public string nomComplet
+        {
+            get { return $"{_model.prenom} {_model.nom}"; }
+        }
+
+        /// <summary>
         /// Numéro de téléphone du prospect
         /// </summary>
         public string telephone
@@ -58,7 +70,7 @@ namespace Client.VueModel
         /// <summary>
         /// Numéro de téléphone du prospect, formaté (## ## ## ## ##)
         /// </summary>
-        public string telephoneFormatte
+        public string telephoneFormate
         {
             get
             {
@@ -72,6 +84,14 @@ namespace Client.VueModel
                                          telephone.Substring(6, 2),
                                          telephone.Substring(8, 2));
                 }
+                else if (telephone.StartsWith("+"))
+                    res = string.Format("0{0} {1} {2} {3} {4}",
+                                         telephone.Substring(3, 1),
+                                         telephone.Substring(4, 2),
+                                         telephone.Substring(6, 2),
+                                         telephone.Substring(8, 2),
+                                         telephone.Substring(10, 2));
+
                 return res;
             }
         }
@@ -85,7 +105,13 @@ namespace Client.VueModel
             set { _model.dateImport = value; }
         }
 
-        
+        /// <summary>
+        /// Formatte la date d'importation pour afficher la date et l'heure
+        /// </summary>
+        public string? dateImportFormatee
+        {
+            get { return dateImport?.ToString("dd/MM/yyyy HH:mm:ss"); } 
+        }
 
         /// <summary>
         /// Statut actuel du prospect
@@ -133,7 +159,8 @@ namespace Client.VueModel
 
         public ProspectVM()
         {
-            this._model = new Prospect(0,"","","",DateTime.Today,Statut.NON_CONTACTE);
+ 
+            this._model = new Prospect(0,"","","",DateTime.Now,Statut.NON_CONTACTE);
             this._model.PropertyChanged += Model_PropertyChanged;
         }
 

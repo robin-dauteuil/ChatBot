@@ -55,5 +55,7 @@ namespace Client.Model
         Task<List<string>> RecupererToutesSources();
 
         Task<bool> SupprimerListProspects(List<Prospect> prospects);
+
+        Task<bool> AjouterSourceProspect(Prospect prospect);
     }
 }

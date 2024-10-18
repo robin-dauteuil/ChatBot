@@ -17,18 +17,6 @@ namespace Client.Model.FiltreProspect
             // Utiliser LINQ pour appliquer les filtres 
             var query = prospects.AsQueryable();
 
-            // Filtrer par nom si spécifié
-            if (!string.IsNullOrEmpty(filtres.nom))
-            {
-                query = query.Where(p => p.nom.StartsWith(filtres.nom, StringComparison.OrdinalIgnoreCase));
-            }
-
-            // Filtrer par prénom si spécifié
-            if (!string.IsNullOrEmpty(filtres.prenom))
-            {
-                query = query.Where(p => p.prenom.StartsWith(filtres.prenom, StringComparison.OrdinalIgnoreCase));
-            }
-
             // Filtrer par sources si la liste n'est pas vide
             if (filtres.sourcesFiltrees != null && filtres.sourcesFiltrees.Count > 0)
             {
