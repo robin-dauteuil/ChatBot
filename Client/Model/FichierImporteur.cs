@@ -1,12 +1,11 @@
-﻿using Client.Model;
-using Client.VueModel;
+﻿using Client.VueModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Client.Donnees
+namespace Client.Model
 {
     public abstract class FichierImporteur : IFichierImporteur
     {

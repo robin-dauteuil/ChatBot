@@ -1,5 +1,4 @@
-﻿using Client.Model;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,8 +6,9 @@ using System.Threading.Tasks;
 using Model;
 using System.IO;
 using Client.VueModel;
+using System.Windows;
 
-namespace Client.Donnees
+namespace Client.Model
 {
     internal class FichierCSVImporteur : FichierImporteur//,IFichierImporteur 
     {
@@ -20,12 +20,12 @@ namespace Client.Donnees
         }
 
 
-        public override List<ProspectVM>  ImporterFichier(string chemin, string source)
+        public override List<ProspectVM> ImporterFichier(string chemin, string source)
         {
             List<ProspectVM> listeProspects = new List<ProspectVM>();
 
 
-           
+
             using (var reader = new StreamReader(chemin))
             {
                 // Lire la première ligne du fichier (en-tête)
@@ -51,18 +51,26 @@ namespace Client.Donnees
                     }
 
                     string numTelFormat = ConvertirNumeroFormatFrancaisSansEspace(values[2]);
+
                     // Créer un objet ProspectVM pour chaque ligne du CSV
                     ProspectVM prospectVM = new ProspectVM(new Prospect(0, values[0], values[1], numTelFormat, DateTime.Now, Statut.NON_CONTACTE));
-                    prospectVM.sources.Add(source);
+                    if (numTelFormat.Length == 10)
+                    {
+                        prospectVM.sources.Add(source);
 
-                    // Ajouter le prospect à la liste
-                    listeProspects.Add(prospectVM);
+                        // Ajouter le prospect à la liste
+                        listeProspects.Add(prospectVM);
+                    }
+                    else
+                    {
+                        MessageBox.Show("Le prospect " + prospectVM.nom + " " + prospectVM.prenom + " n'a pas été importé car le numéro de téléphone n'est pas valide.", "Erreur d'importation", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
                 }
             }
-           
+
             return listeProspects;
         }
-      
+
     }
-    
+
 }

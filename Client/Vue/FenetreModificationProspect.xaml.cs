@@ -42,10 +42,13 @@ namespace Client.Vue
         public event EventHandler ProspectModifie;
 
 
+
         public FenetreModificationProspect (ProspectsVM prospectsvm, ProspectVM prospectvm, bool NumTelIdentique = false)
         {
             InitializeComponent();
             this.ResizeMode = ResizeMode.NoResize;
+            this.Icon = new BitmapImage(new Uri("pack://application:,,,/Ressources/logo.png"));
+
 
             prospectsVM = prospectsvm; //liste de prospects pour mettre à jour la liste (si modification)
             prospectVM = prospectvm; // ProspectVM du model a modifier
@@ -64,9 +67,8 @@ namespace Client.Vue
 
             //Initialisation info textbox des sources
             maxSources = 3; //Nombre maximum de textbox
-
+            
             Loaded += InitialisationSourcesTextBox;
-
         }
 
         /// <summary>

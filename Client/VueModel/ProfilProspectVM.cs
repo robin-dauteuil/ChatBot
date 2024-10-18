@@ -92,27 +92,27 @@ namespace Client.VueModel
             {
                 case Statut.EN_COURS:
                     StatutMessage = "En cours";
-                    StatutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#fcde9c");
-                    StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#f7ad0d");
+                    StatutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#FEF8EA");
+                    StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#A66300");
                     break;
 
                 case Statut.ACCEPTE:
                     StatutMessage = "Accepté";
-                    StatutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#CCFCBB");
-                    StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#5BE206");
+                    StatutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#DFFFE0");
+                    StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#338206");
                     break;
 
                 case Statut.REFUSE:
                     StatutMessage = "Refusé";
-                    StatutBrush = (SolidColorBrush) new BrushConverter().ConvertFrom("#FFCDCD");
-                    StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#fc5121");
+                    StatutBrush = (SolidColorBrush) new BrushConverter().ConvertFrom("#FFE5E5");
+                    StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#CF2407");
                     break;
 
                 case Statut.NON_CONTACTE:
                 default:
                     StatutMessage = "Non contacté";
-                    StatutBrush = Brushes.LightGray;
-                    StatutContrasteBrush = Brushes.Gray;
+                    StatutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#d8d8d8");
+                    StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#4A4A4A");
                     break;
             }
         }

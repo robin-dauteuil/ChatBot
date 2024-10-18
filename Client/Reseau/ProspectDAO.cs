@@ -1,3 +1,4 @@
+using Client.Exceptions;
 using Client.Model;
 using Client.VueModel;
 using Model;
@@ -9,6 +10,7 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace Client.Reseau
 {
@@ -22,8 +24,17 @@ namespace Client.Reseau
 
         public async Task AjouterProspect(Prospect? prospect)
         {
-            String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/AjouterProspect");
-            HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresseEnvoie, prospect);
+            try
+            {
+                String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/AjouterProspect");
+                HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresseEnvoie, prospect);
+                reponseHttp.EnsureSuccessStatusCode();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erreur réseau lors de l'ajout du prospect : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                throw new ExceptionReseau("Erreur lors de l'ajout du prospect : " + ex.Message);
+            }
         }
 
         /// <summary>
@@ -32,19 +43,25 @@ namespace Client.Reseau
         /// <param name="prospect">Le prospect avec les informations modifi�es.</param>
         public async Task<bool> ModifierProspect(Prospect prospect)
         {
-            string url = string.Format(Constants.API_URL + "/ProspectControlleur/ModifierProspect");
-
-            var options = new JsonSerializerOptions
+            try
             {
-                Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping 
-            };
+                string url = string.Format(Constants.API_URL + "/ProspectControlleur/ModifierProspect");
 
-            StringContent content = new StringContent(JsonSerializer.Serialize(prospect, options), Encoding.UTF8, "application/json");
-            string contentstring = await content.ReadAsStringAsync();
+                var options = new JsonSerializerOptions
+                {
+                    Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping 
+                };
 
-            HttpResponseMessage reponse = await client.PutAsync(url, content);
-
-            return reponse.IsSuccessStatusCode;
+                StringContent content = new StringContent(JsonSerializer.Serialize(prospect, options), Encoding.UTF8, "application/json");
+                string contentstring = await content.ReadAsStringAsync();
+                HttpResponseMessage reponse = await client.PutAsync(url, content);
+                return reponse.IsSuccessStatusCode;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erreur réseau lors de la modification du prospect : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                throw new ExceptionReseau("Erreur lors de la modification du prospect : " + ex.Message);
+            }
         }
 
         public async Task<List<string>> RecupererSourcesDeProspect(int id)
@@ -64,7 +81,8 @@ namespace Client.Reseau
                 }
                 catch (Exception ex)
                 {
-
+                    MessageBox.Show("Erreur réseau lors de la récupération des sources du prospect : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                    throw new ExceptionReseau("Erreur lors de la récupération des sources du prospect : " + ex.Message);
                 }
             }
 
@@ -73,22 +91,42 @@ namespace Client.Reseau
 
         public async Task<IEnumerable<Prospect>?> RecupererTousProspects()
         {
-            string adresse = String.Format(Constants.API_URL + "/ProspectControlleur/RecupererTousProspects");
+            try
+            {
+                string adresse = String.Format(Constants.API_URL + "/ProspectControlleur/RecupererTousProspects");
 
-            HttpResponseMessage responseHttp = await client.GetAsync(adresse);
-            string response = await responseHttp.Content.ReadAsStringAsync();
-            List<Prospect> prospects = System.Text.Json.JsonSerializer.Deserialize<List<Prospect>>(response);
+                HttpResponseMessage responseHttp = await client.GetAsync(adresse);
+                responseHttp.EnsureSuccessStatusCode();
 
-            return prospects;
+                string response = await responseHttp.Content.ReadAsStringAsync();
+
+                List<Prospect> prospects = System.Text.Json.JsonSerializer.Deserialize<List<Prospect>>(response);
+
+                return prospects;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erreur réseau lors de la récupération de tous les prospects : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                throw new ExceptionReseau("Erreur lors de la récupération de tous les prospects : " + ex.Message);
+            }
         }
 
 
 
         public async Task<bool> SupprimerProspect(Prospect prospect)
         {
-            String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/SupprimerProspect?id={0}", prospect.idProspect);
-            HttpResponseMessage reponseHttp = await client.GetAsync(adresseEnvoie);
-            return reponseHttp.IsSuccessStatusCode;
+            try
+            {           
+                String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/SupprimerProspect?id={0}", prospect.idProspect);
+                HttpResponseMessage reponseHttp = await client.GetAsync(adresseEnvoie);
+                reponseHttp.EnsureSuccessStatusCode();
+                return reponseHttp.IsSuccessStatusCode;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erreur réseau lors de la suppression du prospect : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                throw new ExceptionReseau("Erreur lors de la suppression du prospect : " + ex.Message);
+            }
         }
 
 
@@ -99,19 +137,23 @@ namespace Client.Reseau
         /// <returns></returns>
         public async Task<bool> ImporterProspects(List<Prospect> prospects)
         {
-            bool result = false;
-            String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/ImporterProspects");
-            HttpResponseMessage reponse = await client.PostAsJsonAsync(adresseEnvoie, prospects);
-            // V�rification de la r�ponse
-            if (reponse.IsSuccessStatusCode)
+            try
             {
-                // Si le statut HTTP est 200 OK ou similaire, l'insertion a r�ussi
-                result = true;
+                bool result = false;
+                String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/ImporterProspects");
+                HttpResponseMessage reponse = await client.PostAsJsonAsync(adresseEnvoie, prospects);
+                
+                // Vérification de la réponse
+                reponse.EnsureSuccessStatusCode();
+                return reponse.IsSuccessStatusCode;
+
             }
-            return result;
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erreur réseau lors de l'importation des prospects par CSV : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                throw new ExceptionReseau("Erreur lors de l'importation des prospects par CSV : " + ex.Message);
+            }
         }
-
-
         public async Task<bool> AjouterListeNoireProspect(int id)
         {
             string adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/AjouterListeNoireProspect?id={0}", id);
@@ -124,7 +166,6 @@ namespace Client.Reseau
             string adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/RetirerListeNoireProspect?id={0}", id);
             HttpResponseMessage reponseHttp = await client.GetAsync(adresseEnvoie);
             return reponseHttp.IsSuccessStatusCode;
-
         }
 
         public async Task<List<string>> RecupererToutesSources()

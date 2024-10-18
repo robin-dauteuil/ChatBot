@@ -6,7 +6,6 @@
         xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         xmlns:local="clr-namespace:Client.Vue"
         mc:Ignorable="d"
-        Title="Modification de Prospect" 
         Height="Auto" Width="275" MinHeight="400" SizeToContent="Height" WindowStartupLocation="CenterScreen">
     <Grid>
         <Grid.RowDefinitions>
@@ -97,11 +96,11 @@
                 <ColumnDefinition></ColumnDefinition>
             </Grid.ColumnDefinitions>
             <Border Grid.Column="0" BorderThickness="0" CornerRadius="5" Padding="0" Width="90" Height="25" Margin="0,15" Background="#d8d8d8">
-                <Button Name="ButtonAnnuler" Click="Button_Annuler"  BorderThickness="0" Background="Transparent" Content="Annuler" Foreground="#7f7f7f"></Button>
+                <Button Name="ButtonAnnuler"  Cursor="Hand" Click="Button_Annuler"  BorderThickness="0" Background="Transparent" Content="Annuler" Foreground="#4A4A4A"></Button>
             </Border>
 
             <Border Grid.Column="1" BorderThickness="0" CornerRadius="5" Padding="0" Width="90" Height="25" Margin="0,15" Background="#0070c0">
-                <Button Name="ButtonModifier" Click="Button_ModifierProspect" BorderThickness="0" Background="Transparent" Content="Modifier" Foreground="White"></Button>
+                <Button Name="ButtonModifier" Cursor="Hand" Click="Button_ModifierProspect" BorderThickness="0" Background="Transparent" Content="Modifier" Foreground="White"></Button>
             </Border>
         </Grid>
     </Grid>

@@ -29,7 +29,8 @@ namespace Client.Vue
         private string chemin;
         public FenetreImporterFichier(ProspectsVM viewModel)
         {
-            InitializeComponent();  
+            InitializeComponent();
+            this.Icon = new BitmapImage(new Uri("pack://application:,,,/Ressources/logo.png"));
 
             this.viewModel = viewModel;
             btnValidate.IsEnabled = false; // Désactiver le bouton Valider au démarrage
@@ -106,6 +107,7 @@ namespace Client.Vue
         {
             // Activer le bouton Valider seulement si un fichier est sélectionné et une source est renseignée
             btnValidate.IsEnabled = !string.IsNullOrEmpty(chemin) && !string.IsNullOrEmpty(source.Text);
+            btnValidate.Cursor = Cursors.Hand;
         }
 
         private void btnAnnuler_Click(object sender, RoutedEventArgs e)

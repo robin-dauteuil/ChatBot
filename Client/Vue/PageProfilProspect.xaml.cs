@@ -11,13 +11,13 @@ namespace Client.Vue
     /// <summary>
     /// Logique d'interaction pour ProfilProspect.xaml
     /// </summary>
-    public partial class ProfilProspect : Page
+    public partial class PageProfilProspect : Page
     {
         private ProspectsVM prospectsVM;
         private ProspectVM prospectVM;
         private Frame parent;
 
-        public ProfilProspect(Frame parent, ProspectsVM prospectsVM, ProspectVM prospectVM)
+        public PageProfilProspect(Frame parent, ProspectsVM prospectsVM, ProspectVM prospectVM)
         {
             DataContext = new ProfilProspectVM(prospectVM);
 
@@ -25,13 +25,14 @@ namespace Client.Vue
             this.parent = parent;
             this.prospectsVM = prospectsVM;
             this.prospectVM = prospectVM;
+
         }
 
         private void EditButton_Click(object sender, RoutedEventArgs e)
         {
             FenetreModificationProspect fenetreModificationProspect = new FenetreModificationProspect(prospectsVM, prospectVM);
             fenetreModificationProspect.ShowDialog();
-            ProfilProspect page = new ProfilProspect(parent, prospectsVM, prospectVM);
+            PageProfilProspect page = new PageProfilProspect(parent, prospectsVM, prospectVM);
             parent.Navigate(page);
         }
 
@@ -44,7 +45,7 @@ namespace Client.Vue
         private void PrintButton_Click(object sender, RoutedEventArgs e)
         {
             ServiceImpression.Imprimer(CarteProfil, "Profil prospect");
-            ProfilProspect page = new ProfilProspect(parent, prospectsVM, prospectVM);
+            PageProfilProspect page = new PageProfilProspect(parent, prospectsVM, prospectVM);
             parent.Navigate(page);
         }
     }

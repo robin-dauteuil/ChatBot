@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <None Remove="Ressources\lense.png" />
+    <None Remove="Ressources\logo.png" />
     <None Remove="Ressources\paper-plane.png" />
     <None Remove="Ressources\phone.png" />
     <None Remove="Ressources\up-left-arrow.png" />
@@ -29,15 +30,24 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Model\Model.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Resource Include="Ressources\lense.png" />
-    <Resource Include="Ressources\paper-plane.png" />
-    <Resource Include="Ressources\phone.png" />
-    <Resource Include="Ressources\up-left-arrow.png" />
-    <Resource Include="Ressources\up-right-arrow.png" />
+    <Resource Include="Ressources\lense.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\logo.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\paper-plane.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\phone.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\up-left-arrow.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\up-right-arrow.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
   </ItemGroup>
 
 </Project>

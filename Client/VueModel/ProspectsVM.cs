@@ -1,5 +1,4 @@
-﻿using Client.Donnees;
-using Client.Model;
+﻿using Client.Model;
 using Client.Model.FiltreProspect;
 using Client.Reseau;
 using Model;

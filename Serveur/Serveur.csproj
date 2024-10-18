@@ -18,10 +18,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Model\Model.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Resource Include="Data\database.sqlite">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Resource>
