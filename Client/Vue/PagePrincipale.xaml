@@ -63,8 +63,12 @@
 
         <!-- Style spécifique pour le boutons supprimer -->
         <Style x:Key="BoutonSupprimer" BasedOn="{StaticResource RoundedButtonStyle}" TargetType="Button">
-            <Setter Property="Background" Value="#F2F2F2"/>
-            <Setter Property="Foreground" Value="#2B2B2B"/>
+            <Setter Property="Background" Value="#f4f4f4"/>
+            <Setter Property="Foreground" Value="#d8d8d8"/>
+        </Style>
+        <Style x:Key="BoutonSupprimerOk" BasedOn="{StaticResource RoundedButtonStyle}" TargetType="Button">
+            <Setter Property="Background" Value="#d8d8d8"/>
+            <Setter Property="Foreground" Value="#4a4a4a"/>
         </Style>
 
         <Style x:Key="BoutonReinitialiser" BasedOn="{StaticResource RoundedButtonStyle2}" TargetType="Button">
@@ -403,7 +407,8 @@
 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right" Margin="0,0,20,0">
                     <!-- Bouton Supprimer (docké à droite) -->
-                    <Button Content="Supprimer" 
+                    <Button Content="Supprimer"
+                            x:Name="SupprimerButton"
                             Style="{StaticResource BoutonSupprimer}"
                             Click="SuppressionProspect_Button"/>
 
@@ -568,11 +573,11 @@
                             <!-- Colonne avec case à cocher -->
                             <DataGridTemplateColumn Width="0.3*" HeaderStyle="{StaticResource CenteredHeaderStyle}">
                                 <DataGridTemplateColumn.Header>
-                                    <CheckBox IsChecked="False" HorizontalAlignment="Center" Checked="HeaderCheckBox_Checked" Unchecked="HeaderCheckBox_Unchecked"/>
+                                    <CheckBox x:Name="TousCocheButton" IsChecked="False" HorizontalAlignment="Center"  Click="TousCocheButton_Click"/>
                                 </DataGridTemplateColumn.Header>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox IsChecked="{Binding EstSelectionne, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <CheckBox IsChecked="{Binding EstSelectionne, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center" Checked="SelectionCheckBox_Checked" Unchecked="SelectionCheckBox_Unchecked"/>
                                     </DataTemplate>
                                     <!-- Appliquer le style pour empêcher la surbrillance -->
                                 </DataGridTemplateColumn.CellTemplate>

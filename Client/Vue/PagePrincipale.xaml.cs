@@ -329,7 +329,27 @@ namespace Client.Vue
 
         private async void SuppressionProspect_Button(object sender, RoutedEventArgs e)
         {
-            await prospectsVM.SupprimerListProspects();
+            MessageBoxResult result = MessageBox.Show("Voulez-vous vraiment supprimer définitivement ces prospects ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (result == MessageBoxResult.No)
+            {
+                return; // on annule la modification
+            }
+            else
+            {
+                bool res = await prospectsVM.SupprimerListProspects(); 
+                if (res)
+                {
+                    MessageBox.Show("Tous les prospects ont été supprimés avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                    if (TousCocheButton.IsChecked.HasValue && TousCocheButton.IsChecked.Value)
+                    {
+                        TousCocheButton.IsChecked = false;
+                    }
+                }
+                else
+                {
+                    MessageBox.Show("Erreur lors de la suppression des prospects.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
 
         private void DataGridProspects_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -455,10 +475,24 @@ namespace Client.Vue
         {
             SetAllItemsSelection(true);
         }
+        private void TousCocheButton_Click(object sender, RoutedEventArgs e)
+        {
+            if(TousCocheButton.IsChecked.HasValue)
+            {
+                SetAllItemsSelection(TousCocheButton.IsChecked.Value);
+                if(!TousCocheButton.IsChecked.Value)
+                {
+                    SupprimerButton.Style = (Style)Resources["BoutonSupprimer"];
+                }
+            }
+
+        }
 
         private void HeaderCheckBox_Unchecked(object sender, RoutedEventArgs e)
         {
             SetAllItemsSelection(false);
+            
+
         }
 
         private void SetAllItemsSelection(bool isSelected)
@@ -509,5 +543,29 @@ namespace Client.Vue
             Overlay.Visibility = Visibility.Collapsed;
             FilterPanel.Visibility = Visibility.Collapsed;
         }
+
+        private void SelectionCheckBox_Checked(object sender, RoutedEventArgs e)
+        {
+            SupprimerButton.Style = (Style)Resources["BoutonSupprimerOk"];
+        }
+
+        private void SelectionCheckBox_Unchecked(object sender, RoutedEventArgs e)
+        {
+            if(TousCocheButton.IsChecked.HasValue)
+            {
+                if (TousCocheButton.IsChecked.Value)
+                {
+                    TousCocheButton.IsChecked = false;
+                }
+            }
+            
+            if(DataGridProspects.Items.Cast<ProspectVM>().Any(p => p.EstSelectionne))
+            {
+                return;
+            }
+            SupprimerButton.Style = (Style)Resources["BoutonSupprimer"];
+        }
+
+        
     }
 }
