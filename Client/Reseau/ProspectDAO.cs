@@ -119,7 +119,8 @@ namespace Client.Reseau
             {           
                 String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/SupprimerProspect?id={0}", prospect.idProspect);
                 HttpResponseMessage reponseHttp = await client.GetAsync(adresseEnvoie);
-                return reponseHttp.EnsureSuccessStatusCode();
+                reponseHttp.EnsureSuccessStatusCode();
+                return reponseHttp.IsSuccessStatusCode;
             }
             catch (Exception ex)
             {
