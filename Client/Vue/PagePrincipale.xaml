@@ -64,11 +64,12 @@
         <!-- Style spécifique pour le boutons supprimer -->
         <Style x:Key="BoutonSupprimer" BasedOn="{StaticResource RoundedButtonStyle}" TargetType="Button">
             <Setter Property="Background" Value="#f4f4f4"/>
-            <Setter Property="Foreground" Value="#d8d8d8"/>
+            <Setter Property="Foreground" Value="#4a4a4a"/>
         </Style>
         <Style x:Key="BoutonSupprimerOk" BasedOn="{StaticResource RoundedButtonStyle}" TargetType="Button">
-            <Setter Property="Background" Value="#d8d8d8"/>
+            <Setter Property="Background" Value="#c0c0c0"/>
             <Setter Property="Foreground" Value="#4a4a4a"/>
+            <Setter Property="Cursor" Value="Hand"/>
         </Style>
 
         <Style x:Key="BoutonReinitialiser" BasedOn="{StaticResource RoundedButtonStyle2}" TargetType="Button">
@@ -84,14 +85,14 @@
 
         <!-- Style spécifique pour le bouton ajouter -->
         <Style x:Key="BoutonAjouter" BasedOn="{StaticResource RoundedButtonStyle}" TargetType="Button">
-            <Setter Property="Background" Value="#bbe2ff"/>
-            <Setter Property="Foreground" Value="#0070C0"/>
+            <Setter Property="Background" Value="#BBE2FF"/>
+            <Setter Property="Foreground" Value="#0066A3"/>
 
             <Style.Triggers>
                 <!-- Changement de couleur au survol de la souris -->
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="#A0D1F8"/>
-                    <Setter Property="Foreground" Value="#00508A"/>
+                    <Setter Property="Foreground" Value="#055997"/>
                 </Trigger>
 
                 <!-- Changement de couleur lorsque le bouton est cliqué -->
@@ -170,7 +171,7 @@
         <!-- Style pour les en-têtes de colonnes du DataGrid -->
         <Style x:Key="DefaultDataGridColumnHeader" TargetType="DataGridColumnHeader">
             <Setter Property="Background" Value="White"/>
-            <Setter Property="Foreground" Value="#A5A5A5"/>
+            <Setter Property="Foreground" Value="#797676"/>
             <Setter Property="Margin" Value="0,0,0,2"/>
             <Setter Property="Height" Value="30"/>
         </Style>
@@ -190,12 +191,12 @@
                             <ContentPresenter Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center" />
 
                             <!-- Triangle pour tri croissant (pointe vers le haut) -->
-                            <Path x:Name="AscendingSortArrow" Grid.Column="1" Data="M 0 4 L 4 0 L 8 4 Z" Fill="Gray" 
+                            <Path x:Name="AscendingSortArrow" Grid.Column="1" Data="M 0 4 L 4 0 L 8 4 Z" Fill="#797676" 
                           HorizontalAlignment="Left" VerticalAlignment="Center" 
                           Visibility="Collapsed" Margin="5,0,0,0"/>
 
                             <!-- Triangle pour tri décroissant (pointe vers le bas) -->
-                            <Path x:Name="DescendingSortArrow" Grid.Column="1" Data="M 0 0 L 4 4 L 8 0 Z" Fill="Gray" 
+                            <Path x:Name="DescendingSortArrow" Grid.Column="1" Data="M 0 0 L 4 4 L 8 0 Z" Fill="#797676" 
                           HorizontalAlignment="Left" VerticalAlignment="Center" 
                           Visibility="Collapsed" Margin="5,0,0,0"/>
                         </Grid>
@@ -247,6 +248,7 @@
                            Text="{TemplateBinding Watermark}"
                            Visibility="Collapsed"
                            Opacity="0.5"
+                           Foreground="#6F6D6D"
                            Margin="11,0,0,0"
                            VerticalAlignment="Center"/>
                             </Grid>
@@ -378,7 +380,7 @@
 
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="1.5*"/>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="auto"/>
         </Grid.ColumnDefinitions>
 
         <Grid Grid.Row="1" Grid.ColumnSpan="2">
@@ -492,7 +494,8 @@
                              Padding="5,0,0,0" 
                              TextChanged="rechercheTextChange"
                              GotFocus="TextBoxRecherche_GotFocus"
-                             LostFocus="TextBoxRecherche_LostFocus"/>
+                             LostFocus="TextBoxRecherche_LostFocus">
+                        </xctk:WatermarkTextBox>
 
                         <!-- Bouton Trier/Filtrer -->
                         <Button Grid.Column="2" Content="Filtrer" 
@@ -574,11 +577,11 @@
                             <!-- Colonne avec case à cocher -->
                             <DataGridTemplateColumn Width="0.3*" HeaderStyle="{StaticResource CenteredHeaderStyle}">
                                 <DataGridTemplateColumn.Header>
-                                    <CheckBox x:Name="TousCocheButton" IsChecked="False" HorizontalAlignment="Center"  Click="TousCocheButton_Click"/>
+                                    <CheckBox x:Name="TousCocheButton" Cursor="Hand" IsChecked="False" HorizontalAlignment="Center"  Click="TousCocheButton_Click"/>
                                 </DataGridTemplateColumn.Header>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox IsChecked="{Binding EstSelectionne, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center" Checked="SelectionCheckBox_Checked" Unchecked="SelectionCheckBox_Unchecked"/>
+                                        <CheckBox Cursor="Hand" IsChecked="{Binding EstSelectionne, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center" Checked="SelectionCheckBox_Checked" Unchecked="SelectionCheckBox_Unchecked"/>
                                     </DataTemplate>
                                     <!-- Appliquer le style pour empêcher la surbrillance -->
                                 </DataGridTemplateColumn.CellTemplate>
@@ -666,7 +669,7 @@
         <Border x:Name="FilterPanel" 
                 Background="White"
                 Panel.ZIndex="3"
-                Grid.Column="2"
+                Grid.Column="1"
                 Visibility="Collapsed">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="10" ShadowDepth="0" Color="Black" Direction="270" Opacity="0.3"/>

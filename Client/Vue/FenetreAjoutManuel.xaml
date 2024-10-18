@@ -84,18 +84,19 @@
                 <ColumnDefinition></ColumnDefinition>
             </Grid.ColumnDefinitions>
             <Border Grid.Column="0" BorderThickness="0" CornerRadius="5" Padding="0" Width="90" Height="25" Margin="0,15" Background="#d8d8d8">
-                <Button Name="ButtonAnnuler" Click="BoutonAnnulerClick" Foreground="#7f7f7f" Cursor="Hand">
+                <Button Name="ButtonAnnuler" Click="BoutonAnnulerClick" Foreground="#4A4A4A" Cursor="Hand">
                     <Button.Style>
                         <Style TargetType="Button">
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="Button">
-                                        <Border x:Name="border" Background="Transparent" CornerRadius="5">
+                                        <Border x:Name="border" Background="#d8d8d8" CornerRadius="5">
                                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
                                                 <Setter TargetName="border" Property="Background" Value="#c0c0c0"/>
+                                                
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
