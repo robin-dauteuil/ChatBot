@@ -46,20 +46,18 @@ namespace Client.Vue
             DataContext = this;
 
             // Tri par défault du datagrid (ordre décroissant des dates d'import)
-            this.DefaultSortDataGridProspects();
+            this.TriParDefautDataGridProspects();
 
             // Capture l'événement SizeChanged pour fermer le popup lors du redimensionnement de la fenêtre
-            this.SizeChanged += OnWindowSizeChanged;
+            this.SizeChanged += LorsRedimensionnementFenetre;
 
             // Gère la perte de focus de la fenêtre pour fermer le popup
             Window? parentWindow = Application.Current.MainWindow;
             if (parentWindow != null)
             {
-                parentWindow.Deactivated += OnWindowDeactivated;
+                parentWindow.Deactivated += LorsDeLaPerteDeFocusDeLaFenetre;
             }
-             
 
-            //this.Loaded += PagePrincipale_Loaded;
         }
 
         /// <summary>
@@ -71,14 +69,14 @@ namespace Client.Vue
         {
             if (e.PropertyName == "listeProspects")
             {
-                this.UpdateProspects();
+                this.MAJProspects();
             }
         }
 
         /// <summary>
         /// Met à jour l'affichage de la liste des prospects dans le datagrid
         /// </summary>
-        private void UpdateProspects()
+        private void MAJProspects()
         {
             this.DataGridProspects.Items.Clear();
 
@@ -97,7 +95,7 @@ namespace Client.Vue
         /// <summary>
         /// Permet de trier le datagrid par date d'import (tri décroissant)
         /// </summary>
-        private void DefaultSortDataGridProspects()
+        private void TriParDefautDataGridProspects()
         {
             var column = DataGridProspects.Columns.FirstOrDefault(c => c.SortMemberPath == "dateImport");
             if (column != null)
@@ -109,31 +107,56 @@ namespace Client.Vue
         }
 
         /// <summary>
-        /// Méthode qui se déclenche lorsque la page est chargée (pour test en dur)
+        /// Gère l'événement de défilement de la molette de la souris ou du pavé tactile pour le DataGrid
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void PagePrincipale_Loaded(object sender, RoutedEventArgs e)
+        /// <param name="expediteur">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement de la molette de la souris</param>
+        private void DataGrid_ApercuMoletteSouris(object expediteur, MouseWheelEventArgs e)
         {
-            // Créer une liste de prospects (par exemple)
-            List<Prospect> prospects = new List<Prospect>()
+            // Récupère le ScrollViewer associé au DataGrid
+            ScrollViewer defileur = ObtenirDefileur(DataGridProspects);
+            if (defileur != null)
             {
-                new Prospect(0, "Dupont", "Jean", "0123456789", DateTime.Now.AddDays(-10)),
-                new Prospect(1, "Durand", "Sophie", "0987654321", DateTime.Now.AddDays(-5)),
-                new Prospect(2, "Martin", "Pierre", "0654321987", DateTime.Now.AddDays(-2)),
-                new Prospect(3, "Bernard", "Claire", "0612345678", DateTime.Now.AddDays(-15)),
-                new Prospect(4, "Roux", "Marc", "0634567890", DateTime.Now.AddDays(-20)),
-                new Prospect(5, "Leclerc", "Lucie", "0789456123", DateTime.Now.AddDays(-7)),
-                new Prospect(6, "Moreau", "Paul", "0623456789", DateTime.Now.AddDays(-30)),
-                new Prospect(7, "Lefevre", "Julie", "0745123487", DateTime.Now.AddDays(-25)),
-                new Prospect(8, "Giraud", "Vincent", "0756231987", DateTime.Now.AddDays(-18)),
-                new Prospect(9, "Petit", "Camille", "0765432198", DateTime.Now.AddDays(-3))
-            };
+                // Calcule le nouveau décalage vertical
+                double nouveauDecalageVertical = defileur.VerticalOffset - (e.Delta / 7.0);
 
-            // Assigner la liste de prospects au DataGrid
-            DataGridProspects.ItemsSource = prospects;
+                // Applique le nouveau décalage vertical
+                defileur.ScrollToVerticalOffset(nouveauDecalageVertical);
+
+                // Marque l'événement comme traité pour empêcher le comportement par défaut
+                e.Handled = true;
+            }
         }
 
+        /// <summary>
+        /// Recherche récursivement le ScrollViewer dans l'arbre visuel d'un élément
+        /// </summary>
+        /// <param name="objetDependance">L'objet de départ pour la recherche</param>
+        /// <returns>Le ScrollViewer trouvé, ou null s'il n'est pas trouvé</returns>
+        private ScrollViewer ObtenirDefileur(DependencyObject objetDependance)
+        {
+            ScrollViewer resultat = null;
+
+            if (objetDependance is ScrollViewer)
+            {
+                // Si l'objet est déjà un ScrollViewer, on l'assigne directement
+                resultat = objetDependance as ScrollViewer;
+            }
+            else
+            {
+                // Parcourt tous les enfants de l'objet
+                for (int i = 0; i < VisualTreeHelper.GetChildrenCount(objetDependance) && resultat == null; i++)
+                {
+                    var enfant = VisualTreeHelper.GetChild(objetDependance, i);
+
+                    // Appel récursif sur chaque enfant
+                    resultat = ObtenirDefileur(enfant);
+                }
+            }
+
+            // Retourne le ScrollViewer trouvé ou null si aucun n'a été trouvé
+            return resultat;
+        }
 
         /// <summary>
         /// Logique lors du clic sur le bouton "Ajouter"
@@ -145,55 +168,111 @@ namespace Client.Vue
             // Si le popup est déjà ouvert, on le ferme
             if (PopupMenu.IsOpen)
             {
-                ClosePopup();
+                FermerPopup();
             }
             // Sinon, on l'ouvre
             else
             {
-                OpenPopup();
+                OuvrirPopup();
             }
         }
 
         /// <summary>
         /// Méthode pour ouvrir le popup
         /// </summary>
-        private void OpenPopup()
+        private void OuvrirPopup()
         {
             PopupMenu.IsOpen = true;
             AjouterButton.Content = "Ajouter ▲";
             AjouterButton.Style = (Style)Resources["BoutonAjouterPressed"];
             PopupMenu.Focus();
+
+            // Ajoute un gestionnaire d'événements pour les clics en dehors du popup
+            Mouse.AddMouseDownHandler(this, GestionnaireCLicsGlobauxPopup);
         }
 
         /// <summary>
         /// Méthode pour fermer le popup
         /// </summary>
-        private void ClosePopup()
+        private void FermerPopup()
         {
             PopupMenu.IsOpen = false;
             AjouterButton.Content = "Ajouter ▼";
             AjouterButton.Style = (Style)Resources["BoutonAjouter"];
+
+            // Retire le gestionnaire d'événements pour les clics
+            Mouse.RemoveMouseDownHandler(this, GestionnaireCLicsGlobauxPopup);
         }
 
         /// <summary>
         /// Ferme le popup lors du redimensionnement de la fenêtre
         /// </summary>
-        private void OnWindowSizeChanged(object sender, SizeChangedEventArgs e)
+        private void LorsRedimensionnementFenetre(object sender, SizeChangedEventArgs e)
         {
             if (PopupMenu.IsOpen)
             {
-                ClosePopup();
+                FermerPopup();
             }
         }
 
         /// <summary>
         /// Ferme le popup si la fenêtre perd le focus
         /// </summary>
-        private void OnWindowDeactivated(object? sender, EventArgs e)
+        private void LorsDeLaPerteDeFocusDeLaFenetre(object? sender, EventArgs e)
         {
             if (PopupMenu.IsOpen)
             {
-                ClosePopup();
+                FermerPopup();
+            }
+        }
+
+        /// <summary>
+        /// Gère les clics globaux sur la fenêtre
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement de la souris</param>
+        private void GestionnaireCLicsGlobauxPopup(object sender, MouseButtonEventArgs e)
+        {
+            // Vérifie si le clic est en dehors du popup et du bouton
+            if (!PopupMenu.IsMouseOver && !AjouterButton.IsMouseOver)
+            {
+                FermerPopup();
+            }
+        }
+
+        /// <summary>
+        /// Gère l'événement quand la barre de recherche obtient le focus
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement</param>
+        private void TextBoxRecherche_GotFocus(object sender, RoutedEventArgs e)
+        {
+            // Ajoute un gestionnaire d'événements pour les clics en dehors de la barre de recherche
+            Mouse.AddMouseDownHandler(this, GestionnaireCLicsGlobauxRecherche);
+        }
+
+        /// <summary>
+        /// Gère l'événement quand la barre de recherche perd le focus
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement</param>
+        private void TextBoxRecherche_LostFocus(object sender, RoutedEventArgs e)
+        {
+            // Retire le gestionnaire d'événements pour les clics
+            Mouse.RemoveMouseDownHandler(this, GestionnaireCLicsGlobauxRecherche);
+        }
+
+        /// <summary>
+        /// Gère les clics globaux sur la fenêtre pour la barre de recherche
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement de la souris</param>
+        private void GestionnaireCLicsGlobauxRecherche(object sender, MouseButtonEventArgs e)
+        {
+            // Vérifie si le clic est en dehors de la barre de recherche
+            if (!TextBoxRecherche.IsMouseOver && TextBoxRecherche.IsFocused)
+            {
+                TextBoxRecherche.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
             }
         }
 
@@ -232,6 +311,7 @@ namespace Client.Vue
                 fenetreImporterFichier.Closed += (s, args) => fenetreImporterFichier = null;
             }
         }
+
         private void DataGridProspects_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             // Vérifier si la source de l'événement est bien une ligne du DataGrid
@@ -415,6 +495,28 @@ namespace Client.Vue
 
             // Si l'utilisateur clique sur Oui, retourner true, sinon false
             return result == MessageBoxResult.Yes;
+        }
+
+        /// <summary>
+        /// Méthode appelée lors du clic sur le bouton "Filtrer"
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement</param>
+        private void Filtrer_Click(object sender, RoutedEventArgs e)
+        {
+            Overlay.Visibility = Visibility.Visible; // Affiche l'overlay
+            FilterPanel.Visibility = Visibility.Visible; // Affiche le panneau de filtre
+        }
+
+        /// <summary>
+        /// Méthode appelée lors du clic sur le bouton "Appliquer les filtres"
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement</param>
+        private void ApplyFilters_Click(object sender, RoutedEventArgs e)
+        {
+            Overlay.Visibility = Visibility.Collapsed;
+            FilterPanel.Visibility = Visibility.Collapsed;
         }
     }
 }

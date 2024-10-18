@@ -212,20 +212,39 @@
             </Setter>
         </Style>
 
-        <!-- Style pour le TextBox avec coins arrondis -->
+        <!-- Style pour la barre de recherche -->
         <Style TargetType="xctk:WatermarkTextBox" x:Key="RoundedWatermarkTextBoxStyle">
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="xctk:WatermarkTextBox">
-                        <Border Background="#f2f2f2" BorderBrush="#f2f2f2" BorderThickness="1" CornerRadius="6">
+                        <ControlTemplate.Resources>
+                            <Storyboard x:Key="FocusedStoryboard">
+                                <ColorAnimation Storyboard.TargetName="border" 
+                                        Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                        To="Transparent" Duration="0:0:0.2"/>
+                                <ColorAnimation Storyboard.TargetName="border" 
+                                        Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)"
+                                        To="#00508a" Duration="0:0:0.2"/>
+                            </Storyboard>
+                            <Storyboard x:Key="UnFocusedStoryboard">
+                                <ColorAnimation Storyboard.TargetName="border" 
+                                        Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                        To="#f2f2f2" Duration="0:0:0.2"/>
+                                <ColorAnimation Storyboard.TargetName="border" 
+                                        Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)"
+                                        To="#f2f2f2" Duration="0:0:0.2"/>
+                            </Storyboard>
+                        </ControlTemplate.Resources>
+
+                        <Border x:Name="border" Background="#f2f2f2" BorderBrush="#f2f2f2" BorderThickness="1" CornerRadius="6">
                             <Grid>
                                 <ScrollViewer x:Name="PART_ContentHost" Margin="5"/>
                                 <TextBlock x:Name="PART_WatermarkHost"
-                                   Text="{TemplateBinding Watermark}"
-                                   Visibility="Collapsed"
-                                   Opacity="0.5"
-                                   Margin="11,0,0,0"
-                                   VerticalAlignment="Center"/>
+                           Text="{TemplateBinding Watermark}"
+                           Visibility="Collapsed"
+                           Opacity="0.5"
+                           Margin="11,0,0,0"
+                           VerticalAlignment="Center"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -236,6 +255,17 @@
                                 </MultiTrigger.Conditions>
                                 <Setter Property="Visibility" TargetName="PART_WatermarkHost" Value="Visible"/>
                             </MultiTrigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard Storyboard="{StaticResource FocusedStoryboard}"/>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard Storyboard="{StaticResource UnFocusedStoryboard}"/>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Cursor" Value="IBeam"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -342,283 +372,295 @@
     
     <Grid Background="#FAFBFF">
 
-        <Grid.RowDefinitions>
-            <RowDefinition Height="75"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.5*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-        <!-- Bandeau en haut -->
-        <DockPanel Grid.Row="0" Background="White">
-            <!-- Ombre légère ajoutée -->
-            <DockPanel.Effect>
-                <DropShadowEffect Color="Black" 
-                      Opacity="0.15" 
-                      BlurRadius="10" 
-                      ShadowDepth="0"
-                      Direction="270"/>
-            </DockPanel.Effect>
+        <Grid Grid.Row="1" Grid.ColumnSpan="2">
 
-            <!-- Bouton Lancer une conversation (docké à gauche) -->
-            <Button Content="Lancer une conversation avec le chatbot" 
-                    Style="{StaticResource BoutonConv}" 
-                    DockPanel.Dock="Left"
-                    Margin="35,20,20,20"/>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="75"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right" Margin="0,0,20,0">
-                <!-- Bouton Supprimer (docké à droite) -->
-                <Button Content="Supprimer" 
-                        Style="{StaticResource BoutonSupprimer}"
-                        Click="SuppressionProspect_Button"/>
+            <!-- Bandeau en haut -->
+            <DockPanel Grid.Row="0" Background="White">
+                <!-- Ombre légère ajoutée -->
+                <DockPanel.Effect>
+                    <DropShadowEffect Color="Black" 
+                          Opacity="0.15" 
+                          BlurRadius="10" 
+                          ShadowDepth="0"
+                          Direction="270"/>
+                </DockPanel.Effect>
 
-                <!-- Bouton Ajouter (docké à droite) -->
-                <Button Content="Ajouter ▼" 
-                        Style="{StaticResource BoutonAjouter}"
-                        Cursor="Hand"
-                        Click="AjouterButton_Click"
-                        x:Name="AjouterButton"/>
+                <!-- Bouton Lancer une conversation (docké à gauche) -->
+                <Button Content="Lancer une conversation avec le chatbot" 
+                        Style="{StaticResource BoutonConv}" 
+                        DockPanel.Dock="Left"
+                        Margin="35,20,20,20"/>
 
-                <!-- Popup personnalisé -->
-                <Popup x:Name="PopupMenu" Placement="Bottom" HorizontalOffset="-85" StaysOpen="True" AllowsTransparency="True" PopupAnimation="Slide" PlacementTarget="{Binding ElementName=AjouterButton}">
-                    <Border Background="#89C4F4" 
-                        CornerRadius="10" 
-                        BorderBrush="white" 
-                        BorderThickness="0"
-                        Padding="7">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right" Margin="0,0,20,0">
+                    <!-- Bouton Supprimer (docké à droite) -->
+                    <Button Content="Supprimer" 
+                            Style="{StaticResource BoutonSupprimer}"
+                            Click="SuppressionProspect_Button"/>
 
-                        <StackPanel>
-                            <Button Content="Ajouter manuellement"
-                                Style="{StaticResource PopupButton}"
-                                Cursor="Hand"
-                                Click="AjouterManuellement_Click"
-                                HorizontalContentAlignment="Left"
-                                Margin="0"/>
+                    <!-- Bouton Ajouter (docké à droite) -->
+                    <Button Content="Ajouter ▼" 
+                            Style="{StaticResource BoutonAjouter}"
+                            Cursor="Hand"
+                            Click="AjouterButton_Click"
+                            x:Name="AjouterButton"/>
 
-                            <!-- Barre horizontale de séparation -->
-                            <Separator Height="0.6" Background="#003B6A" Opacity="0.5" Margin="10,5"/>
+                    <!-- Popup personnalisé -->
+                    <Popup x:Name="PopupMenu" 
+                           Placement="Bottom" 
+                           HorizontalOffset="-85" 
+                           StaysOpen="True" 
+                           AllowsTransparency="True" 
+                           PopupAnimation="Slide" 
+                           PlacementTarget="{Binding ElementName=AjouterButton}">
+                        <Border Background="#89C4F4" 
+                            CornerRadius="10" 
+                            BorderBrush="white" 
+                            BorderThickness="0"
+                            Padding="7">
 
-                            <Button Content="Ajouter à partir d'un CSV"
-                                Style="{StaticResource PopupButton}"
-                                Cursor="Hand"
-                                Click="AjouterCSV_Click"
-                                HorizontalContentAlignment="Left"
-                                Margin="0"/>
-                        </StackPanel>
-                    </Border>
-                </Popup>
+                            <StackPanel>
+                                <Button Content="Ajouter manuellement"
+                                    Style="{StaticResource PopupButton}"
+                                    Cursor="Hand"
+                                    Click="AjouterManuellement_Click"
+                                    HorizontalContentAlignment="Left"
+                                    Margin="0"/>
 
-            </StackPanel>
+                                <!-- Barre horizontale de séparation -->
+                                <Separator Height="0.6" Background="#003B6A" Opacity="0.5" Margin="10,5"/>
 
-        </DockPanel>
+                                <Button Content="Ajouter à partir d'un CSV"
+                                    Style="{StaticResource PopupButton}"
+                                    Cursor="Hand"
+                                    Click="AjouterCSV_Click"
+                                    HorizontalContentAlignment="Left"
+                                    Margin="0"/>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
 
-        <!-- Liste défilable (Tableau des prospects) avec barre de recherche et tri/filtre inclus dans le même cadre -->
-        <Border Grid.Row="1" Background="White" CornerRadius="20" Margin="50" BorderBrush="#D8D8D8" BorderThickness="0">
-            <!-- Ombre légère ajoutée -->
-            <Border.Effect>
-                <DropShadowEffect Color="Black" 
-                                  Opacity="0.15" 
-                                  BlurRadius="10" 
-                                  ShadowDepth="0"
-                                  Direction="270"/>
-            </Border.Effect>
-
-            <DockPanel Margin="20">
-
-                <!-- Barre de recherche et bouton de tri/filtre docké en haut -->
-                <Grid DockPanel.Dock="Top" Margin="0,10,0,30">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="0.1*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="0.3*" />
-                    </Grid.ColumnDefinitions>
-
-                    <!-- TextBox pour la recherche -->
-                    <xctk:WatermarkTextBox 
-                         x:Name="rechercheTextBox"
-                         Grid.Column="1" Height="35"
-                         Style="{StaticResource RoundedWatermarkTextBoxStyle}" 
-                         Watermark="Rechercher..."
-                         Margin="0,0,25,0"
-                         VerticalAlignment="Center"
-                         TextAlignment="Left"
-                         VerticalContentAlignment="Center"
-                         Padding="5,0,0,0"
-                        TextChanged="rechercheTextChange"
-                        />
-
-                    <!-- Bouton Trier/Filtrer -->
-                    <Button Grid.Column="2" Content="Trier / Filtrer" 
-                        Style="{StaticResource BoutonTriFiltre}" 
-                        Margin="2" Cursor="Hand" Click="Click_Filtrer"/>
-
-
-                    <Button Grid.Column="3" Content="Réinitialiser" 
-                        Style="{StaticResource BoutonReinitialiser}" 
-                        Margin="2" Cursor="Hand" Click="Click_Reinit"/>
-                </Grid>
-
-                <!-- Tableau de prospects avec DataGrid -->
-                <DataGrid Name="DataGridProspects"
-                          AutoGenerateColumns="False"
-                          CanUserAddRows="False"
-                          CanUserResizeColumns="False"  
-                          CanUserResizeRows="False"
-                          IsReadOnly="True"
-                          RowHeight="30"
-                          RowHeaderWidth="0"
-                          SelectionUnit="FullRow"
-                          SelectionMode="Single"
-                          VerticalScrollBarVisibility="Auto"
-                          FocusVisualStyle="{x:Null}"
-                          SelectionChanged="DataGridProspects_SelectionChanged"
-                          Background="Transparent"
-                          BorderBrush="Transparent"
-                          GridLinesVisibility="None"
-                          MouseDoubleClick="DataGridProspects_MouseDoubleClick"
-                          Margin="0,0,0,20">
-                    <DataGrid.ContextMenu>
-                        <ContextMenu x:Name="contextMenuClicDroit">
-                            <MenuItem x:Name="ModifierProspectMenuItem" Header="Modifier le prospect" Click="ModifierProspect_Click" />
-                            <MenuItem x:Name="listeNoireMenuItem" Header="Ajouter à la Liste Noire" Click="ListeNoireProspect_Click" />
-                            <MenuItem x:Name="SupprimerProspectMenuItem" Header="Supprimer définitivement" Click="SupprimerProspect_Click" />
-                        </ContextMenu>
-                    </DataGrid.ContextMenu>
-                    <DataGrid.Resources>
-                        <!-- Application du style de la scrollbar -->
-                        <Style TargetType="{x:Type ScrollViewer}">
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="{x:Type ScrollViewer}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="*"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <ScrollContentPresenter Grid.Column="0"/>
-                                            <ScrollBar x:Name="PART_VerticalScrollBar"
-                                       Grid.Column="1"
-                                       Value="{TemplateBinding VerticalOffset}"
-                                       Maximum="{TemplateBinding ScrollableHeight}"
-                                       ViewportSize="{TemplateBinding ViewportHeight}"
-                                       Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
-                                        </Grid>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-
-                        <!-- Style pour empêcher la coloration des cellules contenant des `CheckBox` -->
-                        
-                    </DataGrid.Resources>
-
-                    <DataGrid.ColumnHeaderStyle>
-                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource DefaultDataGridColumnHeader}"/>
-                    </DataGrid.ColumnHeaderStyle>
-
-                    <DataGrid.Columns>
-                        <!-- Colonne avec case à cocher qui reste interactive -->
-                        <DataGridTemplateColumn Width="0.3*" HeaderStyle="{StaticResource CenteredHeaderStyle}">
-                            <DataGridTemplateColumn.Header>
-                                <CheckBox IsChecked="False" HorizontalAlignment="Center" Checked="HeaderCheckBox_Checked" Unchecked="HeaderCheckBox_Unchecked"/>
-                            </DataGridTemplateColumn.Header>
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <CheckBox IsChecked="{Binding EstSelectionne, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
-                              HorizontalAlignment="Center" 
-                              VerticalAlignment="Center"/>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                            <!-- Appliquer le style pour empêcher la surbrillance -->
-                            <DataGridTemplateColumn.CellStyle>
-                                <StaticResource ResourceKey="NoHighlightCheckboxCellStyle2"/>
-                            </DataGridTemplateColumn.CellStyle>
-                        </DataGridTemplateColumn>
-
-                        <!-- Colonne Nom (Non interactive) -->
-                        <DataGridTextColumn Header="Nom" Binding="{Binding nom}" Width="*">
-                            <DataGridTextColumn.HeaderStyle>
-                                <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource SortableColumnHeaderStyle}"/>
-                            </DataGridTextColumn.HeaderStyle>
-                            <DataGridTextColumn.ElementStyle>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="VerticalAlignment" Value="Center" />
-                                    <Setter Property="TextWrapping" Value="Wrap" />
-                                </Style>
-                            </DataGridTextColumn.ElementStyle>
-                            <DataGridTextColumn.CellStyle>
-                                <StaticResource ResourceKey="DisableSelection"/>
-                            </DataGridTextColumn.CellStyle>
-                        </DataGridTextColumn>
-
-                        <!-- Colonne Prénom (Non interactive) -->
-                        <DataGridTextColumn Header="Prénom" Binding="{Binding prenom}" Width="*">
-                            <DataGridTextColumn.HeaderStyle>
-                                <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource SortableColumnHeaderStyle}"/>
-                            </DataGridTextColumn.HeaderStyle>
-                            <DataGridTextColumn.ElementStyle>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="VerticalAlignment" Value="Center" />
-                                    <Setter Property="TextWrapping" Value="Wrap" />
-                                </Style>
-                            </DataGridTextColumn.ElementStyle>
-                            <DataGridTextColumn.CellStyle>
-                                <StaticResource ResourceKey="DisableSelection"/>
-                            </DataGridTextColumn.CellStyle>
-                        </DataGridTextColumn>
-                        <DataGridTextColumn Header="Téléphone" Binding="{Binding telephoneFormate}" Width="*" CanUserSort="False">
-                            <DataGridTextColumn.ElementStyle>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="VerticalAlignment" Value="Center" />
-                                    <Setter Property="TextWrapping" Value="Wrap" />
-                                </Style>
-                            </DataGridTextColumn.ElementStyle>
-                            <DataGridTextColumn.CellStyle>
-                                <StaticResource ResourceKey="DisableSelection"/>
-                            </DataGridTextColumn.CellStyle>
-                        </DataGridTextColumn>
-
-                        <!-- Colonne Date d'importation (Non interactive) -->
-                        <DataGridTextColumn Header="Date d'importation" SortMemberPath="dateImport" Binding="{Binding dateImport, StringFormat=\{0:dd/MM/yyyy\}}" Width="1.2*">
-                            <DataGridTextColumn.HeaderStyle>
-                                <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource SortableColumnHeaderStyle}"/>
-                            </DataGridTextColumn.HeaderStyle>
-                            <DataGridTextColumn.ElementStyle>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="VerticalAlignment" Value="Center" />
-                                    <Setter Property="TextWrapping" Value="Wrap" />
-                                </Style>
-                            </DataGridTextColumn.ElementStyle>
-                            <DataGridTextColumn.CellStyle>
-                                <StaticResource ResourceKey="DisableSelection"/>
-                            </DataGridTextColumn.CellStyle>
-                        </DataGridTextColumn>
-
-                        <!-- Colonne Source (Non interactive) -->
-                        <DataGridTextColumn Header="Source" Binding="{Binding sourcesFormatees}" Width="1.5*" CanUserSort="False">
-                            <DataGridTextColumn.ElementStyle>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="VerticalAlignment" Value="Center" />
-                                    <Setter Property="TextWrapping" Value="NoWrap" />
-                                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                                </Style>
-                            </DataGridTextColumn.ElementStyle>
-                            <DataGridTextColumn.CellStyle>
-                                <StaticResource ResourceKey="DisableSelection"/>
-                            </DataGridTextColumn.CellStyle>
-                        </DataGridTextColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-
+                </StackPanel>
 
             </DockPanel>
+
+            <!-- Liste défilable (Tableau des prospects) avec barre de recherche et tri/filtre inclus dans le même cadre -->
+            <Border Grid.Row="1" Background="White" CornerRadius="20" Margin="50" BorderBrush="#D8D8D8" BorderThickness="0">
+                <!-- Ombre légère ajoutée -->
+                <Border.Effect>
+                    <DropShadowEffect Color="Black" 
+                                      Opacity="0.15" 
+                                      BlurRadius="10" 
+                                      ShadowDepth="0"
+                                      Direction="270"/>
+                </Border.Effect>
+
+                <DockPanel Margin="20">
+
+                    <!-- Barre de recherche et bouton de tri/filtre docké en haut -->
+                    <Grid DockPanel.Dock="Top" Margin="0,10,0,30">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="0.1*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="0.2*" />
+                            <ColumnDefinition Width="0.4*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- TextBox pour la recherche -->
+                        <xctk:WatermarkTextBox x:Name="TextBoxRecherche"  Grid.Column="1" Height="35"
+                             Style="{StaticResource RoundedWatermarkTextBoxStyle}" 
+                             Watermark="Rechercher..."
+                             Margin="0,0,25,0"
+                             VerticalAlignment="Center"
+                             TextAlignment="Left"
+                             VerticalContentAlignment="Center"
+                             Padding="5,0,0,0" 
+                             GotFocus="TextBoxRecherche_GotFocus"
+                             LostFocus="TextBoxRecherche_LostFocus"/>
+
+                        <!-- Bouton Trier/Filtrer -->
+                        <Button Grid.Column="2" Content="Filtrer" 
+                            Style="{StaticResource BoutonTriFiltre}" 
+                            Margin="2" Cursor="Hand" Click="Filtrer_Click"/>
+                    </Grid>
+
+                    <!-- Tableau de prospects avec DataGrid -->
+                    <DataGrid Name="DataGridProspects"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserResizeColumns="False"  
+                              CanUserResizeRows="False"
+                              IsReadOnly="True"
+                              RowHeight="30"
+                              RowHeaderWidth="0"
+                              SelectionUnit="FullRow"
+                              SelectionMode="Single"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Hidden"
+                              FocusVisualStyle="{x:Null}"
+                              SelectionChanged="DataGridProspects_SelectionChanged"
+                              Background="Transparent"
+                              BorderBrush="Transparent"
+                              GridLinesVisibility="None"
+                              MouseDoubleClick="DataGridProspects_MouseDoubleClick"
+                              Margin="0,0,0,20"
+                              VirtualizingPanel.ScrollUnit="Pixel"
+                              PreviewMouseWheel="DataGrid_ApercuMoletteSouris">
+
+                        <DataGrid.Resources>
+                            <!-- Application du style de la scrollbar -->
+                            <Style TargetType="{x:Type ScrollViewer}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="{x:Type ScrollViewer}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="*"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <ScrollContentPresenter Grid.Column="0"/>
+                                                <ScrollBar x:Name="PART_VerticalScrollBar"
+                                           Grid.Column="1"
+                                           Value="{TemplateBinding VerticalOffset}"
+                                           Maximum="{TemplateBinding ScrollableHeight}"
+                                           ViewportSize="{TemplateBinding ViewportHeight}"
+                                           Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </DataGrid.Resources>
+
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource DefaultDataGridColumnHeader}"/>
+                        </DataGrid.ColumnHeaderStyle>
+
+                        <DataGrid.Columns>
+                            <!-- Définition des colonnes -->
+                            <!-- Colonne avec case à cocher -->
+                            <DataGridTemplateColumn Width="0.3*" HeaderStyle="{StaticResource CenteredHeaderStyle}">
+                                <DataGridTemplateColumn.Header>
+                                    <CheckBox IsChecked="False" HorizontalAlignment="Center"/>
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="Nom" Binding="{Binding nom}" Width="*">
+                                <DataGridTextColumn.HeaderStyle>
+                                    <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource SortableColumnHeaderStyle}"/>
+                                </DataGridTextColumn.HeaderStyle>
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="TextWrapping" Value="Wrap" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <DataGridTextColumn Header="Prénom" Binding="{Binding prenom}" Width="*">
+                                <DataGridTextColumn.HeaderStyle>
+                                    <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource SortableColumnHeaderStyle}"/>
+                                </DataGridTextColumn.HeaderStyle>
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="TextWrapping" Value="Wrap" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <DataGridTextColumn Header="Téléphone" Binding="{Binding telephoneFormatte}" Width="*" CanUserSort="False">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="TextWrapping" Value="Wrap" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <DataGridTextColumn Header="Date d'importation" SortMemberPath="dateImport" Binding="{Binding dateImport, StringFormat=\{0:dd/MM/yyyy\}}" Width="1.2*">
+                                <DataGridTextColumn.HeaderStyle>
+                                    <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource SortableColumnHeaderStyle}"/>
+                                </DataGridTextColumn.HeaderStyle>
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="TextWrapping" Value="Wrap" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <DataGridTextColumn Header="Source" Binding="{Binding sourcesFormatees}" Width="1.5*" CanUserSort="False">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="TextWrapping" Value="NoWrap" />
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                
+                </DockPanel>
+            </Border>
+
+            <!-- Texte "Aucun prospect" qui apparait si le datagrid est vide -->
+            <TextBlock x:Name="TexteAucunProspect" Margin="0,80,0,0" Visibility="Collapsed" FontSize="30" Grid.Row="1" Text="Aucun prospect" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+
+            <!-- Overlay pour désactiver l'interaction avec la page principale -->
+            <Rectangle x:Name="Overlay"
+                   Fill="White"
+                   Opacity="0.7"
+                   Panel.ZIndex="2"
+                   Grid.RowSpan="2"
+                   Visibility="Collapsed"/>
+        </Grid>
+
+        <!-- Panneau de filtrage -->
+        <Border x:Name="FilterPanel" 
+                Background="White"
+                Panel.ZIndex="3"
+                Grid.Column="2"
+                Visibility="Collapsed">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="10" ShadowDepth="0" Color="Black" Direction="270" Opacity="0.3"/>
+            </Border.Effect>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Contenu du panneau de filtrage -->
+                <TextBlock Text="Filtres" FontWeight="Bold" Margin="20,10"/>
+                <StackPanel Grid.Row="1" Margin="20,10">
+                    <!-- Ajoutez vos contrôles de filtrage ici -->
+                    <TextBox x:Name="NomFilter" Margin="0,5" />
+                    <TextBox x:Name="PrenomFilter" Margin="0,5" />
+                    <Button Content="Appliquer les filtres" Click="ApplyFilters_Click" Margin="0,10" />
+                </StackPanel>
+            </Grid>
         </Border>
-
-        <!-- Texte "Aucun prospect" qui apparait si le datagrid est vide -->
-        <TextBlock x:Name="TexteAucunProspect" Margin="0,80,0,0" Visibility="Hidden" FontSize="30" Grid.Row="1" Text="Aucun prospect" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-
+            
     </Grid>
 </Page>
