@@ -19,7 +19,7 @@ namespace Client.Vue
     /// <summary>
     /// Logique d'interaction pour FiltrerProspect.xaml
     /// </summary>
-    public partial class FenetreFiltrerProspect : Window
+    public partial class FenetreFiltrerProspect : UserControl
     {
         ProspectsVM vueModel;
         public FenetreFiltrerProspect(ProspectsVM vueModel)

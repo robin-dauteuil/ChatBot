@@ -1,13 +1,13 @@
-﻿<Window x:Class="Client.Vue.FenetreFiltrerProspect"
+﻿<UserControl x:Class="Client.Vue.FenetreFiltrerProspect"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Client.Vue"
         mc:Ignorable="d"
-        Title="Filtrer les prospects" Height="600" Width="800" Background="#FAFBFF">
+        Height="600" Width="800" Background="#FAFBFF">
 
-    <Window.Resources>
+    <UserControl.Resources>
         <!-- Réutilisation des styles de PagePrincipale.xaml -->
 
         <!-- Style générique pour les boutons arrondis -->
@@ -148,7 +148,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-    </Window.Resources>
+    </UserControl.Resources>
 
     <Grid Margin="20">
         <Grid.ColumnDefinitions>
@@ -225,4 +225,4 @@
                 Width="200" Height="50" Style="{StaticResource BoutonRechercheStyle}"
                 HorizontalAlignment="Center" Click="btnLancerRecherche_Click"/>
     </Grid>
-</Window>
+</UserControl>

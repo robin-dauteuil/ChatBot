@@ -8,7 +8,7 @@
       mc:Ignorable="d" 
       d:DesignHeight="650" d:DesignWidth="1000"
       Title="PagePrincipale">
-       
+
     <Page.Resources>
         <Style x:Key="DisableSelection" TargetType="DataGridCell">
             <Setter Property="Focusable" Value="False"/>
@@ -369,7 +369,7 @@
             <!-- Enlève les bordures -->
         </Style>
     </Page.Resources>
-    
+
     <Grid Background="#FAFBFF">
 
         <Grid.ColumnDefinitions>
@@ -515,7 +515,13 @@
                               Margin="0,0,0,20"
                               VirtualizingPanel.ScrollUnit="Pixel"
                               PreviewMouseWheel="DataGrid_ApercuMoletteSouris">
-
+                        <DataGrid.ContextMenu>
+                            <ContextMenu x:Name="contextMenuClicDroit">
+                                <MenuItem x:Name="ModifierProspectMenuItem" Header="Modifier le prospect" Click="ModifierProspect_Click" />
+                                <MenuItem x:Name="listeNoireMenuItem" Header="Ajouter à la Liste Noire" Click="ListeNoireProspect_Click" />
+                                <MenuItem x:Name="SupprimerProspectMenuItem" Header="Supprimer définitivement" Click="SupprimerProspect_Click" />
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
                         <DataGrid.Resources>
                             <!-- Application du style de la scrollbar -->
                             <Style TargetType="{x:Type ScrollViewer}">
@@ -587,7 +593,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Header="Téléphone" Binding="{Binding telephoneFormatte}" Width="*" CanUserSort="False">
+                            <DataGridTextColumn Header="Téléphone" Binding="{Binding telephoneFormate}" Width="*" CanUserSort="False">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center" />
@@ -619,7 +625,7 @@
                             </DataGridTextColumn>
                         </DataGrid.Columns>
                     </DataGrid>
-                
+
                 </DockPanel>
             </Border>
 
@@ -653,14 +659,11 @@
 
                 <!-- Contenu du panneau de filtrage -->
                 <TextBlock Text="Filtres" FontWeight="Bold" Margin="20,10"/>
-                <StackPanel Grid.Row="1" Margin="20,10">
-                    <!-- Ajoutez vos contrôles de filtrage ici -->
-                    <TextBox x:Name="NomFilter" Margin="0,5" />
-                    <TextBox x:Name="PrenomFilter" Margin="0,5" />
-                    <Button Content="Appliquer les filtres" Click="ApplyFilters_Click" Margin="0,10" />
-                </StackPanel>
+                <!--ici pour le  -->
+                <UserControl x:Name="Filtres" Grid.Row="1"/>
+                
+                
             </Grid>
         </Border>
-            
     </Grid>
 </Page>

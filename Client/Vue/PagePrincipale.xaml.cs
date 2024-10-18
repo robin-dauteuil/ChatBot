@@ -44,6 +44,7 @@ namespace Client.Vue
             this.prospectsVM.PropertyChanged += prospectsVM_PropertyChanged;
             this.prospectsVM.SetProspects();
             DataContext = this;
+            
 
             // Tri par défault du datagrid (ordre décroissant des dates d'import)
             this.TriParDefautDataGridProspects();
@@ -418,26 +419,12 @@ namespace Client.Vue
 
         private void VoirAvecListeNoire_Checked(object sender, RoutedEventArgs e)
         {
-            UpdateProspects();
+            MAJProspects();
         }
 
         private void VoirAvecListeNoire_Unchecked(object sender, RoutedEventArgs e)
         {
-            UpdateProspects();
-        }
-        private void Click_Filtrer(object sender, RoutedEventArgs e)
-        {
-            if (_fenetreFiltrer != null)
-            {
-                _fenetreFiltrer.Activate();
-            }
-            else
-            {
-                // Sinon, créer une nouvelle fenêtre et la stocker dans la variable
-                _fenetreFiltrer = new FenetreFiltrerProspect(this.prospectsVM);
-                _fenetreFiltrer.Show();
-                _fenetreFiltrer.Closed += (s, args) => _fenetreFiltrer = null;
-            }
+            MAJProspects();
         }
 
         private async void rechercheTextChange(object sender, TextChangedEventArgs e)
@@ -454,7 +441,7 @@ namespace Client.Vue
                 }
             }
 
-            await this.prospectsVM.RechercherProspect(rechercheTextBox.Text);
+            await this.prospectsVM.RechercherProspect(TextBoxRecherche.Text);
         }
 
 
@@ -504,8 +491,10 @@ namespace Client.Vue
         /// <param name="e">Les arguments de l'événement</param>
         private void Filtrer_Click(object sender, RoutedEventArgs e)
         {
+            Filtres = new FenetreFiltrerProspect(prospectsVM); 
             Overlay.Visibility = Visibility.Visible; // Affiche l'overlay
             FilterPanel.Visibility = Visibility.Visible; // Affiche le panneau de filtre
+
         }
 
         /// <summary>

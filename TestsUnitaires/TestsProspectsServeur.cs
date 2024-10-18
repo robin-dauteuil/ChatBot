@@ -24,8 +24,8 @@ namespace TestsUnitaires
             // Arrange (Préparation des données)
             var prospectsAttendus = new List<Prospect>
             {
-                new Prospect(1, "Jean", "Dupont", "123456789", DateTime.Now, false, Statut.NON_CONTACTE),
-                new Prospect(2, "Marie", "Durand", "987654321", DateTime.Now, false, Statut.ACCEPTE)
+                new Prospect(1, "Jean", "Dupont", "123456789", DateTime.Now , Statut.NON_CONTACTE),
+                new Prospect(2, "Marie", "Durand", "987654321", DateTime.Now, Statut.ACCEPTE)
             };
 
             _prospectDAOMock.Setup(dao => dao.RécupererTousProspects())
