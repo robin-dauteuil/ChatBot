@@ -36,7 +36,7 @@ namespace Client.Vue
         public FenetreAjoutManuel(ProspectsVM vueModel)
         {
             InitializeComponent();
-            this.Icon = new BitmapImage(new Uri("pack://application:,,,/Ressources/logo.png"));
+            this.Icon = new BitmapImage(new Uri("pack://application:,,,/Ressources/logo.ico"));
             this.ResizeMode = ResizeMode.NoResize; //empêche le changement de taille de la fenêtre
 
             this.prospectVueModel = new ProspectVM();

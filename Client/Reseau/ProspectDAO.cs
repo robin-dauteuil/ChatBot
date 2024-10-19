@@ -24,15 +24,15 @@ namespace Client.Reseau
         public ProspectDAO()
         {
             HttpClientHandler handler = new HttpClientHandler();
-            handler.ServerCertificateCustomValidationCallback = (message, cert, chain,
-           sslPolicyErrors) => {
-               if (cert.GetCertHashString() ==
-   "0478871b56c1a9750431154484bdd2ee7acff24646b7fcf49b4f0e7fcd1d94db") 
-               {
-                   return true;
-               }
-               return false;
-           };
+            handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors)
+     => {
+         // Compare the server's fingerprint to the known fingerprint
+         if (cert.GetCertHashString() == "B1ECCA8AA49E72D3A05376DA5B8700B1F9A5B72C")
+         {
+             return true;
+         }
+         return false;
+     };
             this.client = new HttpClient(handler);
         }
         public async Task AjouterProspect(Prospect? prospect)
@@ -81,22 +81,21 @@ namespace Client.Reseau
         {
             List<string> sources = new List<string>();
 
-            using (HttpClient client = new HttpClient())
+            // Use the shared HttpClient (this.client) with SSL configuration
+            try
             {
-                try
-                {
-                    string apiUrl =  Constants.API_URL +  $"/ProspectControlleur/RecupererSourcesDeProspect?id={id}";
+                string apiUrl = Constants.API_URL + $"/ProspectControlleur/RecupererSourcesDeProspect?id={id}";
 
-                    HttpResponseMessage response = await client.GetAsync(apiUrl);
-                    response.EnsureSuccessStatusCode(); 
+                HttpResponseMessage response = await this.client.GetAsync(apiUrl); // Use this.client
+                response.EnsureSuccessStatusCode();
 
-                    sources = await response.Content.ReadFromJsonAsync<List<string>>();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Erreur réseau lors de la récupération des sources du prospect : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
-                    throw new ExceptionReseau("Erreur lors de la récupération des sources du prospect : " + ex.Message);
-                }
+                sources = await response.Content.ReadFromJsonAsync<List<string>>();
+
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erreur réseau lors de la récupération des sources du prospect : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                throw new ExceptionReseau("Erreur lors de la récupération des sources du prospect : " + ex.Message);
             }
 
             return sources;
@@ -184,19 +183,18 @@ namespace Client.Reseau
         public async Task<List<string>> RecupererToutesSources()
         {
             List<string> sources = new List<string>();
-
-            using (HttpClient client = new HttpClient())
+            try
             {
-
                 string apiUrl = Constants.API_URL + $"/ProspectControlleur/RecupererToutesSources";
-
-                HttpResponseMessage response = await client.GetAsync(apiUrl);
+                HttpResponseMessage response = await this.client.GetAsync(apiUrl);
                 response.EnsureSuccessStatusCode();
-
                 sources = await response.Content.ReadFromJsonAsync<List<string>>();
-
             }
-
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erreur réseau lors de la récupération de toutes les sources : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                throw new ExceptionReseau("Erreur lors de la récupération de toutes les sources : " + ex.Message);
+            }
             return sources;
         }
 

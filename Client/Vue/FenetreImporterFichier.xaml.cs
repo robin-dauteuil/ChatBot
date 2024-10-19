@@ -30,7 +30,7 @@ namespace Client.Vue
         public FenetreImporterFichier(ProspectsVM viewModel)
         {
             InitializeComponent();
-            this.Icon = new BitmapImage(new Uri("pack://application:,,,/Ressources/logo.png"));
+            this.Icon = new BitmapImage(new Uri("pack://application:,,,/Ressources/logo.ico"));
 
             this.viewModel = viewModel;
             btnValidate.IsEnabled = false; // Désactiver le bouton Valider au démarrage

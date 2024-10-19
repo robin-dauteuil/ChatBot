@@ -8,6 +8,6 @@ namespace Client
 {
     public class Constants
     {
-        public static string API_URL = "https://10.128.207.58:9443";
+        public static string API_URL = "https://10.128.207.58:8081";
     }
 }
