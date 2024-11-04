@@ -11,7 +11,7 @@
 
   <ItemGroup>
     <None Remove="Data\chatbotrcs.db" />
-    <None Remove="Data\database.sqlite" />
+    <None Remove="Data\database.db" />
   </ItemGroup>
 
   <ItemGroup>
@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Data\database.sqlite">
+    <Resource Include="Data\database.db">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Resource>
   </ItemGroup>
