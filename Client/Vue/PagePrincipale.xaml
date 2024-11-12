@@ -613,7 +613,7 @@
                                 </DataGridTemplateColumn.Header>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox Cursor="Hand" IsChecked="{Binding EstSelectionne, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center" Checked="SelectionCheckBox_Checked" Unchecked="SelectionCheckBox_Unchecked"/>
+                                        <CheckBox Cursor="Hand" IsChecked="{Binding EstSelectionne, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PreviewMouseDoubleClick="CheckBox_PreviewMouseDoubleClick" HorizontalAlignment="Center" VerticalAlignment="Center" Checked="SelectionCheckBox_Checked" Unchecked="SelectionCheckBox_Unchecked"/>
                                     </DataTemplate>
                                     <!-- Appliquer le style pour empêcher la surbrillance -->
                                 </DataGridTemplateColumn.CellTemplate>

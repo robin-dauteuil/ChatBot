@@ -326,6 +326,17 @@ namespace Client.Vue
             }
         }
 
+        /// <summary>
+        /// Permet d'empêcher la possibilité de double clic sur les coches pour afficher la page profil
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void CheckBox_PreviewMouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            // Marquer l'événement comme géré pour empêcher sa propagation
+            e.Handled = true;
+        }
+
         private async void SuppressionProspect_Button(object sender, RoutedEventArgs e)
         {
             if (DataGridProspects.Items.Cast<ProspectVM>().Any(p => p.EstSelectionne))
