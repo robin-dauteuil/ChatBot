@@ -78,9 +78,33 @@
             </Style.Triggers>
         </Style>
 
-        <Style x:Key="BoutonReinitialiser" BasedOn="{StaticResource RoundedButtonStyle2}" TargetType="Button">
-            <Setter Property="Background" Value="#F2F2F2"/>
+        <!-- Style du bouton réinitailiser -->
+        <Style x:Key="BoutonReinitialiser" TargetType="Button">
+            <Setter Property="Background" Value="#E0E0E0"/>
             <Setter Property="Foreground" Value="#2B2B2B"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="15">
+                            <!-- La moitié de la Width/Height pour un cercle parfait -->
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                    VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#CCCCCC"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#BABABA"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <!-- Style spécifique pour le bouton lancer une conversation -->
@@ -485,8 +509,7 @@
                             <ColumnDefinition Width="0.1*"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="0.2*" />
-                            <ColumnDefinition Width="0.1*" />
-                            <ColumnDefinition Width="0.2*"/>
+                            <ColumnDefinition Width="0.3*"/>
                         </Grid.ColumnDefinitions>
 
                         <!-- TextBox pour la recherche -->
@@ -507,10 +530,13 @@
                         <Button Grid.Column="2" Content="Filtrer" 
                             Style="{StaticResource BoutonTriFiltre}" 
                             Margin="2" Cursor="Hand" Click="Filtrer_Click"/>
-                        
-                        <Button Grid.Column="4" Content="Réinitialiser" 
+
+                        <Button Grid.Column="4" FontFamily="Segoe UI Symbol" Content="&#xE14A;"
                             Style="{StaticResource BoutonReinitialiser}" 
-                            Margin="2" Cursor="Hand" Click="Click_Reinit"/>
+                            Margin="10,2,2,2" Cursor="Hand" Click="Click_Reinit"
+                                Width="30" Height="30"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"/>
                     </Grid>
 
                     
