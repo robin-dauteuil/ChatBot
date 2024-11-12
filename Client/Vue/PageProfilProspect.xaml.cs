@@ -1,10 +1,6 @@
-﻿using Client.Services;
-using Client.VueModel;
+﻿using Client.VueModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Documents;
-using System.Windows.Documents.DocumentStructures;
-using System.Windows.Media;
 
 namespace Client.Vue
 {
@@ -15,38 +11,22 @@ namespace Client.Vue
     {
         private ProspectsVM prospectsVM;
         private ProspectVM prospectVM;
-        private Frame parent;
+        private Frame mainFrame;
 
-        public PageProfilProspect(Frame parent, ProspectsVM prospectsVM, ProspectVM prospectVM)
+        public PageProfilProspect(Frame mainFrame, ProspectsVM prospectsVM, ProspectVM prospectVM)
         {
-            DataContext = new ProfilProspectVM(prospectVM);
-
             InitializeComponent();
-            this.parent = parent;
+            this.mainFrame = mainFrame;
             this.prospectsVM = prospectsVM;
             this.prospectVM = prospectVM;
 
-        }
-
-        private void EditButton_Click(object sender, RoutedEventArgs e)
-        {
-            FenetreModificationProspect fenetreModificationProspect = new FenetreModificationProspect(prospectsVM, prospectVM);
-            fenetreModificationProspect.ShowDialog();
-            PageProfilProspect page = new PageProfilProspect(parent, prospectsVM, prospectVM);
-            parent.Navigate(page);
+            this.Body.Navigate(new ProfilProspect(mainFrame, prospectsVM, prospectVM));
         }
 
         private void ReturnButton_Click(object sender, RoutedEventArgs e)
         {
-            PagePrincipale page = new PagePrincipale(parent);
-            parent.Navigate(page);
-        }
-
-        private void PrintButton_Click(object sender, RoutedEventArgs e)
-        {
-            ServiceImpression.Imprimer(CarteProfil, "Profil prospect");
-            PageProfilProspect page = new PageProfilProspect(parent, prospectsVM, prospectVM);
-            parent.Navigate(page);
+            PagePrincipale page = new PagePrincipale(mainFrame);
+            mainFrame.Navigate(page);
         }
     }
 }
