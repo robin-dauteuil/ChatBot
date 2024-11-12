@@ -13,7 +13,8 @@ namespace Serveur.Data
         string password = "test2";
         string port = "3306";
         string sslM = "none";
-        string sqlitePath = "./Data/database.sqlite"; // Chemin vers la base de données SQLite
+        //string sqlitePath = "./Data/database.sqlite"; // Chemin vers la base de données SQLite
+        string sqlitePath = "/app/database.sqlite";
 
         public MySqlConnection CreateConn()
         {

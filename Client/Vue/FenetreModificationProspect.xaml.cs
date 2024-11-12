@@ -47,7 +47,7 @@ namespace Client.Vue
         {
             InitializeComponent();
             this.ResizeMode = ResizeMode.NoResize;
-            this.Icon = new BitmapImage(new Uri("pack://application:,,,/Ressources/logo.png"));
+            this.Icon = new BitmapImage(new Uri("pack://application:,,,/Ressources/logo.ico"));
 
 
             prospectsVM = prospectsvm; //liste de prospects pour mettre à jour la liste (si modification)
