@@ -20,13 +20,13 @@ namespace Client.Vue
     /// <summary>
     /// Logique d'interaction pour ProfilProspect.xaml
     /// </summary>
-    public partial class ProfilProspect : UserControl
+    public partial class VueProfilProspect : UserControl
     {
         private readonly Frame mainFrame;
         private readonly ProspectsVM prospectsVM;
         private readonly ProspectVM prospectVM;
 
-        public ProfilProspect(Frame mainFrame, ProspectsVM prospectsVM, ProspectVM prospectVM)
+        public VueProfilProspect(Frame mainFrame, ProspectsVM prospectsVM, ProspectVM prospectVM)
         {
             this.DataContext = new ProfilProspectVM(prospectVM);
 

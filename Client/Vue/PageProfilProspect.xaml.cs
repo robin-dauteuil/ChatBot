@@ -20,13 +20,33 @@ namespace Client.Vue
             this.prospectsVM = prospectsVM;
             this.prospectVM = prospectVM;
 
-            this.Body.Navigate(new ProfilProspect(mainFrame, prospectsVM, prospectVM));
+            this.Body.Navigate(new VueProfilProspect(mainFrame, prospectsVM, prospectVM));
         }
 
         private void ReturnButton_Click(object sender, RoutedEventArgs e)
         {
             PagePrincipale page = new PagePrincipale(mainFrame);
             mainFrame.Navigate(page);
+        }
+
+        private void ProfilTabButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (this.ConversationTabButton.Style == this.Resources["ActiveTabButtonStyle"])
+            {
+                this.ConversationTabButton.Style = this.Resources["UnactiveTabButtonStyle"] as Style;
+                this.ProfilTabButton.Style = this.Resources["ActiveTabButtonStyle"] as Style;
+                Grid.SetColumn(this.TabUnderline, 1);
+            }
+        }
+
+        private void ConversationTabButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (this.ProfilTabButton.Style == this.Resources["ActiveTabButtonStyle"])
+            {
+                this.ProfilTabButton.Style = this.Resources["UnactiveTabButtonStyle"] as Style;
+                this.ConversationTabButton.Style = this.Resources["ActiveTabButtonStyle"] as Style;
+                Grid.SetColumn(this.TabUnderline, 3);
+            }
         }
     }
 }

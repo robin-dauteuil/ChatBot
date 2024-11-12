@@ -41,6 +41,44 @@
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
             <Setter Property="Content" Value="&#xE845;"/>
         </Style>
+
+        <Style x:Key="TabButtonStyle" TargetType="Button">
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="Transparent"/>
+                </Trigger>
+            </Style.Triggers>
+            
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="{TemplateBinding Background}">
+                            <ContentPresenter />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="28"/>
+            <Setter Property="FontWeight" Value="DemiBold"/>
+        </Style>
+
+        <Style x:Key="ActiveTabButtonStyle" TargetType="Button" BasedOn="{StaticResource TabButtonStyle}">
+            <Setter Property="Foreground" Value="#0070c0"/>
+        </Style>
+
+        <Style x:Key="UnactiveTabButtonStyle" TargetType="Button" BasedOn="{StaticResource TabButtonStyle}">
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="#0070c0"/>
+                    <Setter Property="FontSize" Value="29"/>
+                </Trigger>
+            </Style.Triggers>
+
+            <Setter Property="Foreground" Value="LightGray"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
     </Page.Resources>
     
     <Grid Background="#FAFBFF">
@@ -84,25 +122,26 @@
                         Style="{StaticResource ReturnButtonStyle}"
                         Click="ReturnButton_Click"
                         />
-                <TextBlock Grid.Column="1" Grid.Row="0"
-                           Text="Profil"
-                           FontSize="24"
-                           FontWeight="DemiBold"
-                           Foreground="#0070c0"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           />
+                
+                <Button Grid.Column="1" Grid.Row="0"
+                        x:Name="ProfilTabButton"
+                        Content="Profil"
+                        Style="{StaticResource ActiveTabButtonStyle}"
+                        Click="ProfilTabButton_Click"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        />
 
-                <TextBlock Grid.Column="3" Grid.Row="0"
-                           Text="Conversation"
-                           FontSize="28"
-                           Foreground="LightGray"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           Cursor="Hand"
-                           />
+                <Button Grid.Column="3" Grid.Row="0"
+                        x:Name="ConversationTabButton"
+                        Content="Conversation"
+                        Style="{StaticResource UnactiveTabButtonStyle}"
+                        Click="ConversationTabButton_Click"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        />
 
-                <Border Grid.Row="1" Grid.Column="1" BorderBrush="#0070c0" BorderThickness="1"/>
+                <Border Grid.Row="1" Grid.Column="1" x:Name="TabUnderline" BorderBrush="#0070c0" BorderThickness="1"/>
             </Grid>
         </Border>
         <!--#endregion-->
