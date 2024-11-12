@@ -328,25 +328,29 @@ namespace Client.Vue
 
         private async void SuppressionProspect_Button(object sender, RoutedEventArgs e)
         {
-            MessageBoxResult result = MessageBox.Show("Voulez-vous vraiment supprimer définitivement ces prospects ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (result == MessageBoxResult.No)
+            if (DataGridProspects.Items.Cast<ProspectVM>().Any(p => p.EstSelectionne))
             {
-                return; // on annule la modification
-            }
-            else
-            {
-                bool res = await prospectsVM.SupprimerListProspects(); 
-                if (res)
+                MessageBoxResult result = MessageBox.Show("Voulez-vous vraiment supprimer définitivement ces prospects ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                if (result == MessageBoxResult.No)
                 {
-                    MessageBox.Show("Tous les prospects ont été supprimés avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
-                    if (TousCocheButton.IsChecked.HasValue && TousCocheButton.IsChecked.Value)
-                    {
-                        TousCocheButton.IsChecked = false;
-                    }
+                    return; // on annule la modification
                 }
                 else
                 {
-                    MessageBox.Show("Erreur lors de la suppression des prospects.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                    bool res = await prospectsVM.SupprimerListProspects();
+                    if (res)
+                    {
+                        MessageBox.Show("Tous les prospects ont été supprimés avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                        if (TousCocheButton.IsChecked.HasValue && TousCocheButton.IsChecked.Value)
+                        {
+                            TousCocheButton.IsChecked = false;
+                        }
+                        SupprimerButton.Style = (Style)Resources["BoutonSupprimer"];
+                    }
+                    else
+                    {
+                        MessageBox.Show("Erreur lors de la suppression des prospects.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
                 }
             }
         }
