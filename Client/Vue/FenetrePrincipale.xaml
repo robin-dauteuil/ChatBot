@@ -4,10 +4,50 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Client.Vue"
+        xmlns:h="https://handyorg.github.io/handycontrol"
         mc:Ignorable="d"
         Icon="/Ressources/logo.png"
         Title="Chatbot RCS" Height="650" Width="1000">
     <Grid>
-        <Frame x:Name="ContentFrame" NavigationUIVisibility="Hidden"/>
+        <h:SideMenu x:Name="sideMenu" Width="140" HorizontalAlignment="Left">
+            <h:Interaction.Triggers>
+                <h:EventTrigger EventName="SelectionChanged">
+                    <h:EventToCommand Command="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=SideMenuSelectionChanged}" PassEventArgsToCommand="True"/>
+                </h:EventTrigger>
+            </h:Interaction.Triggers>
+            
+            <h:SideMenuItem Header="Accueil">
+                <h:SideMenuItem.Icon>
+                    <Image Source="pack://application:,,,/Ressources/iconeHome.png" Width="25" Height="25"/>
+                </h:SideMenuItem.Icon>
+            </h:SideMenuItem>
+            
+            <h:SideMenuItem Header="Prospects">
+                <h:SideMenuItem.Icon>
+                    <Image Source="pack://application:,,,/Ressources/iconeProspect.png" Width="25" Height="25"/>
+                </h:SideMenuItem.Icon>
+            </h:SideMenuItem>
+            
+            <h:SideMenuItem Header="Scénarios">
+                <h:SideMenuItem.Icon>
+                    <Image Source="pack://application:,,,/Ressources/iconeScenario.png" Width="25" Height="25"/>
+                </h:SideMenuItem.Icon>
+            </h:SideMenuItem>
+
+            <h:SideMenuItem Header="Conversations">
+                <h:SideMenuItem.Icon>
+                    <Image Source="pack://application:,,,/Ressources/iconeConversation.png" Width="25" Height="25"/>
+                </h:SideMenuItem.Icon>
+            </h:SideMenuItem>
+
+            <h:SideMenuItem Header="Paramètres">
+                <h:SideMenuItem.Icon>
+                    <Image Source="pack://application:,,,/Ressources/iconeParametre.png" Width="25" Height="25"/>
+                </h:SideMenuItem.Icon>
+            </h:SideMenuItem>
+
+            
+        </h:SideMenu>
+        <Frame x:Name="ContentFrame" NavigationUIVisibility="Hidden" Margin="150,0,0,0"/>
     </Grid>
 </Window>
