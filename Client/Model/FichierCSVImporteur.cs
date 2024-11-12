@@ -7,6 +7,7 @@ using Model;
 using System.IO;
 using Client.VueModel;
 using System.Windows;
+using Client.Exceptions;
 
 namespace Client.Model
 {
@@ -50,7 +51,10 @@ namespace Client.Model
                         throw new FormatException("Le fichier contient une ligne avec un nombre de colonnes insuffisant.");
                     }
 
-                    string numTelFormat = ConvertirNumeroFormatFrancaisSansEspace(values[2]);
+                    //3eme valeur dans la ligne est le numéro de téléphone
+                    string numTelNonFormat = values[2];
+
+                    string numTelFormat = ConvertirNumeroFormatFrancaisSansEspace(numTelNonFormat);
 
                     // Créer un objet ProspectVM pour chaque ligne du CSV
                     ProspectVM prospectVM = new ProspectVM(new Prospect(0, values[0], values[1], numTelFormat, DateTime.Now, Statut.NON_CONTACTE));
@@ -63,7 +67,8 @@ namespace Client.Model
                     }
                     else
                     {
-                        MessageBox.Show("Le prospect " + prospectVM.nom + " " + prospectVM.prenom + " n'a pas été importé car le numéro de téléphone n'est pas valide.", "Erreur d'importation", MessageBoxButton.OK, MessageBoxImage.Error);
+                        throw new ExceptionNumTel("Le prospect " + prospectVM.nom + " " + prospectVM.prenom + " n'a pas été importé car le numéro de téléphone n'est pas valide.");
+                        
                     }
                 }
             }
