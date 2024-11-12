@@ -396,4 +396,4 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
-Serveur/Data/BDDConnector.cs
+Temp.txt

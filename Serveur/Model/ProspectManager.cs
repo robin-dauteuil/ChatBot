@@ -12,6 +12,7 @@ namespace Serveur.Model
         private static ProspectManager instance;
 
         private IProspectDAOServeur prospectDAO = new ProspectDAO();
+        private ISourceDAO sourceDAO = new SourceDAO();
 
         public static ProspectManager Instance
         {
@@ -20,6 +21,15 @@ namespace Serveur.Model
                 if (instance == null) instance = new ProspectManager();
                 return instance;
             }
+        }
+
+        /// <summary>
+        /// Permet de changer le DAO utilisé par le manager pour les tests unitaires
+        /// </summary>
+        /// <param name="mockDAO"></param>
+        public void SetProspectDAO(IProspectDAOServeur mockDAO)
+        {
+            this.prospectDAO = mockDAO;
         }
 
         /// <summary>
@@ -37,9 +47,19 @@ namespace Serveur.Model
         /// </summary>
         /// <param name="id">id de l'invité à supprimer</param>
         /// <returns></returns>
-        public async Task<bool> SupprimerProspect(int id)
+        public async Task<bool> AjouterListeNoireProspect(int id)
+        {
+            return await prospectDAO.AjouterListeNoireProspect(id);
+        }
+
+        public async Task<bool> SupprimerProspects(int id)
         {
             return await prospectDAO.SupprimerProspect(id);
+        }
+
+        public async Task<bool> SupprimerListProspects(List<int> ids)
+        {
+            return await prospectDAO.SupprimerListProspects(ids);
         }
 
         /// <summary>
@@ -60,7 +80,7 @@ namespace Serveur.Model
         /// <returns>Une liste de chaînes de caractères contenant les noms des sources.</returns>
         public async Task<List<string>> RecupererSourcesDeProspect(int id)
         {
-            List<string> res = await Task.Run(() => prospectDAO.RecupererSourcesDeProspect(id));
+            List<string> res = await Task.Run(() => sourceDAO.RecupererSourcesDeProspect(id));
             return res;
         }
         
@@ -74,5 +94,25 @@ namespace Serveur.Model
         {
             return await prospectDAO.AjouterProspect(prospect);
         }
+
+        public async Task<bool> SupprimerProspect(int id)
+        {
+            return await prospectDAO.SupprimerProspect(id);
+        }
+
+        public async Task<bool> RetirerListeNoireProspect(int id)
+        {
+            return await prospectDAO.RetirerListeNoireProspect(id);
+        }
+
+        public async Task<List<string>> RécupererToutesSources()
+        {
+            return await sourceDAO.RécupererToutesSources();
+        }
+        public async Task<bool> AjouterSourceProspect(Prospect prospect)
+        {
+            return await prospectDAO.AjouterSourceProspect(prospect);
+        }
+
     }
 }

@@ -10,7 +10,7 @@ namespace Client.Exceptions
 {
     public class GestionExceptionFichier
     {
-        public void GererException(Exception ex)
+        public static void GererException(Exception ex)
         {
             string message = $"Erreur inattendue : {ex.Message}";
             string titre = "Erreur";

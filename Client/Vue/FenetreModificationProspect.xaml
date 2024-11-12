@@ -3,9 +3,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         xmlns:local="clr-namespace:Client.Vue"
         mc:Ignorable="d"
-        Title="Modification de Prospect" 
         Height="Auto" Width="275" MinHeight="400" SizeToContent="Height" WindowStartupLocation="CenterScreen">
     <Grid>
         <Grid.RowDefinitions>
@@ -29,7 +29,7 @@
                           ShadowDepth="0"
                           Direction="270"/>
                 </Border.Effect>
-                <TextBox x:Name="NomTextBox" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" MaxLength="50"/>
+                <xctk:WatermarkTextBox Name="NomTextBox" Watermark="Entrez le nom..." Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" MaxLength="50"/>
             </Border>
         </StackPanel>
 
@@ -44,7 +44,7 @@
                           ShadowDepth="0"
                           Direction="270"/>
                 </Border.Effect>
-                <TextBox x:Name="PrenomTextBox" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center"  MaxLength="50"/>
+                <xctk:WatermarkTextBox x:Name="PrenomTextBox" Watermark="Entrez le prénom..." Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center"  MaxLength="50"/>
             </Border>
         </StackPanel>
 
@@ -58,7 +58,7 @@
                           ShadowDepth="0"
                           Direction="270"/>
                 </Border.Effect>
-                <TextBox x:Name="TelephoneTextBox" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center"  MaxLength="10" PreviewTextInput="TelephoneTextBox_PreviewTextInput"/>
+                <xctk:WatermarkTextBox x:Name="TelephoneTextBox" Watermark="Entrez le téléphone (06...)" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center"  MaxLength="14" TextChanged="TelephoneTextBox_TextChanged" PreviewTextInput="TelephoneTextBox_PreviewTextInput"/>
             </Border>
         </StackPanel>
 
@@ -85,7 +85,7 @@
                           ShadowDepth="0"
                           Direction="270"/>
                 </Border.Effect>
-                <TextBox Name="SourceTextBox" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" MaxLength="50"/>
+                <xctk:WatermarkTextBox Name="SourceTextBox" Watermark="Entrez la source..." Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" MaxLength="50"/>
             </Border>
         </StackPanel>
 
@@ -96,11 +96,11 @@
                 <ColumnDefinition></ColumnDefinition>
             </Grid.ColumnDefinitions>
             <Border Grid.Column="0" BorderThickness="0" CornerRadius="5" Padding="0" Width="90" Height="25" Margin="0,15" Background="#d8d8d8">
-                <Button Name="ButtonAnnuler" Click="Button_Annuler"  BorderThickness="0" Background="Transparent" Content="Annuler" Foreground="#7f7f7f"></Button>
+                <Button Name="ButtonAnnuler"  Cursor="Hand" Click="Button_Annuler"  BorderThickness="0" Background="Transparent" Content="Annuler" Foreground="#4A4A4A"></Button>
             </Border>
 
             <Border Grid.Column="1" BorderThickness="0" CornerRadius="5" Padding="0" Width="90" Height="25" Margin="0,15" Background="#0070c0">
-                <Button Name="ButtonModifier" Click="Button_ModifierProspect" BorderThickness="0" Background="Transparent" Content="Modifier" Foreground="White"></Button>
+                <Button Name="ButtonModifier" Cursor="Hand" Click="Button_ModifierProspect" BorderThickness="0" Background="Transparent" Content="Modifier" Foreground="White"></Button>
             </Border>
         </Grid>
     </Grid>

@@ -17,8 +17,10 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Xceed.Wpf.Toolkit;
 using Color = System.Windows.Media.Color;
 using ColorConverter = System.Windows.Media.ColorConverter;
+using MessageBox = System.Windows.MessageBox;
 
 namespace Client.Vue
 {
@@ -30,6 +32,9 @@ namespace Client.Vue
         private ProspectsVM prospectsVM;
         private Frame parent;
         private ProspectVM prospectVMSelected;
+        private VueFiltrerProspect _fenetreFiltrer;
+        private FenetreImporterFichier fenetreImporterFichier;
+
         public PagePrincipale(Frame frame)
         {
             InitializeComponent();
@@ -39,21 +44,17 @@ namespace Client.Vue
             this.prospectsVM.PropertyChanged += prospectsVM_PropertyChanged;
             this.prospectsVM.SetProspects();
             DataContext = this;
-
-            // Tri par défault du datagrid (ordre décroissant des dates d'import)
-            this.DefaultSortDataGridProspects();
-
+  
             // Capture l'événement SizeChanged pour fermer le popup lors du redimensionnement de la fenêtre
-            this.SizeChanged += OnWindowSizeChanged;
+            this.SizeChanged += LorsRedimensionnementFenetre;
 
             // Gère la perte de focus de la fenêtre pour fermer le popup
             Window? parentWindow = Application.Current.MainWindow;
             if (parentWindow != null)
             {
-                parentWindow.Deactivated += OnWindowDeactivated;
+                parentWindow.Deactivated += LorsDeLaPerteDeFocusDeLaFenetre;
             }
 
-            //this.Loaded += PagePrincipale_Loaded;
         }
 
         /// <summary>
@@ -65,16 +66,17 @@ namespace Client.Vue
         {
             if (e.PropertyName == "listeProspects")
             {
-                this.UpdateProspects();
+                this.MAJProspects();
             }
         }
 
         /// <summary>
         /// Met à jour l'affichage de la liste des prospects dans le datagrid
         /// </summary>
-        private void UpdateProspects()
+        private void MAJProspects()
         {
             this.DataGridProspects.Items.Clear();
+
             IEnumerable<ProspectVM> listProspects = this.prospectsVM.listeProspects;
 
             foreach (ProspectVM prospect in listProspects)
@@ -85,12 +87,15 @@ namespace Client.Vue
             // Affichage d'un texte "Aucun prospect" le datagrid est vide (pas de prospect)
             if (DataGridProspects.Items.Count == 0) TexteAucunProspect.Visibility = Visibility.Visible;
             else TexteAucunProspect.Visibility = Visibility.Hidden;
+
+            // Tri par défault du datagrid (ordre décroissant des dates d'import)
+            this.TriParDefautDataGridProspects();
         }
 
         /// <summary>
         /// Permet de trier le datagrid par date d'import (tri décroissant)
         /// </summary>
-        private void DefaultSortDataGridProspects()
+        private void TriParDefautDataGridProspects()
         {
             var column = DataGridProspects.Columns.FirstOrDefault(c => c.SortMemberPath == "dateImport");
             if (column != null)
@@ -102,31 +107,56 @@ namespace Client.Vue
         }
 
         /// <summary>
-        /// Méthode qui se déclenche lorsque la page est chargée (pour test en dur)
+        /// Gère l'événement de défilement de la molette de la souris ou du pavé tactile pour le DataGrid
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void PagePrincipale_Loaded(object sender, RoutedEventArgs e)
+        /// <param name="expediteur">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement de la molette de la souris</param>
+        private void DataGrid_ApercuMoletteSouris(object expediteur, MouseWheelEventArgs e)
         {
-            // Créer une liste de prospects (par exemple)
-            List<Prospect> prospects = new List<Prospect>()
+            // Récupère le ScrollViewer associé au DataGrid
+            ScrollViewer defileur = ObtenirDefileur(DataGridProspects);
+            if (defileur != null)
             {
-                new Prospect(0, "Dupont", "Jean", "0123456789", DateTime.Now.AddDays(-10)),
-                new Prospect(1, "Durand", "Sophie", "0987654321", DateTime.Now.AddDays(-5)),
-                new Prospect(2, "Martin", "Pierre", "0654321987", DateTime.Now.AddDays(-2)),
-                new Prospect(3, "Bernard", "Claire", "0612345678", DateTime.Now.AddDays(-15)),
-                new Prospect(4, "Roux", "Marc", "0634567890", DateTime.Now.AddDays(-20)),
-                new Prospect(5, "Leclerc", "Lucie", "0789456123", DateTime.Now.AddDays(-7)),
-                new Prospect(6, "Moreau", "Paul", "0623456789", DateTime.Now.AddDays(-30)),
-                new Prospect(7, "Lefevre", "Julie", "0745123487", DateTime.Now.AddDays(-25)),
-                new Prospect(8, "Giraud", "Vincent", "0756231987", DateTime.Now.AddDays(-18)),
-                new Prospect(9, "Petit", "Camille", "0765432198", DateTime.Now.AddDays(-3))
-            };
+                // Calcule le nouveau décalage vertical
+                double nouveauDecalageVertical = defileur.VerticalOffset - (e.Delta / 7.0);
 
-            // Assigner la liste de prospects au DataGrid
-            DataGridProspects.ItemsSource = prospects;
+                // Applique le nouveau décalage vertical
+                defileur.ScrollToVerticalOffset(nouveauDecalageVertical);
+
+                // Marque l'événement comme traité pour empêcher le comportement par défaut
+                e.Handled = true;
+            }
         }
 
+        /// <summary>
+        /// Recherche récursivement le ScrollViewer dans l'arbre visuel d'un élément
+        /// </summary>
+        /// <param name="objetDependance">L'objet de départ pour la recherche</param>
+        /// <returns>Le ScrollViewer trouvé, ou null s'il n'est pas trouvé</returns>
+        private ScrollViewer ObtenirDefileur(DependencyObject objetDependance)
+        {
+            ScrollViewer resultat = null;
+
+            if (objetDependance is ScrollViewer)
+            {
+                // Si l'objet est déjà un ScrollViewer, on l'assigne directement
+                resultat = objetDependance as ScrollViewer;
+            }
+            else
+            {
+                // Parcourt tous les enfants de l'objet
+                for (int i = 0; i < VisualTreeHelper.GetChildrenCount(objetDependance) && resultat == null; i++)
+                {
+                    var enfant = VisualTreeHelper.GetChild(objetDependance, i);
+
+                    // Appel récursif sur chaque enfant
+                    resultat = ObtenirDefileur(enfant);
+                }
+            }
+
+            // Retourne le ScrollViewer trouvé ou null si aucun n'a été trouvé
+            return resultat;
+        }
 
         /// <summary>
         /// Logique lors du clic sur le bouton "Ajouter"
@@ -138,55 +168,111 @@ namespace Client.Vue
             // Si le popup est déjà ouvert, on le ferme
             if (PopupMenu.IsOpen)
             {
-                ClosePopup();
+                FermerPopup();
             }
             // Sinon, on l'ouvre
             else
             {
-                OpenPopup();
+                OuvrirPopup();
             }
         }
 
         /// <summary>
         /// Méthode pour ouvrir le popup
         /// </summary>
-        private void OpenPopup()
+        private void OuvrirPopup()
         {
             PopupMenu.IsOpen = true;
             AjouterButton.Content = "Ajouter ▲";
             AjouterButton.Style = (Style)Resources["BoutonAjouterPressed"];
             PopupMenu.Focus();
+
+            // Ajoute un gestionnaire d'événements pour les clics en dehors du popup
+            Mouse.AddMouseDownHandler(this, GestionnaireCLicsGlobauxPopup);
         }
 
         /// <summary>
         /// Méthode pour fermer le popup
         /// </summary>
-        private void ClosePopup()
+        private void FermerPopup()
         {
             PopupMenu.IsOpen = false;
             AjouterButton.Content = "Ajouter ▼";
             AjouterButton.Style = (Style)Resources["BoutonAjouter"];
+
+            // Retire le gestionnaire d'événements pour les clics
+            Mouse.RemoveMouseDownHandler(this, GestionnaireCLicsGlobauxPopup);
         }
 
         /// <summary>
         /// Ferme le popup lors du redimensionnement de la fenêtre
         /// </summary>
-        private void OnWindowSizeChanged(object sender, SizeChangedEventArgs e)
+        private void LorsRedimensionnementFenetre(object sender, SizeChangedEventArgs e)
         {
             if (PopupMenu.IsOpen)
             {
-                ClosePopup();
+                FermerPopup();
             }
         }
 
         /// <summary>
         /// Ferme le popup si la fenêtre perd le focus
         /// </summary>
-        private void OnWindowDeactivated(object? sender, EventArgs e)
+        private void LorsDeLaPerteDeFocusDeLaFenetre(object? sender, EventArgs e)
         {
             if (PopupMenu.IsOpen)
             {
-                ClosePopup();
+                FermerPopup();
+            }
+        }
+
+        /// <summary>
+        /// Gère les clics globaux sur la fenêtre
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement de la souris</param>
+        private void GestionnaireCLicsGlobauxPopup(object sender, MouseButtonEventArgs e)
+        {
+            // Vérifie si le clic est en dehors du popup et du bouton
+            if (!PopupMenu.IsMouseOver && !AjouterButton.IsMouseOver)
+            {
+                FermerPopup();
+            }
+        }
+
+        /// <summary>
+        /// Gère l'événement quand la barre de recherche obtient le focus
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement</param>
+        private void TextBoxRecherche_GotFocus(object sender, RoutedEventArgs e)
+        {
+            // Ajoute un gestionnaire d'événements pour les clics en dehors de la barre de recherche
+            Mouse.AddMouseDownHandler(this, GestionnaireCLicsGlobauxRecherche);
+        }
+
+        /// <summary>
+        /// Gère l'événement quand la barre de recherche perd le focus
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement</param>
+        private void TextBoxRecherche_LostFocus(object sender, RoutedEventArgs e)
+        {
+            // Retire le gestionnaire d'événements pour les clics
+            Mouse.RemoveMouseDownHandler(this, GestionnaireCLicsGlobauxRecherche);
+        }
+
+        /// <summary>
+        /// Gère les clics globaux sur la fenêtre pour la barre de recherche
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement de la souris</param>
+        private void GestionnaireCLicsGlobauxRecherche(object sender, MouseButtonEventArgs e)
+        {
+            // Vérifie si le clic est en dehors de la barre de recherche
+            if (!TextBoxRecherche.IsMouseOver && TextBoxRecherche.IsFocused)
+            {
+                TextBoxRecherche.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
             }
         }
 
@@ -200,7 +286,7 @@ namespace Client.Vue
             this.AjouterButton_Click(AjouterButton, new RoutedEventArgs()); // Ne pas enlever
 
             // Gérer l'ajout manuel ici
-            AjoutManuelProspect window = new AjoutManuelProspect(prospectsVM);
+            FenetreAjoutManuel window = new FenetreAjoutManuel(prospectsVM);
             window.Show();
             
         }
@@ -214,10 +300,18 @@ namespace Client.Vue
         {
             this.AjouterButton_Click(AjouterButton, new RoutedEventArgs()); // Ne pas enlever
 
-            // Gérer l'ajout à partir d'un CSV ici
-            FenetreImporterFichier fenetreImporterFichier = new FenetreImporterFichier(prospectsVM);
-            fenetreImporterFichier.Show();
+            if (fenetreImporterFichier != null)
+            {
+                fenetreImporterFichier.Activate();
+            }
+            else
+            {
+                fenetreImporterFichier = new FenetreImporterFichier(prospectsVM);
+                fenetreImporterFichier.Show();
+                fenetreImporterFichier.Closed += (s, args) => fenetreImporterFichier = null;
+            }
         }
+
         private void DataGridProspects_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             // Vérifier si la source de l'événement est bien une ligne du DataGrid
@@ -227,19 +321,240 @@ namespace Client.Vue
 
                 // Ouvrir la nouvelle page en passant le prospect en paramètre
                 // Remplacez 'NouvellePage' par le nom de votre page
-                ProfilProspect page = new ProfilProspect(parent, prospectsVM, prospectVM);
+                PageProfilProspect page = new PageProfilProspect(parent, prospectsVM, prospectVM);
                 parent.Navigate(page);
             }
         }
 
         private async void SuppressionProspect_Button(object sender, RoutedEventArgs e)
         {
-            await prospectsVM.SupprimerProspect(prospectVMSelected);
+            MessageBoxResult result = MessageBox.Show("Voulez-vous vraiment supprimer définitivement ces prospects ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (result == MessageBoxResult.No)
+            {
+                return; // on annule la modification
+            }
+            else
+            {
+                bool res = await prospectsVM.SupprimerListProspects(); 
+                if (res)
+                {
+                    MessageBox.Show("Tous les prospects ont été supprimés avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                    if (TousCocheButton.IsChecked.HasValue && TousCocheButton.IsChecked.Value)
+                    {
+                        TousCocheButton.IsChecked = false;
+                    }
+                }
+                else
+                {
+                    MessageBox.Show("Erreur lors de la suppression des prospects.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
 
         private void DataGridProspects_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             prospectVMSelected = (ProspectVM)DataGridProspects.SelectedItem;
+            if (prospectVMSelected != null)
+            {
+                if (prospectVMSelected.statut == Statut.LISTE_NOIRE)
+                {
+                    listeNoireMenuItem.Header = "Retirer de la liste noire";
+                    ModifierProspectMenuItem.Visibility = Visibility.Collapsed;
+                    SupprimerProspectMenuItem.Visibility = Visibility.Collapsed;
+                }
+                else
+                {
+                    listeNoireMenuItem.Header = "Ajouter à la liste noire";
+                    ModifierProspectMenuItem.Visibility = Visibility.Visible;
+                    SupprimerProspectMenuItem.Visibility = Visibility.Visible;
+                }
+            }
         }
+        private void ModifierProspect_Click(object sender, RoutedEventArgs e)
+        {
+            // Get the selected ProspectVM
+            if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
+            {
+                FenetreModificationProspect fenetreModificationProspect = new FenetreModificationProspect(prospectsVM, prospectVM);
+                fenetreModificationProspect.Show();
+            }
+        }
+
+        private async void ListeNoireProspect_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
+            {
+                if (prospectVM.statut != Statut.LISTE_NOIRE)
+                {
+                    await prospectsVM.AjouterListeNoireProspect(prospectVM);
+                }
+                else
+                {
+                    FenetreModificationProspect fenetreModificationProspect = new FenetreModificationProspect(prospectsVM, prospectVM, true);
+                    fenetreModificationProspect.ShowDialog();
+
+                    
+                    if (fenetreModificationProspect.ModificationEffectue)
+                    {
+                        bool res = await prospectsVM.RetirerListeNoireProspect(prospectVM.idProspect);
+
+                        if (res)
+                        {
+                            MessageBox.Show("Prospect retiré de la liste noire avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                        }
+                        else
+                        {
+                            MessageBox.Show("Erreur lors du retrait du prospect de la liste noire.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                        }
+                    }
+                }
+            }
+        }
+
+        private async void SupprimerProspect_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
+            {
+                // confirmation par l'utilisateur
+                MessageBoxResult result = MessageBox.Show("Voulez-vous vraiment supprimer définitivement ce prospect ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                if (result == MessageBoxResult.No)
+                {
+                    return; // on annule la modification
+                }
+                else
+                {
+                    bool res = await prospectsVM.SupprimerProspect(prospectVM);
+                    if (res)
+                    {
+                        MessageBox.Show("Prospect supprimé avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                    }
+                    else
+                    {
+                        MessageBox.Show("Erreur lors de la suppression du prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+                }
+            }
+        }
+
+        private async void rechercheTextChange(object sender, TextChangedEventArgs e)
+        {
+            WatermarkTextBox textBox = sender as WatermarkTextBox;
+
+            if (textBox != null)
+            {
+                // Vérifiez si le texte est vide
+                if (string.IsNullOrWhiteSpace(textBox.Text))
+                {
+                    // Appeler la méthode souhaitée si la TextBox est vide
+                    await prospectsVM.SetProspects();
+                }
+            }
+
+            await this.prospectsVM.RechercherProspect(TextBoxRecherche.Text);
+        }
+
+
+        private async void Click_Reinit(object sender, RoutedEventArgs e)
+        {
+            await prospectsVM.SetProspects();
+        }
+
+
+        private void HeaderCheckBox_Checked(object sender, RoutedEventArgs e)
+        {
+            SetAllItemsSelection(true);
+        }
+        private void TousCocheButton_Click(object sender, RoutedEventArgs e)
+        {
+            if(TousCocheButton.IsChecked.HasValue)
+            {
+                SetAllItemsSelection(TousCocheButton.IsChecked.Value);
+                if(!TousCocheButton.IsChecked.Value)
+                {
+                    SupprimerButton.Style = (Style)Resources["BoutonSupprimer"];
+                }
+            }
+
+        }
+
+        private void HeaderCheckBox_Unchecked(object sender, RoutedEventArgs e)
+        {
+            SetAllItemsSelection(false);
+            
+
+        }
+
+        private void SetAllItemsSelection(bool isSelected)
+        {
+
+            foreach (var item in DataGridProspects.Items)
+            {
+                if (item is ProspectVM prospect)
+                {
+                    prospect.EstSelectionne = isSelected;
+                }
+            }
+            DataGridProspects.Items.Refresh();
+        }
+
+
+        private bool AfficherMessageConfirmation(string message, string titre)
+        {
+            // Affiche une boîte de message avec Oui et Non
+            MessageBoxResult result = System.Windows.MessageBox.Show(message, titre, MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+            // Si l'utilisateur clique sur Oui, retourner true, sinon false
+            return result == MessageBoxResult.Yes;
+        }
+
+        /// <summary>
+        /// Méthode appelée lors du clic sur le bouton "Filtrer"
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement</param>
+        private void Filtrer_Click(object sender, RoutedEventArgs e)
+        {
+            _fenetreFiltrer = new VueFiltrerProspect(prospectsVM);
+            FilterPanel.Child = _fenetreFiltrer; 
+            _fenetreFiltrer.lancerRechercheButton.Click += ApplyFilters_Click;
+
+            Overlay.Visibility = Visibility.Visible; 
+            FilterPanel.Visibility = Visibility.Visible;            
+        }
+
+        /// <summary>
+        /// Méthode appelée lors du clic sur le bouton "Appliquer les filtres"
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement</param>
+        private void ApplyFilters_Click(object sender, RoutedEventArgs e)
+        {
+            Overlay.Visibility = Visibility.Collapsed;
+            FilterPanel.Visibility = Visibility.Collapsed;
+        }
+
+        private void SelectionCheckBox_Checked(object sender, RoutedEventArgs e)
+        {
+            SupprimerButton.Style = (Style)Resources["BoutonSupprimerOk"];
+        }
+
+        private void SelectionCheckBox_Unchecked(object sender, RoutedEventArgs e)
+        {
+            if(TousCocheButton.IsChecked.HasValue)
+            {
+                if (TousCocheButton.IsChecked.Value)
+                {
+                    TousCocheButton.IsChecked = false;
+                }
+            }
+            
+            if(DataGridProspects.Items.Cast<ProspectVM>().Any(p => p.EstSelectionne))
+            {
+                return;
+            }
+            SupprimerButton.Style = (Style)Resources["BoutonSupprimer"];
+        }
+
+        
     }
 }

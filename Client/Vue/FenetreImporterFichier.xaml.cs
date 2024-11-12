@@ -29,7 +29,8 @@ namespace Client.Vue
         private string chemin;
         public FenetreImporterFichier(ProspectsVM viewModel)
         {
-            InitializeComponent();  
+            InitializeComponent();
+            this.Icon = new BitmapImage(new Uri("pack://application:,,,/Ressources/logo.png"));
 
             this.viewModel = viewModel;
             btnValidate.IsEnabled = false; // Désactiver le bouton Valider au démarrage
@@ -45,7 +46,8 @@ namespace Client.Vue
             OpenFileDialog openFileDialog = new OpenFileDialog
             {
                 Filter = "Fichiers CSV (*.csv)|*.csv|Tous les fichiers (*.*)|*.*", // Filtre pour afficher uniquement les fichiers CSV
-                Title = "Sélectionner un fichier CSV"
+                Title = "Sélectionner un fichier CSV",
+                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop) // Démarrer depuis le bureau
             };
 
             // Ouvre l'explorateur de fichiers
@@ -93,9 +95,7 @@ namespace Client.Vue
             catch (Exception ex)
             {
                 // Utiliser la méthode centralisée pour gérer l'affichage de l'exception
-
-                GestionExceptionFichier exception = new GestionExceptionFichier();
-                exception.GererException(ex);
+                GestionExceptionFichier.GererException(ex);
             }
 
         }
@@ -107,6 +107,12 @@ namespace Client.Vue
         {
             // Activer le bouton Valider seulement si un fichier est sélectionné et une source est renseignée
             btnValidate.IsEnabled = !string.IsNullOrEmpty(chemin) && !string.IsNullOrEmpty(source.Text);
+            btnValidate.Cursor = Cursors.Hand;
+        }
+
+        private void btnAnnuler_Click(object sender, RoutedEventArgs e)
+        {
+            this.Close();
         }
     }
 }
