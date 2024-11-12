@@ -2,6 +2,7 @@
 using Client.Vue;
 using Client.VueModel;
 using HandyControl.Controls;
+using HandyControl.Data;
 using Model;
 using System.Text;
 using System.Windows;
@@ -35,37 +36,32 @@ namespace Client.Vue
             ContentFrame.Navigate(new PagePrincipale(ContentFrame));
         }
 
-        private void SideMenuSelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void SideMenuSelectionChanged(object sender, FunctionEventArgs<object> e)
         {
-            if (e.AddedItems.Count > 0)
+            if (e.Info is SideMenuItem selectedItem)
             {
-                var selectedItem = e.AddedItems[0] as SideMenuItem;
-
-                if (selectedItem != null)
+                switch (selectedItem.Header.ToString())
                 {
-                    switch (selectedItem.Header.ToString())
-                    {
-
-                        /*case "Accueil":
-                            ContentFrame.Navigate();
-                            break;                */
-                        case "Prospects":
-                            ContentFrame.Navigate(new PagePrincipale(ContentFrame));
-                            break;
-                        /*case "Scénarios":
-                            ContentFrame.Navigate();
-                            break;
-                        case "Conversations":
-                            ContentFrame.Navigate();
-                            break;
-                        case "Paramètres":
-                            ContentFrame.Navigate();
-                            break;  */
-                        default:
-                            break;
-                    }
+                    /*case "Accueil":
+                        ContentFrame.Navigate();
+                        break;*/
+                    case "Prospects":
+                        ContentFrame.Navigate(new PagePrincipale(ContentFrame));
+                        break;
+                    /*case "Scénarios":
+                        ContentFrame.Navigate();
+                        break;
+                    case "Conversations":
+                        ContentFrame.Navigate();
+                        break;
+                    case "Paramètres":
+                        ContentFrame.Navigate();
+                        break;  */
+                    default:
+                        break;
                 }
             }
-        }
+            
+        } 
     }
 }
