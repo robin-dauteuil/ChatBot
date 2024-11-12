@@ -23,17 +23,19 @@ namespace Client.Reseau
         private HttpClient client;
         public ProspectDAO()
         {
-            HttpClientHandler handler = new HttpClientHandler();
-            handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors)
-     => {
-         // Compare the server's fingerprint to the known fingerprint
-         if (cert.GetCertHashString() == "B1ECCA8AA49E72D3A05376DA5B8700B1F9A5B72C")
-         {
-             return true;
-         }
-         return false;
-     };
-            this.client = new HttpClient(handler);
+     //       HttpClientHandler handler = new HttpClientHandler();
+     //       handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors)
+     //=> {
+     //    // Compare the server's fingerprint to the known fingerprint
+     //    if (cert.GetCertHashString() == "B1ECCA8AA49E72D3A05376DA5B8700B1F9A5B72C")
+     //    {
+     //        return true;
+     //    }
+     //    return false;
+     //};
+     //       this.client = new HttpClient(handler);
+
+            this.client = new HttpClient();
         }
         public async Task AjouterProspect(Prospect? prospect)
         {
