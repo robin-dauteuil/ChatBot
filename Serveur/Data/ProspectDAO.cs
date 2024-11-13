@@ -343,7 +343,7 @@ namespace Serveur.Data
 
                 // 2. Insérer le prospect dans la table `Prospects` seulement s'il n'existe pas (basé sur le téléphone)
                 string insertProspectQuery = @"INSERT INTO prospects (nom, prenom, telephone, dateImport, idStatus) 
-                                           VALUES (@nom, @prenom, @telephone, @dateImport, @idStatus) ON CONFLICT (telephone) DO NOTHING;";
+                                           VALUES (@nom, @prenom, @telephone, @dateImport, @idStatus, @adresse, @codePostal, @mail) ON CONFLICT (telephone) DO NOTHING;";
 
                 using (var command = new SqliteCommand(insertProspectQuery, conn))
                 {
@@ -353,6 +353,10 @@ namespace Serveur.Data
                     command.Parameters.AddWithValue("@telephone", prospect.telephone);
                     command.Parameters.AddWithValue("@dateImport", prospect.dateImport);
                     command.Parameters.AddWithValue("@idStatus", prospect.statut);
+                    command.Parameters.AddWithValue("@adresse", prospect.adresse);
+                    command.Parameters.AddWithValue("@codePostal", prospect.codePostal);
+                    command.Parameters.AddWithValue("@mail", prospect.mail);
+
 
                     // Exécuter l'insertion. Si le prospect existe déjà (numéro unique), cette commande sera ignorée.
                     await command.ExecuteNonQueryAsync();
