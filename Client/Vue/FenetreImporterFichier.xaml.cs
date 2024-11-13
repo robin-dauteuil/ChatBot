@@ -15,6 +15,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using Client.Model;
 
 namespace Client.Vue
 {
@@ -78,18 +79,28 @@ namespace Client.Vue
         {
             try
             {
-                // Appeler la méthode d'importation et récupérer les résultats
-                bool result = await this.viewModel.ImporterCSV(chemin, source.Text);
+                IFichierImporteur importeurCSV = new FichierCSVImporteur();
+                List<ProspectVM> listeVm = new List<ProspectVM>();
+                listeVm = importeurCSV.ImporterFichier(chemin, source.Text);
+                StringBuilder message = await this.viewModel.ProspectInfoImporter(this.viewModel.ConvertirListeEnProspects(listeVm));
 
-                // Afficher un message en fonction du résultat
-                if (result)
+                // Afficher une MessageBox avec le message
+                MessageBoxResult result = MessageBox.Show(message.ToString(), "Importation de prospects", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+
+                if (result == MessageBoxResult.Yes)
                 {
-                    MessageBox.Show("L'importation des prospects a réussi !", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
-                    this.Close();
-                }
-                else
-                {
-                    MessageBox.Show("L'importation a échoué. Veuillez vérifier les données.", "Échec", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    // L'utilisateur a choisi de continuer l'importation
+                    bool importationReussie = await this.viewModel.ImporterCSV(listeVm);
+
+                    if (importationReussie)
+                    {
+                        MessageBox.Show("L'importation des prospects a réussi !", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                        this.Close();
+                    }
+                    else
+                    {
+                        MessageBox.Show("L'importation a échoué. Veuillez vérifier les données.", "Échec", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    }
                 }
             }
             catch (Exception ex)
