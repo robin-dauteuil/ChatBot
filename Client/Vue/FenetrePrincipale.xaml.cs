@@ -49,10 +49,10 @@ namespace Client.Vue
                     case "Prospects":
                         ContentFrame.Navigate(new PagePrincipale(ContentFrame));
                         break;
-                    /*case "Conversations":
-                        ContentFrame.Navigate();
+                    case "Conversations":
+                        ContentFrame.Navigate(new PageListeConversations(ContentFrame));
                         break;
-                    case "Scénarios":
+                    /*case "Scénarios":
                         ContentFrame.Navigate();
                         break;
                     case "Paramètres":
