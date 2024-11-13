@@ -114,6 +114,33 @@ namespace Client.VueModel
         }
 
         /// <summary>
+        /// Adresse du prospect
+        /// </summary>
+        public string adresse
+        {
+            get { return _model.adresse; }
+            set { _model.adresse = value; }
+        }
+
+        /// <summary>
+        /// Code postal du prospect
+        /// </summary>
+        public string codePostal
+        {
+            get { return _model.codePostal; }
+            set { _model.codePostal = value; }
+        }
+
+        /// <summary>
+        /// Mail du prospect
+        /// </summary>
+        public string mail
+        {
+            get { return _model.mail; }
+            set { _model.mail = value; }
+        }
+
+        /// <summary>
         /// Statut actuel du prospect
         /// </summary>
         public Statut statut
