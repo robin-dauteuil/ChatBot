@@ -83,9 +83,13 @@ namespace Client.Vue
                 List<ProspectVM> listeVm = new List<ProspectVM>();
                 listeVm = importeurCSV.ImporterFichier(chemin, source.Text);
                 StringBuilder message = await this.viewModel.ProspectInfoImporter(this.viewModel.ConvertirListeEnProspects(listeVm));
-
+                MessageBoxResult result = MessageBoxResult.Yes;
+                if (message.Length > 0)
+                {
+                     result = MessageBox.Show(message.ToString(), "Importation de prospects", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                }
                 // Afficher une MessageBox avec le message
-                MessageBoxResult result = MessageBox.Show(message.ToString(), "Importation de prospects", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                
 
                 if (result == MessageBoxResult.Yes)
                 {
