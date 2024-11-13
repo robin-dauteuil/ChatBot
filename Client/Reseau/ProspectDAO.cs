@@ -11,6 +11,9 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Security.Cryptography;
+using Client.Services;
+
 
 namespace Client.Reseau
 {
@@ -24,6 +27,8 @@ namespace Client.Reseau
         /// Client http
         /// </summary>
         private HttpClient client;
+
+        private ServiceChiffrement serviceChiffrement;
 
         /// <summary>
         /// Constructeur par défaut
@@ -43,6 +48,7 @@ namespace Client.Reseau
             //this.client = new HttpClient(handler);
 
             this.client = new HttpClient();
+            serviceChiffrement = new ServiceChiffrement();
         }
 
         public async Task<bool> AjouterProspect(Prospect? prospect)

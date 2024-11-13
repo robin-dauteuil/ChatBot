@@ -8,15 +8,17 @@ using System.Net.NetworkInformation;
 using System.Runtime.Intrinsics.Arm;
 using System.Transactions;
 using System.Data;
+using Serveur.Services;
 
 namespace Serveur.Data
 {
     public class ProspectDAO : BDDConnector, IProspectDAOServeur
     {
+        private ServiceChiffrement serviceChiffrement;
 
         public ProspectDAO()
         {
-
+            serviceChiffrement = new ServiceChiffrement();
         }
 
         /// <summary>
@@ -229,6 +231,7 @@ namespace Serveur.Data
                                             idStatus = @idStatus
                                             WHERE idProspect = @idProspect";
 
+            string requeteProspect = "SELECT nom, prenom, telephone, dateImport, adresse, codePostal, mail FROM prospects WHERE idProspect = @idProspect";
 
             // Requête SQL pour récupérer l'ID de la source liée à ce prospect
             string requeteRecupererSource = "SELECT idSource FROM provenir WHERE idProspect = @idProspect";
