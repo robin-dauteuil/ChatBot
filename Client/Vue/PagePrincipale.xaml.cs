@@ -475,15 +475,15 @@ namespace Client.Vue
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.AskGeometry,
                     StyleKey = "MessageBoxCustom"
-                }); 
-                
+                });
+
                 if (result == MessageBoxResult.No)
                 {
                     return; // on annule la suppression
                 }
                 else
                 {
-                    bool res = await prospectsVM.SupprimerProspect(prospectVM);
+                    bool res = await prospectsVM.SupprimerProspect(prospectVMSelected);
                     if (res)
                     {
                         MessageBox.Show(new MessageBoxInfo
@@ -508,6 +508,7 @@ namespace Client.Vue
                             StyleKey = "MessageBoxCustom"
                         });
                         MessageBox.Show("Erreur lors de la suppression du prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
                 }
             }
             catch (ExceptionReseau ex)
@@ -637,5 +638,4 @@ namespace Client.Vue
 
         
     }
-}
 }

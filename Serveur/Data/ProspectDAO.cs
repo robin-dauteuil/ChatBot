@@ -155,7 +155,7 @@ namespace Serveur.Data
                 await conn.OpenAsync();
 
                 // Requête SQL pour récupérer tous les prospects
-                string query = "SELECT idProspect, nom, prenom, telephone, dateImport, idStatus FROM prospects";
+                string query = "SELECT idProspect, nom, prenom, telephone, dateImport, idStatus FROM prospects WHERE idStatus != 4;";
 
                 // Créer la commande SQL
                 SqliteCommand cmd = new SqliteCommand(query, conn);
@@ -220,105 +220,88 @@ namespace Serveur.Data
 
         public async Task<bool> AjouterListeNoireProspect(int prospectId)
         {
-
             bool result = false;
             SqliteConnection conn = CreateSQLiteConn();
 
-            // Requête SQL pour anonymiser le prospect (ne conserver que le numéro de téléphone)
-            string requeteUpdateProspect = @"UPDATE prospects 
-                                            SET nom = NULL, 
-                                            prenom = NULL,  
-                                            idStatus = @idStatus
-                                            WHERE idProspect = @idProspect";
-
-            string requeteProspect = "SELECT nom, prenom, telephone, dateImport, adresse, codePostal, mail FROM prospects WHERE idProspect = @idProspect";
-
-            // Requête SQL pour récupérer l'ID de la source liée à ce prospect
-            string requeteRecupererSource = "SELECT idSource FROM provenir WHERE idProspect = @idProspect";
-
-            // Requête SQL pour supprimer l'association entre le prospect et la source
-            string requeteSupprimerAssociation = "DELETE FROM provenir WHERE idProspect = @idProspect";
-
-            // Requête SQL pour vérifier s'il reste des prospects associés à la source
-            string requeteVerifierAutresProspects = "SELECT COUNT(*) FROM provenir WHERE idSource = @idSource";
-
-            // Requête SQL pour supprimer la source de la table `Sources`
-            string requeteSupprimerSource = "DELETE FROM sources WHERE idSource = @idSource";
-
-            bool ouvertLocalement = false;
             try
             {
-
                 if (conn.State != System.Data.ConnectionState.Open)
                 {
                     await conn.OpenAsync();
-                    ouvertLocalement = true;
                 }
-                int idSource = -1;
-                List<int> idSources = new List<int>();
 
-               
-                // Récupérer l'ID de la source associée à ce prospect
-                using (SqliteCommand commandRecupererSource = new SqliteCommand(requeteRecupererSource, conn))
+                // Récupérer le prospect depuis la base de données
+                string requeteProspect = "SELECT nom, prenom, telephone, dateImport, adresse, codePostal, mail FROM prospects WHERE idProspect = @idProspect";
+                Prospect prospect = new Prospect();
+                using (SqliteCommand commandRecupererProspect = new SqliteCommand(requeteProspect, conn))
                 {
-                    commandRecupererSource.Parameters.AddWithValue("@idProspect", prospectId);
+                    commandRecupererProspect.Parameters.AddWithValue("@idProspect", prospectId);
 
-                    using (var reader = await commandRecupererSource.ExecuteReaderAsync())
+                    using (var reader = await commandRecupererProspect.ExecuteReaderAsync())
                     {
                         if (await reader.ReadAsync())
                         {
-                            idSources.Add(Convert.ToInt32(reader["idSource"]));
+                            prospect.nom = reader["nom"] != DBNull.Value ? reader["nom"].ToString() : null;
+                            prospect.prenom = reader["prenom"] != DBNull.Value ? reader["prenom"].ToString() : null;
+                            prospect.telephone = reader["telephone"].ToString();
+                            prospect.dateImport = DateTime.Parse(reader["dateImport"].ToString());
+                            prospect.adresse = reader["adresse"] != DBNull.Value ? reader["adresse"].ToString() : null;
+                            prospect.codePostal = reader["codePostal"] != DBNull.Value ? reader["codePostal"].ToString() : null;
+                            prospect.mail = reader["mail"] != DBNull.Value ? reader["mail"].ToString() : null;
                         }
                     }
                 }
 
-                // Anonymiser le prospect (ne conserver que le numéro de téléphone)
+                // Chiffrer les données du prospect avec AES (seulement si elles ne sont pas nulles ou vides)
+                string nomChiffre = !string.IsNullOrEmpty(prospect.nom) ? ServiceChiffrement.Chiffrer(prospect.nom, prospect.telephone) : null;
+                string prenomChiffre = !string.IsNullOrEmpty(prospect.prenom) ? ServiceChiffrement.Chiffrer(prospect.prenom, prospect.telephone) : null;
+                string dateImportChiffre = ServiceChiffrement.Chiffrer(prospect.dateImport.ToString(), prospect.telephone); // On chiffre toujours la date
+                string adresseChiffre = !string.IsNullOrEmpty(prospect.adresse) ? ServiceChiffrement.Chiffrer(prospect.adresse, prospect.telephone) : null;
+                string codePostalChiffre = !string.IsNullOrEmpty(prospect.codePostal) ? ServiceChiffrement.Chiffrer(prospect.codePostal, prospect.telephone) : null;
+                string mailChiffre = !string.IsNullOrEmpty(prospect.mail) ? ServiceChiffrement.Chiffrer(prospect.mail, prospect.telephone) : null;
+
+                // Hasher le numéro de téléphone avec SHA-256
+                string hashTelephone = ServiceChiffrement.HashSHA256(prospect.telephone);
+
+                // Mettre à jour le prospect dans la base de données
+                string requeteUpdateProspect = @"UPDATE prospects 
+                                            SET nom = @nomChiffre, 
+                                                prenom = @prenomChiffre, 
+                                                telephone = @hashTelephone, 
+                                                dateImport = @dateImportChiffre,
+                                                adresse = @adresseChiffre,
+                                                codePostal = @codePostalChiffre,
+                                                mail = @mailChiffre,
+                                                idStatus = @idStatus 
+                                            WHERE idProspect = @idProspect";
+
                 using (SqliteCommand commandUpdateProspect = new SqliteCommand(requeteUpdateProspect, conn))
                 {
-                    commandUpdateProspect.Parameters.AddWithValue("@idStatus", 4);    // Marquer le prospect comme blacklisté
-                    commandUpdateProspect.Parameters.AddWithValue("@idProspect", prospectId); // ID du prospect à anonymiser
+                    commandUpdateProspect.Parameters.AddWithValue("@nomChiffre", nomChiffre ?? (object)DBNull.Value);
+                    commandUpdateProspect.Parameters.AddWithValue("@prenomChiffre", prenomChiffre ?? (object)DBNull.Value);
+                    commandUpdateProspect.Parameters.AddWithValue("@hashTelephone", hashTelephone);
+                    commandUpdateProspect.Parameters.AddWithValue("@dateImportChiffre", dateImportChiffre);
+                    commandUpdateProspect.Parameters.AddWithValue("@adresseChiffre", adresseChiffre ?? (object)DBNull.Value);
+                    commandUpdateProspect.Parameters.AddWithValue("@codePostalChiffre", codePostalChiffre ?? (object)DBNull.Value);
+                    commandUpdateProspect.Parameters.AddWithValue("@mailChiffre", mailChiffre ?? (object)DBNull.Value);
+                    commandUpdateProspect.Parameters.AddWithValue("@idStatus", 4);
+                    commandUpdateProspect.Parameters.AddWithValue("@idProspect", prospectId);
                     await commandUpdateProspect.ExecuteNonQueryAsync();
                 }
 
-                // Supprimer l'association entre le prospect et la source dans `Provenir`
-                using (SqliteCommand commandSupprimerAssociation = new SqliteCommand(requeteSupprimerAssociation, conn))
-                {
-                    commandSupprimerAssociation.Parameters.AddWithValue("@idProspect", prospectId);
-                    await commandSupprimerAssociation.ExecuteNonQueryAsync();
-                }
-                foreach (int id in idSources)
-                {
-                    // Vérifier s'il reste d'autres prospects associés à cette source
-                    using (SqliteCommand commandVerifierAutresProspects = new SqliteCommand(requeteVerifierAutresProspects, conn))
-                    {
-                        commandVerifierAutresProspects.Parameters.AddWithValue("@idSource", id);
-                        int count = Convert.ToInt32(await commandVerifierAutresProspects.ExecuteScalarAsync());
-
-                        if (count == 0) // S'il ne reste aucun autre prospect pour cette source
-                            // Supprimer la source de la table `Sources`
-                            using (SqliteCommand commandSupprimerSource = new SqliteCommand(requeteSupprimerSource, conn))
-                            {
-                                commandSupprimerSource.Parameters.AddWithValue("@idSource", id);
-                                int rowsAffected = await commandSupprimerSource.ExecuteNonQueryAsync();
-
-                            }
-                    }
-                }
                 result = true;
-
-
             }
-            catch
+            catch (Exception ex)
             {
-
+                Console.WriteLine($"Erreur lors de l'ajout du prospect à la liste noire: {ex.Message}");
             }
             finally
             {
-                if (conn.State != System.Data.ConnectionState.Open && ouvertLocalement) await conn.CloseAsync();
+                if (conn.State != System.Data.ConnectionState.Open)
+                    await conn.CloseAsync();
             }
 
             return result;
-
         }
 
 

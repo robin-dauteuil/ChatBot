@@ -8,94 +8,86 @@ using System.Threading.Tasks;
 
 namespace Client.Services
 {
+    /// <summary>
+    /// Fournit des services de chiffrement et de hachage.
+    /// </summary>
     public class ServiceChiffrement
     {
         /// <summary>
-        /// Fonction de chiffrement AES
+        /// Génère une clé à partir d'une clé de 10 chiffres.
         /// </summary>
-        /// <param name="texteClair"></param>
-        /// <param name="cle"></param>
-        /// <returns></returns>
-        public static string Chiffrer(string texteClair, string cle)
+        /// <param name="cle">La clé de 10 chiffres.</param>
+        /// <returns>Un tableau d'octets représentant la clé générée.</returns>
+        private static byte[] GenererCle(string cle)
         {
-            // Convertir la clé en tableau d'octets
-            byte[] cleBytes = Encoding.UTF8.GetBytes(cle);
-
-            // Créer une instance de Aes
-            using (Aes aes = Aes.Create())
+            using (SHA256 sha256 = SHA256.Create())
             {
-                // Définir la clé et générer un vecteur d'initialisation aléatoire
-                aes.Key = cleBytes;
-                aes.GenerateIV();
+                return sha256.ComputeHash(Encoding.UTF8.GetBytes(cle));
+            }
+        }
 
-                // Créer un chiffreur pour effectuer la transformation
-                ICryptoTransform chiffreur = aes.CreateEncryptor(aes.Key, aes.IV);
+        /// <summary>
+        /// Chiffre un texte en utilisant la clé spécifiée.
+        /// </summary>
+        /// <param name="texte">Le texte à chiffrer.</param>
+        /// <param name="cle">La clé de chiffrement de 10 chiffres.</param>
+        /// <returns>Le texte chiffré.</returns>
+        public static string Chiffrer(string texte, string cle)
+        {
+            byte[] cleEtendue = GenererCle(cle);
 
-                // Créer les flux utilisés pour le chiffrement.
-                using (MemoryStream ms = new MemoryStream())
+            using (Aes aesAlg = Aes.Create())
+            {
+                aesAlg.Key = cleEtendue;
+                aesAlg.IV = new byte[16]; // Initial Vector rempli de zéros
+
+                ICryptoTransform encryptor = aesAlg.CreateEncryptor(aesAlg.Key, aesAlg.IV);
+
+                using (MemoryStream msEncrypt = new MemoryStream())
                 {
-                    // Ecrire le vecteur d'initialisation au début du flux
-                    ms.Write(aes.IV, 0, aes.IV.Length);
-
-                    using (CryptoStream cs = new CryptoStream(ms, chiffreur, CryptoStreamMode.Write))
+                    using (CryptoStream csEncrypt = new CryptoStream(msEncrypt, encryptor, CryptoStreamMode.Write))
+                    using (StreamWriter swEncrypt = new StreamWriter(csEncrypt))
                     {
-                        using (StreamWriter sw = new StreamWriter(cs))
-                        {
-                            // Ecrire toutes les données dans le flux.
-                            sw.Write(texteClair);
-                        }
-                        byte[] bytesChiffres = ms.ToArray();
-                        return Convert.ToBase64String(bytesChiffres);
+                        swEncrypt.Write(texte);
                     }
+                    return Convert.ToBase64String(msEncrypt.ToArray());
                 }
             }
         }
 
         /// <summary>
-        /// Fonction de déchiffrement AES
+        /// Déchiffre un texte chiffré en utilisant la clé spécifiée.
         /// </summary>
-        /// <param name="texteChiffre"></param>
-        /// <param name="cle"></param>
-        /// <returns></returns>
+        /// <param name="texteChiffre">Le texte chiffré à déchiffrer.</param>
+        /// <param name="cle">La clé de déchiffrement de 10 chiffres.</param>
+        /// <returns>Le texte déchiffré.</returns>
         public static string Dechiffrer(string texteChiffre, string cle)
         {
-            // Convertir la clé et le texte chiffré en tableaux d'octets
-            byte[] cleBytes = Encoding.UTF8.GetBytes(cle);
-            byte[] bytesChiffres = Convert.FromBase64String(texteChiffre);
+            byte[] cleEtendue = GenererCle(cle);
 
-            // Extraire le vecteur d'initialisation du début du texte chiffré
-            byte[] iv = new byte[16];
-            Array.Copy(bytesChiffres, 0, iv, 0, iv.Length);
-
-            // Créer une instance de Aes
-            using (Aes aes = Aes.Create())
+            using (Aes aesAlg = Aes.Create())
             {
-                // Définir la clé et le vecteur d'initialisation
-                aes.Key = cleBytes;
-                aes.IV = iv;
+                aesAlg.Key = cleEtendue;
+                aesAlg.IV = new byte[16]; // Initial Vector rempli de zéros
 
-                // Créer un déchiffreur pour effectuer la transformation
-                ICryptoTransform dechiffreur = aes.CreateDecryptor(aes.Key, aes.IV);
+                ICryptoTransform decryptor = aesAlg.CreateDecryptor(aesAlg.Key, aesAlg.IV);
 
-                // Créer les flux utilisés pour le déchiffrement.
-                using (MemoryStream ms = new MemoryStream(bytesChiffres, iv.Length, bytesChiffres.Length - iv.Length))
+                using (MemoryStream msDecrypt = new MemoryStream(Convert.FromBase64String(texteChiffre)))
                 {
-                    using (CryptoStream cs = new CryptoStream(ms, dechiffreur, CryptoStreamMode.Read))
+                    using (CryptoStream csDecrypt = new CryptoStream(msDecrypt, decryptor, CryptoStreamMode.Read))
+                    using (StreamReader srDecrypt = new StreamReader(csDecrypt))
                     {
-                        using (StreamReader sr = new StreamReader(cs))
-                        {
-                            // Lire les données déchiffrées du flux.
-                            return sr.ReadToEnd();
-                        }
+                        return srDecrypt.ReadToEnd();
                     }
                 }
             }
         }
+
         /// <summary>
-        /// Fonction de hachage SHA-256
+        /// Calcule le hachage SHA-256 d'un texte.
         /// </summary>
-        /// <param name="texte"></param>
-        /// <returns></returns>
+        /// <param name="texte">Le texte à hacher.</param>
+        /// <returns>Le hachage SHA-256 du texte.</returns>
         public static string HashSHA256(string texte)
         {
             using (SHA256 sha256 = SHA256.Create())
