@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:h="https://handyorg.github.io/handycontrol"
         xmlns:local="clr-namespace:Client.Vue"
         mc:Ignorable="d"
         Height="900" Width="800" Background="#FAFBFF">
@@ -185,8 +186,8 @@
 
                     </Grid.RowDefinitions>
 
-                    <Label Grid.Row="0" Grid.Column="0" Content="Sources disponibles:" VerticalAlignment="Center" FontSize="14" Margin="10"/>
-                    <Label Grid.Row="0" Grid.Column="2" Content="Sources sélectionnées:" VerticalAlignment="Center" FontSize="14" Margin="10"/>
+                    <Label Grid.Row="0" Grid.Column="0" Content="Sources disponibles:" VerticalAlignment="Center" FontSize="14" Margin="10" BorderThickness="0"/>
+                    <Label Grid.Row="0" Grid.Column="2" Content="Sources sélectionnées:" VerticalAlignment="Center" FontSize="14" Margin="10"  BorderThickness="0"/>
 
                     <ListBox Grid.Row="1" Grid.Column="0" x:Name="listeboxSources" Height="200" Margin="10" Style="{StaticResource RoundedListBoxStyle}"
              />
@@ -205,11 +206,13 @@
                         <ColumnDefinition Width="1*" />
                     </Grid.ColumnDefinitions>
 
-                    <Label Grid.Column="0" Content="Date de début:" VerticalAlignment="Center" FontSize="14" Margin="10"/>
-                    <DatePicker x:Name="dateDebut" Grid.Column="0" HorizontalAlignment="Left" Margin="119,0,0,0" VerticalAlignment="Center"/>
 
-                    <Label Grid.Column="1" Content="Date de fin:" VerticalAlignment="Center" FontSize="14" Margin="10"/>
-                    <DatePicker x:Name="dateFin" Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="97,0,0,0"/>
+                    <DatePicker x:Name="dateDebut" Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center"  Width="225" Margin="20,0,0,0" 
+                                h:InfoElement.Title="Date de début :" h:InfoElement.TitleWidth="105" h:InfoElement.TitlePlacement="left" Style="{StaticResource DatePickerExtend}" FontSize="14"/>
+
+                    <DatePicker x:Name="dateFin" Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center"  Width="225" Margin="20,0,0,0" 
+                                h:InfoElement.Title="Date de fin :" h:InfoElement.TitleWidth="85" h:InfoElement.TitlePlacement="left" Style="{StaticResource DatePickerExtend}" FontSize="14"/>
+
                 </Grid>
 
                 <!-- Bouton pour lancer la recherche -->
