@@ -54,10 +54,10 @@ namespace Client.Vue
                         break;
                     case "Scénarios":
                         ContentFrame.Navigate();
-                        break;
+                        break;*/
                     case "Paramètres":
-                        ContentFrame.Navigate();
-                        break;  */
+                        ContentFrame.Navigate(new PageParametre(ContentFrame));
+                        break;  
                     default:
                         break;
                 }
