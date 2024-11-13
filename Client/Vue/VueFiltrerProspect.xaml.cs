@@ -1,5 +1,6 @@
 ﻿using Client.Model.FiltreProspect;
 using Client.VueModel;
+using HandyControl.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,6 +14,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using MessageBox = HandyControl.Controls.MessageBox;
+
 
 namespace Client.Vue
 {
@@ -77,7 +80,15 @@ namespace Client.Vue
             }
             catch (ArgumentException ex)
             {
-                MessageBox.Show(ex.Message, "Erreur de validation des dates", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = "Erreur de validation des dates.",
+                    Caption = "Erreur",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.ErrorGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
             }
         }
 
@@ -107,8 +118,15 @@ namespace Client.Vue
             }
             else
             {
-                MessageBox.Show($"Veuillez sélectionner une source dans la liste de {message}",
-                                "Source non valide", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = $"Veuillez sélectionner une source dans la liste de {message}",
+                    Caption = "Source non valide",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.WarningGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
             }
         }
 
