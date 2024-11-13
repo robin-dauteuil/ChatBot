@@ -43,7 +43,7 @@ namespace Client.Reseau
             {
                 String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/AjouterProspect");
                 HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresseEnvoie, prospect);
-                reponseHttp.EnsureSuccessStatusCode();
+                //reponseHttp.EnsureSuccessStatusCode();
             }
             catch (Exception ex)
             {

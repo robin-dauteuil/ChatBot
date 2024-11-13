@@ -19,7 +19,7 @@ namespace Serveur.Data
 
         public async Task<DbDataReader> ExecuteQueryAsync(string query, params (string name, object value)[] parameters)
         {
-            return await _connector.ExecuteReaderAsync(query, parameters);
+            return await _connector.ExecuteQueryAsync(query, parameters);
         }
     }
 }
