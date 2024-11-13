@@ -1,4 +1,5 @@
-﻿using Client.VueModel;
+﻿using Client.Exceptions;
+using Client.VueModel;
 using Model;
 using System;
 using System.Collections.Generic;
@@ -128,13 +129,29 @@ namespace Client.Vue
                         result = System.Windows.MessageBox.Show("Ce prospect existe déjà. Voulez vous lui rajouter comme nouvelle source " + SourceTextBox.Text + " ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
                         if (result == MessageBoxResult.Yes)
                         {
-                            await vueModel.AjouterSourceProspect(this.prospectVueModel);
+                            try
+                            {
+                                await vueModel.AjouterSourceProspect(this.prospectVueModel);
+                            }
+                            catch (ExceptionReseau ex)
+                            {
+                                System.Windows.MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                            }
                         }
                     }
                     else
                     {
                         result = MessageBoxResult.Yes;
-                        await vueModel.AjouterProspect(this.prospectVueModel);
+
+                        try
+                        {
+                            await vueModel.AjouterProspect(this.prospectVueModel);
+                        }
+                        catch (ExceptionReseau ex)
+                        {
+                            System.Windows.MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                        }
+
                         System.Windows.MessageBox.Show("Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.", "Prospect ajouté", MessageBoxButton.OK, MessageBoxImage.Information);
                     }
                     if (result == MessageBoxResult.Yes) this.Close();

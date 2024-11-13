@@ -1,4 +1,5 @@
-﻿using Client.Model.FiltreProspect;
+﻿using Client.Exceptions;
+using Client.Model.FiltreProspect;
 using Client.VueModel;
 using System;
 using System.Collections.Generic;
@@ -47,7 +48,17 @@ namespace Client.Vue
         /// </summary>
         private async void InitialiserSources()
         {
-            List<string> sources = await vueModel.RecupererToutesSources();
+            List<string> sources = new List<string>();
+
+            try
+            {
+                sources = await vueModel.RecupererToutesSources();
+            }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+
             listeboxSources.Items.Clear();
             foreach (string source in sources)
             {
@@ -78,6 +89,10 @@ namespace Client.Vue
             catch (ArgumentException ex)
             {
                 MessageBox.Show(ex.Message, "Erreur de validation des dates", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

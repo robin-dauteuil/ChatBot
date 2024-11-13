@@ -92,6 +92,10 @@ namespace Client.Vue
                     MessageBox.Show("L'importation a échoué. Veuillez vérifier les données.", "Échec", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
             catch (Exception ex)
             {
                 // Utiliser la méthode centralisée pour gérer l'affichage de l'exception

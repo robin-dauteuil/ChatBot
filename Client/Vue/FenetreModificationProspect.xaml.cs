@@ -19,6 +19,7 @@ using System.Windows.Shapes;
 using Xceed.Wpf.Toolkit;
 using MessageBox = System.Windows.MessageBox;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using Client.Exceptions;
 
 namespace Client.Vue
 {
@@ -76,23 +77,31 @@ namespace Client.Vue
         /// </summary>
         private async void InitialisationSourcesTextBox(object sender, RoutedEventArgs e)
         {
-            sources = (await prospectsVM.RecupererSourcesDeProspect(prospectVM.idProspect));
-
-            // verifier si des sources existent mais il y en a forcément une
-            if (sources.Count > 0)
+            try
             {
-                TextBox premiereTextBox = (TextBox)((Border)SourceStackPanel.Children[1]).Child;
-                premiereTextBox.Text = sources[0];
-                textBoxCount = 1; // textBoxCount à 1 car la premiere TextBox est déjà forcément remplie
+                sources = (await prospectsVM.RecupererSourcesDeProspect(prospectVM.idProspect));
 
-                for (int i = 1; i < sources.Count && textBoxCount < maxSources; i++)
+                // verifier si des sources existent mais il y en a forcément une
+                if (sources.Count > 0)
                 {
-                    addSourcesTextBox();
-                    WatermarkTextBox newTextBox = (WatermarkTextBox)((Border)((StackPanel)SourceStackPanel.Children[i + 1]).Children[0]).Child;
-                    newTextBox.Text = sources[i];
+                    TextBox premiereTextBox = (TextBox)((Border)SourceStackPanel.Children[1]).Child;
+                    premiereTextBox.Text = sources[0];
+                    textBoxCount = 1; // textBoxCount à 1 car la premiere TextBox est déjà forcément remplie
+
+                    for (int i = 1; i < sources.Count && textBoxCount < maxSources; i++)
+                    {
+                        addSourcesTextBox();
+                        WatermarkTextBox newTextBox = (WatermarkTextBox)((Border)((StackPanel)SourceStackPanel.Children[i + 1]).Children[0]).Child;
+                        newTextBox.Text = sources[i];
+                    }
                 }
             }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
+
         /// <summary>
         /// Permet de vérifier si l'entrée dans la textbox est bien un chiffre
         /// </summary>
@@ -155,7 +164,14 @@ namespace Client.Vue
             }
             else
             {
-                 success = await prospectsVM.ModifierProspect(prospectVM);
+                try
+                {
+                    success = await prospectsVM.ModifierProspect(prospectVM);
+                }
+                catch (ExceptionReseau ex)
+                {
+                    MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
                 // Afficher un message de succès ou d'erreur
                 if (success)
                 {

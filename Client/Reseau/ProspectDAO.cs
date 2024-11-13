@@ -10,7 +10,6 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
-using System.Windows;
 
 namespace Client.Reseau
 {
@@ -59,7 +58,6 @@ namespace Client.Reseau
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Erreur réseau lors de l'ajout du prospect : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                 throw new ExceptionReseau("Erreur lors de l'ajout du prospect : " + ex.Message);
             }
 
@@ -88,7 +86,6 @@ namespace Client.Reseau
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Erreur réseau lors de la modification du prospect : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                 throw new ExceptionReseau("Erreur lors de la modification du prospect : " + ex.Message);
             }
 
@@ -112,7 +109,6 @@ namespace Client.Reseau
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Erreur réseau lors de la récupération des sources du prospect : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                 throw new ExceptionReseau("Erreur lors de la récupération des sources du prospect : " + ex.Message);
             }
 
@@ -136,7 +132,6 @@ namespace Client.Reseau
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Erreur réseau lors de la récupération de tous les prospects : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                 throw new ExceptionReseau("Erreur lors de la récupération de tous les prospects : " + ex.Message);
             }
 
@@ -157,7 +152,6 @@ namespace Client.Reseau
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Erreur réseau lors de la suppression du prospect : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                 throw new ExceptionReseau("Erreur lors de la suppression du prospect : " + ex.Message);
             }
 
@@ -180,7 +174,6 @@ namespace Client.Reseau
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Erreur réseau lors de l'importation des prospects par CSV : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                 throw new ExceptionReseau("Erreur lors de l'importation des prospects par CSV : " + ex.Message);
             }
 
@@ -201,7 +194,6 @@ namespace Client.Reseau
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Erreur réseau lors de l'ajout du prospect à la liste noire : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                 throw new ExceptionReseau("Erreur lors de l'ajout du prospect à la liste noire : " + ex.Message);
             }
 
@@ -223,7 +215,6 @@ namespace Client.Reseau
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Erreur réseau lors du retrait du prospect de la liste noire : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                 throw new ExceptionReseau("Erreur lors du retrait du prospect de la liste noire : " + ex.Message);
             }
 
@@ -243,7 +234,6 @@ namespace Client.Reseau
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Erreur réseau lors de la récupération de toutes les sources : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                 throw new ExceptionReseau("Erreur lors de la récupération de toutes les sources : " + ex.Message);
             }
 
@@ -267,7 +257,6 @@ namespace Client.Reseau
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Erreur réseau lors de la suppression de la liste de prospects : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                 throw new ExceptionReseau("Erreur lors de la suppression de la liste de prospects : " + ex.Message);
             }
 
@@ -293,7 +282,6 @@ namespace Client.Reseau
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Erreur réseau lors de l'ajout de la source au prospect : " + ex.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                 throw new ExceptionReseau("Erreur lors de l'ajout de la source au prospect : " + ex.Message);
             }
 

@@ -1,4 +1,5 @@
-﻿using Client.Model;
+﻿using Client.Exceptions;
+using Client.Model;
 using Client.VueModel;
 using Model;
 using System;
@@ -76,8 +77,16 @@ namespace Client.Vue
         private void MAJProspects()
         {
             this.DataGridProspects.Items.Clear();
+            IEnumerable<ProspectVM> listProspects = new List<ProspectVM>();
 
-            IEnumerable<ProspectVM> listProspects = this.prospectsVM.listeProspects;
+            try
+            {
+                listProspects = this.prospectsVM.listeProspects;
+            }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
 
             foreach (ProspectVM prospect in listProspects)
             {
@@ -335,7 +344,17 @@ namespace Client.Vue
             }
             else
             {
-                bool res = await prospectsVM.SupprimerListProspects(); 
+                bool res = false;
+
+                try
+                {
+                    res = await prospectsVM.SupprimerListProspects();
+                }
+                catch (ExceptionReseau ex)
+                {
+                    MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+
                 if (res)
                 {
                     MessageBox.Show("Tous les prospects ont été supprimés avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -382,57 +401,71 @@ namespace Client.Vue
 
         private async void ListeNoireProspect_Click(object sender, RoutedEventArgs e)
         {
-            if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
+            try
             {
-                if (prospectVM.statut != Statut.LISTE_NOIRE)
+                if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
                 {
-                    await prospectsVM.AjouterListeNoireProspect(prospectVM);
-                }
-                else
-                {
-                    FenetreModificationProspect fenetreModificationProspect = new FenetreModificationProspect(prospectsVM, prospectVM, true);
-                    fenetreModificationProspect.ShowDialog();
-
-                    
-                    if (fenetreModificationProspect.ModificationEffectue)
+                    if (prospectVM.statut != Statut.LISTE_NOIRE)
                     {
-                        bool res = await prospectsVM.RetirerListeNoireProspect(prospectVM.idProspect);
+                        await prospectsVM.AjouterListeNoireProspect(prospectVM);
+                    }
+                    else
+                    {
+                        FenetreModificationProspect fenetreModificationProspect = new FenetreModificationProspect(prospectsVM, prospectVM, true);
+                        fenetreModificationProspect.ShowDialog();
 
-                        if (res)
+
+                        if (fenetreModificationProspect.ModificationEffectue)
                         {
-                            MessageBox.Show("Prospect retiré de la liste noire avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
-                        }
-                        else
-                        {
-                            MessageBox.Show("Erreur lors du retrait du prospect de la liste noire.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                            bool res = await prospectsVM.RetirerListeNoireProspect(prospectVM.idProspect);
+
+                            if (res)
+                            {
+                                MessageBox.Show("Prospect retiré de la liste noire avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                            }
+                            else
+                            {
+                                MessageBox.Show("Erreur lors du retrait du prospect de la liste noire.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                            }
                         }
                     }
                 }
+            }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
         private async void SupprimerProspect_Click(object sender, RoutedEventArgs e)
         {
-            if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
+            try
             {
-                // confirmation par l'utilisateur
-                MessageBoxResult result = MessageBox.Show("Voulez-vous vraiment supprimer définitivement ce prospect ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
-                if (result == MessageBoxResult.No)
+                if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
                 {
-                    return; // on annule la modification
-                }
-                else
-                {
-                    bool res = await prospectsVM.SupprimerProspect(prospectVM);
-                    if (res)
+                    // confirmation par l'utilisateur
+                    MessageBoxResult result = MessageBox.Show("Voulez-vous vraiment supprimer définitivement ce prospect ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                    if (result == MessageBoxResult.No)
                     {
-                        MessageBox.Show("Prospect supprimé avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                        return; // on annule la modification
                     }
                     else
                     {
-                        MessageBox.Show("Erreur lors de la suppression du prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                        bool res = await prospectsVM.SupprimerProspect(prospectVM);
+                        if (res)
+                        {
+                            MessageBox.Show("Prospect supprimé avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                        }
+                        else
+                        {
+                            MessageBox.Show("Erreur lors de la suppression du prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                        }
                     }
                 }
+            }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
