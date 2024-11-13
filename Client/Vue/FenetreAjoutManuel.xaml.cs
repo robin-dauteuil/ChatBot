@@ -1,4 +1,5 @@
 ﻿using Client.VueModel;
+using HandyControl.Data;
 using Model;
 using System;
 using System.Collections.Generic;
@@ -17,6 +18,7 @@ using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using Xceed.Wpf.Toolkit;
+using MessageBox = HandyControl.Controls.MessageBox;
 
 
 namespace Client.Vue
@@ -24,7 +26,7 @@ namespace Client.Vue
     /// <summary>
     /// Logique d'interaction pour AjoutManuelProspect.xaml
     /// </summary>
-    public partial class FenetreAjoutManuel : Window
+    public partial class FenetreAjoutManuel : System.Windows.Window
     {
         private ProspectsVM vueModel;
 
@@ -103,11 +105,27 @@ namespace Client.Vue
             //vérifie chaque textbox
             if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text))
             {
-                System.Windows.MessageBox.Show("Veuillez remplir tous les champs avant de continuer.", "Champs manquants", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = "Veuillez remplir tous les champs avant de continuer.",
+                    Caption = "Attention",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.WarningGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
             }
             else if (telephoneSansEspaces.Length < 10)
             {
-                System.Windows.MessageBox.Show("Le téléphone n'est pas valide, il doit contenir 10 caractères.", "Téléphone invalide", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = "Le téléphone n'est pas valide, il doit contenir 10 caractères.",
+                    Caption = "Attention",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.WarningGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
             }
             else
             {
@@ -121,21 +139,47 @@ namespace Client.Vue
                     {
                         if (prospectvm.sources.Count() >= 3)
                         {
-                            System.Windows.MessageBox.Show("Ce prospect existe déjà et a 3 sources. Vous ne pouvez pas en rajouter plus.", "Maximum de sources pour le prospect", MessageBoxButton.OK, MessageBoxImage.Warning);
-                            return;
+                            MessageBox.Show(new MessageBoxInfo
+                            {
+                                Message = "Ce prospect existe déjà et a 3 sources. Vous ne pouvez pas en rajouter plus.",
+                                Caption = "Attention",
+                                Button = MessageBoxButton.OK,
+                                IconBrushKey = ResourceToken.AccentBrush,
+                                IconKey = ResourceToken.WarningGeometry,
+                                StyleKey = "MessageBoxCustom"
+                            });
                         }
-                        // confirmation par l'utilisateur
-                        result = System.Windows.MessageBox.Show("Ce prospect existe déjà. Voulez vous lui rajouter comme nouvelle source " + SourceTextBox.Text + " ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
-                        if (result == MessageBoxResult.Yes)
+                        else
                         {
-                            await vueModel.AjouterSourceProspect(this.prospectVueModel);
+                            // confirmation par l'utilisateur
+                            result = MessageBox.Show(new MessageBoxInfo
+                            {
+                                Message = "Ce prospect existe déjà. Voulez vous lui rajouter comme nouvelle source " + SourceTextBox.Text + " ?",
+                                Caption = "Confirmation",
+                                Button = MessageBoxButton.YesNo,
+                                IconBrushKey = ResourceToken.AccentBrush,
+                                IconKey = ResourceToken.AskGeometry,
+                                StyleKey = "MessageBoxCustom"
+                            });
+                            if (result == MessageBoxResult.Yes)
+                            {
+                                await vueModel.AjouterSourceProspect(this.prospectVueModel);
+                            }
                         }
                     }
                     else
                     {
                         result = MessageBoxResult.Yes;
                         await vueModel.AjouterProspect(this.prospectVueModel);
-                        System.Windows.MessageBox.Show("Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.", "Prospect ajouté", MessageBoxButton.OK, MessageBoxImage.Information);
+                        MessageBox.Show(new MessageBoxInfo
+                        {
+                            Message = "Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.",
+                            Caption = "Succès",
+                            Button = MessageBoxButton.OK,
+                            IconBrushKey = ResourceToken.AccentBrush,
+                            IconKey = ResourceToken.InfoGeometry,
+                            StyleKey = "MessageBoxCustom"
+                        });
                     }
                     if (result == MessageBoxResult.Yes) this.Close();
                 }
