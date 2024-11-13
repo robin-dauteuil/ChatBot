@@ -9,7 +9,7 @@
       Title="PageParametre">
 
     <Grid>
-        <Button x:Name="ButtonUnblacklist" Content="Unblacklist" Margin="0,206,0,0" VerticalAlignment="Top" Click="ButtonUnblacklist_Click"/>
+        <Button x:Name="ButtonRetirerListeNoire" Content="Retirer de la liste noire un prospect" Margin="0,206,0,0" VerticalAlignment="Top" Click="ButtonRetirerListeNoire_Click"/>
 
     </Grid>
 </Page>

@@ -1,4 +1,7 @@
-﻿using System;
+﻿using Client.Model;
+using Client.Reseau;
+using Client.VueModel;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -19,9 +22,34 @@ namespace Client.Vue
     /// </summary>
     public partial class FenetreRetirerDeListeNoire : Window
     {
+        private IProspectDAO _prospectDAO;
         public FenetreRetirerDeListeNoire()
         {
             InitializeComponent();
+            _prospectDAO = new ProspectDAO();
+            textBoxRetirerListeNoire.Text = "";
+
+
+        }
+
+        private async void ButtonRetirerListeNoire_Click(object sender, RoutedEventArgs e)
+        {
+            if((!textBoxRetirerListeNoire.Text.All(chiffre => char.IsDigit(chiffre))) || textBoxRetirerListeNoire.Text.Length != 10)
+            {
+                MessageBox.Show("Veuillez entrer un numéro de téléphone valide (10 chiffres)");
+                return;
+            }
+            ApiReponse apiReponse = await _prospectDAO.RetirerListeNoireProspect(textBoxRetirerListeNoire.Text);
+            switch (apiReponse.Success)
+            {
+                case 0:
+                    MessageBox.Show(apiReponse.Message);
+                    this.Close();
+                    break;
+                case 1:
+                    MessageBox.Show(apiReponse.Message);
+                    break;
+            }
         }
     }
 }

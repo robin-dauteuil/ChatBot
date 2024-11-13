@@ -25,9 +25,10 @@ namespace Client.Vue
             InitializeComponent();
         }
 
-        private void ButtonUnblacklist_Click(object sender, RoutedEventArgs e)
+        private void ButtonRetirerListeNoire_Click(object sender, RoutedEventArgs e)
         {
-
+            FenetreRetirerDeListeNoire fenetreRetirerDeListeNoire = new FenetreRetirerDeListeNoire();
+            fenetreRetirerDeListeNoire.Show();
         }
     }
 }

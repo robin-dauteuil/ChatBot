@@ -402,7 +402,7 @@ namespace Client.Vue
             {
                 if (prospectVMSelected.statut == Statut.LISTE_NOIRE)
                 {
-                    listeNoireMenuItem.Header = "Retirer de la liste noire";
+                    listeNoireMenuItem.Visibility = Visibility.Collapsed;
                     ModifierProspectMenuItem.Visibility = Visibility.Collapsed;
                     SupprimerProspectMenuItem.Visibility = Visibility.Collapsed;
                 }
@@ -433,26 +433,6 @@ namespace Client.Vue
                     if (prospectVM.statut != Statut.LISTE_NOIRE)
                     {
                         await prospectsVM.AjouterListeNoireProspect(prospectVM);
-                    }
-                    else
-                    {
-                        FenetreModificationProspect fenetreModificationProspect = new FenetreModificationProspect(prospectsVM, prospectVM, true);
-                        fenetreModificationProspect.ShowDialog();
-
-
-                        if (fenetreModificationProspect.ModificationEffectue)
-                        {
-                            bool res = await prospectsVM.RetirerListeNoireProspect(prospectVM.idProspect);
-
-                            if (res)
-                            {
-                                MessageBox.Show("Prospect retiré de la liste noire avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
-                            }
-                            else
-                            {
-                                MessageBox.Show("Erreur lors du retrait du prospect de la liste noire.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
-                            }
-                        }
                     }
                 }
             }

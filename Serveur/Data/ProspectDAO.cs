@@ -9,16 +9,14 @@ using System.Runtime.Intrinsics.Arm;
 using System.Transactions;
 using System.Data;
 using Serveur.Services;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Serveur.Data
 {
     public class ProspectDAO : BDDConnector, IProspectDAOServeur
     {
-        private ServiceChiffrement serviceChiffrement;
-
         public ProspectDAO()
         {
-            serviceChiffrement = new ServiceChiffrement();
         }
 
         /// <summary>
@@ -518,7 +516,8 @@ namespace Serveur.Data
             }
         }
 
-        public async Task<bool> RetirerListeNoireProspect(int id)
+        
+        public async Task<bool> RetirerListeNoireProspect(string numTel)
         {
             SqliteConnection conn = CreateSQLiteConn();
 
@@ -528,18 +527,84 @@ namespace Serveur.Data
                 {
                     await conn.OpenAsync();
 
-                    string requeteStatusA_NON_CONTACTE = "UPDATE prospects SET idStatus = 0 WHERE idProspect = @idProspect";
-                    bool res = false;
-                    using (SqliteCommand commandStatusA_NON_CONTACTE = new SqliteCommand(requeteStatusA_NON_CONTACTE, conn))
+                    // Hasher le numéro de téléphone avec SHA-256
+                    string hashTelephone = ServiceChiffrement.HashSHA256(numTel);
+
+                    // Vérifier si le prospect existe avec ce numéro hashé
+                    string requeteVerifierProspect = "SELECT idProspect, nom, prenom, dateImport, adresse, codePostal, mail FROM prospects WHERE telephone = @hashTelephone AND idStatus = 4"; // 4 = Liste noire
+
+                    int prospectId = -1;
+                    string nomChiffre = null;
+                    string prenomChiffre = null;
+                    string dateImportChiffre = null;
+                    string adresseChiffre = null;
+                    string codePostalChiffre = null;
+                    string mailChiffre = null;
+
+                    using (SqliteCommand commandVerifierProspect = new SqliteCommand(requeteVerifierProspect, conn))
                     {
-                        commandStatusA_NON_CONTACTE.Parameters.AddWithValue("@idProspect", id);
-                        res = await commandStatusA_NON_CONTACTE.ExecuteNonQueryAsync() > 0;
+                        commandVerifierProspect.Parameters.AddWithValue("@hashTelephone", hashTelephone);
+                        using (var reader = await commandVerifierProspect.ExecuteReaderAsync())
+                        {
+                            if (await reader.ReadAsync())
+                            {
+                                prospectId = reader.GetInt32(0);
+                                nomChiffre = reader["nom"] != DBNull.Value ? reader["nom"].ToString() : null;
+                                prenomChiffre = reader["prenom"] != DBNull.Value ? reader["prenom"].ToString() : null;
+                                dateImportChiffre = reader["dateImport"].ToString();
+                                adresseChiffre = reader["adresse"] != DBNull.Value ? reader["adresse"].ToString() : null;
+                                codePostalChiffre = reader["codePostal"] != DBNull.Value ? reader["codePostal"].ToString() : null;
+                                mailChiffre = reader["mail"] != DBNull.Value ? reader["mail"].ToString() : null;
+                            }
+                        }
                     }
-                    return res;
+
+                    // Si le prospect est trouvé, déchiffrer ses données et mettre à jour la base de données
+                    if (prospectId != -1)
+                    {
+                        // Déchiffrer les données du prospect avec AES
+                        string nomClair = !string.IsNullOrEmpty(nomChiffre) ? ServiceChiffrement.Dechiffrer(nomChiffre, numTel) : null;
+                        string prenomClair = !string.IsNullOrEmpty(prenomChiffre) ? ServiceChiffrement.Dechiffrer(prenomChiffre, numTel) : null;
+                        string dateImportClaire = ServiceChiffrement.Dechiffrer(dateImportChiffre, numTel);
+                        string adresseClaire = !string.IsNullOrEmpty(adresseChiffre) ? ServiceChiffrement.Dechiffrer(adresseChiffre, numTel) : null;
+                        string codePostalClair = !string.IsNullOrEmpty(codePostalChiffre) ? ServiceChiffrement.Dechiffrer(codePostalChiffre, numTel) : null;
+                        string mailClair = !string.IsNullOrEmpty(mailChiffre) ? ServiceChiffrement.Dechiffrer(mailChiffre, numTel) : null;
+
+
+                        //idStatus = 0 c'est NON_CONTACTE
+                        string requeteUpdateProspect = @"UPDATE prospects 
+                                                SET nom = @nomClair, 
+                                                    prenom = @prenomClair, 
+                                                    telephone = @numTel, 
+                                                    dateImport = @dateImportClaire,
+                                                    adresse = @adresseClaire,
+                                                    codePostal = @codePostalClair,
+                                                    mail = @mailClair,
+                                                    idStatus = 0 
+                                                WHERE idProspect = @idProspect";
+
+                        using (SqliteCommand commandUpdateProspect = new SqliteCommand(requeteUpdateProspect, conn))
+                        {
+                            commandUpdateProspect.Parameters.AddWithValue("@nomClair", nomClair ?? (object)DBNull.Value);
+                            commandUpdateProspect.Parameters.AddWithValue("@prenomClair", prenomClair ?? (object)DBNull.Value);
+                            commandUpdateProspect.Parameters.AddWithValue("@numTel", numTel);
+                            commandUpdateProspect.Parameters.AddWithValue("@dateImportClaire", dateImportClaire);
+                            commandUpdateProspect.Parameters.AddWithValue("@adresseClaire", adresseClaire ?? (object)DBNull.Value);
+                            commandUpdateProspect.Parameters.AddWithValue("@codePostalClair", codePostalClair ?? (object)DBNull.Value);
+                            commandUpdateProspect.Parameters.AddWithValue("@mailClair", mailClair ?? (object)DBNull.Value);
+                            commandUpdateProspect.Parameters.AddWithValue("@idProspect", prospectId);
+                            await commandUpdateProspect.ExecuteNonQueryAsync();
+                        }
+                        return true;
+                    }
+                    else
+                    {
+                        return false; // Prospect non trouvé
+                    }
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Erreur lors de de l'enlèvement du prospect en liste noire : {ex.Message}");
+                    Console.WriteLine($"Erreur lors du retrait du prospect de la liste noire : {ex.Message}");
                     return false;
                 }
                 finally

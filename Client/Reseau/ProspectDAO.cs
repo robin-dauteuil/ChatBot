@@ -209,24 +209,25 @@ namespace Client.Reseau
             return result;
         }
         
-        public async Task<bool> RetirerListeNoireProspect(int id)
+        public async Task<ApiReponse> RetirerListeNoireProspect(string numTel)
         {
             bool result = false;
 
             try
             {
-                string adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/RetirerListeNoireProspect?id={0}", id);
+                string adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/RetirerListeNoireProspect?numTel={0}", numTel);
                 HttpResponseMessage reponseHttp = await client.GetAsync(adresseEnvoie);
 
                 reponseHttp.EnsureSuccessStatusCode();
                 result = reponseHttp.IsSuccessStatusCode;
+                return await reponseHttp.Content.ReadFromJsonAsync<ApiReponse>();
+
+
             }
             catch (Exception ex)
             {
                 throw new ExceptionReseau("Erreur lors du retrait du prospect de la liste noire : " + ex.Message);
             }
-
-            return result;
         }
         
         public async Task<List<string>> RecupererToutesSources()

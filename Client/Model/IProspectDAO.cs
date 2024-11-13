@@ -1,4 +1,5 @@
-﻿using Model;
+﻿using Client.Reseau;
+using Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -67,10 +68,10 @@ namespace Client.Model
         /// <summary>
         /// Retire un prospect de la liste noire sur le serveur.
         /// </summary>
-        /// <param name="id">L'identifiant du prospect à retirer de la liste noire.</param>
+        /// <param name="numTel">Le numéro de téléphone d'un possible prospect à retirer de la liste noire.</param>
         /// <returns>Retourne true si le retrait est réussi, false sinon.</returns>
         /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors du retrait du prospect de la liste noire.</exception>
-        Task<bool> RetirerListeNoireProspect(int id);
+        Task<ApiReponse> RetirerListeNoireProspect(string numTel);
 
         /// <summary>
         /// Récupère toutes les sources disponibles sur le serveur.

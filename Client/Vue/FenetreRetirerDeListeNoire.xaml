@@ -7,6 +7,8 @@
         mc:Ignorable="d"
         Title="FenetreRetirerDeListeNoire" Height="450" Width="800">
     <Grid>
-        
+        <TextBox x:Name="textBoxRetirerListeNoire" HorizontalAlignment="Left" Margin="280,93,0,0" TextWrapping="Wrap" Text="TextBox" VerticalAlignment="Top" Width="120"/>
+        <Button Content="ButtonRetirerListeNoire" HorizontalAlignment="Left" Margin="282,189,0,0" VerticalAlignment="Top" Click="ButtonRetirerListeNoire_Click"/>
+
     </Grid>
 </Window>
