@@ -39,6 +39,9 @@ namespace Model
             this.sources = new List<string>();
         }
 
+        /// <summary>
+        /// Constructeur par défaut pour la sérialisation/désérialisation
+        /// </summary>
         public Prospect()
         {
 
