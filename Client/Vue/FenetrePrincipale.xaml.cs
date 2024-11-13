@@ -4,6 +4,7 @@ using Client.VueModel;
 using HandyControl.Controls;
 using HandyControl.Data;
 using Model;
+using System.DirectoryServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -27,12 +28,12 @@ namespace Client.Vue
         public FenetrePrincipale()
         {
             InitializeComponent();
-
             Loaded += OnMainWindowLoaded;
         }
 
         private async void OnMainWindowLoaded(object sender, RoutedEventArgs e)
         {
+            accueilMenu.IsSelected = true;
             ContentFrame.Navigate(new PagePrincipale(ContentFrame));
         }
 
@@ -48,10 +49,10 @@ namespace Client.Vue
                     case "Prospects":
                         ContentFrame.Navigate(new PagePrincipale(ContentFrame));
                         break;
-                    /*case "Scénarios":
+                    /*case "Conversations":
                         ContentFrame.Navigate();
                         break;
-                    case "Conversations":
+                    case "Scénarios":
                         ContentFrame.Navigate();
                         break;
                     case "Paramètres":

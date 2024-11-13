@@ -10,31 +10,31 @@
         Title="Chatbot RCS" Height="650" Width="1000">
     <Grid>
         <h:SideMenu x:Name="sideMenu" Width="140" HorizontalAlignment="Left" SelectionChanged="SideMenuSelectionChanged">
-            <h:SideMenuItem Header="Accueil">
+            <h:SideMenuItem Header="Accueil" x:Name="accueilMenu" Cursor="Hand">
                 <h:SideMenuItem.Icon>
                     <Image Source="pack://application:,,,/Ressources/iconeHome.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
-            
-            <h:SideMenuItem Header="Prospects">
+
+            <h:SideMenuItem Header="Prospects" Cursor="Hand">
                 <h:SideMenuItem.Icon>
                     <Image Source="pack://application:,,,/Ressources/iconeProspect.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
-            
-            <h:SideMenuItem Header="Scénarios">
-                <h:SideMenuItem.Icon>
-                    <Image Source="pack://application:,,,/Ressources/iconeScenario.png" Width="25" Height="25"/>
-                </h:SideMenuItem.Icon>
-            </h:SideMenuItem>
 
-            <h:SideMenuItem Header="Conversations">
+            <h:SideMenuItem Header="Conversations" Cursor="Hand">
                 <h:SideMenuItem.Icon>
                     <Image Source="pack://application:,,,/Ressources/iconeConversation.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
 
-            <h:SideMenuItem Header="Paramètres">
+            <h:SideMenuItem Header="Scénarios" Cursor="Hand">
+                <h:SideMenuItem.Icon>
+                    <Image Source="pack://application:,,,/Ressources/iconeScenario.png" Width="25" Height="25"/>
+                </h:SideMenuItem.Icon>
+            </h:SideMenuItem>
+
+            <h:SideMenuItem Header="Paramètres" Cursor="Hand">
                 <h:SideMenuItem.Icon>
                     <Image Source="pack://application:,,,/Ressources/iconeParametre.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
