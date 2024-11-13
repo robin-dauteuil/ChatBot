@@ -137,7 +137,7 @@
         <!-- Label pour la source -->
         <Label Content="Source :" Grid.Row="1" Grid.Column="0"
                HorizontalAlignment="Right" VerticalContentAlignment="Center"
-               Margin="10,0,10,0" FontSize="14" />
+               Margin="10,0,10,0" FontSize="14" BorderThickness="0"/>
 
         <!-- Champ de saisie pour la source avec style arrondi -->
         <TextBox x:Name="source" ToolTip="Entrez la provenance des prospects" Grid.Row="1" Grid.Column="1"
