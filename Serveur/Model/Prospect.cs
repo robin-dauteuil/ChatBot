@@ -16,6 +16,9 @@ namespace Model
         private string _telephone;
         private DateTime? _dateImport;
         private Statut _statut;
+        private string _adresse;
+        private string _codePostal;
+        private string _mail;
         private List<string> _sources  = new List<string>();
 
         public int idProspect { get => _idProspect; set => _idProspect = value; }
@@ -24,6 +27,9 @@ namespace Model
         public string telephone { get => _telephone; set => _telephone = value; }
         public DateTime? dateImport { get => _dateImport; set => _dateImport = value; }
         public Statut statut { get => _statut; set => _statut = value; }
+        public string adresse { get => _adresse; set => _adresse = value; }
+        public string codePostal { get => _codePostal; set => _codePostal = value; }
+        public string mail { get => _mail; set => _mail = value; }
         public List<string> sources { get => _sources; set => _sources = value; }
 
 
@@ -36,6 +42,9 @@ namespace Model
             this.telephone = telephone;
             this.dateImport = dateImport;
             this.statut = statut;
+            this.adresse = "";
+            this.codePostal = "";
+            this.mail = "";
             this.sources = new List<string>();
         }
 
