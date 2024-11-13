@@ -84,9 +84,7 @@
     <Grid Background="#FAFBFF">
         <Grid.RowDefinitions>
             <RowDefinition Height="60"/>
-            <RowDefinition Height="*" MinHeight="30"/>
-            <RowDefinition Height="24*" MaxHeight="500" MinHeight="410"/>
-            <RowDefinition Height="3*"/>
+            <RowDefinition Height="24*"/>
         </Grid.RowDefinitions>
 
         <!--#region Menu -->
@@ -146,6 +144,6 @@
         </Border>
         <!--#endregion-->
 
-        <Frame Grid.Row="2" x:Name="Body"/>
+        <Frame Grid.Row="1" x:Name="Body"/>
     </Grid>
 </Page>
