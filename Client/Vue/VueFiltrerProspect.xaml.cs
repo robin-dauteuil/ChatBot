@@ -18,33 +18,35 @@ namespace Client.Vue
 {
     /// <summary>
     /// Logique d'interaction pour FiltrerProspect.xaml
+    /// Ce UserControl permet d'appliquer différents filtres pour affiner la recherche de prospects.
     /// </summary>
     public partial class VueFiltrerProspect : UserControl
     {
-        ProspectsVM vueModel;
+        private ProspectsVM vueModel;
 
+        /// <summary>
+        /// Constructeur de la classe VueFiltrerProspect.
+        /// Initialise les composants de la vue et récupère les sources disponibles.
+        /// </summary>
+        /// <param name="vueModel">Le ViewModel de la classe ProspectsVM utilisé pour interagir avec les prospects.</param>
         public VueFiltrerProspect(ProspectsVM vueModel)
         {
             InitializeComponent();
             this.vueModel = vueModel;
             this.InitialiserSources();
 
+            // Initialisation par défaut des cases à cocher de filtrage de la liste noire
             VoirListeNoire.IsChecked = false;
             VoirSansListeNoire.IsChecked = true;
-
         }
 
-        /// <summary>
-        /// Ajoute la source sélectionnée dans la ComboBox à la ListBox des sources sélectionnées.
-        /// </summary>
+
         private void btnAjouterSource_Click(object sender, RoutedEventArgs e)
         {
             TransfererSource(listeboxSources, listeSourcesSelectionnees, "sources disponibles");
         }
 
-        /// <summary>
-        /// Initialise les sources en récupérant la liste de toutes les sources disponibles.
-        /// </summary>
+        
         private async void InitialiserSources()
         {
             List<string> sources = await vueModel.RecupererToutesSources();
@@ -55,9 +57,7 @@ namespace Client.Vue
             }
         }
 
-        /// <summary>
-        /// Lancer la recherche avec les critères saisis.
-        /// </summary>
+        
         private void btnLancerRecherche_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -81,19 +81,13 @@ namespace Client.Vue
             }
         }
 
-        /// <summary>
-        /// Retire la source sélectionnée de la ListBox des sources sélectionnées.
-        /// </summary>
+        
         private void btnRetirerSource_Click(object sender, RoutedEventArgs e)
         {
             TransfererSource(listeSourcesSelectionnees, listeboxSources, "sources sélectionnées");
         }
 
-        /// <summary>
-        /// Transfère une source entre deux ListBox.
-        /// </summary>
-        /// <param name="sourceListBox">La ListBox d'origine où la source est sélectionnée.</param>
-        /// <param name="targetListBox">La ListBox cible où la source sera ajoutée.</param>
+        
         private void TransfererSource(ListBox sourceListBox, ListBox targetListBox, string message)
         {
             // Récupérer l'élément sélectionné dans la ListBox source
@@ -112,10 +106,7 @@ namespace Client.Vue
             }
         }
 
-        /// <summary>
-        /// Récupère les sources sélectionnées dans la ListBox des sources sélectionnées.
-        /// </summary>
-        /// <returns>Une liste des noms des sources sélectionnées.</returns>
+       
         private List<string> RecupererSourcesSelectionnees()
         {
             List<string> sourcesSelectionnees = new List<string>();

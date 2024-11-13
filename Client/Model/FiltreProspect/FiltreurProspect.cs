@@ -8,13 +8,20 @@ using System.Threading.Tasks;
 
 namespace Client.Model.FiltreProspect
 {
+    /// <summary>
+    /// La classe FiltreurProspect implémente l'interface IFiltreurProspect et fournit des méthodes pour filtrer et rechercher des prospects.
+    /// </summary>
     public class FiltreurProspect : IFiltreurProspect
     {
-
+        /// <summary>
+        /// Filtre une liste de prospects en fonction des critères spécifiés dans l'objet FiltresProspects.
+        /// </summary>
+        /// <param name="prospects">La liste des prospects à filtrer.</param>
+        /// <param name="filtres">Les critères de filtrage à appliquer (sources, date d'import, statut liste noire).</param>
+        /// <returns>Une liste de prospects filtrés basée sur les critères fournis.</returns>
         public async Task<List<ProspectVM>> Filtrer(List<ProspectVM> prospects, FiltresProspects filtres)
         {
-
-            // Utiliser LINQ pour appliquer les filtres 
+            // Utiliser LINQ pour appliquer les filtres
             var query = prospects.AsQueryable();
 
             // Filtrer par sources si la liste n'est pas vide
@@ -34,6 +41,7 @@ namespace Client.Model.FiltreProspect
                 query = query.Where(p => p.dateImport <= filtres.dateFin.Value);
             }
 
+            // Filtrer par statut de liste noire
             if (filtres.voirListeNoire && !filtres.voirSansListeNoire)
             {
                 query = query.Where(p => p.model.statut == Statut.LISTE_NOIRE);
@@ -46,16 +54,21 @@ namespace Client.Model.FiltreProspect
 
             // Retourner la liste filtrée sous forme asynchrone
             return await Task.FromResult(query.ToList());
-
         }
 
-
-        public async  Task<List<ProspectVM>> Rechercher(List<ProspectVM>prospects, string recherche)
+        /// <summary>
+        /// Effectue une recherche parmi les prospects en fonction d'une chaîne de recherche.
+        /// La recherche est effectuée sur les noms et prénoms des prospects, et elle est insensible à la casse.
+        /// </summary>
+        /// <param name="prospects">La liste des prospects dans laquelle effectuer la recherche.</param>
+        /// <param name="recherche">La chaîne de recherche utilisée pour filtrer les prospects.</param>
+        /// <returns>Une liste de prospects correspondant à la recherche.</returns>
+        public async Task<List<ProspectVM>> Rechercher(List<ProspectVM> prospects, string recherche)
         {
             // Diviser la chaîne de recherche par les espaces pour obtenir chaque partie
             string[] termesRecherche = recherche.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
-
+            // Utiliser LINQ pour filtrer la liste en fonction des termes de recherche
             var resultats = await Task.Run(() =>
             {
                 return prospects.Where(p =>
@@ -67,6 +80,5 @@ namespace Client.Model.FiltreProspect
 
             return resultats; // Retourne la liste des résultats filtrés.
         }
-
     }
 }

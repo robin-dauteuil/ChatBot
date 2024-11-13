@@ -96,6 +96,7 @@ namespace Client.Vue
             {
                 // Utiliser la méthode centralisée pour gérer l'affichage de l'exception
                 GestionExceptionFichier.GererException(ex);
+                GestionExceptionProspect.GererException(ex);
             }
 
         }

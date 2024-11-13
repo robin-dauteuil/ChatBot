@@ -105,39 +105,66 @@ namespace Client.VueModel
 
 
         /// <summary>
-        /// Supprime un prospect à l'aide du DAO
+        /// Supprime un prospect à l'aide du DAO (Data Access Object).
         /// </summary>
-        /// <param name="prospectVM">prospect à supprimer</param>
+        /// <param name="prospectVM">Le prospect à supprimer, représenté par une instance de <see cref="ProspectVM"/>.</param>
+        /// <returns>Retourne un booléen indiquant si la suppression a réussi ou échoué.</returns>
         public async Task<bool> SupprimerProspect(ProspectVM prospectVM)
         {
+            // Supprime le prospect du modèle de données à l'aide du DAO.
             bool res = await _prospectDAO.SupprimerProspect(prospectVM.model);
+
+            // Met à jour la liste des prospects dans l'application après la suppression.
             await SetProspects();
+
+            // Retourne le résultat de la suppression.
             return res;
         }
+
         /// <summary>
-        /// Supprime une liste de  prospects à l'aide du DAO
+        /// Supprime une liste de prospects sélectionnés à l'aide du DAO (Data Access Object).
         /// </summary>
+        /// <returns>Retourne un booléen indiquant si la suppression de la liste de prospects a réussi ou échoué.</returns>
         public async Task<bool> SupprimerListProspects()
         {
+            // Récupère la liste des prospects sélectionnés.
             List<ProspectVM> listeVm = ListeProspectsSelectionnes();
+
+            // Convertit les objets ProspectVM en objets Prospect et supprime-les en utilisant le DAO.
             bool res = await _prospectDAO.SupprimerListProspects(ConvertirListeEnProspects(listeVm));
+
+            // Met à jour la liste des prospects dans l'application après la suppression.
             await SetProspects();
+
+            
             return res;
         }
 
+        /// <summary>
+        /// Importe un fichier CSV contenant des prospects et ajoute les prospects dans la base de données.
+        /// </summary>
+        /// <param name="chemin">Le chemin du fichier CSV à importer.</param>
+        /// <param name="source">La source d'importation pour ces prospects</param>
+        /// <returns>Retourne un booléen indiquant si l'importation a réussi ou échoué.</returns>
         public async Task<bool> ImporterCSV(string chemin, string source)
         {
+            
             IFichierImporteur importeurCSV = new FichierCSVImporteur();
-            List<ProspectVM> listeVm = new List<ProspectVM>();
-            listeVm =  importeurCSV.ImporterFichier(chemin,source);
 
+            // Importe les données du fichier CSV en une liste de ProspectVM.
+            List<ProspectVM> listeVm = new List<ProspectVM>();
+            listeVm = importeurCSV.ImporterFichier(chemin, source);
+
+            // Utilise le DAO pour importer la liste des prospects dans la base de données.
             bool result = await _prospectDAO.ImporterProspects(ConvertirListeEnProspects(listeVm));
 
+            // Met à jour la liste des prospects dans l'application après l'importation.
             await SetProspects();
 
+            
             return result;
-
         }
+
 
         // <summary>
         /// Méthode statique pour convertir une liste de ProspectVM en liste de Prospect.
