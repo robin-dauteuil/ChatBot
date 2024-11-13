@@ -318,7 +318,16 @@ namespace Serveur.Data
         /// </summary>
         public async Task<bool> AjouterSourceProspect(Prospect prospect)
         {
-
+            foreach(string source in prospect.sources)
+            {
+                int idSource = await sourceDAO.InsererSourceSiInexistante(source);
+                if (idSource > 0)
+                {
+                    string insertProvenirQuery = @"INSERT INTO provenir (idProspect, idSource) VALUES (@idProspect, @idSource) ON CONFLICT DO NOTHING";
+                    await adapteur.ExecuteNonQueryAsync(insertProvenirQuery, ("@idProspect", prospect.idProspect), ("@idSource", idSource));
+                }
+            }
+            return true;
             /*
             // Variable pour suivre si la connexion a été ouverte localement
             bool openedLocally = false;
@@ -334,7 +343,7 @@ namespace Serveur.Data
             //récupère l'id et les sources du prospect.
             int idProspect = await RecupererIdProspect(conn, prospect.telephone);
 
-            */
+            
 
 
         int idProspect = await RecupererIdProspect(prospect.telephone);
@@ -366,14 +375,14 @@ namespace Serveur.Data
                             {
                                 adapteur.ExecuteNonQueryAsync(insertProvenirQuery, ("@idProspect", idProspect), ("@idSource", idSource));
 
-                                /*
+                                
                                 using (var commandProvenir = new SqliteCommand(insertProvenirQuery, conn))
                                 {
                                     commandProvenir.Parameters.AddWithValue("@idProspect", idProspect);
                                     commandProvenir.Parameters.AddWithValue("@idSource", idSource);
 
                                     await commandProvenir.ExecuteNonQueryAsync();
-                                }*/
+                                }
                             }
                         }
                         result = true;
@@ -381,7 +390,7 @@ namespace Serveur.Data
                 }
             }
 
-            return result;
+            return result;*/
 
         }
         private async Task<int> RecupererIdProspect(string telephone)
