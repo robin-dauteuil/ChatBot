@@ -34,7 +34,10 @@
         <Label Content="Ajouter un prospect" Style="{StaticResource TitreLabelStyle}" />
 
         <StackPanel Grid.Row="1" Margin="0,10,0,0">
-            <Label Content="Nom" HorizontalAlignment="Left" FontSize="12" Margin="15,0" BorderThickness="0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="15,0">
+                <Label Content="Nom" FontSize="12" BorderThickness="0" ToolTip="Champ obligatoire" ToolTipService.InitialShowDelay="500" Cursor="Help"/>
+                <Label Content="*" FontSize="15" Foreground="Red" BorderThickness="0" Margin="-15,0" Background="Transparent"/>
+            </StackPanel>
             <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,0">
                 <Border.Effect>
                     <DropShadowEffect Color="Black" 
@@ -48,7 +51,10 @@
         </StackPanel>
 
         <StackPanel Grid.Row="2" Margin="0,10,0,0">
-            <Label Content="Prénom" HorizontalAlignment="Left" FontSize="12" Margin="15,0" BorderThickness="0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="15,0">
+                <Label Content="Prénom" FontSize="12" BorderThickness="0"  ToolTip="Champ obligatoire" ToolTipService.InitialShowDelay="500" Cursor="Help"/>
+                <Label Content="*" FontSize="15" Foreground="Red" BorderThickness="0" Margin="-15,0" Background="Transparent"/>
+            </StackPanel>
             <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,0">
                 <Border.Effect>
                     <DropShadowEffect Color="Black" 
@@ -62,7 +68,10 @@
         </StackPanel>
 
         <StackPanel Grid.Row="3" Margin="0,10,0,0">
-            <Label Content="Téléphone" HorizontalAlignment="Left" FontSize="12" Margin="15,0" BorderThickness="0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="15,0">
+                <Label Content="Téléphone" FontSize="12" BorderThickness="0"  ToolTip="Champ obligatoire" ToolTipService.InitialShowDelay="500" Cursor="Help"/>
+                <Label Content="*" FontSize="15" Foreground="Red" BorderThickness="0" Margin="-15,0" Background="Transparent"/>
+            </StackPanel>
             <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,0">
                     <Border.Effect>
                         <DropShadowEffect Color="Black" 
@@ -78,7 +87,6 @@
         <StackPanel Grid.Row="4" Margin="0,10,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="15,0">
                 <Label Content="Mail" FontSize="12" BorderThickness="0"/>
-                <Label Content="(facultatif)" FontSize="10" Foreground="Gray" BorderThickness="0" Margin="-15,0" Background="Transparent" FontStyle="Italic"/>
             </StackPanel>
             <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,0">
                 <Border.Effect>
@@ -88,14 +96,13 @@
                   ShadowDepth="0"
                   Direction="270"/>
                 </Border.Effect>
-                <xctk:WatermarkTextBox Name="MailTextBox" Watermark="Entre le mail@..." Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Text ="{Binding mail}" MaxLength="50"/>
+                <xctk:WatermarkTextBox Name="MailTextBox" Watermark="Entrez le mail@..." Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Text ="{Binding mail}" MaxLength="50"/>
             </Border>
         </StackPanel>
 
-        <StackPanel Grid.Row="4" Margin="0,10,0,0">
+        <StackPanel Grid.Row="5" Margin="0,10,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="15,0">
                 <Label Content="Adresse" FontSize="12" BorderThickness="0"/>
-                <Label Content="(facultatif)" FontSize="10" Foreground="Gray" BorderThickness="0" Margin="-15,0" Background="Transparent" FontStyle="Italic"/>
             </StackPanel>
             <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,0">
                 <Border.Effect>
@@ -105,14 +112,13 @@
           ShadowDepth="0"
           Direction="270"/>
                 </Border.Effect>
-                <xctk:WatermarkTextBox Name="AdresseTextBox" Watermark="Entre l'adresse" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Text ="{Binding adresse}" MaxLength="50"/>
+                <xctk:WatermarkTextBox Name="AdresseTextBox" Watermark="Entrez l'adresse" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Text ="{Binding adresse}" MaxLength="50"/>
             </Border>
         </StackPanel>
 
-        <StackPanel Grid.Row="4" Margin="0,10,0,0">
+        <StackPanel Grid.Row="6" Margin="0,10,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="15,0">
                 <Label Content="Code Postale" FontSize="12" BorderThickness="0"/>
-                <Label Content="(facultatif)" FontSize="10" Foreground="Gray" BorderThickness="0" Margin="-15,0" Background="Transparent" FontStyle="Italic"/>
             </StackPanel>
             <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,0">
                 <Border.Effect>
@@ -122,12 +128,15 @@
           ShadowDepth="0"
           Direction="270"/>
                 </Border.Effect>
-                <xctk:WatermarkTextBox Name="CodePostaleTextBox" Watermark="Entre le mail@..." Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Text ="{Binding mail}" MaxLength="50"/>
+                <xctk:WatermarkTextBox Name="CodePostaleTextBox" Watermark="Entrez le code postal" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Text ="{Binding codePostal}" MaxLength="50"/>
             </Border>
         </StackPanel>
 
         <StackPanel Grid.Row="7" Margin="0,10,0,0" Name="SourceStackPanel" VerticalAlignment="Top">
-            <Label Content="Source" HorizontalAlignment="Left" FontSize="12" Margin="15,0" BorderThickness="0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="15,0">
+                <Label Content="Source" FontSize="12" BorderThickness="0" ToolTip="Champ obligatoire" ToolTipService.InitialShowDelay="500" Cursor="Help"/>
+                <Label Content="*" FontSize="15" Foreground="Red" BorderThickness="0" Margin="-15,0" Background="Transparent"/>
+            </StackPanel>
             <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,3">
                 <Border.Effect>
                     <DropShadowEffect Color="Black" 
