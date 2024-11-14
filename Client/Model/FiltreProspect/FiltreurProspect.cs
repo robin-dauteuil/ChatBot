@@ -74,7 +74,8 @@ namespace Client.Model.FiltreProspect
                 return prospects.Where(p =>
                     termesRecherche.All(term =>
                         p.nom.StartsWith(term, StringComparison.OrdinalIgnoreCase) ||
-                        p.prenom.StartsWith(term, StringComparison.OrdinalIgnoreCase)))
+                        p.prenom.StartsWith(term, StringComparison.OrdinalIgnoreCase) ||
+                        p.telephone.StartsWith(term, StringComparison.OrdinalIgnoreCase)))
                     .ToList();
             });
 
