@@ -33,11 +33,14 @@ namespace Serveur.Data
                 await conn.OpenAsync();
 
                 // Mettre à jour les informations du prospect
-                string requete = "UPDATE prospects SET nom = @nom, prenom = @prenom, telephone = @telephone WHERE idProspect = @idProspect";
+                string requete = "UPDATE prospects SET nom = @nom, prenom = @prenom, telephone = @telephone, adresse = @adresse, codePostal = @codePostal, mail = @mail WHERE idProspect = @idProspect";
                 SqliteCommand cmd = new SqliteCommand(requete, conn);
                 cmd.Parameters.AddWithValue("@nom", prospect.nom ?? (object)DBNull.Value);
                 cmd.Parameters.AddWithValue("@prenom", prospect.prenom ?? (object)DBNull.Value);
                 cmd.Parameters.AddWithValue("@telephone", prospect.telephone ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@adresse", prospect.adresse ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@codePostal", prospect.codePostal ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@mail", prospect.mail ?? (object)DBNull.Value);
                 cmd.Parameters.AddWithValue("@idProspect", prospect.idProspect);
                 bool resProspect = await cmd.ExecuteNonQueryAsync() > 0;
 

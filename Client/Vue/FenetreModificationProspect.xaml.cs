@@ -158,6 +158,9 @@ namespace Client.Vue
 
             prospectAModifier.nom = NomTextBox.Text;
             prospectAModifier.prenom = PrenomTextBox.Text;
+            prospectAModifier.adresse = AdresseTextBox.Text;
+            prospectAModifier.codePostal = CodePostaleTextBox.Text;
+            prospectAModifier.mail = MailTextBox.Text;
 
             List<string> sources = new List<string>();
 
