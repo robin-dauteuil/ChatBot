@@ -107,6 +107,10 @@ namespace Client.Vue
                     }
                 }
             }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
             catch (Exception ex)
             {
                 // Utiliser la méthode centralisée pour gérer l'affichage de l'exception
