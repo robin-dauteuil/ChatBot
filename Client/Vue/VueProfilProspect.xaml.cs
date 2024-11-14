@@ -28,9 +28,9 @@ namespace Client.Vue
 
         public VueProfilProspect(Frame mainFrame, ProspectsVM prospectsVM, ProspectVM prospectVM)
         {
-            this.DataContext = new ProfilProspectVM(prospectVM);
-
             InitializeComponent();
+
+            this.DataContext = new ProfilProspectVM(prospectVM);
 
             this.mainFrame = mainFrame;
             this.prospectsVM = prospectsVM;

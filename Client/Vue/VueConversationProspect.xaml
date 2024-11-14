@@ -84,6 +84,7 @@
             </Setter>
         </Style>
 
+        <!-- Style commun des messages -->
         <Style x:Key="MessageBubble" TargetType="Border">
             <Style.Resources>
                 <Style TargetType="TextBlock">
@@ -126,8 +127,9 @@
         </Grid.RowDefinitions>
 
         <ScrollViewer Grid.Row="0">
-            <StackPanel >
+            <StackPanel>
 
+                <!--#region TEMPORAIRE exemple brut de conversation-->
                 <Border Style="{StaticResource SentMessage}">
                     <Image>
                         <Image.Source>
@@ -163,10 +165,12 @@
                 <Border Style="{StaticResource ReceivedMessage}">
                     <TextBlock Text="Message reçu"/>
                 </Border>
+                <!--#endregion-->
 
             </StackPanel>
         </ScrollViewer>
 
+        <!--#region bandeau de saisie message-->
         <Border Grid.Row="1" 
                Background="White"
                BorderBrush="#D8D8D8" 
@@ -187,16 +191,22 @@
                     <ColumnDefinition Width="44"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                
-                <xctk:WatermarkTextBox Watermark="Message" Height="35"
-                                   Style="{StaticResource RoundedWatermarkTextBoxStyle}" 
-                                   Grid.Row="1" Grid.Column="1"/>
+
+                <xctk:WatermarkTextBox Watermark="Message" Height="35" x:Name="InputMessage"
+                                       Style="{StaticResource RoundedWatermarkTextBoxStyle}" 
+                                       Grid.Row="1" Grid.Column="1" Text="{Binding MessageTexte}">
+                    <xctk:WatermarkTextBox.InputBindings>
+                        <KeyBinding Key="Return" Command="{Binding Envoi_Commande}"/>
+                    </xctk:WatermarkTextBox.InputBindings>
+                </xctk:WatermarkTextBox>
 
                 <Button Grid.Row="1" Grid.Column="3" 
-                    VerticalAlignment="Center" HorizontalAlignment="Center" 
-                    VerticalContentAlignment="Center" HorizontalContentAlignment="Left"
-                    Style="{StaticResource ImageButton}"/>
+                        VerticalAlignment="Center" HorizontalAlignment="Center" 
+                        VerticalContentAlignment="Center" HorizontalContentAlignment="Left"
+                        Style="{StaticResource ImageButton}"
+                        Command="{Binding Envoi_Commande}"/>
             </Grid>
         </Border>
+        <!--#endregion-->
     </Grid>
 </UserControl>
