@@ -5,6 +5,7 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
       xmlns:local="clr-namespace:Client.Vue"
+      xmlns:h="https://handyorg.github.io/handycontrol"
       mc:Ignorable="d" 
       d:DesignHeight="650" d:DesignWidth="1000"
       Title="PageListeConversations">
@@ -224,14 +225,33 @@
                             <DataTemplate>
                                 <StackPanel Orientation="Vertical">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,5,0,5">
-                                        <StackPanel Orientation="Vertical">
+                                        <Border Background="#0070c0" Width="20" Height="20" BorderBrush="Transparent" BorderThickness="1" CornerRadius="10" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,5,10,0">
+                                            <TextBlock Text="3" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="12"/>
+                                        </Border>
+                                        <StackPanel Orientation="Vertical" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding nomComplet}" Margin="0,0,5,0"/>
                                             <TextBlock Text="Dernier message..." Foreground="LightGray"></TextBlock>
                                         </StackPanel>
                                         
-                                        <Border Background="#cce2f2" BorderBrush="Transparent" Height="20" BorderThickness="1" CornerRadius="5" Margin="10,0,10,0">
+                                        <Border Background="#cce2f2" BorderBrush="Transparent" Height="20" BorderThickness="1" CornerRadius="5" Margin="10,0,5,0">
                                             <TextBlock Text="Campagne" Foreground="#1d80c7" VerticalAlignment="Center" Padding="10"/>
                                         </Border>
+                                        <Grid VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5,0,5,0">
+                                            <h:CircleProgressBar 
+                                                Width="40"
+                                                Height="40"
+                                                Value="70"
+                                                ShowText="False"
+                                                Background="LightGray"
+                                                Foreground="Green">
+                                            </h:CircleProgressBar>
+                                            <TextBlock 
+                                                Text="7/10"
+                                                VerticalAlignment="Center"
+                                                HorizontalAlignment="Center"
+                                                FontSize="10"
+                                                Foreground="Black"/>
+                                        </Grid>
                                     </StackPanel>
                                     
                                     <Border Height="1" Background="#D3D3D3" Margin="0,0,0,0"/>

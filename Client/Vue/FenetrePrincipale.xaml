@@ -39,8 +39,6 @@
                     <Image Source="pack://application:,,,/Ressources/iconeParametre.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
-
-            
         </h:SideMenu>
         <Frame x:Name="ContentFrame" NavigationUIVisibility="Hidden" Margin="160,0,0,0"/>
     </Grid>
