@@ -222,16 +222,19 @@
                          SelectionChanged="ListBoxProspects_MouseClick">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,5,0,5">
-                                    <StackPanel Orientation="Vertical">
-                                        <TextBlock Text="{Binding nomComplet}" Margin="0,0,5,0"/>
-                                        <!-- Ajouter le dernier message reçu / envoyé-->
-                                        <TextBlock Text="Dernier message..." Foreground="LightGray"></TextBlock>
+                                <StackPanel Orientation="Vertical">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,5,0,5">
+                                        <StackPanel Orientation="Vertical">
+                                            <TextBlock Text="{Binding nomComplet}" Margin="0,0,5,0"/>
+                                            <TextBlock Text="Dernier message..." Foreground="LightGray"></TextBlock>
+                                        </StackPanel>
+                                        
+                                        <Border Background="#cce2f2" BorderBrush="Transparent" Height="20" BorderThickness="1" CornerRadius="5" Margin="10,0,10,0">
+                                            <TextBlock Text="Campagne" Foreground="#1d80c7" VerticalAlignment="Center" Padding="10"/>
+                                        </Border>
                                     </StackPanel>
                                     
-                                    <Border Background="#cce2f2" BorderBrush="Transparent" Height="20" BorderThickness="1" CornerRadius="5" Margin="10,0,10,0">
-                                        <TextBlock Text="Campagne" Foreground="#1d80c7" VerticalAlignment="Center" Padding="10"/>
-                                    </Border>
+                                    <Border Height="1" Background="#D3D3D3" Margin="0,0,0,0"/>
                                 </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
