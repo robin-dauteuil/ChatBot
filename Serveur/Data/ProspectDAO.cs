@@ -251,11 +251,58 @@ namespace Serveur.Data
         /// </summary>
         public async Task<bool> SupprimerProspect(int id)
         {
+            // Requête pour récupérer les IDs de sources associées avant suppression
+            string requeteRecupererSources = @"
+        SELECT idSource 
+        FROM provenir 
+        WHERE idProspect = @idProspect";
+
+            List<int> sourcesAssociees = new List<int>();
+
+            // Récupère toutes les sources associées à ce prospect avant suppression
+            using (var reader = await adapteur.ExecuteQueryAsync(requeteRecupererSources, ("@idProspect", id)))
+            {
+                while (await reader.ReadAsync())
+                {
+                    sourcesAssociees.Add(reader.GetInt32(0));
+                }
+            }
+
+            // Supprime les associations du prospect dans la table provenir
             string requeteSupprimerAssociations = "DELETE FROM provenir WHERE idProspect = @idProspect";
             await adapteur.ExecuteNonQueryAsync(requeteSupprimerAssociations, ("@idProspect", id));
 
+            // Supprime le prospect de la table prospects
             string requeteSupprimerProspect = "DELETE FROM prospects WHERE idProspect = @idProspect";
             await adapteur.ExecuteNonQueryAsync(requeteSupprimerProspect, ("@idProspect", id));
+
+            // Vérifie chaque source associée pour savoir si elle est orpheline et doit être supprimée
+            foreach (var idSource in sourcesAssociees)
+            {
+                // Requête pour compter les associations restantes pour cette source
+                string requeteVerifierSourceOrpheline = @"
+            SELECT COUNT(*) 
+            FROM provenir 
+            WHERE idSource = @idSource";
+
+                int count = 0;
+
+                // Exécute la requête pour obtenir le nombre d'associations restantes
+                using (var reader = await adapteur.ExecuteQueryAsync(requeteVerifierSourceOrpheline, ("@idSource", idSource)))
+                {
+                    if (await reader.ReadAsync())
+                    {
+                        count = reader.GetInt32(0);
+                    }
+                }
+
+                // Si la source est orpheline, la supprimer de la table sources
+                if (count == 0)
+                {
+                    string requeteSupprimerSource = "DELETE FROM sources WHERE idSource = @idSource";
+                    await adapteur.ExecuteNonQueryAsync(requeteSupprimerSource, ("@idSource", idSource));
+                }
+            }
 
             return true;
         }
@@ -268,6 +315,10 @@ namespace Serveur.Data
         /// </summary>
         public async Task<bool> AjouterSourceProspect(Prospect prospect)
         {/*
+          * 
+          * 
+          * 
+         
             foreach(string source in prospect.sources)
             {
                 int idSource = await sourceDAO.InsererSourceSiInexistante(source);
