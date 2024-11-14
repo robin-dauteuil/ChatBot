@@ -288,9 +288,9 @@ namespace Serveur.Data
             {
                 // Requête pour compter les associations restantes pour cette source
                 string requeteVerifierSourceOrpheline = @"
-            SELECT COUNT(*) 
-            FROM provenir 
-            WHERE idSource = @idSource";
+                SELECT COUNT(*) 
+                FROM provenir 
+                WHERE idSource = @idSource";
 
                 int count = 0;
 
@@ -321,44 +321,12 @@ namespace Serveur.Data
         /// Ajoute des sources à un prospect.
         /// </summary>
         public async Task<bool> AjouterSourceProspect(Prospect prospect)
-        {/*
-          * 
-          * 
-          * 
-         
-            foreach(string source in prospect.sources)
-            {
-                int idSource = await sourceDAO.InsererSourceSiInexistante(source);
-                if (idSource > 0)
-                {
-                    string insertProvenirQuery = @"INSERT INTO provenir (idProspect, idSource) VALUES (@idProspect, @idSource) ON CONFLICT DO NOTHING";
-                    await adapteur.ExecuteNonQueryAsync(insertProvenirQuery, ("@idProspect", prospect.idProspect), ("@idSource", idSource));
-                }
-            }
-            return true;
-            
-            // Variable pour suivre si la connexion a été ouverte localement
-            bool openedLocally = false;
-            SqliteConnection conn = CreateSQLiteConn();
-            SourceDAO sourceDAO = new SourceDAO();
-            // Vérifier si la connexion est déjà ouverte ; sinon, l'ouvrir localement
-            if (conn.State != System.Data.ConnectionState.Open)
-            {
-                await conn.OpenAsync();
-                openedLocally = true;
-            }
-
-            //récupère l'id et les sources du prospect.
-            int idProspect = await RecupererIdProspect(conn, prospect.telephone);*/
-
-            
-
-
+        {
             int idProspect = await RecupererIdProspect(prospect.telephone);
 
             int statusProspect = await RecupererStatutProspect(idProspect);
 
-
+            int maxSource = 3;
             bool result = false;
             //Si il est pas dans la liste noire
             if (statusProspect != 4)
@@ -382,14 +350,6 @@ namespace Serveur.Data
                             {
                                await adapteur.ExecuteNonQueryAsync(insertProvenirQuery, ("@idProspect", idProspect), ("@idSource", idSource));
 
-                                /*
-                                using (var commandProvenir = new SqliteCommand(insertProvenirQuery, conn))
-                                {
-                                    commandProvenir.Parameters.AddWithValue("@idProspect", idProspect);
-                                    commandProvenir.Parameters.AddWithValue("@idSource", idSource);
-
-                                    await commandProvenir.ExecuteNonQueryAsync();
-                                }*/
                             }
                         }
                         result = true;
