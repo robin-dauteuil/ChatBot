@@ -1,9 +1,6 @@
-﻿using Model;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel;
 
 namespace Client.Model.FiltreProspect
 {
@@ -11,40 +8,23 @@ namespace Client.Model.FiltreProspect
     /// Classe qui centralise tous les filtres pour la recherche de prospects.
     /// Elle permet de stocker les critères de recherche appliqués lors du filtrage des prospects.
     /// </summary>
-    public class FiltresProspects
+    public class FiltresProspects : INotifyPropertyChanged
     {
-        
-
-       
-
-        /// <summary>
-        /// Liste des sources filtrées pour rechercher les prospects associés à ces sources.
-        /// </summary>
         private List<string> _sourcesFiltrees = new List<string>();
-
-        /// <summary>
-        /// Date de début pour filtrer les prospects en fonction de leur date d'importation.
-        /// </summary>
         private DateTime? _dateDebut = null;
-
-        /// <summary>
-        /// Date de fin pour filtrer les prospects en fonction de leur date d'importation.
-        /// </summary>
         private DateTime? _dateFin = null;
-
-        /// <summary>
-        /// Indicateur permettant de voir les prospects qui ne sont pas sur liste noire.
-        /// Par défaut, il est `true` pour voir uniquement les prospects valides.
-        /// </summary>
         private bool _voirSansListeNoire = true;
-
-        /// <summary>
-        /// Indicateur permettant de voir les prospects sur liste noire.
-        /// Par défaut, il est `false` pour ne pas inclure les prospects blacklistés dans la recherche.
-        /// </summary>
         private bool _voirListeNoire = false;
 
+        public event PropertyChangedEventHandler? PropertyChanged;
+
         
+
+        // Méthode pour notifier les changements de propriété
+        protected virtual void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
 
         /// <summary>
         /// Propriété pour accéder ou modifier la liste des sources à filtrer.
@@ -52,39 +32,45 @@ namespace Client.Model.FiltreProspect
         public List<string> sourcesFiltrees
         {
             get { return new List<string>(_sourcesFiltrees); }
-            set 
+            set
             {
-                _sourcesFiltrees = new List<string>(value); // Assigner une copie de la liste 
+                _sourcesFiltrees = new List<string>(value);
+                OnPropertyChanged(nameof(sourcesFiltrees));
+                OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
             }
         }
 
         /// <summary>
         /// Propriété pour accéder ou modifier la date de début de l'intervalle.
-        /// Déclenche une vérification de cohérence des dates lors de la modification.
         /// </summary>
         public DateTime? dateDebut
         {
             get => _dateDebut;
             set
             {
-                VerifierCohérenceDates();
-                _dateDebut = value;
-                
+                if (_dateDebut != value)
+                {
+                    _dateDebut = value;
+                    OnPropertyChanged(nameof(dateDebut));
+                    OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
+                }
             }
         }
 
         /// <summary>
         /// Propriété pour accéder ou modifier la date de fin de l'intervalle.
-        /// Déclenche une vérification de cohérence des dates lors de la modification.
         /// </summary>
         public DateTime? dateFin
         {
             get => _dateFin;
             set
             {
-                VerifierCohérenceDates();
-                _dateFin = value;
-                
+                if (_dateFin != value)
+                {
+                    _dateFin = value;
+                    OnPropertyChanged(nameof(dateFin));
+                    OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
+                }
             }
         }
 
@@ -94,7 +80,15 @@ namespace Client.Model.FiltreProspect
         public bool voirSansListeNoire
         {
             get => _voirSansListeNoire;
-            set => _voirSansListeNoire = value;
+            set
+            {
+                if (_voirSansListeNoire != value)
+                {
+                    _voirSansListeNoire = value;
+                    OnPropertyChanged(nameof(voirSansListeNoire));
+                    OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
+                }
+            }
         }
 
         /// <summary>
@@ -103,12 +97,35 @@ namespace Client.Model.FiltreProspect
         public bool voirListeNoire
         {
             get => _voirListeNoire;
-            set => _voirListeNoire = value;
+            set
+            {
+                if (_voirListeNoire != value)
+                {
+                    _voirListeNoire = value;
+                    OnPropertyChanged(nameof(voirListeNoire));
+                    OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
+                }
+            }
+        }
+
+        /// <summary>
+        /// Propriété calculée pour le nombre de filtres actifs.
+        /// </summary>
+        public int NbFiltres
+        {
+            get
+            {
+                int count = 0;
+                if (_sourcesFiltrees.Count > 0) count = count+_sourcesFiltrees.Count();
+                if (_dateDebut.HasValue) count++;
+                if (_dateFin.HasValue) count++;
+                
+                return count;
+            }
         }
 
         /// <summary>
         /// Méthode privée pour vérifier la cohérence entre la date de début et la date de fin.
-        /// Elle s'assure que la date de début n'est pas postérieure à la date de fin.
         /// </summary>
         private void VerifierCohérenceDates()
         {

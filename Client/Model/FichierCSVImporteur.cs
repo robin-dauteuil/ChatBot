@@ -19,6 +19,25 @@ namespace Client.Model
             format = "CSV";
         }
 
+
+
+
+        /// <summary>
+        /// Importe un fichier CSV de prospects et retourne une liste de prospects convertis en objets <see cref="ProspectVM"/>.
+        /// </summary>
+        /// <param name="chemin">Le chemin du fichier CSV à importer.</param>
+        /// <param name="source">La source associée aux prospects importés.</param>
+        /// <returns>Une liste d'objets <see cref="ProspectVM"/> représentant les prospects importés.</returns>
+        /// <exception cref="FormatException">
+        /// Lancée si les en-têtes obligatoires sont manquants ou si une ligne ne contient pas le nombre minimal de colonnes requises.
+        /// - Exemple : "Les en-têtes obligatoires sont manquants. Les en-têtes attendus sont : Nom, Prenom, Telephone."
+        /// </exception>
+        /// <exception cref="ExceptionNumTel">
+        /// Lancée si le numéro de téléphone du prospect n'est pas valide (c'est-à-dire qu'il ne respecte pas le format français standard de 10 chiffres).
+        /// </exception>
+        /// <exception cref="IOException">
+        /// Lancée si le fichier ne peut pas être lu (par exemple, en cas de permissions insuffisantes ou de fichier introuvable).
+        /// </exception>
         public override List<ProspectVM> ImporterFichier(string chemin, string source)
         {
             List<ProspectVM> listeProspects = new List<ProspectVM>();
@@ -50,7 +69,7 @@ namespace Client.Model
                     var line = reader.ReadLine();
                     var values = line.Split(',');
 
-                    // Vérifier que les colonnes obligatoires sont présentes
+                    // Vérifier que toutes les colonnes obligatoires sont présentes
                     if (values.Length < enTetesObligatoires.Length)
                     {
                         throw new FormatException("Le fichier contient une ligne avec un nombre de colonnes insuffisant.");
@@ -95,5 +114,6 @@ namespace Client.Model
 
             return listeProspects;
         }
+
     }
 }

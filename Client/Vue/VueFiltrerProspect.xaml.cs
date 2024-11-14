@@ -26,17 +26,22 @@ namespace Client.Vue
     public partial class VueFiltrerProspect : UserControl
     {
         private ProspectsVM vueModel;
+        private FiltresProspects filtre;
+
+        public FiltresProspects Filtre { get => filtre;  }
 
         /// <summary>
         /// Constructeur de la classe VueFiltrerProspect.
         /// Initialise les composants de la vue et récupère les sources disponibles.
         /// </summary>
         /// <param name="vueModel">Le ViewModel de la classe ProspectsVM utilisé pour interagir avec les prospects.</param>
-        public VueFiltrerProspect(ProspectsVM vueModel)
+        public VueFiltrerProspect(ProspectsVM vueModel, FiltresProspects filtre)
         {
             InitializeComponent();
             this.vueModel = vueModel;
+            this.filtre = filtre;
             this.InitialiserSources();
+            this.InitialiserAvecValeursDuFiltre();
 
             // Initialisation par défaut des cases à cocher de filtrage de la liste noire
             VoirListeNoire.IsChecked = false;
@@ -66,14 +71,13 @@ namespace Client.Vue
             try
             {
                 // Créer une instance de FiltreProspect et récupérer les valeurs saisies
-                FiltresProspects filtre = new FiltresProspects
-                {
-                    sourcesFiltrees = RecupererSourcesSelectionnees(),
-                    dateDebut = dateDebut.SelectedDate,
-                    dateFin = dateFin.SelectedDate,
-                    voirSansListeNoire = (bool)(VoirSansListeNoire.IsChecked.HasValue ? VoirSansListeNoire.IsChecked : true),
-                    voirListeNoire = (bool)(VoirListeNoire.IsChecked.HasValue ? VoirListeNoire.IsChecked : false)
-                };
+
+                filtre.sourcesFiltrees = RecupererSourcesSelectionnees();
+                filtre.dateDebut = dateDebut.SelectedDate;
+                filtre.dateFin = dateFin.SelectedDate;
+                filtre.voirSansListeNoire = (bool)(VoirSansListeNoire.IsChecked.HasValue ? VoirSansListeNoire.IsChecked : true);
+                filtre.voirListeNoire = (bool)(VoirListeNoire.IsChecked.HasValue ? VoirListeNoire.IsChecked : false);
+                
 
                 // Appeler la méthode de filtre avec l'instance de `FiltreProspect`
                 this.vueModel.FiltrerProspect(filtre);
@@ -133,6 +137,49 @@ namespace Client.Vue
                 sourcesSelectionnees.Add(item.ToString());
             }
             return sourcesSelectionnees;
+        }
+
+        /// <summary>
+        /// Initialise les éléments de la page avec les valeurs actuelles du filtre.
+        /// </summary>
+        private void InitialiserAvecValeursDuFiltre()
+        {
+            // Initialiser les dates de début et de fin
+            dateDebut.SelectedDate = filtre.dateDebut;
+            dateFin.SelectedDate = filtre.dateFin;
+
+            // Initialiser les cases à cocher pour la liste noire
+            VoirListeNoire.IsChecked = filtre.voirListeNoire;
+            VoirSansListeNoire.IsChecked = filtre.voirSansListeNoire;
+
+            // Initialiser les sources filtrées
+            listeSourcesSelectionnees.Items.Clear();
+            foreach (var source in filtre.sourcesFiltrees)
+            {
+                listeSourcesSelectionnees.Items.Add(source);
+            }
+
+            // Réinitialiser la liste des sources disponibles en excluant les sources déjà sélectionnées
+            InitialiserSourcesDisponibles();
+        }
+
+        /// <summary>
+        /// Initialise la liste des sources disponibles en excluant les sources déjà sélectionnées.
+        /// </summary>
+        private async void InitialiserSourcesDisponibles()
+        {
+            // Récupère toutes les sources
+            List<string> toutesLesSources = await vueModel.RecupererToutesSources();
+
+            // Exclut les sources qui sont déjà sélectionnées dans `listeSourcesSelectionnees`
+            listeboxSources.Items.Clear();
+            foreach (var source in toutesLesSources)
+            {
+                if (!filtre.sourcesFiltrees.Contains(source))
+                {
+                    listeboxSources.Items.Add(source);
+                }
+            }
         }
     }
 }

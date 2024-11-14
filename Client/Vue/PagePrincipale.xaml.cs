@@ -1,4 +1,5 @@
 ﻿using Client.Model;
+using Client.Model.FiltreProspect;
 using Client.VueModel;
 using HandyControl.Data;
 using Model;
@@ -35,6 +36,9 @@ namespace Client.Vue
         private ProspectVM prospectVMSelected;
         private VueFiltrerProspect _fenetreFiltrer;
         private FenetreImporterFichier fenetreImporterFichier;
+        private FiltresProspects filtres = new FiltresProspects();
+
+        public FiltresProspects Filtres { get => filtres;  }
 
         public PagePrincipale(Frame frame)
         {
@@ -521,6 +525,11 @@ namespace Client.Vue
 
         private async void Click_Reinit(object sender, RoutedEventArgs e)
         {
+            this.Filtres.sourcesFiltrees = new List<string>();
+            this.Filtres.dateDebut = null;
+            this.Filtres.dateFin = null;
+            this.Filtres.voirSansListeNoire = true;
+            this.Filtres.voirListeNoire = false;
             await prospectsVM.SetProspects();
         }
 
@@ -579,10 +588,11 @@ namespace Client.Vue
         /// <param name="e">Les arguments de l'événement</param>
         private void Filtrer_Click(object sender, RoutedEventArgs e)
         {
-            _fenetreFiltrer = new VueFiltrerProspect(prospectsVM);
+            _fenetreFiltrer = new VueFiltrerProspect(prospectsVM, filtres);
             FilterPanel.Child = _fenetreFiltrer; 
             _fenetreFiltrer.lancerRechercheButton.Click += ApplyFilters_Click;
-
+            
+            
             Overlay.Visibility = Visibility.Visible; 
             FilterPanel.Visibility = Visibility.Visible;            
         }
@@ -594,6 +604,7 @@ namespace Client.Vue
         /// <param name="e">Les arguments de l'événement</param>
         private void ApplyFilters_Click(object sender, RoutedEventArgs e)
         {
+            //nbFiltres.Text = filtres.NbFiltres.ToString();
             Overlay.Visibility = Visibility.Collapsed;
             FilterPanel.Visibility = Visibility.Collapsed;
         }
