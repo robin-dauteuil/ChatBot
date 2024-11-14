@@ -26,7 +26,7 @@ namespace Serveur.Data
             string insertProspectQuery = @"INSERT INTO prospects (nom, prenom, telephone, dateImport, idStatus, adresse, codePostal, mail) 
                                            VALUES (@nom, @prenom, @telephone, @dateImport, @idStatus, @adresse, @codePostal, @mail) ON CONFLICT (telephone) DO NOTHING;";
 
-            int rowsAffected = await adapteur.ExecuteNonQueryAsync(
+            await adapteur.ExecuteNonQueryAsync(
                 insertProspectQuery,
                 ("@nom", prospect.nom),
                 ("@prenom", prospect.prenom),
@@ -66,7 +66,7 @@ namespace Serveur.Data
             {
                 // Supprimer les anciennes associations de sources
                 string deleteProvenirQuery = "DELETE FROM provenir WHERE idProspect = @idProspect";
-                await adapteur.ExecuteNonQueryAsync(deleteProvenirQuery, ("@idProspect", prospect.idProspect));
+                await adapteur.ExecuteQueryAsync(deleteProvenirQuery, ("@idProspect", prospect.idProspect));
 
                 // Ajouter les nouvelles associations de sources
                 return await AjouterSourceProspect(prospect);
@@ -220,6 +220,25 @@ namespace Serveur.Data
             return prospects.AsEnumerable();
         }
 
+
+        private async Task<int> RecupererStatutProspect(int id)
+        {
+            string query = @"SELECT idStatus FROM prospects WHERE idProspect = @idProspect";
+            /*
+            SqliteCommand cmd = new SqliteCommand(query, conn);
+            cmd.Parameters.AddWithValue("@idProspect", id);
+            return Convert.ToInt32(await cmd.ExecuteScalarAsync());*/
+            int idStatus = 0;
+            var reader = await adapteur.ExecuteQueryAsync(query, ("@idProspect", id));
+            if(await reader.ReadAsync())
+            {
+                idStatus =  reader["idStatus"] != DBNull.Value ? Convert.ToInt32(reader["idStatus"]) : 0;
+            }
+
+            return idStatus;
+        }
+
+
         /// <summary>
         /// Supprime une liste de prospects à partir de leur ID.
         /// </summary>
@@ -239,8 +258,85 @@ namespace Serveur.Data
         /// </summary>
         public async Task<bool> SupprimerProspect(int id)
         {
+            // Requête pour récupérer les IDs de sources associées avant suppression
+            string requeteRecupererSources = @"
+        SELECT idSource 
+        FROM provenir 
+        WHERE idProspect = @idProspect";
+
+            List<int> sourcesAssociees = new List<int>();
+
+            // Récupère toutes les sources associées à ce prospect avant suppression
+            using (var reader = await adapteur.ExecuteQueryAsync(requeteRecupererSources, ("@idProspect", id)))
+            {
+                while (await reader.ReadAsync())
+                {
+                    sourcesAssociees.Add(reader.GetInt32(0));
+                }
+            }
+
+            // Supprime les associations du prospect dans la table provenir
             string requeteSupprimerAssociations = "DELETE FROM provenir WHERE idProspect = @idProspect";
             await adapteur.ExecuteNonQueryAsync(requeteSupprimerAssociations, ("@idProspect", id));
+
+            // Supprime le prospect de la table prospects
+            string requeteSupprimerProspect = "DELETE FROM prospects WHERE idProspect = @idProspect";
+            await adapteur.ExecuteNonQueryAsync(requeteSupprimerProspect, ("@idProspect", id));
+
+            // Vérifie chaque source associée pour savoir si elle est orpheline et doit être supprimée
+            foreach (var idSource in sourcesAssociees)
+            {
+                // Requête pour compter les associations restantes pour cette source
+                string requeteVerifierSourceOrpheline = @"
+            SELECT COUNT(*) 
+            FROM provenir 
+            WHERE idSource = @idSource";
+
+                int count = 0;
+
+                // Exécute la requête pour obtenir le nombre d'associations restantes
+                using (var reader = await adapteur.ExecuteQueryAsync(requeteVerifierSourceOrpheline, ("@idSource", idSource)))
+                {
+                    if (await reader.ReadAsync())
+                    {
+                        count = reader.GetInt32(0);
+                    }
+                }
+
+                // Si la source est orpheline, la supprimer de la table sources
+                if (count == 0)
+                {
+                    string requeteSupprimerSource = "DELETE FROM sources WHERE idSource = @idSource";
+                    await adapteur.ExecuteNonQueryAsync(requeteSupprimerSource, ("@idSource", idSource));
+                }
+            }
+
+            return true;
+        }
+
+       
+
+        
+        /// <summary>
+        /// Ajoute des sources à un prospect.
+        /// </summary>
+        public async Task<bool> AjouterSourceProspect(Prospect prospect)
+        {/*
+          * 
+          * 
+          * 
+         
+            foreach(string source in prospect.sources)
+            {
+                int idSource = await sourceDAO.InsererSourceSiInexistante(source);
+                if (idSource > 0)
+                {
+                    string insertProvenirQuery = @"INSERT INTO provenir (idProspect, idSource) VALUES (@idProspect, @idSource) ON CONFLICT DO NOTHING";
+                    await adapteur.ExecuteNonQueryAsync(insertProvenirQuery, ("@idProspect", prospect.idProspect), ("@idSource", idSource));
+                }
+            }
+            return true;
+            
             // Variable pour suivre si la connexion a été ouverte localement
             bool openedLocally = false;
             SqliteConnection conn = CreateSQLiteConn();
@@ -252,16 +348,58 @@ namespace Serveur.Data
                 openedLocally = true;
             }
 
+            //récupère l'id et les sources du prospect.
+            int idProspect = await RecupererIdProspect(conn, prospect.telephone);*/
+
             
+
+
+            int idProspect = await RecupererIdProspect(prospect.telephone);
+
+            int statusProspect = await RecupererStatutProspect(idProspect);
+
+
+            bool result = false;
+            //Si il est pas dans la liste noire
+            if (statusProspect != 4)
+            {
+                //Si il a un id
+                if (idProspect > 0)
+                {
+                    //Récupération des sources que possède déjà le prospect en route pour être ajouté
+                    List<string> listSourceDeProspect = await sourceDAO.RecupererSourcesDeProspect(idProspect);
+
+                    //S'il n'a pas déjà atteint le seuil maximum de source
+                    if (listSourceDeProspect.Count < maxSource)
+                    {
+                        string insertProvenirQuery = @"INSERT INTO provenir (idProspect, idSource) VALUES (@idProspect, @idSource) ON CONFLICT DO NOTHING";
+
+                        //Pour chaque source qu'on veut rajouter, qui sont dans prospect.sources
+                        foreach (string source in prospect.sources)
+                        {
+                            int idSource = await sourceDAO.InsererSourceSiInexistante(source);
+                            if (idSource > 0)
+                            {
+                               await adapteur.ExecuteNonQueryAsync(insertProvenirQuery, ("@idProspect", idProspect), ("@idSource", idSource));
+
+                                /*
+                                using (var commandProvenir = new SqliteCommand(insertProvenirQuery, conn))
+                                {
+                                    commandProvenir.Parameters.AddWithValue("@idProspect", idProspect);
+                                    commandProvenir.Parameters.AddWithValue("@idSource", idSource);
+
+                                    await commandProvenir.ExecuteNonQueryAsync();
+                                }*/
+                            }
+                        }
+                        result = true;
+                    }
+                }
+            }
+
+            return result;
+
         }
-
-
-
-
-
-
-
-
         private async Task<int> RecupererIdProspect(string telephone)
         {
             string selectQuery = @"SELECT idProspect FROM prospects WHERE telephone = @telephone LIMIT 1";

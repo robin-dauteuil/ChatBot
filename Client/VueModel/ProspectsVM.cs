@@ -140,9 +140,16 @@ namespace Client.VueModel
             return res;
         }
 
+        /// <summary>
+        /// Importe un fichier CSV contenant des prospects et ajoute les prospects dans la base de données.
+        /// </summary>
+        /// <param name="chemin">Le chemin du fichier CSV à importer.</param>
+        /// <param name="source">La source d'importation pour ces prospects</param>
+        /// <returns>Retourne un booléen indiquant si l'importation a réussi ou échoué.</returns>
         public async Task<bool> ImporterCSV(List<ProspectVM> listeVm)
         {
-            
+
+            /*
             IFichierImporteur importeurCSV = new FichierCSVImporteur();
 
             // Importe les données du fichier CSV en une liste de ProspectVM.
@@ -156,6 +163,12 @@ namespace Client.VueModel
             await SetProspects();
 
             
+            return result;*/
+
+            bool result = await _prospectDAO.ImporterProspects(ConvertirListeEnProspects(listeVm));
+
+            await SetProspects();
+
             return result;
         }
 
