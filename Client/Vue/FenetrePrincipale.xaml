@@ -9,7 +9,7 @@
         Icon="/Ressources/logo.png"
         Title="Chatbot RCS" Height="650" Width="1000">
     <Grid>
-        <h:SideMenu x:Name="sideMenu" Width="140" HorizontalAlignment="Left" SelectionChanged="SideMenuSelectionChanged">
+        <h:SideMenu x:Name="sideMenu" Width="150" HorizontalAlignment="Left" SelectionChanged="SideMenuSelectionChanged">
             <h:SideMenuItem Header="Accueil" x:Name="accueilMenu" Cursor="Hand">
                 <h:SideMenuItem.Icon>
                     <Image Source="pack://application:,,,/Ressources/iconeHome.png" Width="25" Height="25"/>
@@ -42,6 +42,6 @@
 
             
         </h:SideMenu>
-        <Frame x:Name="ContentFrame" NavigationUIVisibility="Hidden" Margin="150,0,0,0"/>
+        <Frame x:Name="ContentFrame" NavigationUIVisibility="Hidden" Margin="160,0,0,0"/>
     </Grid>
 </Window>

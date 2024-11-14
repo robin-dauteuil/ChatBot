@@ -15,6 +15,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Xceed.Wpf.Toolkit.Primitives;
 
 namespace Client.Vue
 {
@@ -23,7 +24,7 @@ namespace Client.Vue
     /// </summary>
     public partial class FenetrePrincipale : System.Windows.Window
     {
-
+        private SideMenuItem _previousSelectedItem;
         private ProspectsVM prospectsVM = new ProspectsVM(new Model.Prospects());
         public FenetrePrincipale()
         {
@@ -34,6 +35,8 @@ namespace Client.Vue
         private async void OnMainWindowLoaded(object sender, RoutedEventArgs e)
         {
             accueilMenu.IsSelected = true;
+            accueilMenu.FontSize = 15;
+            _previousSelectedItem = accueilMenu;
             ContentFrame.Navigate(new PagePrincipale(ContentFrame));
         }
 
@@ -41,6 +44,13 @@ namespace Client.Vue
         {
             if (e.Info is SideMenuItem selectedItem)
             {
+                if (_previousSelectedItem != null)
+                {
+                    _previousSelectedItem.FontSize = 12; 
+                }
+                selectedItem.FontSize = 15;
+                _previousSelectedItem = selectedItem;
+
                 switch (selectedItem.Header.ToString())
                 {
                     /*case "Accueil":
