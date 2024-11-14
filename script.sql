@@ -17,7 +17,7 @@ CREATE TABLE prospects (
   telephone TEXT UNIQUE,
   dateImport TEXT,
   adresse TEXT,
-  codePostal INTEGER,
+  codePostal TEXT,
   mail TEXT,
   idStatus INTEGER
 );

@@ -140,13 +140,7 @@ namespace Client.VueModel
             return res;
         }
 
-        /// <summary>
-        /// Importe un fichier CSV contenant des prospects et ajoute les prospects dans la base de données.
-        /// </summary>
-        /// <param name="chemin">Le chemin du fichier CSV à importer.</param>
-        /// <param name="source">La source d'importation pour ces prospects</param>
-        /// <returns>Retourne un booléen indiquant si l'importation a réussi ou échoué.</returns>
-        public async Task<bool> ImporterCSV(string chemin, string source)
+        public async Task<bool> ImporterCSV(List<ProspectVM> listeVm)
         {
             
             IFichierImporteur importeurCSV = new FichierCSVImporteur();
@@ -165,6 +159,48 @@ namespace Client.VueModel
             return result;
         }
 
+        public async Task<StringBuilder> ProspectInfoImporter(List<Prospect> prospects)
+        {
+            // Initialiser les listes comme vides
+            var doublonsNumero = new List<Prospect>();
+            var troisSourcesOuPlus = new List<Prospect>();
+
+            //On récupère tous les prospects ayant le même numéro de téléphone que ceux importés (donc qui existent déjà dans la base de données)
+            doublonsNumero = _model.listeProspects.Where(p => prospects.Any(prospect => prospect.telephone == p.telephone)).ToList();
+
+            //On récupère tous les prospect ayant déjà 3 sources ou plus quand bien même le maximum est 3
+            troisSourcesOuPlus = _model.listeProspects.Where(p => p.sources.Count >= 3).ToList();
+
+            StringBuilder message = new StringBuilder();
+            
+            if (doublonsNumero.Count > 0 || troisSourcesOuPlus.Count > 0)
+            {
+                
+                if (doublonsNumero.Count > 0)
+                {
+                    message.Append("Les numéros de téléphone suivants existent déjà dans la base de données : ");
+                    foreach (Prospect prospect in doublonsNumero)
+                    {
+                        message.Append(prospect.telephone + ", ");
+                    }
+                    message.Remove(message.Length - 2, 2);
+                    message.Append(".\n \n Ils ne seront donc pas rajouté. \n \n \n");
+                }
+                if (troisSourcesOuPlus.Count > 0)
+                {
+                    message.Append("Les prospects suivants ont déjà 3 sources : ");
+                    foreach (Prospect prospect in troisSourcesOuPlus)
+                    {
+                        message.Append(prospect.nom + " " + prospect.prenom + ", ");
+                    }
+                    message.Remove(message.Length - 2, 2);
+                    message.Append(".\n \n Ces sources ne seront donc pas rajouté a ces prospects. \n \n \n");
+                }
+                message.Append("Voulez-vous continuer l'importation ?");
+
+            }
+            return message;
+        }
 
         // <summary>
         /// Méthode statique pour convertir une liste de ProspectVM en liste de Prospect.
