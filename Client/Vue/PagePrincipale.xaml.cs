@@ -351,18 +351,6 @@ namespace Client.Vue
         {
             if (DataGridProspects.Items.Cast<ProspectVM>().Any(p => p.EstSelectionne))
             {
-                bool res = false;
-
-                try
-                {
-                    res = await prospectsVM.SupprimerListProspects();
-                }
-                catch (ExceptionReseau ex)
-                {
-                    MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-
-                if (res)
                 MessageBoxResult result = MessageBox.Show(new MessageBoxInfo
 
                 {
