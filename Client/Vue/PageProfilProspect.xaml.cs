@@ -38,7 +38,7 @@ namespace Client.Vue
 
         private void ReturnButton_Click(object sender, RoutedEventArgs e)
         {
-            PagePrincipale page = new PagePrincipale(parent);
+            PageListeProspects page = new PageListeProspects(parent);
             parent.Navigate(page);
         }
 

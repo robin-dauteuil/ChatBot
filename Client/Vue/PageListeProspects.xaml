@@ -1,4 +1,4 @@
-﻿<Page x:Class="Client.Vue.PagePrincipale"
+﻿<Page x:Class="Client.Vue.PageListeProspects"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -7,7 +7,7 @@
       xmlns:local="clr-namespace:Client.Vue"
       mc:Ignorable="d" 
       d:DesignHeight="650" d:DesignWidth="1000"
-      Title="PagePrincipale">
+      Title="PageListeProspects">
 
     <Page.Resources>
         <Style x:Key="DisableSelection" TargetType="DataGridCell">

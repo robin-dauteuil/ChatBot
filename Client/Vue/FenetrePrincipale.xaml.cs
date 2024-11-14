@@ -34,7 +34,7 @@ namespace Client.Vue
         private async void OnMainWindowLoaded(object sender, RoutedEventArgs e)
         {
             accueilMenu.IsSelected = true;
-            ContentFrame.Navigate(new PagePrincipale(ContentFrame));
+            ContentFrame.Navigate(new PageListeProspects(ContentFrame));
         }
 
         private void SideMenuSelectionChanged(object sender, FunctionEventArgs<object> e)
@@ -47,7 +47,7 @@ namespace Client.Vue
                         ContentFrame.Navigate();
                         break;*/
                     case "Prospects":
-                        ContentFrame.Navigate(new PagePrincipale(ContentFrame));
+                        ContentFrame.Navigate(new PageListeProspects(ContentFrame));
                         break;
                     /*case "Conversations":
                         ContentFrame.Navigate();

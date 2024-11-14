@@ -29,7 +29,7 @@ namespace Client.Vue
     /// <summary>
     /// Logique d'interaction pour PagePrincipale.xaml
     /// </summary>
-    public partial class PagePrincipale : Page
+    public partial class PageListeProspects : Page
     {
         private ProspectsVM prospectsVM;
         private Frame parent;
@@ -37,7 +37,7 @@ namespace Client.Vue
         private VueFiltrerProspect _fenetreFiltrer;
         private FenetreImporterFichier fenetreImporterFichier;
 
-        public PagePrincipale(Frame frame)
+        public PageListeProspects(Frame frame)
         {
             InitializeComponent();
             this.parent = frame;
