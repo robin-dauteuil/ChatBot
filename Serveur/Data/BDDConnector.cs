@@ -35,13 +35,18 @@ namespace Serveur.Data
         // Méthode pour exécuter une requête SQLite asynchrone qui retourne des données
         public async Task<SqliteDataReader> ExecuteQueryAsync(string query, params (string Name, object Value)[] parameters)
         {
+
+            SqliteConnection con = new SqliteConnection($"Data Source={sqlitePath};Cache=Shared;");
+            await con.OpenAsync();
+
+            /*
             // Vérifie si la connexion est ouverte
             if (_connection.State != ConnectionState.Open)
             {
                 await _connection.OpenAsync();
-            }
+            }*/
 
-            var command = new SqliteCommand(query, _connection);
+            var command = new SqliteCommand(query, con);
             // Ajouter les paramètres à la commande
             foreach (var parameter in parameters)
             {
@@ -56,14 +61,17 @@ namespace Serveur.Data
         // Méthode pour exécuter une commande SQLite asynchrone qui ne retourne pas de données
         public async Task<int> ExecuteNonQueryAsync(string query, params (string Name, object Value)[] parameters)
         {
+
+            SqliteConnection con = new SqliteConnection($"Data Source={sqlitePath};Cache=Shared;");
+            await con.OpenAsync();
             // Vérifie si la connexion est ouverte
-            if (_connection.State != ConnectionState.Open)
+            /*if (_connection.State != ConnectionState.Open)
             {
                 await _connection.OpenAsync();
-            }
+            }*/
 
             int result = 0;
-            var command = new SqliteCommand(query, _connection);
+            var command = new SqliteCommand(query, con);
            
             // Ajouter les paramètres à la commande
             foreach (var parameter in parameters)

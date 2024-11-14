@@ -260,64 +260,14 @@ namespace Serveur.Data
             return true;
         }
 
-        /*
-        public async Task<bool> AjouterSourceProspect(Prospect prospect)
-        {
-            // Récupère l'ID du prospect via son numéro de téléphone
-            int idProspect = await RecupererIdProspect(prospect.telephone);
-            if (idProspect <= 0) return false;
-
-            // Vérifie si le prospect est dans la liste noire (statusProspect == 4)
-            int statusProspect = await RecupererStatutProspect(idProspect);
-            if (statusProspect == 4) return false;
-
-            // Récupère les sources actuelles du prospect
-            List<string> existingSources = await sourceDAO.RecupererSourcesDeProspect(idProspect);
-            int maxSource = 3;
-
-            // Filtre les sources à ajouter en vérifiant qu'elles ne sont pas déjà associées au prospect
-            var sourcesToAdd = prospect.sources
-                .Where(source => !existingSources.Contains(source))
-                .Take(maxSource - existingSources.Count)
-                .ToList();
-
-            // Si aucune source ne doit être ajoutée, retourne true
-            if (!sourcesToAdd.Any()) return true;
-
-            bool result = false;
-
-            // Utilisation d'une transaction pour regrouper toutes les insertions
-            string insertProvenirQuery = @"INSERT INTO provenir (idProspect, idSource) VALUES (@idProspect, @idSource) ON CONFLICT DO NOTHING";
-            await adapteur.ExecuteTransactionAsync(async transaction =>
-            {
-                foreach (string source in sourcesToAdd)
-                {
-                    // Vérifie si la source existe, sinon l'insère et récupère l'ID
-                    int idSource = await sourceDAO.InsererSourceSiInexistante(source);
-                    if (idSource > 0)
-                    {
-                        // Exécute l'insertion dans la table 'provenir'
-                        await adapteur.ExecuteNonQueryAsync(insertProvenirQuery,
-                            ("@idProspect", idProspect),
-                            ("@idSource", idSource)
-                        );
-                    }
-                }
-                result = true;
-            });
-
-            return result;
-        }*/
-
-
-
+       
 
         
         /// <summary>
         /// Ajoute des sources à un prospect.
         /// </summary>
         public async Task<bool> AjouterSourceProspect(Prospect prospect)
-        {
+        {/*
             foreach(string source in prospect.sources)
             {
                 int idSource = await sourceDAO.InsererSourceSiInexistante(source);
@@ -328,7 +278,7 @@ namespace Serveur.Data
                 }
             }
             return true;
-            /*
+            
             // Variable pour suivre si la connexion a été ouverte localement
             bool openedLocally = false;
             SqliteConnection conn = CreateSQLiteConn();
@@ -341,12 +291,12 @@ namespace Serveur.Data
             }
 
             //récupère l'id et les sources du prospect.
-            int idProspect = await RecupererIdProspect(conn, prospect.telephone);
+            int idProspect = await RecupererIdProspect(conn, prospect.telephone);*/
 
             
 
 
-        int idProspect = await RecupererIdProspect(prospect.telephone);
+            int idProspect = await RecupererIdProspect(prospect.telephone);
 
             int statusProspect = await RecupererStatutProspect(idProspect);
 
@@ -373,16 +323,16 @@ namespace Serveur.Data
                             int idSource = await sourceDAO.InsererSourceSiInexistante(source);
                             if (idSource > 0)
                             {
-                                adapteur.ExecuteNonQueryAsync(insertProvenirQuery, ("@idProspect", idProspect), ("@idSource", idSource));
+                               await adapteur.ExecuteNonQueryAsync(insertProvenirQuery, ("@idProspect", idProspect), ("@idSource", idSource));
 
-                                
+                                /*
                                 using (var commandProvenir = new SqliteCommand(insertProvenirQuery, conn))
                                 {
                                     commandProvenir.Parameters.AddWithValue("@idProspect", idProspect);
                                     commandProvenir.Parameters.AddWithValue("@idSource", idSource);
 
                                     await commandProvenir.ExecuteNonQueryAsync();
-                                }
+                                }*/
                             }
                         }
                         result = true;
@@ -390,7 +340,7 @@ namespace Serveur.Data
                 }
             }
 
-            return result;*/
+            return result;
 
         }
         private async Task<int> RecupererIdProspect(string telephone)
