@@ -54,7 +54,6 @@ namespace Client.Vue
                 prospectVueModel = value;
                 this.DataContext = this.prospectVueModel;
             }
-
         }
 
         /// <summary>
@@ -103,11 +102,11 @@ namespace Client.Vue
             prospectVueModel.telephone = telephoneSansEspaces;
 
             //vérifie chaque textbox
-            if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text))
+            if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text) || string.IsNullOrWhiteSpace(SourceTextBox.Text))
             {
                 MessageBox.Show(new MessageBoxInfo
                 {
-                    Message = "Veuillez remplir tous les champs avant de continuer.",
+                    Message = "Veuillez remplir tous les champs obligatoire avant de continuer.",
                     Caption = "Attention",
                     Button = MessageBoxButton.OK,
                     IconBrushKey = ResourceToken.AccentBrush,
