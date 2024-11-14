@@ -7,7 +7,7 @@
         xmlns:h="https://handyorg.github.io/handycontrol"
         mc:Ignorable="d"
         Icon="/Ressources/logo.png"
-        Title="Chatbot RCS" Height="650" Width="1000">
+        Title="Chatbot RCS" Height="650" Width="1150">
     <Grid>
         <h:SideMenu x:Name="sideMenu" Width="150" HorizontalAlignment="Left" SelectionChanged="SideMenuSelectionChanged">
             <h:SideMenuItem Header="Accueil" x:Name="accueilMenu" Cursor="Hand">

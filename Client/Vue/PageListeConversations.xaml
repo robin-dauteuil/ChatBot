@@ -3,40 +3,245 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
       xmlns:local="clr-namespace:Client.Vue"
       mc:Ignorable="d" 
       d:DesignHeight="650" d:DesignWidth="1000"
       Title="PageListeConversations">
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="2*"></ColumnDefinition>
-            <ColumnDefinition Width="6*"></ColumnDefinition>
-        </Grid.ColumnDefinitions>
+    <Page.Resources>
+        <!-- Style pour la barre de recherche -->
+        <Style TargetType="xctk:WatermarkTextBox" x:Key="RoundedWatermarkTextBoxStyle">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="xctk:WatermarkTextBox">
+                        <ControlTemplate.Resources>
+                            <Storyboard x:Key="FocusedStoryboard">
+                                <ColorAnimation Storyboard.TargetName="border" 
+                                Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                To="Transparent" Duration="0:0:0.2"/>
+                                <ColorAnimation Storyboard.TargetName="border" 
+                                Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)"
+                                To="#00508a" Duration="0:0:0.2"/>
+                            </Storyboard>
+                            <Storyboard x:Key="UnFocusedStoryboard">
+                                <ColorAnimation Storyboard.TargetName="border" 
+                                Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                To="#f2f2f2" Duration="0:0:0.2"/>
+                                <ColorAnimation Storyboard.TargetName="border" 
+                                Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)"
+                                To="#f2f2f2" Duration="0:0:0.2"/>
+                            </Storyboard>
+                        </ControlTemplate.Resources>
 
-        <Grid.RowDefinitions>
-            <RowDefinition Height="1*"></RowDefinition>
-            <RowDefinition Height="8*"></RowDefinition>
-        </Grid.RowDefinitions>
+                        <Border x:Name="border" Background="#f2f2f2" BorderBrush="#f2f2f2" BorderThickness="1" CornerRadius="6">
+                            <Grid>
+                                <ScrollViewer x:Name="PART_ContentHost" Margin="5"/>
+                                <TextBlock x:Name="PART_WatermarkHost"
+                                   Text="{TemplateBinding Watermark}"
+                                   Visibility="Collapsed"
+                                   Opacity="0.5"
+                                   Foreground="#6F6D6D"
+                                   Margin="11,0,0,0"
+                                   VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="Text" Value=""/>
+                                    <Condition Property="IsFocused" Value="False"/>
+                                </MultiTrigger.Conditions>
+                                <Setter Property="Visibility" TargetName="PART_WatermarkHost" Value="Visible"/>
+                            </MultiTrigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard Storyboard="{StaticResource FocusedStoryboard}"/>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard Storyboard="{StaticResource UnFocusedStoryboard}"/>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Cursor" Value="IBeam"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-        <Label Grid.Column="0" Grid.Row="0" Content="Prospects" FontSize="25" BorderThickness="0" Background="White" Height="50" FontFamily="Black" HorizontalAlignment="Center" VerticalAlignment="Center"></Label>
-        <Label Grid.Column="1" Grid.Row="0" Content="Conversation" FontSize="25" BorderThickness="0" Background="White" Height="50" FontFamily="Black" HorizontalAlignment="Center" VerticalAlignment="Center"></Label>
+        <!-- 2ème style générique pour les boutons arrondis (arrondi moins important) -->
+        <Style x:Key="RoundedButtonStyle2" TargetType="Button">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                            CornerRadius="10" 
+                            BorderBrush="Transparent" 
+                            BorderThickness="0">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                      VerticalAlignment="Center" 
+                      Content="{TemplateBinding Content}"
+                      Margin="15,0,15,0"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="20"/>
+        </Style>
 
-        <ListBox x:Name="ListBoxProspects" Grid.Column="0" Grid.Row="1"
-                 ItemsSource="{Binding ProspectsVM.listeProspects}"
-                 SelectedItem="{Binding SelectedProspect, Mode=TwoWay}"
-                 MouseDoubleClick="ListBoxProspects_MouseDoubleClick">
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding nom}" FontWeight="Bold" Margin="0,0,5,0"/>
-                        <TextBlock Text="{Binding prenom}" />
-                    </StackPanel>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+        <!-- Style spécifique pour le bouton trier/filtrer -->
+        <Style x:Key="BoutonTriFiltre" BasedOn="{StaticResource RoundedButtonStyle2}" TargetType="Button">
+            <Setter Property="Background" Value="#0070c0"/>
+            <Setter Property="Foreground" Value="White"/>
 
-        <TextBlock x:Name="TexteAucunProspect" Margin="0,80,0,0" Visibility="Collapsed" FontSize="30" Grid.Row="1" Text="Aucun prospect" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Style.Triggers>
+                <!-- Changement de couleur au survol de la souris -->
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#005A9E"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
 
-        <Frame Grid.Column="1" Name="ContentFrame" NavigationUIVisibility="Hidden"/>
+                <!-- Changement de couleur lorsque le bouton est cliqué -->
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#004F89"/>
+                    <Setter Property="Foreground" Value="white"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        
+
+        <!-- Style du bouton réinitailiser -->
+        <Style x:Key="BoutonReinitialiser" TargetType="Button">
+            <Setter Property="Background" Value="#E0E0E0"/>
+            <Setter Property="Foreground" Value="#2B2B2B"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="15">
+                            <!-- La moitié de la Width/Height pour un cercle parfait -->
+                            <ContentPresenter HorizontalAlignment="Center" 
+                            VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#CCCCCC"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#BABABA"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Page.Resources>
+    
+    
+    <Grid Background="#FAFBFF">
+        
+        <Border Grid.Row="1" Background="White" CornerRadius="20" Margin="20" BorderBrush="#D8D8D8" BorderThickness="0">
+            <!-- Ombre légère ajoutée -->
+            <Border.Effect>
+                <DropShadowEffect Color="Black" 
+                          Opacity="0.15" 
+                          BlurRadius="10" 
+                          ShadowDepth="0"
+                          Direction="270"/>
+            </Border.Effect>
+
+            <DockPanel Margin="20">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"></ColumnDefinition>
+                        <ColumnDefinition Width="6*"></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="1*"></RowDefinition>
+                        <RowDefinition Height="0.5*"></RowDefinition>
+                        <RowDefinition Height="8*"></RowDefinition>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="5*"/>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="1*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- TextBox pour la recherche -->
+                        <xctk:WatermarkTextBox x:Name="TextBoxRecherche"
+                         Style="{StaticResource RoundedWatermarkTextBoxStyle}" 
+                         Watermark="Rechercher un nom ou un prénom..."
+                         Height="35"
+                         Margin="10,0,50,0"
+                         VerticalAlignment="Center"
+                         Padding="5,0,0,0"
+                         Grid.Column="0" />
+                        <!--TextChanged="rechercheTextChange"
+                         GotFocus="TextBoxRecherche_GotFocus"
+                         LostFocus="TextBoxRecherche_LostFocus" -->
+
+                        <!-- Bouton Filtrer -->
+                        <Button Content="Filtrer" 
+                            Style="{StaticResource BoutonTriFiltre}" 
+                            Margin="5,0,0,0"
+                            Cursor="Hand" 
+                            Height="35"
+                                Width="80"
+                            Grid.Column="1"/>
+                        <!--Click="Filtrer_Click"-->
+
+                        <!-- Bouton Réinitialiser -->
+                        <Button FontFamily="Segoe UI Symbol" Content="&#xE14A;"
+                            Style="{StaticResource BoutonReinitialiser}" 
+                            Margin="5,0,0,0"
+                            Cursor="Hand"
+                            Width="30" 
+                            Height="30"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Grid.Column="2"/>
+                    </Grid>
+                    <!--Click="Click_Reinit"-->
+
+                    <Label Grid.Column="0" Grid.Row="1" Content="Prospects" FontSize="20" BorderThickness="0" Background="White" Foreground="Black" Height="50" FontFamily="Black" HorizontalAlignment="Center" VerticalAlignment="Center"></Label>
+                    <Label Grid.Column="1" Grid.Row="1" Content="Conversation" FontSize="20" BorderThickness="0" Background="White" Height="50" FontFamily="Black" HorizontalAlignment="Center" VerticalAlignment="Center"></Label>
+
+                    <ListBox x:Name="ListBoxProspects" Grid.Column="0" Grid.Row="2"
+                         ItemsSource="{Binding ProspectsVM.listeProspects}"
+                         SelectedItem="{Binding SelectedProspect, Mode=TwoWay}"
+                         SelectionChanged="ListBoxProspects_MouseClick">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,5,0,5">
+                                    <StackPanel Orientation="Vertical">
+                                        <TextBlock Text="{Binding nomComplet}" Margin="0,0,5,0"/>
+                                        <!-- Ajouter le dernier message reçu / envoyé-->
+                                        <TextBlock Text="Dernier message..." Foreground="LightGray"></TextBlock>
+                                    </StackPanel>
+                                    
+                                    <Border Background="#cce2f2" BorderBrush="Transparent" Height="20" BorderThickness="1" CornerRadius="5" Margin="10,0,10,0">
+                                        <TextBlock Text="Campagne" Foreground="#1d80c7" VerticalAlignment="Center" Padding="10"/>
+                                    </Border>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <TextBlock x:Name="TexteAucunProspect" Margin="0,0,0,0" Visibility="Collapsed" FontSize="10" Grid.Row="2" Text="Aucun prospect" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TextePasDeConversation" Margin="0,0,0,0" Visibility="Collapsed" FontSize="25" Grid.Row="2" Grid.Column="1" Text="Aucune conversation sélectionnée." HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Frame Grid.Column="1" Grid.Row="2" Name="ContentFrame" NavigationUIVisibility="Hidden"/>
+                </Grid>
+            </DockPanel>
+        </Border>
     </Grid>
 </Page>

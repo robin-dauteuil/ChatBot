@@ -26,17 +26,18 @@ namespace Client.Vue
     {
         public ProspectsVM ProspectsVM { get; }  // Propriété pour le DataContext
         private Frame parent;
-        public PageListeConversations(Frame frame)
+        public PageListeConversations(Frame frame, ProspectsVM prospectsVM)
         {
             InitializeComponent();
             this.parent = frame;
-            ProspectsVM = new ProspectsVM(new Model.Prospects());
+            this.ProspectsVM = prospectsVM;
 
-            // Initialisation de la liste des prospects pour test
-            ProspectsVM.SetProspects();
-
-            DataContext = this;  // Définir le contexte de données sur cette page
-
+            if (!ProspectsVM.listeProspects.Any())
+            {
+                ProspectsVM?.SetProspects();
+            }
+            DataContext = this;
+            ListBoxProspects.SelectedItem = null;
             ProspectsVM.PropertyChanged += ProspectsVM_PropertyChanged;
             UpdateNoProspectTextVisibility();
         }
@@ -51,18 +52,27 @@ namespace Client.Vue
 
         private void UpdateNoProspectTextVisibility()
         {
-            // Affiche ou cache le texte "Aucun prospect"
             TexteAucunProspect.Visibility = ProspectsVM.listeProspects.Any() ? Visibility.Collapsed : Visibility.Visible;
+            if (ListBoxProspects.SelectedItem == null)
+            {
+                TextePasDeConversation.Visibility = Visibility.Visible;
+            }
         }
 
-        private void ListBoxProspects_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private void ListBoxProspects_MouseClick(object sender, SelectionChangedEventArgs e)
         {
             if (ListBoxProspects.SelectedItem is ProspectVM selectedProspect)
             {
-                // Logique pour naviguer vers la page de détails d'un prospect (non implémentée ici)
-                var pageProfil = new PageProfilProspect(parent, ProspectsVM, selectedProspect);
-                ContentFrame.Navigate(pageProfil);
+                ///rajouter la logique pour ouvrir le frame de la conversation du selectedProspect
+                TextePasDeConversation.Visibility = Visibility.Collapsed;
             }
+        }
+
+        // Cette méthode se déclenche lors de la navigation sur la page
+        public void OnPageNavigated()
+        {
+            ProspectsVM?.SetProspects();
+            UpdateNoProspectTextVisibility();
         }
     }
 }

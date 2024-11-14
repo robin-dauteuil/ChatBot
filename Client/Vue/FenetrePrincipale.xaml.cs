@@ -25,14 +25,18 @@ namespace Client.Vue
     public partial class FenetrePrincipale : System.Windows.Window
     {
         private SideMenuItem _previousSelectedItem;
-        private ProspectsVM prospectsVM = new ProspectsVM(new Model.Prospects());
+        public ProspectsVM ProspectsVM { get; } 
+
         public FenetrePrincipale()
         {
             InitializeComponent();
             Loaded += OnMainWindowLoaded;
+
+            ProspectsVM = new ProspectsVM(new Model.Prospects());
+            ProspectsVM?.SetProspects();
         }
 
-        private async void OnMainWindowLoaded(object sender, RoutedEventArgs e)
+        private void OnMainWindowLoaded(object sender, RoutedEventArgs e)
         {
             accueilMenu.IsSelected = true;
             accueilMenu.FontSize = 15;
@@ -60,7 +64,10 @@ namespace Client.Vue
                         ContentFrame.Navigate(new PagePrincipale(ContentFrame));
                         break;
                     case "Conversations":
-                        ContentFrame.Navigate(new PageListeConversations(ContentFrame));
+                        var pageListeConversations = new PageListeConversations(ContentFrame, ProspectsVM);
+                        ContentFrame.Navigate(pageListeConversations);
+
+                        pageListeConversations.OnPageNavigated();
                         break;
                     /*case "Scénarios":
                         ContentFrame.Navigate();
