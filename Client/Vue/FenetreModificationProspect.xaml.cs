@@ -4,22 +4,17 @@ using Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 using Xceed.Wpf.Toolkit;
 using MessageBox = HandyControl.Controls.MessageBox;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 using HandyControl.Data;
+using System.Windows.Media.Imaging;
 
 namespace Client.Vue
 {
@@ -44,7 +39,7 @@ namespace Client.Vue
 
 
 
-        public FenetreModificationProspect (ProspectsVM prospectsvm, ProspectVM prospectvm, bool NumTelIdentique = false)
+        public FenetreModificationProspect(ProspectsVM prospectsvm, ProspectVM prospectvm, bool NumTelIdentique = false)
         {
             InitializeComponent();
             this.ResizeMode = ResizeMode.NoResize;
@@ -57,7 +52,7 @@ namespace Client.Vue
             prospectEtatInitial = prospectVM.model; // Pour vérifier si des modifications ont été faites
             prospectAModifier = prospectVM.model; // Prospect à modifier avec les nouvelles données
             TelephoneTextBox.IsReadOnly = NumTelIdentique; // Empêcher la modification du numéro de téléphone
-            if(TelephoneTextBox.IsReadOnly)
+            if (TelephoneTextBox.IsReadOnly)
             {
                 TelephoneTextBox.Background = Brushes.LightGray;
             }
@@ -65,10 +60,14 @@ namespace Client.Vue
             NomTextBox.Text = prospectAModifier.nom;
             PrenomTextBox.Text = prospectAModifier.prenom;
             TelephoneTextBox.Text = prospectAModifier.telephone;
+            MailTextBox.Text = prospectAModifier.mail;
+            AdresseTextBox.Text = prospectAModifier.adresse;
+            CodePostaleTextBox.Text = prospectAModifier.codePostal;
+
 
             //Initialisation info textbox des sources
             maxSources = 3; //Nombre maximum de textbox
-            
+
             Loaded += InitialisationSourcesTextBox;
         }
 
@@ -78,22 +77,15 @@ namespace Client.Vue
         private async void InitialisationSourcesTextBox(object sender, RoutedEventArgs e)
         {
             sources = (await prospectsVM.RecupererSourcesDeProspect(prospectVM.idProspect));
+            textBoxCount = 0; // Initialiser textBoxCount à 0 car il n'y a plus de TextBox statique
 
-            // verifier si des sources existent mais il y en a forcément une
-            if (sources.Count > 0)
+            // Ajouter les sources dynamiquement
+            foreach (string source in sources)
             {
-                TextBox premiereTextBox = (TextBox)((Border)SourceStackPanel.Children[1]).Child;
-                premiereTextBox.Text = sources[0];
-                textBoxCount = 1; // textBoxCount à 1 car la premiere TextBox est déjà forcément remplie
-
-                for (int i = 1; i < sources.Count && textBoxCount < maxSources; i++)
-                {
-                    addSourcesTextBox();
-                    WatermarkTextBox newTextBox = (WatermarkTextBox)((Border)((StackPanel)SourceStackPanel.Children[i + 1]).Children[0]).Child;
-                    newTextBox.Text = sources[i];
-                }
+                AddSourceTextBox(source);
             }
         }
+
         /// <summary>
         /// Permet de vérifier si l'entrée dans la textbox est bien un chiffre
         /// </summary>
@@ -115,7 +107,7 @@ namespace Client.Vue
             string telephoneSansEspaces = TelephoneTextBox.Text.Replace(" ", "");
             prospectAModifier.telephone = telephoneSansEspaces;
             // Verifier si tous les champs sont rempli
-            if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text) || string.IsNullOrWhiteSpace(SourceTextBox.Text))
+            if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text))
             {
                 MessageBox.Show(new MessageBoxInfo
                 {
@@ -139,6 +131,46 @@ namespace Client.Vue
                     IconKey = ResourceToken.WarningGeometry,
                     StyleKey = "MessageBoxCustom"
                 });
+                return;
+            }
+
+            // Vérifier si au moins une source est présente
+            if (SourceStackPanel.Children.Count <= 1) // 1 car le premier élément est le stackpanel contenant le label et le bouton
+            {
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = "Veuillez ajouter au moins une source.",
+                    Caption = "Attention",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.WarningGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
+                return;
+            }
+
+            List<string> sources = new List<string>();
+
+            for (int i = 1; i < SourceStackPanel.Children.Count; i++)
+            {
+                if (SourceStackPanel.Children[i] is StackPanel stackPanel && stackPanel.Children.Count > 0 && stackPanel.Children[0] is Border border && border.Child is WatermarkTextBox textBox)
+                {
+                    // Vérifier si le champ source est vide
+                    if (string.IsNullOrWhiteSpace(textBox.Text))
+                    {
+                        MessageBox.Show(new MessageBoxInfo
+                        {
+                            Message = "Veuillez remplir tous les champs source.",
+                            Caption = "Attention",
+                            Button = MessageBoxButton.OK,
+                            IconBrushKey = ResourceToken.AccentBrush,
+                            IconKey = ResourceToken.WarningGeometry,
+                            StyleKey = "MessageBoxCustom"
+                        });
+                        return; // Arrêter la modification
+                    }
+                    sources.Add(textBox.Text);
+                }
             }
 
             // confirmation par l'utilisateur
@@ -150,6 +182,7 @@ namespace Client.Vue
                 IconBrushKey = ResourceToken.AccentBrush,
                 IconKey = ResourceToken.AskGeometry,
                 StyleKey = "MessageBoxCustom"
+
             });
             if (result == MessageBoxResult.No)
             {
@@ -158,25 +191,13 @@ namespace Client.Vue
 
             prospectAModifier.nom = NomTextBox.Text;
             prospectAModifier.prenom = PrenomTextBox.Text;
+            prospectAModifier.mail = MailTextBox.Text;
             prospectAModifier.adresse = AdresseTextBox.Text;
             prospectAModifier.codePostal = CodePostaleTextBox.Text;
-            prospectAModifier.mail = MailTextBox.Text;
 
-            List<string> sources = new List<string>();
-
-            WatermarkTextBox firstTextBox = (WatermarkTextBox)((Border)SourceStackPanel.Children[1]).Child;
-            sources.Add(firstTextBox.Text);
-
-            for (int i = 2; i < SourceStackPanel.Children.Count; i++) // Commencer à 2 pour ignorer la première TextBox et le StackPanel contenant le label et le bouton
-            {
-                if (SourceStackPanel.Children[i] is StackPanel stackPanel && stackPanel.Children.Count > 0 && stackPanel.Children[0] is Border border && border.Child is WatermarkTextBox textBox)
-                {
-                    sources.Add(textBox.Text);
-                }
-            }
             bool success = false;
             prospectAModifier.sources = sources;
-            if(prospectsVM.listeProspects.Any(prospect => prospect.telephone == prospectAModifier.telephone && prospect.idProspect != prospectAModifier.idProspect))
+            if (prospectsVM.listeProspects.Any(prospect => prospect.telephone == prospectAModifier.telephone && prospect.idProspect != prospectAModifier.idProspect))
             {
                 MessageBox.Show(new MessageBoxInfo
                 {
@@ -191,7 +212,7 @@ namespace Client.Vue
             }
             else
             {
-                 success = await prospectsVM.ModifierProspect(prospectVM);
+                success = await prospectsVM.ModifierProspect(prospectVM);
                 // Afficher un message de succès ou d'erreur
                 if (success)
                 {
@@ -233,22 +254,23 @@ namespace Client.Vue
 
         /// <summary>
         /// Ajoute une nouvelle TextBox pour saisir une source.
-        /// </summary>
+        ////// </summary>
         private void AddSourceButton(object sender, RoutedEventArgs e)
         {
-            addSourcesTextBox();
+            AddSourceTextBox();
         }
 
         /// <summary>
         /// Crée et ajoute une nouvelle TextBox pour une source.
         /// </summary>
-        private void addSourcesTextBox()
+        private void AddSourceTextBox(string sourceText = "")
         {
             if (textBoxCount < maxSources)
             {
                 //la nouvelle textbox et sa bordure
                 WatermarkTextBox newTextBox = new WatermarkTextBox
                 {
+                    Watermark = "Entrez la source...",
                     Background = Brushes.Transparent,
                     BorderThickness = new Thickness(0),
                     VerticalContentAlignment = VerticalAlignment.Center,
@@ -266,9 +288,9 @@ namespace Client.Vue
                     Width = 205,
                     Height = 24,
                     HorizontalAlignment = HorizontalAlignment.Left,
-                    Margin = new Thickness(22, 0, 10, 3), 
+                    Margin = new Thickness(22, 0, 10, 3),
                     Child = newTextBox,
-                    Effect = new DropShadowEffect 
+                    Effect = new DropShadowEffect
                     {
                         Color = Colors.Black,
                         Opacity = 0.15,
@@ -310,6 +332,8 @@ namespace Client.Vue
                 textBoxPanel.Children.Add(removeButton);
                 SourceStackPanel.Children.Add(textBoxPanel);
                 textBoxCount++;
+
+                newTextBox.Text = sourceText; // Initialiser le texte si fourni
             }
 
             if (textBoxCount >= 3)

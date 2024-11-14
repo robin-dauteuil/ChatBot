@@ -34,7 +34,7 @@ namespace Model
 
 
         // Constructeur paramétré
-        public Prospect(int id, string? nom, string? prenom, string telephone, DateTime? dateImport, Statut statut = Statut.NON_CONTACTE)
+        public Prospect(int id, string? nom, string? prenom, string telephone, DateTime? dateImport, string adresse = "", string codePostal = "", string mail = "", Statut statut = Statut.NON_CONTACTE)
         {
             this.idProspect = id;
             this.nom = nom;
@@ -42,9 +42,9 @@ namespace Model
             this.telephone = telephone;
             this.dateImport = dateImport;
             this.statut = statut;
-            this.adresse = "";
-            this.codePostal = "";
-            this.mail = "";
+            this.adresse = adresse;
+            this.codePostal = codePostal;
+            this.mail = mail;
             this.sources = new List<string>();
         }
 

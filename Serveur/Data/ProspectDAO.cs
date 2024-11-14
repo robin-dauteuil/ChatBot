@@ -156,7 +156,7 @@ namespace Serveur.Data
                 await conn.OpenAsync();
 
                 // Requête SQL pour récupérer tous les prospects
-                string query = "SELECT idProspect, nom, prenom, telephone, dateImport, idStatus FROM prospects";
+                string query = "SELECT idProspect, nom, prenom, telephone, dateImport, adresse, codePostal, mail, idStatus FROM prospects";
 
                 // Créer la commande SQL
                 SqliteCommand cmd = new SqliteCommand(query, conn);
@@ -175,7 +175,10 @@ namespace Serveur.Data
                             reader.IsDBNull(2) ? "" : reader.GetString(2),
                             reader.GetString(3),
                             reader.IsDBNull(4) ? DateTime.MinValue : DateTime.Parse(reader.GetString(4)), // Conversion de la date
-                            reader.IsDBNull(5) ? Statut.NON_CONTACTE : (Statut)reader.GetInt32(5) // Associer le statut à partir de l'ID,
+                            reader.IsDBNull(5) ? "" : reader.GetString(5),
+                            reader.IsDBNull(6) ? "" : reader.GetString(6),
+                            reader.IsDBNull(7) ? "" : reader.GetString(7),
+                            reader.IsDBNull(8) ? Statut.NON_CONTACTE : (Statut)reader.GetInt32(8) // Associer le statut à partir de l'ID,
                                                                                                   // si c'est null on prend NON_CONTACTE
                         );
 

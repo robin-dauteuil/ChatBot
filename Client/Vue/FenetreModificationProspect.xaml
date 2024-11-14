@@ -108,14 +108,7 @@
                     </Button.Style>
                 </Button>
             </StackPanel>
-            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,3">
-                <Border.Effect>
-                    <DropShadowEffect Color="Black" Opacity="0.15" BlurRadius="10" ShadowDepth="0" Direction="270"/>
-                </Border.Effect>
-                <xctk:WatermarkTextBox Name="SourceTextBox" Watermark="Entrez la source..." Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" MaxLength="50"/>
-            </Border>
         </StackPanel>
-
         <Grid Grid.Row="8" Margin="0,20,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition></ColumnDefinition>
