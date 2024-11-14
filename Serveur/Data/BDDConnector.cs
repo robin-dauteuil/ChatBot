@@ -13,7 +13,8 @@ namespace Serveur.Data
         // Constructeur qui initialise la connexion mais ne l'ouvre pas
         public BDDConnectorSQLite()
         {
-            _connection = CreateSQLiteConn(); // Crée la connexion mais ne l'ouvre pas encore
+            _connection =  CreateSQLiteConn(); // Crée la connexion mais ne l'ouvre pas encore
+            _connection.OpenAsync(); // Ouvre la connexion
         }
 
         // Méthode pour initialiser la connexion de manière asynchrone
@@ -32,12 +33,13 @@ namespace Serveur.Data
             return new SqliteConnection(connectionString);
         }
 
+
+
         // Méthode pour exécuter une requête SQLite asynchrone qui retourne des données
         public async Task<SqliteDataReader> ExecuteQueryAsync(string query, params (string Name, object Value)[] parameters)
         {
 
-            SqliteConnection con = new SqliteConnection($"Data Source={sqlitePath};Cache=Shared;");
-            await con.OpenAsync();
+            
 
             /*
             // Vérifie si la connexion est ouverte
@@ -46,7 +48,7 @@ namespace Serveur.Data
                 await _connection.OpenAsync();
             }*/
 
-            var command = new SqliteCommand(query, con);
+            var command = new SqliteCommand(query, _connection);
             // Ajouter les paramètres à la commande
             foreach (var parameter in parameters)
             {
@@ -62,8 +64,7 @@ namespace Serveur.Data
         public async Task<int> ExecuteNonQueryAsync(string query, params (string Name, object Value)[] parameters)
         {
 
-            SqliteConnection con = new SqliteConnection($"Data Source={sqlitePath};Cache=Shared;");
-            await con.OpenAsync();
+            
             // Vérifie si la connexion est ouverte
             /*if (_connection.State != ConnectionState.Open)
             {
@@ -71,7 +72,7 @@ namespace Serveur.Data
             }*/
 
             int result = 0;
-            var command = new SqliteCommand(query, con);
+            var command = new SqliteCommand(query, _connection);
            
             // Ajouter les paramètres à la commande
             foreach (var parameter in parameters)
