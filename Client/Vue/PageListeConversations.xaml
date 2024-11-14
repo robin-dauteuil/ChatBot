@@ -220,6 +220,7 @@
                     <ListBox x:Name="ListBoxProspects" Grid.Column="0" Grid.Row="2"
                          ItemsSource="{Binding ProspectsVM.listeProspects}"
                          SelectedItem="{Binding SelectedProspect, Mode=TwoWay}"
+                         VirtualizingPanel.ScrollUnit="Pixel"
                          SelectionChanged="ListBoxProspects_MouseClick">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
