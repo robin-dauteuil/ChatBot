@@ -178,7 +178,8 @@
         <Style x:Key="DefaultDataGridColumnHeader" TargetType="DataGridColumnHeader">
             <Setter Property="Background" Value="White"/>
             <Setter Property="Foreground" Value="#797676"/>
-            <Setter Property="Margin" Value="0,0,0,2"/>
+            <Setter Property="Margin" Value="0,0,0,-13"/>
+            <Setter Property="Padding" Value="0,0,0,0"/>
             <Setter Property="Height" Value="30"/>
         </Style>
 
@@ -297,8 +298,13 @@
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
                     <Setter Property="BorderThickness" Value="0"/>
+                    <Setter Property="Foreground" Value="Black"/>
                 </Trigger>
             </Style.Triggers>
+            <Setter Property="Background" Value="Transparent"/>
+            <!-- Enlève le fond de sélection -->
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <!-- Enlève les bordures -->
         </Style>
 
         <!-- Styles pour la scrollbar (thumb, repeatbutton, scrollbar) -->
@@ -328,57 +334,45 @@
             </Setter>
         </Style>
 
-        <Style TargetType="{x:Type ScrollBar}">
-            <Setter Property="Background" Value="#F0F0F0"/>
-            <Setter Property="Width" Value="8"/>
+        <!-- Style pour les lignes du DataGrid -->
+        <Style x:Key="DataGridRowStyle" TargetType="DataGridRow">
+            <Setter Property="Height" Value="30"/>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type ScrollBar}">
-                        <Grid>
-                            <Rectangle Width="8" Fill="{TemplateBinding Background}" RadiusX="4" RadiusY="4"/>
-                            <Track x:Name="PART_Track" IsDirectionReversed="true">
-                                <Track.DecreaseRepeatButton>
-                                    <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource ScrollBarPageButton}"/>
-                                </Track.DecreaseRepeatButton>
-                                <Track.IncreaseRepeatButton>
-                                    <RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource ScrollBarPageButton}"/>
-                                </Track.IncreaseRepeatButton>
-                                <Track.Thumb>
-                                    <Thumb Style="{StaticResource ScrollBarThumb}"/>
-                                </Track.Thumb>
-                            </Track>
-                        </Grid>
+                    <ControlTemplate TargetType="DataGridRow">
+                        <Border x:Name="RowBorder" 
+                        CornerRadius="4"
+                        Margin="0,0,0,0"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}">
+                            <SelectiveScrollingGrid>
+                                <SelectiveScrollingGrid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                </SelectiveScrollingGrid.ColumnDefinitions>
+                                <SelectiveScrollingGrid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                </SelectiveScrollingGrid.RowDefinitions>
+                                <DataGridCellsPresenter x:Name="presenter" 
+                                              ItemsPanel="{TemplateBinding ItemsPanel}" 
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                            </SelectiveScrollingGrid>
+                        </Border>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-        </Style>
-
-        <Style x:Key="NoHighlightCheckboxCellStyle" TargetType="DataGridCell">
-            <Setter Property="Background" Value="Transparent"/>
-            <!-- Fond transparent par défaut -->
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <!-- Bordure transparente par défaut -->
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <!-- Pas de focus visuel -->
-            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"/>
-
             <Style.Triggers>
-                <!-- Lorsque la cellule est sélectionnée, ne change pas le fond (reste transparent) -->
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FFF5F5F5"/>
+                </Trigger>
+                <DataTrigger Binding="{Binding EstSelectionne}" Value="True">
+                    <Setter Property="BorderBrush" Value="#0070c0"/>
+                    <Setter Property="BorderThickness" Value="0.5"/>
+                </DataTrigger>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="Transparent"/>
-                    <Setter Property="BorderBrush" Value="Transparent"/>
+                    <Setter Property="Background" Value="#FFF5F5F5"/>
                 </Trigger>
             </Style.Triggers>
-        </Style>
-        <Style x:Key="NoHighlightCheckboxCellStyle2" TargetType="DataGridCell">
-            <Setter Property="Focusable" Value="False"/>
-            <!-- Empêche la cellule d'être focusable -->
-            <Setter Property="IsHitTestVisible" Value="True"/>
-            <!-- Permet le clic sur la `CheckBox` -->
-            <Setter Property="Background" Value="Transparent"/>
-            <!-- Enlève le fond de sélection -->
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <!-- Enlève les bordures -->
         </Style>
     </Page.Resources>
 
@@ -401,9 +395,9 @@
                 <!-- Ombre légère ajoutée -->
                 <DockPanel.Effect>
                     <DropShadowEffect Color="Black" 
-                          Opacity="0.15" 
-                          BlurRadius="10" 
-                          ShadowDepth="0"
+                          Opacity="0.06" 
+                          BlurRadius="4" 
+                          ShadowDepth="3"
                           Direction="270"/>
                 </DockPanel.Effect>
 
@@ -535,9 +529,10 @@
                               BorderBrush="Transparent"
                               GridLinesVisibility="None"
                               MouseDoubleClick="DataGridProspects_MouseDoubleClick"
-                              Margin="0,0,0,20"
+                              Margin="0,-30,0,20"
                               VirtualizingPanel.ScrollUnit="Pixel"
-                              PreviewMouseWheel="DataGrid_ApercuMoletteSouris">
+                              PreviewMouseWheel="DataGrid_ApercuMoletteSouris"
+                              RowStyle="{StaticResource DataGridRowStyle}">
                         <DataGrid.ContextMenu>
                             <ContextMenu x:Name="contextMenuClicDroit">
                                 <MenuItem x:Name="ModifierProspectMenuItem" Header="Modifier le prospect" Click="ModifierProspect_Click" />
@@ -545,35 +540,7 @@
                                 <MenuItem x:Name="SupprimerProspectMenuItem" Header="Supprimer définitivement" Click="SupprimerProspect_Click" />
                             </ContextMenu>
                         </DataGrid.ContextMenu>
-                        <DataGrid.Resources>
-                            <!-- Application du style de la scrollbar -->
-                            <Style TargetType="{x:Type ScrollViewer}">
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="{x:Type ScrollViewer}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="*"/>
-                                                    <RowDefinition Height="Auto"/>
-                                                </Grid.RowDefinitions>
-                                                <ScrollContentPresenter Grid.Column="0"/>
-                                                <ScrollBar x:Name="PART_VerticalScrollBar"
-                                           Grid.Column="1"
-                                           Value="{TemplateBinding VerticalOffset}"
-                                           Maximum="{TemplateBinding ScrollableHeight}"
-                                           ViewportSize="{TemplateBinding ViewportHeight}"
-                                           Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
-                                            </Grid>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </DataGrid.Resources>
-
+                        
                         <DataGrid.ColumnHeaderStyle>
                             <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource DefaultDataGridColumnHeader}"/>
                         </DataGrid.ColumnHeaderStyle>
@@ -581,23 +548,18 @@
                         <DataGrid.Columns>
                             <!-- Définition des colonnes -->
                             <!-- Colonne avec case à cocher -->
-                            <DataGridTemplateColumn Width="0.3*" HeaderStyle="{StaticResource CenteredHeaderStyle}">
+                            <DataGridTemplateColumn Width="0.35*" HeaderStyle="{StaticResource CenteredHeaderStyle}">
                                 <DataGridTemplateColumn.Header>
-                                    <CheckBox x:Name="TousCocheButton" Cursor="Hand" IsChecked="False" HorizontalAlignment="Center"  Click="TousCocheButton_Click"/>
+                                    <CheckBox x:Name="TousCocheButton" Cursor="Hand" IsChecked="False" Margin="0,13,0,0" HorizontalAlignment="Center"  Click="TousCocheButton_Click"/>
                                 </DataGridTemplateColumn.Header>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <CheckBox Cursor="Hand" IsChecked="{Binding EstSelectionne, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center" Checked="SelectionCheckBox_Checked" Unchecked="SelectionCheckBox_Unchecked"/>
                                     </DataTemplate>
-                                    <!-- Appliquer le style pour empêcher la surbrillance -->
                                 </DataGridTemplateColumn.CellTemplate>
-                                <!-- Appliquer le style pour empêcher la surbrillance -->
-                                <DataGridTemplateColumn.CellStyle>
-                                    <StaticResource ResourceKey="NoHighlightCheckboxCellStyle2"/>
-                                </DataGridTemplateColumn.CellStyle>
                             </DataGridTemplateColumn>
 
-                            <DataGridTextColumn Header="Nom" Binding="{Binding nom}" Width="*">
+                            <DataGridTextColumn Header="Nom" Binding="{Binding nom}" Width="0.9*">
                                 <DataGridTextColumn.HeaderStyle>
                                     <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource SortableColumnHeaderStyle}"/>
                                 </DataGridTextColumn.HeaderStyle>
@@ -609,7 +571,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Header="Prénom" Binding="{Binding prenom}" Width="*">
+                            <DataGridTextColumn Header="Prénom" Binding="{Binding prenom}" Width="0.9*">
                                 <DataGridTextColumn.HeaderStyle>
                                     <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource SortableColumnHeaderStyle}"/>
                                 </DataGridTextColumn.HeaderStyle>
@@ -621,7 +583,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Header="Téléphone" Binding="{Binding telephoneFormate}" Width="*" CanUserSort="False">
+                            <DataGridTextColumn Header="Téléphone" Binding="{Binding telephoneFormate}" Width="1.2*" CanUserSort="False">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center" />
@@ -630,7 +592,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Header="Date d'importation" SortMemberPath="dateImport" Binding="{Binding dateImport, StringFormat=\{0:dd/MM/yyyy\}}" Width="1.2*">
+                            <DataGridTextColumn Header="Date d'importation" SortMemberPath="dateImport" Binding="{Binding dateImport, StringFormat=\{0:dd/MM/yyyy\}}" Width="1.4*">
                                 <DataGridTextColumn.HeaderStyle>
                                     <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource SortableColumnHeaderStyle}"/>
                                 </DataGridTextColumn.HeaderStyle>
@@ -642,7 +604,7 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTextColumn Header="Source" Binding="{Binding sourcesFormatees}" Width="1.5*" CanUserSort="False">
+                            <DataGridTextColumn Header="Source" Binding="{Binding sourcesFormatees}" Width="1.3*" CanUserSort="False">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center" />
