@@ -9,10 +9,11 @@ namespace ChatBot
     internal class Question
     {
 
-        private Dictionary<ENUM_REPONSES, Question> transitions;
+        private Dictionary<ENUM_REPONSES, Question> transitions = new Dictionary<ENUM_REPONSES, Question>();
 
         private string message;
 
+        public string Message { get; internal set; }
 
         public Question PasserSuivante(ENUM_REPONSES reponse)
         {

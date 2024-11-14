@@ -9,14 +9,9 @@ namespace ChatBot
     internal class ChatBot
     {
 
-        private Scenario scenario;
-
-
-
-        public void InitierConversation(Scenario scenario)
+        public string RecupererQuestionSuivante(Scenario scenario,ENUM_REPONSES reponse)
         {
-            
-            this.scenario.PasserQuestionSuivante(ENUM_REPONSES.OUI);
+            return scenario.PasserQuestionSuivante(reponse).Message;
         }
     }
 }

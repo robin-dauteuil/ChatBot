@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Model;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,7 +9,7 @@ namespace ChatBot
 {
     internal interface IMessageAdapteur
     {
-        public void EnvoyerMessage(string message);
+        public void EnvoyerMessage(string message, Prospect prospect);
 
 
         public string RecevoirMessage();

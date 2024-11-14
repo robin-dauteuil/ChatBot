@@ -11,20 +11,28 @@ namespace ChatBot
 
         private List<Question> questions;
 
-        private Question questionActuelle;
+        
 
         private Question questionInitiale;
-
+        private Question questionActuelle;
         
 
         public Scenario()
         {
             this.questions = new List<Question>();
+
+           
         }
 
+        public Question QuestionActuelle { get => questionActuelle; set => questionActuelle = value; }
+        public Question QuestionInitiale { get => questionInitiale; set => questionInitiale = value; }
 
         public Question PasserQuestionSuivante(ENUM_REPONSES reponse)
         {
+            if (this.questionActuelle == null)
+            {
+                this.questionActuelle = this.questionInitiale;
+            }
             this.questionActuelle = this.questionActuelle.PasserSuivante(reponse);
             return this.questionActuelle;
         }
