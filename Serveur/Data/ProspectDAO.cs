@@ -342,8 +342,8 @@ namespace Serveur.Data
                 }
 
                 // 2. Insérer le prospect dans la table `Prospects` seulement s'il n'existe pas (basé sur le téléphone)
-                string insertProspectQuery = @"INSERT INTO prospects (nom, prenom, telephone, dateImport, idStatus) 
-                                           VALUES (@nom, @prenom, @telephone, @dateImport, @idStatus) ON CONFLICT (telephone) DO NOTHING;";
+                string insertProspectQuery = @"INSERT INTO prospects (nom, prenom, telephone, dateImport, idStatus, adresse, codePostal, mail) 
+                                           VALUES (@nom, @prenom, @telephone, @dateImport, @idStatus, @adresse, @codePostal, @mail) ON CONFLICT (telephone) DO NOTHING;";
 
                 using (var command = new SqliteCommand(insertProspectQuery, conn))
                 {
@@ -353,6 +353,12 @@ namespace Serveur.Data
                     command.Parameters.AddWithValue("@telephone", prospect.telephone);
                     command.Parameters.AddWithValue("@dateImport", prospect.dateImport);
                     command.Parameters.AddWithValue("@idStatus", prospect.statut);
+                    command.Parameters.AddWithValue("@adresse", prospect.adresse);
+                    command.Parameters.AddWithValue("@codePostal", prospect.codePostal);
+                    command.Parameters.AddWithValue("@mail", prospect.mail);
+
+
+
 
                     // Exécuter l'insertion. Si le prospect existe déjà (numéro unique), cette commande sera ignorée.
                     await command.ExecuteNonQueryAsync();
@@ -586,27 +592,40 @@ namespace Serveur.Data
             int idProspect = await RecupererIdProspect(conn, prospect.telephone);
             int statusProspect = await RecupererStatutProspect(conn, idProspect);
 
+            int maxSource = 3;
+
             bool result = false;
+            //Si il est pas dans la liste noire
             if(statusProspect != 4)
             {
+                //Si il a un id
                 if (idProspect > 0)
                 {
-                    string insertProvenirQuery = @"INSERT INTO provenir (idProspect, idSource) VALUES (@idProspect, @idSource) ON CONFLICT DO NOTHING";
-                    foreach (string source in prospect.sources)
-                    {
-                        int idSource = await sourceDAO.InsererSourceSiInexistante(source);
-                        if (idSource > 0)
-                        {
-                            using (var commandProvenir = new SqliteCommand(insertProvenirQuery, conn))
-                            {
-                                commandProvenir.Parameters.AddWithValue("@idProspect", idProspect);
-                                commandProvenir.Parameters.AddWithValue("@idSource", idSource);
+                    //Récupération des sources que possède déjà le prospect en route pour être ajouté
+                    List<string> listSourceDeProspect = await sourceDAO.RecupererSourcesDeProspect(idProspect);
 
-                                await commandProvenir.ExecuteNonQueryAsync();
+                    //S'il n'a pas déjà atteint le seuil maximum de source
+                    if(listSourceDeProspect.Count < maxSource)
+                    {
+                        string insertProvenirQuery = @"INSERT INTO provenir (idProspect, idSource) VALUES (@idProspect, @idSource) ON CONFLICT DO NOTHING";
+
+                        //Pour chaque source qu'on veut rajouter, qui sont dans prospect.sources
+                        foreach (string source in prospect.sources)
+                        {
+                            int idSource = await sourceDAO.InsererSourceSiInexistante(source);
+                            if (idSource > 0)
+                            {
+                                using (var commandProvenir = new SqliteCommand(insertProvenirQuery, conn))
+                                {
+                                    commandProvenir.Parameters.AddWithValue("@idProspect", idProspect);
+                                    commandProvenir.Parameters.AddWithValue("@idSource", idSource);
+
+                                    await commandProvenir.ExecuteNonQueryAsync();
+                                }
                             }
                         }
+                        result = true;
                     }
-                    result = true;
                 }
             }
 
