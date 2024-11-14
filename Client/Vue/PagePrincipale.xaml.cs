@@ -1,5 +1,6 @@
 ﻿using Client.Model;
 using Client.VueModel;
+using HandyControl.Data;
 using Model;
 using System;
 using System.Collections.Generic;
@@ -20,7 +21,7 @@ using System.Windows.Shapes;
 using Xceed.Wpf.Toolkit;
 using Color = System.Windows.Media.Color;
 using ColorConverter = System.Windows.Media.ColorConverter;
-using MessageBox = System.Windows.MessageBox;
+using MessageBox = HandyControl.Controls.MessageBox;
 
 namespace Client.Vue
 {
@@ -341,26 +342,49 @@ namespace Client.Vue
         {
             if (DataGridProspects.Items.Cast<ProspectVM>().Any(p => p.EstSelectionne))
             {
-                MessageBoxResult result = MessageBox.Show("Voulez-vous vraiment supprimer définitivement ces prospects ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                MessageBoxResult result = MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = "Voulez-vous vraiment supprimer définitivement ces prospects ?",
+                    Caption = "Confirmation",
+                    Button = MessageBoxButton.YesNo,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.AskGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
                 if (result == MessageBoxResult.No)
                 {
-                    return; // on annule la modification
+                    return; //on annule la suppression
                 }
                 else
                 {
-                    bool res = await prospectsVM.SupprimerListProspects();
+                    bool res = await prospectsVM.SupprimerListProspects(); 
                     if (res)
                     {
-                        MessageBox.Show("Tous les prospects ont été supprimés avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                        MessageBox.Show(new MessageBoxInfo
+                        {
+                            Message = "Tous les prospects ont été supprimés avec succès.",
+                            Caption = "Succès",
+                            Button = MessageBoxButton.OK,
+                            IconBrushKey = ResourceToken.AccentBrush,
+                            IconKey = ResourceToken.InfoGeometry,
+                            StyleKey = "MessageBoxCustom"
+                        });
                         if (TousCocheButton.IsChecked.HasValue && TousCocheButton.IsChecked.Value)
                         {
                             TousCocheButton.IsChecked = false;
                         }
-                        SupprimerButton.Style = (Style)Resources["BoutonSupprimer"];
                     }
                     else
                     {
-                        MessageBox.Show("Erreur lors de la suppression des prospects.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                        MessageBox.Show(new MessageBoxInfo
+                        {
+                            Message = "Erreur lors de la suppression des prospects.",
+                            Caption = "Erreur",
+                            Button = MessageBoxButton.OK,
+                            IconBrushKey = ResourceToken.AccentBrush,
+                            IconKey = ResourceToken.ErrorGeometry,
+                            StyleKey = "MessageBoxCustom"
+                        });
                     }
                 }
             }
@@ -431,20 +455,46 @@ namespace Client.Vue
             if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
             {
                 // confirmation par l'utilisateur
-                MessageBoxResult result = MessageBox.Show("Voulez-vous vraiment supprimer définitivement ce prospect ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                MessageBoxResult result = MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = "Voulez-vous vraiment supprimer définitivement ce prospect ?",
+                    Caption = "Confirmation",
+                    Button = MessageBoxButton.YesNo,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.AskGeometry,
+                    StyleKey = "MessageBoxCustom"
+                }); 
+                
                 if (result == MessageBoxResult.No)
                 {
-                    return; // on annule la modification
+                    return; // on annule la suppression
                 }
                 else
                 {
                     bool res = await prospectsVM.SupprimerProspect(prospectVM);
                     if (res)
                     {
-                        MessageBox.Show("Prospect supprimé avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                        MessageBox.Show(new MessageBoxInfo
+                        {
+                            Message = "Prospect supprimé avec succès.",
+                            Caption = "Succès",
+                            Button = MessageBoxButton.OK,
+                            IconBrushKey = ResourceToken.AccentBrush,
+                            IconKey = ResourceToken.InfoGeometry,
+                            StyleKey = "MessageBoxCustom"
+                        });
                     }
                     else
                     {
+                        MessageBox.Show(new MessageBoxInfo
+                        {
+                            Message = "Erreur lors de la suppression du prospect.",
+                            Caption = "Erreur",
+                            Button = MessageBoxButton.OK,
+                            IconBrushKey = ResourceToken.AccentBrush,
+                            IconKey = ResourceToken.ErrorGeometry,
+                            StyleKey = "MessageBoxCustom"
+                        });
                         MessageBox.Show("Erreur lors de la suppression du prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                 }

@@ -17,8 +17,9 @@ using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using Xceed.Wpf.Toolkit;
-using MessageBox = System.Windows.MessageBox;
+using MessageBox = HandyControl.Controls.MessageBox;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using HandyControl.Data;
 
 namespace Client.Vue
 {
@@ -116,16 +117,40 @@ namespace Client.Vue
             // Verifier si tous les champs sont rempli
             if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text) || string.IsNullOrWhiteSpace(SourceTextBox.Text))
             {
-                MessageBox.Show("Veuillez remplir tous les champs.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = "Veuillez remplir tous les champs avant de continuer.",
+                    Caption = "Attention",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.WarningGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
                 return;
             }
             else if (telephoneSansEspaces.Length < 10)
             {
-                System.Windows.MessageBox.Show("Le téléphone n'est pas valide, il doit contenir 10 caractères.", "Téléphone invalide", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = "Le téléphone n'est pas valide, il doit contenir 10 caractères.",
+                    Caption = "Attention",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.WarningGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
             }
 
             // confirmation par l'utilisateur
-            MessageBoxResult result = MessageBox.Show("Voulez-vous vraiment modifier ce prospect ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            MessageBoxResult result = MessageBox.Show(new MessageBoxInfo
+            {
+                Message = "Voulez-vous vraiment modifier ce prospect ?",
+                Caption = "Confirmation",
+                Button = MessageBoxButton.YesNo,
+                IconBrushKey = ResourceToken.AccentBrush,
+                IconKey = ResourceToken.AskGeometry,
+                StyleKey = "MessageBoxCustom"
+            });
             if (result == MessageBoxResult.No)
             {
                 return; // on annule la modification
@@ -150,7 +175,15 @@ namespace Client.Vue
             prospectAModifier.sources = sources;
             if(prospectsVM.listeProspects.Any(prospect => prospect.telephone == prospectAModifier.telephone && prospect.idProspect != prospectAModifier.idProspect))
             {
-                MessageBox.Show("Le numéro de téléphone est déjà utilisé par un autre prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = "Le numéro de téléphone est déjà utilisé par un autre prospect.",
+                    Caption = "Erreur",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.ErrorGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
                 return;
             }
             else
@@ -159,12 +192,28 @@ namespace Client.Vue
                 // Afficher un message de succès ou d'erreur
                 if (success)
                 {
-                    MessageBox.Show("Prospect modifié avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(new MessageBoxInfo
+                    {
+                        Message = "Prospect modifié avec succès.",
+                        Caption = "Succès",
+                        Button = MessageBoxButton.OK,
+                        IconBrushKey = ResourceToken.AccentBrush,
+                        IconKey = ResourceToken.InfoGeometry,
+                        StyleKey = "MessageBoxCustom"
+                    });
                     modificationEffectue = true;
                 }
                 else
                 {
-                    MessageBox.Show("Erreur lors de la modification du prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(new MessageBoxInfo
+                    {
+                        Message = "Erreur lors de la modification du prospect.",
+                        Caption = "Erreur",
+                        Button = MessageBoxButton.OK,
+                        IconBrushKey = ResourceToken.AccentBrush,
+                        IconKey = ResourceToken.ErrorGeometry,
+                        StyleKey = "MessageBoxCustom"
+                    });
                     modificationEffectue = false;
                 }
                 this.Close();
