@@ -22,21 +22,20 @@
         <Label Grid.Column="1" Grid.Row="0" Content="Conversation" FontSize="25" BorderThickness="0" Background="White" Height="50" FontFamily="Black" HorizontalAlignment="Center" VerticalAlignment="Center"></Label>
 
         <ListBox x:Name="ListBoxProspects" Grid.Column="0" Grid.Row="1"
-         ItemsSource="{Binding ProspectsVM.listeProspects}"
-         SelectedItem="{Binding SelectedProspect, Mode=TwoWay}"
-         MouseDoubleClick="ListBoxProspects_MouseDoubleClick">
+                 ItemsSource="{Binding ProspectsVM.listeProspects}"
+                 SelectedItem="{Binding SelectedProspect, Mode=TwoWay}"
+                 MouseDoubleClick="ListBoxProspects_MouseDoubleClick">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding Nom}" FontWeight="Bold" Margin="0,0,5,0"/>
-                        <TextBlock Text="{Binding Prenom}" />
+                        <TextBlock Text="{Binding nom}" FontWeight="Bold" Margin="0,0,5,0"/>
+                        <TextBlock Text="{Binding prenom}" />
                     </StackPanel>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
-        <!-- Texte "Aucun prospect" qui apparait si le datagrid est vide -->
-        <TextBlock x:Name="TexteAucunProspect" Margin="0,80,0,0" Visibility="Collapsed" FontSize="30" Grid.Row="1" Text="Aucun prospect" HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
+        <TextBlock x:Name="TexteAucunProspect" Margin="0,80,0,0" Visibility="Collapsed" FontSize="30" Grid.Row="1" Text="Aucun prospect" HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
         <Frame Grid.Column="1" Name="ContentFrame" NavigationUIVisibility="Hidden"/>
     </Grid>

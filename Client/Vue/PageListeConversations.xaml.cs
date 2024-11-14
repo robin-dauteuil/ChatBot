@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -22,43 +24,46 @@ namespace Client.Vue
     /// </summary>
     public partial class PageListeConversations : Page
     {
-        private ProspectsVM prospectsVM;
+        public ProspectsVM ProspectsVM { get; }  // Propriété pour le DataContext
         private Frame parent;
-        public ProspectsVM ProspectsVM => prospectsVM;
-
-
-        public PageListeConversations(Frame parentFrame)
+        public PageListeConversations(Frame frame)
         {
             InitializeComponent();
-            this.parent = parentFrame;
-            this.prospectsVM = new ProspectsVM(new Model.Prospects());
+            this.parent = frame;
+            ProspectsVM = new ProspectsVM(new Model.Prospects());
 
-            this.prospectsVM.PropertyChanged += prospectsVM_PropertyChanged;
-            this.prospectsVM.SetProspects(); // Charger la liste des prospects
-            DataContext = this;
+            // Initialisation de la liste des prospects pour test
+            ProspectsVM.SetProspects();
+
+            DataContext = this;  // Définir le contexte de données sur cette page
+
+            ProspectsVM.PropertyChanged += ProspectsVM_PropertyChanged;
+            UpdateNoProspectTextVisibility();
         }
-        /// <summary>
-        /// Met à jour la liste des prospects à chaque modification de celle-ci
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void prospectsVM_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+
+        private void ProspectsVM_PropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == "listeProspects")
+            if (e.PropertyName == nameof(ProspectsVM.listeProspects))
             {
-                // Mise à jour de la visibilité du texte "Aucun prospect" en fonction du nombre d'éléments
-                TexteAucunProspect.Visibility = prospectsVM.listeProspects.Any() ? Visibility.Collapsed : Visibility.Visible;
+                UpdateNoProspectTextVisibility();
             }
         }
-    
+
+        private void UpdateNoProspectTextVisibility()
+        {
+            // Affiche ou cache le texte "Aucun prospect"
+            TexteAucunProspect.Visibility = ProspectsVM.listeProspects.Any() ? Visibility.Collapsed : Visibility.Visible;
+        }
+
         private void ListBoxProspects_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
             if (ListBoxProspects.SelectedItem is ProspectVM selectedProspect)
             {
-                //// Naviguer vers la page de détail pour le prospect sélectionné
-                //var pageProfil = new PageProfilProspect(_parentFrame, _prospectsVM, selectedProspect);
-                //_parentFrame.Navigate(pageProfil);
+                // Logique pour naviguer vers la page de détails d'un prospect (non implémentée ici)
+                var pageProfil = new PageProfilProspect(parent, ProspectsVM, selectedProspect);
+                ContentFrame.Navigate(pageProfil);
             }
         }
     }
 }
+
