@@ -15,6 +15,7 @@ using Xceed.Wpf.Toolkit;
 using MessageBox = HandyControl.Controls.MessageBox;
 using HandyControl.Data;
 using System.Windows.Media.Imaging;
+using Client.Exceptions;
 
 namespace Client.Vue
 {
@@ -76,13 +77,21 @@ namespace Client.Vue
         /// </summary>
         private async void InitialisationSourcesTextBox(object sender, RoutedEventArgs e)
         {
-            sources = (await prospectsVM.RecupererSourcesDeProspect(prospectVM.idProspect));
-            textBoxCount = 0; // Initialiser textBoxCount à 0 car il n'y a plus de TextBox statique
-
-            // Ajouter les sources dynamiquement
-            foreach (string source in sources)
+            try
             {
-                AddSourceTextBox(source);
+                sources = (await prospectsVM.RecupererSourcesDeProspect(prospectVM.idProspect));
+                textBoxCount = 0; // Initialiser textBoxCount à 0 car il n'y a plus de TextBox statique
+
+                // Ajouter les sources dynamiquement
+                foreach (string source in sources)
+                {
+                    AddSourceTextBox(source);
+                }
+
+            }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -212,7 +221,14 @@ namespace Client.Vue
             }
             else
             {
-                success = await prospectsVM.ModifierProspect(prospectVM);
+                try
+                {
+                    success = await prospectsVM.ModifierProspect(prospectVM);
+                }
+                catch (ExceptionReseau ex)
+                {
+                    MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
                 // Afficher un message de succès ou d'erreur
                 if (success)
                 {
