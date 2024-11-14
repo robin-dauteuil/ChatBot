@@ -34,6 +34,8 @@ namespace ChatBot
                     return ENUM_REPONSES.OUI;
                 case "NON":
                     return ENUM_REPONSES.NON;
+                case "STOP":
+                    return ENUM_REPONSES.STOP;
                 default:
                     // Toute autre réponse est considérée comme libre, donc "TOUTES"
                     return ENUM_REPONSES.TOUTES;

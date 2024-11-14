@@ -22,8 +22,9 @@ namespace ChatBot
             {
                 question = this.transitions[reponse];
             }
+            else if (!this.transitions.Any() || reponse == ENUM_REPONSES.STOP) throw new ExceptionFinScenario();
 
-            return question;
+             return question;
         }
 
 

@@ -10,6 +10,7 @@ namespace ChatBot
     {
         OUI,
         NON,
-        TOUTES
+        TOUTES, 
+        STOP
     }
 }
