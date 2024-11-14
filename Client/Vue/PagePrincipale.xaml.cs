@@ -336,22 +336,20 @@ namespace Client.Vue
             }
         }
 
+        /// <summary>
+        /// Permet d'empêcher la possibilité de double clic sur les coches pour afficher la page profil
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void CheckBox_PreviewMouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            // Marquer l'événement comme géré pour empêcher sa propagation
+            e.Handled = true;
+        }
+
         private async void SuppressionProspect_Button(object sender, RoutedEventArgs e)
         {
-            MessageBoxResult result = MessageBox.Show(new MessageBoxInfo
-            {
-                Message = "Voulez-vous vraiment supprimer définitivement ces prospects ?",
-                Caption = "Confirmation",
-                Button = MessageBoxButton.YesNo,
-                IconBrushKey = ResourceToken.AccentBrush,
-                IconKey = ResourceToken.AskGeometry,
-                StyleKey = "MessageBoxCustom"
-            });
-            if (result == MessageBoxResult.No)
-            {
-                return; //on annule la suppression
-            }
-            else
+            if (DataGridProspects.Items.Cast<ProspectVM>().Any(p => p.EstSelectionne))
             {
                 bool res = false;
 
@@ -365,32 +363,51 @@ namespace Client.Vue
                 }
 
                 if (res)
+                MessageBoxResult result = MessageBox.Show(new MessageBoxInfo
+
                 {
-                    MessageBox.Show(new MessageBoxInfo
-                    {
-                        Message = "Tous les prospects ont été supprimés avec succès.",
-                        Caption = "Succès",
-                        Button = MessageBoxButton.OK,
-                        IconBrushKey = ResourceToken.AccentBrush,
-                        IconKey = ResourceToken.InfoGeometry,
-                        StyleKey = "MessageBoxCustom"
-                    });
-                    if (TousCocheButton.IsChecked.HasValue && TousCocheButton.IsChecked.Value)
-                    {
-                        TousCocheButton.IsChecked = false;
-                    }
+                    Message = "Voulez-vous vraiment supprimer définitivement ces prospects ?",
+                    Caption = "Confirmation",
+                    Button = MessageBoxButton.YesNo,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.AskGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
+                if (result == MessageBoxResult.No)
+                {
+                    return; //on annule la suppression
                 }
                 else
                 {
-                    MessageBox.Show(new MessageBoxInfo
+                    bool res = await prospectsVM.SupprimerListProspects(); 
+                    if (res)
                     {
-                        Message = "Erreur lors de la suppression des prospects.",
-                        Caption = "Erreur",
-                        Button = MessageBoxButton.OK,
-                        IconBrushKey = ResourceToken.AccentBrush,
-                        IconKey = ResourceToken.ErrorGeometry,
-                        StyleKey = "MessageBoxCustom"
-                    });
+                        MessageBox.Show(new MessageBoxInfo
+                        {
+                            Message = "Tous les prospects ont été supprimés avec succès.",
+                            Caption = "Succès",
+                            Button = MessageBoxButton.OK,
+                            IconBrushKey = ResourceToken.AccentBrush,
+                            IconKey = ResourceToken.InfoGeometry,
+                            StyleKey = "MessageBoxCustom"
+                        });
+                        if (TousCocheButton.IsChecked.HasValue && TousCocheButton.IsChecked.Value)
+                        {
+                            TousCocheButton.IsChecked = false;
+                        }
+                    }
+                    else
+                    {
+                        MessageBox.Show(new MessageBoxInfo
+                        {
+                            Message = "Erreur lors de la suppression des prospects.",
+                            Caption = "Erreur",
+                            Button = MessageBoxButton.OK,
+                            IconBrushKey = ResourceToken.AccentBrush,
+                            IconKey = ResourceToken.ErrorGeometry,
+                            StyleKey = "MessageBoxCustom"
+                        });
+                    }
                 }
             }
         }
