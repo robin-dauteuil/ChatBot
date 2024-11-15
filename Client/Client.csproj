@@ -21,6 +21,14 @@
     <None Remove="Ressources\email.png" />
     <None Remove="Ressources\iconeConversation.png" />
     <None Remove="Ressources\iconeHome.png" />
+    <None Remove="Ressources\iconeNavigationMenu\iconeAccueil.png" />
+    <None Remove="Ressources\iconeNavigationMenu\iconeAccueilBleu.jpeg" />
+    <None Remove="Ressources\iconeNavigationMenu\iconeAccueilBleu.png" />
+    <None Remove="Ressources\iconeNavigationMenu\iconeConversationBleu.png" />
+    <None Remove="Ressources\iconeNavigationMenu\iconeParametreBleu.png" />
+    <None Remove="Ressources\iconeNavigationMenu\iconeProspectBleu.png" />
+    <None Remove="Ressources\iconeNavigationMenu\iconeScenarioBleu.jpeg" />
+    <None Remove="Ressources\iconeNavigationMenu\iconeScenarioBleu.png" />
     <None Remove="Ressources\iconeParametre.png" />
     <None Remove="Ressources\iconeProspect.png" />
     <None Remove="Ressources\iconeScenario.png" />
@@ -44,18 +52,34 @@
   <ItemGroup>
     <Resource Include="Ressources\email.png" />
     <Resource Include="Ressources\iconeConversation.png">
+    <Resource Include="Ressources\iconeNavigationMenu\iconeAccueil.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>
-    <Resource Include="Ressources\iconeHome.png">
+    <Resource Include="Ressources\iconeNavigationMenu\iconeAccueilBleu.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>
-    <Resource Include="Ressources\iconeParametre.png">
+    <Resource Include="Ressources\iconeNavigationMenu\iconeConversation.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>
-    <Resource Include="Ressources\iconeProspect.png">
+    <Resource Include="Ressources\iconeNavigationMenu\iconeConversationBleu.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>
-    <Resource Include="Ressources\iconeScenario.png">
+    <Resource Include="Ressources\iconeNavigationMenu\iconeParametre.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\iconeNavigationMenu\iconeParametreBleu.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\iconeNavigationMenu\iconeProspect.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\iconeNavigationMenu\iconeProspectBleu.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\iconeNavigationMenu\iconeScenario.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\iconeNavigationMenu\iconeScenarioBleu.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>
     <Resource Include="Ressources\lense.png">
