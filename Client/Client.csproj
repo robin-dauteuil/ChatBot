@@ -18,12 +18,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="Ressources\email.png" />
     <None Remove="Ressources\iconeConversation.png" />
     <None Remove="Ressources\iconeHome.png" />
     <None Remove="Ressources\iconeParametre.png" />
     <None Remove="Ressources\iconeProspect.png" />
     <None Remove="Ressources\iconeScenario.png" />
     <None Remove="Ressources\lense.png" />
+    <None Remove="Ressources\location-pin.png" />
     <None Remove="Ressources\logo.ico" />
     <None Remove="Ressources\logo.png" />
     <None Remove="Ressources\paper-plane.png" />
@@ -40,6 +42,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Ressources\email.png" />
     <Resource Include="Ressources\iconeConversation.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>
@@ -58,6 +61,7 @@
     <Resource Include="Ressources\lense.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>
+    <Resource Include="Ressources\location-pin.png" />
     <Resource Include="Ressources\logo.ico">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>

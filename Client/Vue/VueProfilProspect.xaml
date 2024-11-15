@@ -3,7 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:Client.Vue"
+             xmlns:local="clr-namespace:Client.Vue" 
+             xmlns:vuemodel="clr-namespace:Client.VueModel" 
+             d:DataContext="{d:DesignInstance Type=vuemodel:ProfilProspectVM}"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     
@@ -63,7 +65,7 @@
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="2*"/>
-            <RowDefinition Height="20*" MaxHeight="500" MinHeight="410"/>
+            <RowDefinition Height="20*" MaxHeight="500" MinHeight="465"/>
             <RowDefinition Height="3*"/>
         </Grid.RowDefinitions>
 
@@ -90,6 +92,8 @@
                     <RowDefinition Height="auto"/>
                     <RowDefinition Height="auto"/>
                     <RowDefinition Height="auto"/>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="auto"/>
                     <RowDefinition Height="*" MinHeight="20"/>
                 </Grid.RowDefinitions>
                 <TextBlock Grid.Row="0"
@@ -98,7 +102,7 @@
                                Foreground="DarkBlue"
                                FontSize="48"
                                HorizontalAlignment="Center"
-                               Margin="15"
+                               Margin="10"
                                />
 
                 <Button HorizontalAlignment="Left"
@@ -117,34 +121,55 @@
 
                 <!-- Nom -->
                 <TextBlock Grid.Row="1"
-                               Text="{Binding Prospect.nomComplet}"
+                               Text="{Binding NomComplet}"
                                FontSize="22"
                                FontWeight="DemiBold"
                                HorizontalAlignment="Center"
                                Foreground="DarkBlue"
-                               Margin="15"
+                               Margin="10"
                                />
 
                 <!-- Tel -->
-                <DockPanel Grid.Row="2" Margin="15" HorizontalAlignment="Left">
+                <DockPanel Grid.Row="2" Margin="10" HorizontalAlignment="Left">
                     <Image Source="/Ressources/phone.png" Width="30"/>
-                    <TextBlock Text="{Binding Prospect.telephoneFormate}"
+                    <TextBlock Text="{Binding TelephoneFormate}"
                                    FontSize="16"
                                    Margin="5 0 0 0"
                                    />
                 </DockPanel>
 
+                <!-- Mail -->
+                <DockPanel Grid.Row="3" Margin="10" HorizontalAlignment="Left">
+                    <Image Source="/Ressources/email.png" Width="30"/>
+
+                    <TextBlock Text="{Binding Mail}"
+                                           FontSize="20"
+                                           Margin="5 0 0 0"
+                                           />
+                </DockPanel>
+
+                <!-- Adresse et CP -->
+                <DockPanel Grid.Row="4" Margin="10" HorizontalAlignment="Left">
+                    <Image Source="/Ressources/location-pin.png" Width="30"/>
+
+                    <TextBlock Text="{Binding Adresse}"
+                               FontSize="20"
+                               Margin="5 0 0 0"
+                               TextWrapping="Wrap"
+                               />
+                </DockPanel>
+
                 <!-- Sources -->
-                <DockPanel Grid.Row="3" Margin="15" HorizontalAlignment="Left">
+                <DockPanel Grid.Row="5" Margin="10" HorizontalAlignment="Left">
                     <Image Source="/Ressources/lense.png" Width="30"/>
 
-                    <TextBlock Text="{Binding Prospect.sourcesFormatees}"
+                    <TextBlock Text="{Binding SourcesFormatees}"
                                    FontSize="16"
                                    Margin="5 0 0 0"/>
                 </DockPanel>
 
                 <!-- Messages -->
-                <DockPanel Grid.Row="4" Margin="15" HorizontalAlignment="Left">
+                <DockPanel Grid.Row="6" Margin="10" HorizontalAlignment="Left">
                     <Image Source="/Ressources/paper-plane.png" Width="30"/>
 
                     <StackPanel Margin="10 0 0 0">
@@ -171,7 +196,7 @@
                 </DockPanel>
 
                 <!-- Date import -->
-                <TextBlock Grid.Row="5" 
+                <TextBlock Grid.Row="7" 
                                HorizontalAlignment="Right"
                                VerticalAlignment="Bottom"
                                Text="{Binding DateImportMessage}"
