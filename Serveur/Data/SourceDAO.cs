@@ -13,7 +13,7 @@ namespace Serveur.Data
     {
 
 
-        private IBDDAdapteur adapteur = new AdapteurSQLite();
+        private IBDDConnector _connector = new BDDConnectorSQLite();
         /// <summary>
         /// Récupère toutes les sources disponibles dans la base de données.
         /// </summary>
@@ -22,21 +22,21 @@ namespace Serveur.Data
         {
             List<string> sources = new List<string>();
 
-            // Requête SQL pour sélectionner toutes les sources
+            // SQL query to retrieve all source names
             string query = "SELECT Nom FROM sources";
 
-
-             // Utiliser la méthode générique pour exécuter la requête
-            using (var reader = await adapteur.ExecuteQueryAsync(query))
+            // Execute the query using a command created by CreateCommandAsync
+            using (var command = await _connector.CreateCommandAsync(query))
+            using (var reader = await command.ExecuteReaderAsync())
             {
                 while (await reader.ReadAsync())
                 {
-                    // Ajouter chaque source à la liste
+                    // Add each source name to the list
                     sources.Add(reader.GetString(0));
                 }
             }
 
-            return sources;
+            return sources; ;
         }
 
         /// <summary>
@@ -47,26 +47,36 @@ namespace Serveur.Data
         /// <returns>ID de la source existante ou nouvellement créée</returns>
         public async Task<int> InsererSourceSiInexistante(string nomSource)
         {
-            // Insérer la source si elle n'existe pas encore
+            // Requête SQL pour insérer la source si elle n'existe pas déjà
             string insertSourceQuery = @"INSERT INTO sources (Nom) VALUES (@Nom) ON CONFLICT (Nom) DO NOTHING;";
-            await adapteur.ExecuteNonQueryAsync(insertSourceQuery, ("@Nom", nomSource));
-            int idsource = 0;
-            // Récupérer l'ID de la source, que l'insertion ait eu lieu ou non
+
+            // Utiliser CreateCommandAsync pour exécuter la requête d'insertion
+            using (var insertCommand = await _connector.CreateCommandAsync(insertSourceQuery, ("@Nom", nomSource)))
+            {
+                await insertCommand.ExecuteNonQueryAsync();
+            }
+
+            // Requête SQL pour récupérer l'ID de la source
             string selectSourceQuery = @"SELECT idSource FROM sources WHERE Nom = @Nom LIMIT 1";
-            using (var reader = await adapteur.ExecuteQueryAsync(selectSourceQuery, ("@Nom", nomSource)))
+            int idSource;
+
+            // Utiliser CreateCommandAsync pour exécuter la requête de sélection
+            using (var selectCommand = await _connector.CreateCommandAsync(selectSourceQuery, ("@Nom", nomSource)))
+            using (var reader = await selectCommand.ExecuteReaderAsync())
             {
                 if (await reader.ReadAsync())
                 {
-                    idsource =  reader.GetInt32(0);
+                    // Si la source a été trouvée, récupérer son ID
+                    idSource = reader.GetInt32(0);
                 }
                 else
                 {
-                    // Si la source n'a pas été trouvée, renvoyer -1 ou une autre valeur par défaut indiquant une absence de résultat
-                    idsource = -1;
+                    // Si aucune source n'a été trouvée, retourner -1
+                    idSource = -1;
                 }
             }
 
-            return idsource;
+            return idSource;
         }
 
         /// <summary>
@@ -76,6 +86,7 @@ namespace Serveur.Data
         /// <returns>Une liste de chaînes de caractères contenant les noms des sources.</returns>
         public async Task<List<string>> RecupererSourcesDeProspect(int id)
         {
+            await _connector.Connection.OpenAsync();
             List<string> sources = new List<string>();
 
             // Requête SQL pour récupérer les sources associées à un prospect spécifique
@@ -83,14 +94,15 @@ namespace Serveur.Data
                 SELECT s.Nom 
                 FROM sources s
                 JOIN provenir p ON s.idSource = p.idSource
-                WHERE p.idProspect = @idProspect;
-            ";
+                WHERE p.idProspect = @idProspect;";
 
-            // Utiliser la méthode générique pour exécuter la requête
-            using (var reader = await adapteur.ExecuteQueryAsync(query, ("@idProspect", id)))
+            // Utiliser CreateCommandAsync pour créer et exécuter la commande SQL
+            using (var command = await _connector.CreateCommandAsync(query, ("@idProspect", id)))
+            using (var reader = await command.ExecuteReaderAsync())
             {
                 while (await reader.ReadAsync())
                 {
+                    // Ajouter chaque source à la liste
                     sources.Add(reader.GetString(0));
                 }
             }
