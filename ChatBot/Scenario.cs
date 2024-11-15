@@ -26,6 +26,7 @@ namespace ChatBot
 
         public Question QuestionActuelle { get => questionActuelle; set => questionActuelle = value; }
         public Question QuestionInitiale { get => questionInitiale; set => questionInitiale = value; }
+        internal List<Question> Questions { get => questions; set => questions = value; }
 
         public Question PasserQuestionSuivante(ENUM_REPONSES reponse)
         {

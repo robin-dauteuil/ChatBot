@@ -23,7 +23,7 @@
 
   <ItemGroup>
     <Resource Include="Data\database.sqlite">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Resource>
   </ItemGroup>
 

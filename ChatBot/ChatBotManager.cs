@@ -1,4 +1,5 @@
-﻿using Model;
+﻿using ChatBot.Data;
+using Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +10,7 @@ namespace ChatBot
 {
     internal class ChatBotManager
     {
+        private ScenarioDAO scenarioDAO = new ScenarioDAO();
 
         private static Scenario scenario;
 
@@ -75,9 +77,11 @@ namespace ChatBot
         }
 
 
-        public Scenario RecupererSneario(Prospect prospect)
+        public async Task<Scenario> RecupererScenario(int idScenario)
         {
-            throw new NotImplementedException();
+            Scenario scenario = await scenarioDAO.LoadScenarioAsync(idScenario);
+
+            return scenario;
         }
 
 
