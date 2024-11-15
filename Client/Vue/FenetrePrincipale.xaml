@@ -12,31 +12,31 @@
         <h:SideMenu x:Name="sideMenu" Width="150" HorizontalAlignment="Left" SelectionChanged="SideMenuSelectionChanged">
             <h:SideMenuItem Header="Accueil" x:Name="accueilMenu" Cursor="Hand">
                 <h:SideMenuItem.Icon>
-                    <Image Source="pack://application:,,,/Ressources/iconeHome.png" Width="25" Height="25"/>
+                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeAccueil.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
 
-            <h:SideMenuItem Header="Prospects" Cursor="Hand">
+            <h:SideMenuItem Header="Prospect" Cursor="Hand">
                 <h:SideMenuItem.Icon>
-                    <Image Source="pack://application:,,,/Ressources/iconeProspect.png" Width="25" Height="25"/>
+                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeProspect.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
 
-            <h:SideMenuItem Header="Conversations" Cursor="Hand">
+            <h:SideMenuItem Header="Conversation" Cursor="Hand">
                 <h:SideMenuItem.Icon>
-                    <Image Source="pack://application:,,,/Ressources/iconeConversation.png" Width="25" Height="25"/>
+                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeConversation.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
 
-            <h:SideMenuItem Header="Scénarios" Cursor="Hand">
+            <h:SideMenuItem Header="Scenario" Cursor="Hand">
                 <h:SideMenuItem.Icon>
-                    <Image Source="pack://application:,,,/Ressources/iconeScenario.png" Width="25" Height="25"/>
+                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeScenario.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
 
-            <h:SideMenuItem Header="Paramètres" Cursor="Hand">
+            <h:SideMenuItem Header="Parametre" Cursor="Hand">
                 <h:SideMenuItem.Icon>
-                    <Image Source="pack://application:,,,/Ressources/iconeParametre.png" Width="25" Height="25"/>
+                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeParametre.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
         </h:SideMenu>

@@ -41,6 +41,13 @@ namespace Client.Vue
             accueilMenu.IsSelected = true;
             accueilMenu.FontSize = 15;
             _previousSelectedItem = accueilMenu;
+            if (_previousSelectedItem.Icon is Image selectedIcon)
+            {
+                selectedIcon.Width = 30;
+                selectedIcon.Height = 30;
+                selectedIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + "Bleu.png"));
+            }
+            _previousSelectedItem.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0070c0"));
             ContentFrame.Navigate(new PagePrincipale(ContentFrame));
         }
 
@@ -50,9 +57,26 @@ namespace Client.Vue
             {
                 if (_previousSelectedItem != null)
                 {
-                    _previousSelectedItem.FontSize = 12; 
+                    _previousSelectedItem.FontSize = 12;
+                    // Réduire l'icône précédente si nécessaire
+                    if (_previousSelectedItem.Icon is Image previousIcon)
+                    {
+                        previousIcon.Width = 25; 
+                        previousIcon.Height = 25;
+                        previousIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + ".png"));
+                        _previousSelectedItem.Foreground = new SolidColorBrush(Colors.Black);
+                    }
                 }
                 selectedItem.FontSize = 15;
+
+                if (selectedItem.Icon is Image selectedIcon)
+                {
+                    selectedIcon.Width = 30; 
+                    selectedIcon.Height = 30;
+                    selectedIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + selectedItem.Header + "Bleu.png"));
+                    selectedItem.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0070c0"));
+                }
+
                 _previousSelectedItem = selectedItem;
 
                 switch (selectedItem.Header.ToString())
@@ -60,19 +84,19 @@ namespace Client.Vue
                     /*case "Accueil":
                         ContentFrame.Navigate();
                         break;*/
-                    case "Prospects":
+                    case "Prospect":
                         ContentFrame.Navigate(new PagePrincipale(ContentFrame));
                         break;
-                    case "Conversations":
+                    case "Conversation":
                         var pageListeConversations = new PageListeConversations(ContentFrame, ProspectsVM);
                         ContentFrame.Navigate(pageListeConversations);
 
                         pageListeConversations.OnPageNavigated();
                         break;
-                    /*case "Scénarios":
+                    /*case "Scenario":
                         ContentFrame.Navigate();
                         break;*/
-                    case "Paramètres":
+                    case "Parametre":
                         ContentFrame.Navigate(new PageParametre(ContentFrame));
                         break;  
                     default:
