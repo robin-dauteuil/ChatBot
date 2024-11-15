@@ -1,5 +1,6 @@
 ﻿using Client.Model;
 using Client.Vue;
+using Client.Vue.Scenarios;
 using Client.VueModel;
 using HandyControl.Controls;
 using HandyControl.Data;
@@ -61,11 +62,11 @@ namespace Client.Vue
                         break;
                     /*case "Conversations":
                         ContentFrame.Navigate();
-                        break;
+                        break;*/
                     case "Scénarios":
-                        ContentFrame.Navigate();
+                        ContentFrame.Navigate(new PageCreationScenario(ContentFrame));
                         break;
-                    case "Paramètres":
+                    /*case "Paramètres":
                         ContentFrame.Navigate();
                         break;  */
                     default:
