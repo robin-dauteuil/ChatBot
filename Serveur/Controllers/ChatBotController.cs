@@ -1,0 +1,48 @@
+﻿using ChatBotProj;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Model;
+using Serveur.Model;
+using System.ComponentModel;
+
+namespace Serveur.Controllers
+{
+
+    /// <summary>
+    /// Permet d'envoyer des réponses http au client
+    /// </summary>
+    [ApiController]
+    [Route("[controller]")]
+    public class ChatBotController : ControllerBase
+    {
+
+        private ChatBotManager ChatBotManager = ChatBotManager.Instance;
+
+
+
+
+
+
+        /// <summary>
+        /// Récupère un scénario spécifique par ID
+        /// </summary>
+        /// <param name="id">L'ID du scénario à récupérer</param>
+        /// <returns>Le scénario correspondant ou une erreur si non trouvé</returns>
+        [HttpGet("RecupererScenario/{id}")]
+        public async Task<ActionResult<Scenario>> RecupererScenario(int id)
+        {
+            // Appel de la méthode pour récupérer le scénario par ID
+            var scenario = await ChatBotManager.RecupererScenario(id);
+
+            // Vérification si le scénario existe
+            if (scenario != null)
+            {
+                // Retourne le scénario avec le statut 200 OK
+                return Ok(scenario);
+            }
+
+            // Si le scénario n'a pas été trouvé, renvoie un statut 404 Not Found
+            return NotFound($"Scénario avec l'ID {id} non trouvé.");
+        }
+    }
+}

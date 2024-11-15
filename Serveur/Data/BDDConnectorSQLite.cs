@@ -16,14 +16,9 @@ namespace Serveur.Data
         DbConnection IBDDConnector.Connection { get => _connection; }
 
 
-        public BDDConnectorSQLite(IConfiguration configuration)
+        public BDDConnectorSQLite()
         {
-            // Retrieve the relative database path from configuration
-            var relativePath = configuration["DatabaseSettings:DatabasePath"];
-            var basePath = AppDomain.CurrentDomain.BaseDirectory;
-            sqlitePath = Path.GetFullPath(Path.Combine(basePath, relativePath));
-
-            // Initialize the connection
+            
             _connection = new SqliteConnection($"Data Source={sqlitePath};");
         }
 

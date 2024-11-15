@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ChatBot
+namespace Serveur.ChatBotProj
 {
-    internal class Scenario
+    public class Scenario1
     {
 
         private List<Question> questions;
@@ -17,7 +17,7 @@ namespace ChatBot
         private Question questionActuelle;
         
 
-        public Scenario()
+        public Scenario1()
         {
             this.questions = new List<Question>();
 

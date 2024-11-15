@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ChatBot
+namespace Serveur.ChatBotProj
 {
     internal class MessageConsoleService
     {
