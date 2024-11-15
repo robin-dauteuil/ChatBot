@@ -326,16 +326,21 @@ namespace Client.Vue
                 //le bouton pour enlever la textbox
                 Button removeButton = new Button
                 {
-                    Width = 10,
-                    Height = 10,
-                    Background = new SolidColorBrush(Color.FromRgb(0, 112, 192)),
+                    Width = 15,
+                    Height = 15,
+                    Background = new SolidColorBrush(Color.FromRgb(0, 112, 192)), // Bleu
                     BorderBrush = Brushes.Gray,
-                    BorderThickness = new Thickness(0),
+                    BorderThickness = new Thickness(1),
                     Foreground = Brushes.White,
-                    FontSize = 5,
+                    FontSize = 10,
                     FontWeight = FontWeights.Bold,
                     Content = "-",
+                    VerticalContentAlignment = VerticalAlignment.Center,
+                    HorizontalContentAlignment = HorizontalAlignment.Center,
+                    Padding = new Thickness(0)
                 };
+                Panel.SetZIndex(removeButton, 100);
+
 
                 //l'action du clic du bouton
                 removeButton.Click += (s, args) =>

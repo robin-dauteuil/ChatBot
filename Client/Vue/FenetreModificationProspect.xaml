@@ -34,7 +34,10 @@
         <Label Content="Modifier le prospect" Style="{StaticResource TitreLabelStyle}" />
 
         <StackPanel Grid.Row="1" Margin="0,10,0,0">
-            <Label Content="Nom" HorizontalAlignment="Left" FontSize="10" Margin="15,0" BorderThickness="0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="15,0">
+                <Label Content="Nom" FontSize="12" BorderThickness="0" ToolTip="Champ obligatoire" ToolTipService.InitialShowDelay="500" Cursor="Help"/>
+                <Label Content="*" FontSize="15" Foreground="Red" BorderThickness="0" Margin="-15,0" Background="Transparent"/>
+            </StackPanel>
             <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,0">
                 <Border.Effect>
                     <DropShadowEffect Color="Black" Opacity="0.15" BlurRadius="10" ShadowDepth="0" Direction="270"/>
@@ -44,7 +47,10 @@
         </StackPanel>
 
         <StackPanel Grid.Row="2" Margin="0,10,0,0">
-            <Label Content="Prénom" HorizontalAlignment="Left" FontSize="10" Margin="15,0" BorderThickness="0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="15,0">
+                <Label Content="Prénom" FontSize="12" BorderThickness="0" ToolTip="Champ obligatoire" ToolTipService.InitialShowDelay="500" Cursor="Help"/>
+                <Label Content="*" FontSize="15" Foreground="Red" BorderThickness="0" Margin="-15,0" Background="Transparent"/>
+            </StackPanel>
             <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,0">
                 <Border.Effect>
                     <DropShadowEffect Color="Black" Opacity="0.15" BlurRadius="10" ShadowDepth="0" Direction="270"/>
@@ -54,7 +60,10 @@
         </StackPanel>
 
         <StackPanel Grid.Row="3" Margin="0,10,0,0">
-            <Label Content="Téléphone" HorizontalAlignment="Left" FontSize="10" Margin="15,0" BorderThickness="0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="15,0">
+                <Label Content="Téléphone" FontSize="12" BorderThickness="0" ToolTip="Champ obligatoire" ToolTipService.InitialShowDelay="500" Cursor="Help"/>
+                <Label Content="*" FontSize="15" Foreground="Red" BorderThickness="0" Margin="-15,0" Background="Transparent"/>
+            </StackPanel>
             <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White" Padding="0" Width="205" Height="24" HorizontalAlignment="Left" Margin="22,0,22,0">
                 <Border.Effect>
                     <DropShadowEffect Color="Black" Opacity="0.15" BlurRadius="10" ShadowDepth="0" Direction="270"/>
@@ -92,11 +101,13 @@
                 <xctk:WatermarkTextBox Name="CodePostaleTextBox" Watermark="Entrez le code postal" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" MaxLength="50"/>
             </Border>
         </StackPanel>
+        
 
         <StackPanel Grid.Row="7" Margin="0,10,0,0" Name="SourceStackPanel" VerticalAlignment="Top">
-            <StackPanel Orientation="Horizontal">
-                <Label Content="Source" HorizontalAlignment="Left" FontSize="10" Margin="15,0" BorderThickness="0"/>
-                <Button x:Name="ButtonAddSource" Width="20" Height="20" Background="#0070c0" BorderBrush="Gray" BorderThickness="0" FontFamily="Segoe MDL2 Assets" Content="&#xE948;" Foreground="white" FontSize="10" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Click="AddSourceButton">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="15,0">
+                <Label Content="Source" FontSize="12" BorderThickness="0" ToolTip="Champ obligatoire" ToolTipService.InitialShowDelay="500" Cursor="Help"/>
+                <Label Content="*" FontSize="15" Foreground="Red" BorderThickness="0" Margin="-15,0,0,0" Background="Transparent"/>
+                <Button x:Name="ButtonAddSource" Width="20" Height="20" Background="#0070c0" BorderBrush="Gray" BorderThickness="0" FontFamily="Segoe MDL2 Assets" Content="&#xE948;" Foreground="white" FontSize="10" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Margin="0,0,0,0" Click="AddSourceButton">
                     <Button.Style>
                         <Style>
                             <Style.Resources>
@@ -109,6 +120,7 @@
                 </Button>
             </StackPanel>
         </StackPanel>
+
         <Grid Grid.Row="8" Margin="0,20,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition></ColumnDefinition>
