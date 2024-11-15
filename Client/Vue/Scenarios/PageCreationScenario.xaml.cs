@@ -74,7 +74,8 @@ namespace Client.Vue.Scenarios
             grillePrincipale.Margin = new Thickness(5);
             grillePrincipale.Tag = tag;
 
-            // Ajouter le gestionnaire de l'événement SizeChanged
+            // Ajouter le gestionnaire de l'événement SizeChanged pour que le
+            // TreeContainer se redessine correctement quand la taille du bouton change
             grillePrincipale.SizeChanged += (s, e) =>
             {
                 tcMain.InvalidateVisual();
