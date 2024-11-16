@@ -166,6 +166,9 @@ namespace Client.Vue.Scenarios
                 // On ne peut pas supprimer le nœud racine
                 if (noeudASupprimer.Name != tcMain.Root)
                 {
+                    // Vérifier si le bouton + doit être ajouté à son parent
+                    RajouterBoutonPlusSiReponse(noeudASupprimer);
+
                     // Récupérer tous les nœuds à supprimer (le nœud actuel et ses descendants)
                     var listeNoeudsASupprimer = new List<ITreeNode>();
                     CollecterNoeudsASupprimer(noeudASupprimer, listeNoeudsASupprimer);
@@ -178,6 +181,26 @@ namespace Client.Vue.Scenarios
                 }
 
                 e.Handled = true; // Empêche la propagation de l'événement
+            }
+        }
+
+        /// <summary>
+        /// Ajoute un bouton + à un nœud parent si celui-ci est une réponse
+        /// </summary>
+        /// <param name="noeudASupprimer">noeud qui va être supprimé</param>
+        private void RajouterBoutonPlusSiReponse(TreeNode noeudASupprimer)
+        {
+            TreeNode noeudParent = TreeNode.GetParentElement(noeudASupprimer);
+
+            Grid grilleParent = noeudParent.Content as Grid;
+
+            if (grilleParent.Tag.ToString() == "Reponse")
+            {
+                Button boutonAjouter = new Button();
+                boutonAjouter.Style = (Style)FindResource("BoutonAjouter");
+                boutonAjouter.Click += AjouterBouton_Click;
+
+                grilleParent.Children.Add(boutonAjouter);
             }
         }
 

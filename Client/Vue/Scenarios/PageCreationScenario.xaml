@@ -142,10 +142,10 @@
     <Grid>
         <ScrollViewer HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Width="Auto" Height="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
             <tc:TreeContainer x:Name="tcMain" 
-                 Margin="20" 
-                 VerticalBuffer="50" 
-                 HorizontalBuffer="20"
-                      HorizontalAlignment="Center"/>
+                     Margin="20" 
+                     VerticalBuffer="50" 
+                     HorizontalBuffer="20"
+                          HorizontalAlignment="Center"/>
         </ScrollViewer>
     </Grid>
 </Page>
