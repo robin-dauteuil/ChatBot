@@ -141,11 +141,19 @@
     </Page.Resources>
     <Grid>
         <ScrollViewer HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Width="Auto" Height="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-            <tc:TreeContainer x:Name="tcMain" 
-                     Margin="20" 
-                     VerticalBuffer="50" 
-                     HorizontalBuffer="20"
-                          HorizontalAlignment="Center"/>
+            <Grid x:Name="grillePrincipale">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="100"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                
+                <tc:TreeContainer x:Name="tcMain" 
+                        Grid.Column="1"
+                         Margin="20" 
+                         VerticalBuffer="50" 
+                         HorizontalBuffer="20"
+                         HorizontalAlignment="Center"/>
+            </Grid>
         </ScrollViewer>
     </Grid>
 </Page>

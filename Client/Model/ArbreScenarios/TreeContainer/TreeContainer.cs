@@ -30,12 +30,21 @@ namespace TreeContainer
 				}
 			}
 		}
-		#endregion
 
-		#region Dependency Properties
+        public double GetNodeY(TreeNode node)
+        {
+            if (_ltd != null)
+            {
+                return _ltd.Y(node);
+            }
+            return 0;
+        }
+        #endregion
 
-		#region Root
-		public static readonly DependencyProperty RootProperty =
+        #region Dependency Properties
+
+        #region Root
+        public static readonly DependencyProperty RootProperty =
 			DependencyProperty.Register(
 				"Root",
 				typeof(String),

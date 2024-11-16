@@ -24,6 +24,10 @@ namespace Client.Vue.Scenarios
     {
         private Frame parent;
 
+        /// <summary>
+        /// Constructeur par initialisation
+        /// </summary>
+        /// <param name="parent">frame parent</param>
         public PageCreationScenario(Frame parent)
         {
             InitializeComponent();
@@ -33,6 +37,8 @@ namespace Client.Vue.Scenarios
             Grid contenuRacine = CreerContenuNoeudQR(true, true);
             TreeNode noeudRacine = tcMain.AddRoot(contenuRacine, "noeudRacine");
             tcMain.Root = "noeudRacine";
+
+            RedessinerTousLesFonds();
         }
 
         /// <summary>
@@ -81,6 +87,8 @@ namespace Client.Vue.Scenarios
                 tcMain.InvalidateVisual();
                 tcMain.InvalidateMeasure();
                 tcMain.InvalidateArrange();
+
+                RedessinerTousLesFonds();
             };
 
             // Création du bouton principal qui occupe tout l'espace
@@ -104,6 +112,7 @@ namespace Client.Vue.Scenarios
             grillePrincipale.Children.Add(boutonPrincipal);
             grillePrincipale.Children.Add(boutonAjouter);
 
+            // Ajouter le bouton de suppression si ce n'est pas le nœud racine
             if (!estRacine)
             {
                 grillePrincipale.Children.Add(boutonSupprimer);
@@ -139,10 +148,13 @@ namespace Client.Vue.Scenarios
             Grid nouveauContenu = CreerContenuNoeud(noeudParent);
             tcMain.AddNode(nouveauContenu, noeudParent);
 
+            // Supprimer le bouton + si le parent est une réponse
             if (grilleParent.Tag.ToString() == "Reponse")
             {
                 grilleParent.Children.Remove(boutonAjouter);
             }
+
+            RedessinerTousLesFonds();
 
             e.Handled = true; // Empêche la propagation de l'événement
         }
@@ -180,6 +192,8 @@ namespace Client.Vue.Scenarios
                     }
                 }
 
+                RedessinerTousLesFonds();
+
                 e.Handled = true; // Empêche la propagation de l'événement
             }
         }
@@ -194,6 +208,7 @@ namespace Client.Vue.Scenarios
 
             Grid grilleParent = noeudParent.Content as Grid;
 
+            // Ajouter le bouton + si le parent est une réponse
             if (grilleParent.Tag.ToString() == "Reponse")
             {
                 Button boutonAjouter = new Button();
@@ -202,6 +217,156 @@ namespace Client.Vue.Scenarios
 
                 grilleParent.Children.Add(boutonAjouter);
             }
+        }
+
+        /// <summary>
+        /// Redessine tous les fonds des niveaux de l'arbre
+        /// </summary>
+        private void RedessinerTousLesFonds()
+        {
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                // Supprimer les anciens fonds
+                var fondsASupprimer = grillePrincipale.Children.OfType<Grid>()
+                    .Where(s => s.Tag?.ToString() == "grille_fond")
+                    .ToList();
+                foreach (var fond in fondsASupprimer)
+                {
+                    grillePrincipale.Children.Remove(fond);
+                }
+
+                // Dessiner un fond pour chaque niveau de profondeur
+                var noeudParProfondeur = tcMain.Children.OfType<TreeNode>()
+                    .GroupBy(n => ObtenirProfondeurNoeud(n))
+                    .OrderBy(g => g.Key);
+
+                int profondeurMax = noeudParProfondeur.Max(g => g.Key);
+
+                foreach (var groupe in noeudParProfondeur)
+                {
+                    // Choisir le nœud le plus grand du groupe pour dessiner le fond
+                    var noeudChoisi = groupe.MaxBy(noeud => noeud.DesiredSize.Height);
+
+                    int profondeur = groupe.Key;
+
+                    if (noeudChoisi != null)
+                    {
+                        // On marque la fin de l'arbre si on est à la profondeur maximale sauf pour la première question
+                        if (profondeur == profondeurMax && profondeurMax != 0)
+                        {
+                            DessinerFond(noeudChoisi, profondeur, true);
+                        }
+                        else
+                        {
+                            DessinerFond(noeudChoisi, profondeur);
+                        }
+                    }
+                }
+            }), System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+
+        /// <summary>
+        /// Dessine le fond pour chaque niveau de profondeur
+        /// </summary>
+        /// <param name="noeud">noeud référence pour dessiner le fond</param>
+        /// <param name="profondeur">profondeur du noeud</param>
+        /// <param name="fin">vrai si c'est le dernier niveau</param>
+        private void DessinerFond(TreeNode noeud, int profondeur, bool fin = false)
+        {
+            // On récupère la position du noeud et sa hauteur pour trouver la hauteur du fond
+            double positionNoeud = tcMain.GetNodeY(noeud);
+            double hauteurNoeud = noeud.DesiredSize.Height;
+            double hauteurFond = hauteurNoeud + tcMain.VerticalBuffer;
+            // On récupère la grille du noeud pour savoir si c'est une question ou une réponse grâce au tag
+            Grid grilleNoeud = (Grid)noeud.Content;
+
+            // Création de la grille du fond
+            Grid grilleFond = new Grid();
+            ColumnDefinition col1 = new ColumnDefinition();
+            col1.Width = new GridLength(100);
+            ColumnDefinition col2 = new ColumnDefinition();
+            col2.Width = new GridLength(1, GridUnitType.Star);
+            grilleFond.ColumnDefinitions.Add(col1);
+            grilleFond.ColumnDefinitions.Add(col2);
+            // Propriétés de la grille du fond
+            Panel.SetZIndex(grilleFond, -1);
+            grilleFond.VerticalAlignment = VerticalAlignment.Top;
+            grilleFond.Margin = new Thickness(0, positionNoeud, 0, 0);
+            grilleFond.Height = hauteurFond;
+            Grid.SetColumnSpan(grilleFond, 2);
+            grilleFond.Tag = "grille_fond"; // Identifier le fond
+
+            // Création du fond gauche
+            // Création du TextBlock
+            TextBlock fondGauche = new TextBlock();
+            Panel.SetZIndex(fondGauche, -1);
+            fondGauche.Text = "Question " + ((int)profondeur / 2 + 1);
+            fondGauche.FontSize = 12;
+            fondGauche.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#005A9E"));
+            fondGauche.FontWeight = FontWeights.Bold;
+            fondGauche.Background = Brushes.Transparent;
+            if (grilleNoeud.Tag.ToString() == "Reponse")
+            {
+                fondGauche.Text = "Réponse " + ((int)profondeur / 2 + 1);
+                fondGauche.Foreground = Brushes.Black;
+            }
+            if (fin)
+            {
+                fondGauche.Text += "\n(Fin)";
+            }
+            fondGauche.VerticalAlignment = VerticalAlignment.Center;
+            fondGauche.HorizontalAlignment = HorizontalAlignment.Center;
+            fondGauche.TextAlignment = TextAlignment.Center;
+
+            // Création d'une Grid pour centrer le TextBlock
+            Grid centeredGrid = new Grid();
+            centeredGrid.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#c4def1"));
+            if (grilleNoeud.Tag.ToString() == "Reponse")
+            {
+                centeredGrid.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#e1e1e1"));
+            }
+            centeredGrid.VerticalAlignment = VerticalAlignment.Stretch;
+            centeredGrid.HorizontalAlignment = HorizontalAlignment.Stretch;
+            centeredGrid.SetValue(Grid.ColumnProperty, 0);
+            // Ajout du TextBlock dans la Grid
+            centeredGrid.Children.Add(fondGauche);
+            // Ajout de la Grid dans la grille principale
+            grilleFond.Children.Add(centeredGrid);
+
+            // Création du fond droit
+            Rectangle fondDroit = new Rectangle();
+            Panel.SetZIndex(fondDroit, -1);
+            fondDroit.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#d9eaf6"));
+            if (grilleNoeud.Tag.ToString() == "Reponse")
+            {
+                fondDroit.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#ececec"));
+            }
+            fondDroit.SetValue(Grid.ColumnProperty, 1);
+            // Ajout du Rectangle dans la grille principale
+            grilleFond.Children.Add(fondDroit);
+
+            // Ajout de la grille du fond à la grille principale
+            grillePrincipale.Children.Add(grilleFond);
+        }
+
+        /// <summary>
+        /// Récupère la profondeur d'un nœud dans l'arbre
+        /// </summary>
+        /// <param name="noeud"></param>
+        /// <returns></returns>
+        private int ObtenirProfondeurNoeud(TreeNode noeud)
+        {
+            int profondeur = 0;
+            TreeNode neoudCourant = noeud;
+
+            // Tant qu'on n'est pas à la racine
+            while (neoudCourant != null && neoudCourant.Name != tcMain.Root)
+            {
+                profondeur++;
+                neoudCourant = TreeNode.GetParentElement(neoudCourant);
+            }
+
+            return profondeur;
         }
 
         /// <summary>
