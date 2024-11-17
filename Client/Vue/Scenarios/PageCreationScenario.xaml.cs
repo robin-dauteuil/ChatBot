@@ -99,7 +99,6 @@ namespace Client.Vue.Scenarios
 
             // Création du bouton de suppression
             Button boutonSupprimer = new Button();
-            boutonSupprimer.Content = "X";
             boutonSupprimer.Style = (Style)FindResource("BoutonSupprimer");
             boutonSupprimer.Click += SupprimerBouton_Click;
 

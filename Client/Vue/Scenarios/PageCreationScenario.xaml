@@ -56,33 +56,31 @@
             <Setter Property="Width" Value="20" />
             <Setter Property="Height" Value="20" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="8" />
             <Setter Property="Foreground" Value="White" />
             <Setter Property="Background" Value="#a5a5a5" />
-            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="BorderThickness" Value="1" />
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Top" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Grid>
-                            <!-- Cercle de fond -->
-                            <Ellipse x:Name="ellipse" Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="{TemplateBinding BorderThickness}" />
-
-                            <!-- Texte de la croix -->
-                            <TextBlock Text="✕"
-                       Foreground="{TemplateBinding Foreground}"
-                       FontSize="{TemplateBinding FontSize}"
-                       FontWeight="{TemplateBinding FontWeight}"
-                       VerticalAlignment="Center"
-                       HorizontalAlignment="Center"
-                       Margin="0,0,0,1.3"/>
-                        </Grid>
-
-                        <!-- Effets visuels au clic -->
+                        <Border x:Name="border" 
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="10">
+                            <TextBlock Text="✖"
+                             Foreground="{TemplateBinding Foreground}"
+                             FontSize="{TemplateBinding FontSize}"
+                             FontWeight="{TemplateBinding FontWeight}"
+                             VerticalAlignment="Center"
+                             HorizontalAlignment="Center"
+                             Margin="0,0,0.7,1.3"/>
+                        </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ellipse" Property="Fill" Value="#8F8F8F" />
+                                <Setter TargetName="border" Property="Background" Value="#8F8F8F" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -96,8 +94,7 @@
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Background" Value="White" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="FontSize" Value="20" />
-            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="10" />
             <Setter Property="Foreground" Value="#0070C0" />
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Bottom"/>
@@ -116,13 +113,13 @@
                           Direction="270"/>
                             </Border.Effect>
                             <!-- Texte de l'icône Plus -->
-                            <TextBlock Text="+" 
+                            <TextBlock Text="➕" 
                        FontSize="{TemplateBinding FontSize}"
                        FontWeight="{TemplateBinding FontWeight}"
                        Foreground="{TemplateBinding Foreground}"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
-                               Margin="0,0,0,5"/>
+                               Margin="0,0,0,1"/>
                         </Border>
 
                         <!-- Effets visuels -->
