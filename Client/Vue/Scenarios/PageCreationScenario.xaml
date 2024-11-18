@@ -27,11 +27,11 @@
                 </Setter.Value>
             </Setter>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="BorderThickness" Value="1"/>
         </Style>
 
         <Style x:Key="BoutonQuestion" BasedOn="{StaticResource BoutonArrondi}" TargetType="Button">
             <Setter Property="BorderBrush" Value="#004F89"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Background" Value="#0070c0"/>
             <Setter Property="Foreground" Value="White"/>
             <Style.Triggers>
@@ -43,6 +43,7 @@
 
         <Style x:Key="BoutonReponse" BasedOn="{StaticResource BoutonArrondi}" TargetType="Button">
             <Setter Property="BorderBrush" Value="#BABABA"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Background" Value="#d8d8d8"/>
             <Setter Property="Foreground" Value="Black"/>
             <Style.Triggers>
@@ -135,9 +136,133 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <Style x:Key="BoutonRetour" TargetType="Button">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="Content" Value="&#xF0B0;"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="40"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Margin" Value="30,23,20,0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="#7f7f7f"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}">
+                            <ContentPresenter 
+                        HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
+                        VerticalAlignment="Center"
+                        Margin="0,-25,0,0"
+                        TextBlock.TextAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="#0070c0"/>
+                    <Setter Property="Background" Value="Transparent"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Style spécifique pour le bouton trier/filtrer -->
+        <Style x:Key="BoutonEnregistrer" TargetType="Button">
+            <Setter Property="Content" Value="Enregistrer"/>
+            <Setter Property="Margin" Value="20,20,35,20"/>
+            <Setter Property="Background" Value="#0070c0"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="DemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10"
+                                        Padding="15, 7"
+                                        Margin="0">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Cursor" Value="Hand"/>
+
+            <Style.Triggers>
+                <!-- Changement de couleur au survol de la souris -->
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#005A9E"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+
+                <!-- Changement de couleur lorsque le bouton est cliqué -->
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#004F89"/>
+                    <Setter Property="Foreground" Value="white"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </Page.Resources>
-    <Grid>
-        <ScrollViewer HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Width="Auto" Height="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+    <Grid PreviewMouseDown="Grid_PreviewMouseDown">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="75"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Bandeau en haut -->
+        <Grid Grid.Row="0" Background="White">
+            <Grid.Effect>
+                <DropShadowEffect Color="Black" 
+                        Opacity="0.06" 
+                        BlurRadius="4" 
+                        ShadowDepth="3"
+                        Direction="270"/>
+            </Grid.Effect>
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Bouton retour -->
+            <Button x:Name="BtnRetour" 
+            Style="{StaticResource BoutonRetour}"
+            Grid.Column="0"/>
+
+
+            <!-- Nom du scénario -->
+            <TextBox x:Name="TxtNomScenario"
+                     Text="Nom✎"
+                 FontSize="25" 
+                 FontWeight="Bold" 
+                 Foreground="Gray"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center"
+                 Grid.Column="1"
+                 Cursor="Hand"
+                 IsReadOnly="True"
+                 BorderThickness="0"
+                 Background="Transparent"
+                 PreviewMouseLeftButtonDown="NomScenario_Click"
+                 LostFocus="TxtNomScenario_LostFocus"
+                 KeyDown="TxtNomScenario_KeyDown"/>
+
+
+            <!-- Bouton Enregistrer -->
+            <Button x:Name="BtnEnregistrer" 
+            Style="{StaticResource BoutonEnregistrer}"
+            Grid.Column="2"/>
+        </Grid>
+
+        <ScrollViewer HorizontalAlignment="Stretch" Grid.Row="1" VerticalAlignment="Stretch" Width="Auto" Height="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
             <Grid x:Name="grillePrincipale">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="100"/>

@@ -42,6 +42,80 @@ namespace Client.Vue.Scenarios
         }
 
         /// <summary>
+        /// Gère le clic sur le nom du scénario pour permettre l'édition du texte
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les données de l'événement</param>
+        private void NomScenario_Click(object sender, MouseButtonEventArgs e)
+        {
+            TextBox textBox = (TextBox)sender;
+
+            // Si le texte est "Nom✎", le remplacer par une chaîne vide et changer la couleur du texte en noir
+            if (textBox.Text == "Nom✎")
+            {
+                textBox.Text = "";
+                textBox.Foreground = new SolidColorBrush(Colors.Black);
+            }
+
+            // Rendre la TextBox éditable et changer le curseur
+            textBox.IsReadOnly = false;
+            textBox.Cursor = Cursors.IBeam;
+            textBox.Focus();
+        }
+
+        /// <summary>
+        /// Gère la perte de focus de la TextBox du nom du scénario
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les données de l'événement</param>
+        private void TxtNomScenario_LostFocus(object sender, RoutedEventArgs e)
+        {
+            TextBox textBox = (TextBox)sender;
+
+            // Si le texte est vide ou contient uniquement des espaces blancs, le remplacer par "Nom✎" et changer la couleur du texte en gris
+            if (string.IsNullOrWhiteSpace(textBox.Text))
+            {
+                textBox.Text = "Nom✎";
+                textBox.Foreground = new SolidColorBrush(Colors.Gray);
+            }
+
+            // Réinitialiser la sélection, rendre la TextBox non éditable et changer le curseur
+            textBox.SelectionStart = 0;
+            textBox.IsReadOnly = true;
+            textBox.Cursor = Cursors.Hand;
+        }
+
+        /// <summary>
+        /// Gère l'appui sur une touche dans la TextBox du nom du scénario
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les données de l'événement</param>
+        private void TxtNomScenario_KeyDown(object sender, KeyEventArgs e)
+        {
+            // Si la touche appuyée est "Enter", retirer le focus de la TextBox
+            if (e.Key == Key.Enter)
+            {
+                FocusManager.SetFocusedElement(FocusManager.GetFocusScope((TextBox)sender), null);
+                Keyboard.ClearFocus();
+            }
+        }
+
+        /// <summary>
+        /// Gère le clic sur la grille pour retirer le focus de la TextBox du nom du scénario
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les données de l'événement</param>
+        private void Grid_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            // Si le clic n'est pas sur la TextBox, retirer le focus de la TextBox du nom du scénario
+            if (e.OriginalSource is not TextBox)
+            {
+                FocusManager.SetFocusedElement(FocusManager.GetFocusScope(TxtNomScenario), null);
+                Keyboard.ClearFocus();
+            }
+        }
+
+        /// <summary>
         /// Créer le contenu du neoud suivant en fonction du type de noeud actuel
         /// </summary>
         /// <param name="noeud">noeud actuel</param>
