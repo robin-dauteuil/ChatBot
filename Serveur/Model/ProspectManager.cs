@@ -100,9 +100,9 @@ namespace Serveur.Model
             return await prospectDAO.SupprimerProspect(id);
         }
 
-        public async Task<bool> RetirerListeNoireProspect(int id)
+        public async Task<bool> RetirerListeNoireProspect(string numTel)
         {
-            return await prospectDAO.RetirerListeNoireProspect(id);
+            return await prospectDAO.RetirerListeNoireProspect(numTel);
         }
 
         public async Task<List<string>> RécupererToutesSources()

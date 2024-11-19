@@ -15,6 +15,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Xceed.Wpf.Toolkit.Primitives;
 
 namespace Client.Vue
 {
@@ -23,17 +24,30 @@ namespace Client.Vue
     /// </summary>
     public partial class FenetrePrincipale : System.Windows.Window
     {
+        private SideMenuItem _previousSelectedItem;
+        public ProspectsVM ProspectsVM { get; } 
 
-        private ProspectsVM prospectsVM = new ProspectsVM(new Model.Prospects());
         public FenetrePrincipale()
         {
             InitializeComponent();
             Loaded += OnMainWindowLoaded;
+
+            ProspectsVM = new ProspectsVM(new Model.Prospects());
+            ProspectsVM?.SetProspects();
         }
 
-        private async void OnMainWindowLoaded(object sender, RoutedEventArgs e)
+        private void OnMainWindowLoaded(object sender, RoutedEventArgs e)
         {
             accueilMenu.IsSelected = true;
+            accueilMenu.FontSize = 15;
+            _previousSelectedItem = accueilMenu;
+            if (_previousSelectedItem.Icon is Image selectedIcon)
+            {
+                selectedIcon.Width = 30;
+                selectedIcon.Height = 30;
+                selectedIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + "Bleu.png"));
+            }
+            _previousSelectedItem.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0070c0"));
             ContentFrame.Navigate(new PageListeProspects(ContentFrame));
         }
 
@@ -41,23 +55,50 @@ namespace Client.Vue
         {
             if (e.Info is SideMenuItem selectedItem)
             {
+                if (_previousSelectedItem != null)
+                {
+                    _previousSelectedItem.FontSize = 12;
+                    // Réduire l'icône précédente si nécessaire
+                    if (_previousSelectedItem.Icon is Image previousIcon)
+                    {
+                        previousIcon.Width = 25; 
+                        previousIcon.Height = 25;
+                        previousIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + ".png"));
+                        _previousSelectedItem.Foreground = new SolidColorBrush(Colors.Black);
+                    }
+                }
+                selectedItem.FontSize = 15;
+
+                if (selectedItem.Icon is Image selectedIcon)
+                {
+                    selectedIcon.Width = 30; 
+                    selectedIcon.Height = 30;
+                    selectedIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + selectedItem.Header + "Bleu.png"));
+                    selectedItem.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0070c0"));
+                }
+
+                _previousSelectedItem = selectedItem;
+
                 switch (selectedItem.Header.ToString())
                 {
                     /*case "Accueil":
                         ContentFrame.Navigate();
                         break;*/
-                    case "Prospects":
+                    case "Prospect":
                         ContentFrame.Navigate(new PageListeProspects(ContentFrame));
                         break;
-                    /*case "Conversations":
-                        ContentFrame.Navigate();
+                    case "Conversation":
+                        var pageListeConversations = new PageListeConversations(ContentFrame, ProspectsVM);
+                        ContentFrame.Navigate(pageListeConversations);
+
+                        pageListeConversations.OnPageNavigated();
                         break;
-                    case "Scénarios":
+                    /*case "Scenario":
                         ContentFrame.Navigate();
-                        break;
-                    case "Paramètres":
-                        ContentFrame.Navigate();
-                        break;  */
+                        break;*/
+                    case "Parametre":
+                        ContentFrame.Navigate(new PageParametre(ContentFrame));
+                        break;  
                     default:
                         break;
                 }

@@ -179,18 +179,23 @@ namespace Serveur.Controllers
         /// <summary>
         /// Met un prospect dans la liste noire
         /// </summary>
-        /// <param name="id">id du prospect</param>
-        /// <returns>Un IActionResult indiquant le résultat de l'ajout en liste noire</returns>
+        /// <param name="numTel">numéro de téléphone du prospect</param>
+        /// <returns>Un IActionResult indiquant le résultat de sa suppression de la liste noire et sa remise en données clair, avec un message d'information</returns>
         [HttpGet("RetirerListeNoireProspect")]
-        public async Task<IActionResult> RetirerListeNoireProspect(int? id)
+        public async Task<IActionResult> RetirerListeNoireProspect(string? numTel)
         {
-            IActionResult response = BadRequest("No id specified");
-            if (id.HasValue)
+            IActionResult response = BadRequest("No numTel specified");
+            if (!string.IsNullOrEmpty(numTel))
             {
-                response = NotFound();
-                if (await ProspectManager.Instance.RetirerListeNoireProspect(id.Value))
+                bool prospectRetire = await ProspectManager.Instance.RetirerListeNoireProspect(numTel);
+
+                if (prospectRetire)
                 {
-                    response = Ok("Utilisateur retirer de la liste noire");
+                    return Ok(new { Success = 0, Message = "Prospect retiré de la liste noire." });
+                }
+                else
+                {
+                    return Ok(new { Success = 1, Message = "Aucun prospect correspondant trouvé dans la liste noire." });
                 }
             }
             return response;

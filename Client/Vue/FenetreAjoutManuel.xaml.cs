@@ -1,5 +1,8 @@
-﻿using Client.VueModel;
+
+using Client.VueModel;
 using HandyControl.Data;
+using Client.Exceptions;
+using Client.VueModel;
 using Model;
 using System;
 using System.Collections.Generic;
@@ -54,7 +57,6 @@ namespace Client.Vue
                 prospectVueModel = value;
                 this.DataContext = this.prospectVueModel;
             }
-
         }
 
         /// <summary>
@@ -103,11 +105,11 @@ namespace Client.Vue
             prospectVueModel.telephone = telephoneSansEspaces;
 
             //vérifie chaque textbox
-            if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text))
+            if (string.IsNullOrWhiteSpace(NomTextBox.Text) || string.IsNullOrWhiteSpace(PrenomTextBox.Text) || string.IsNullOrWhiteSpace(TelephoneTextBox.Text) || string.IsNullOrWhiteSpace(SourceTextBox.Text))
             {
                 MessageBox.Show(new MessageBoxInfo
                 {
-                    Message = "Veuillez remplir tous les champs avant de continuer.",
+                    Message = "Veuillez remplir tous les champs obligatoire avant de continuer.",
                     Caption = "Attention",
                     Button = MessageBoxButton.OK,
                     IconBrushKey = ResourceToken.AccentBrush,
@@ -151,35 +153,56 @@ namespace Client.Vue
                         }
                         else
                         {
-                            // confirmation par l'utilisateur
-                            result = MessageBox.Show(new MessageBoxInfo
+                            try
                             {
-                                Message = "Ce prospect existe déjà. Voulez vous lui rajouter comme nouvelle source " + SourceTextBox.Text + " ?",
-                                Caption = "Confirmation",
-                                Button = MessageBoxButton.YesNo,
-                                IconBrushKey = ResourceToken.AccentBrush,
-                                IconKey = ResourceToken.AskGeometry,
-                                StyleKey = "MessageBoxCustom"
-                            });
-                            if (result == MessageBoxResult.Yes)
-                            {
-                                await vueModel.AjouterSourceProspect(this.prospectVueModel);
+                                // confirmation par l'utilisateur
+                                result = MessageBox.Show(new MessageBoxInfo
+                                {
+                                    Message = "Ce prospect existe déjà. Voulez vous lui rajouter comme nouvelle source " + SourceTextBox.Text + " ?",
+                                    Caption = "Confirmation",
+                                    Button = MessageBoxButton.YesNo,
+                                    IconBrushKey = ResourceToken.AccentBrush,
+                                    IconKey = ResourceToken.AskGeometry,
+                                    StyleKey = "MessageBoxCustom"
+                                });
+                                if (result == MessageBoxResult.Yes)
+                                {
+                                    await vueModel.AjouterSourceProspect(this.prospectVueModel);
+                                }
                             }
+                            catch (ExceptionReseau ex)
+                            {
+                                System.Windows.MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                            }
+
                         }
                     }
                     else
                     {
-                        result = MessageBoxResult.Yes;
-                        await vueModel.AjouterProspect(this.prospectVueModel);
-                        MessageBox.Show(new MessageBoxInfo
+                        
+
+                        try
                         {
-                            Message = "Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.",
-                            Caption = "Succès",
-                            Button = MessageBoxButton.OK,
-                            IconBrushKey = ResourceToken.AccentBrush,
-                            IconKey = ResourceToken.InfoGeometry,
-                            StyleKey = "MessageBoxCustom"
-                        });
+                            result = MessageBoxResult.Yes;
+
+                            await vueModel.AjouterProspect(this.prospectVueModel);
+                            MessageBox.Show(new MessageBoxInfo
+                            {
+                                Message = "Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.",
+                                Caption = "Succès",
+                                Button = MessageBoxButton.OK,
+                                IconBrushKey = ResourceToken.AccentBrush,
+                                IconKey = ResourceToken.InfoGeometry,
+                                StyleKey = "MessageBoxCustom"
+                            });
+                        }
+                        catch (ExceptionReseau ex)
+                        {
+                            System.Windows.MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                        }
+
+                        System.Windows.MessageBox.Show("Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.", "Prospect ajouté", MessageBoxButton.OK, MessageBoxImage.Information);
+
                     }
                     if (result == MessageBoxResult.Yes) this.Close();
                 }

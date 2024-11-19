@@ -1,10 +1,6 @@
-﻿using Client.Services;
-using Client.VueModel;
+﻿using Client.VueModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Documents;
-using System.Windows.Documents.DocumentStructures;
-using System.Windows.Media;
 
 namespace Client.Vue
 {
@@ -15,38 +11,44 @@ namespace Client.Vue
     {
         private ProspectsVM prospectsVM;
         private ProspectVM prospectVM;
-        private Frame parent;
+        private Frame mainFrame;
 
-        public PageProfilProspect(Frame parent, ProspectsVM prospectsVM, ProspectVM prospectVM)
+        public PageProfilProspect(Frame mainFrame, ProspectsVM prospectsVM, ProspectVM prospectVM)
         {
-            DataContext = new ProfilProspectVM(prospectVM);
-
             InitializeComponent();
-            this.parent = parent;
+            this.mainFrame = mainFrame;
             this.prospectsVM = prospectsVM;
             this.prospectVM = prospectVM;
 
-        }
-
-        private void EditButton_Click(object sender, RoutedEventArgs e)
-        {
-            FenetreModificationProspect fenetreModificationProspect = new FenetreModificationProspect(prospectsVM, prospectVM);
-            fenetreModificationProspect.ShowDialog();
-            PageProfilProspect page = new PageProfilProspect(parent, prospectsVM, prospectVM);
-            parent.Navigate(page);
+            this.Body.Navigate(new VueProfilProspect(mainFrame, prospectsVM, prospectVM));
         }
 
         private void ReturnButton_Click(object sender, RoutedEventArgs e)
         {
-            PageListeProspects page = new PageListeProspects(parent);
-            parent.Navigate(page);
+            PageListeProspects page = new PageListeProspects(mainFrame);
+            mainFrame.Navigate(page);
         }
 
-        private void PrintButton_Click(object sender, RoutedEventArgs e)
+        private void ProfilTabButton_Click(object sender, RoutedEventArgs e)
         {
-            ServiceImpression.Imprimer(CarteProfil, "Profil prospect");
-            PageProfilProspect page = new PageProfilProspect(parent, prospectsVM, prospectVM);
-            parent.Navigate(page);
+            if (this.ConversationTabButton.Style == this.Resources["ActiveTabButtonStyle"])
+            {
+                this.ConversationTabButton.Style = this.Resources["UnactiveTabButtonStyle"] as Style;
+                this.ProfilTabButton.Style = this.Resources["ActiveTabButtonStyle"] as Style;
+                Grid.SetColumn(this.TabUnderline, 1);
+                this.Body.Navigate(new VueProfilProspect(mainFrame, prospectsVM, prospectVM));
+            }
+        }
+
+        private void ConversationTabButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (this.ProfilTabButton.Style == this.Resources["ActiveTabButtonStyle"])
+            {
+                this.ProfilTabButton.Style = this.Resources["UnactiveTabButtonStyle"] as Style;
+                this.ConversationTabButton.Style = this.Resources["ActiveTabButtonStyle"] as Style;
+                Grid.SetColumn(this.TabUnderline, 3);
+                this.Body.Navigate(new VueConversationProspect());
+            }
         }
     }
 }
