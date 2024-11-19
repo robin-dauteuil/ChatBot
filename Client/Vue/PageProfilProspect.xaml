@@ -33,13 +33,7 @@
             <Setter Property="Background" Value="#d8d8d8"/>
             <Setter Property="Foreground" Value="#4A4A4A"/>
             <Setter Property="Cursor" Value="Hand"/>
-            
-        </Style>
 
-        <Style x:Key="EditButtonStyle" TargetType="Button" BasedOn="{StaticResource RoundButton}">
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
-            <Setter Property="Content" Value="&#xE70F;"/>
         </Style>
 
         <Style x:Key="ReturnButtonStyle" TargetType="Button" BasedOn="{StaticResource RoundButton}">
@@ -47,25 +41,50 @@
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
             <Setter Property="Content" Value="&#xE845;"/>
         </Style>
-        
-        <Style x:Key="PrintButtonStyle" TargetType="Button" BasedOn="{StaticResource RoundButton}">
-            <Setter Property="FontWeight" Value="Normal"/>
-            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
-            <Setter Property="Content" Value="&#xEA90;"/>
-            <Setter Property="Background" Value="#e5e5e5"/>
-            <Setter Property="Foreground" Value="#F02426"/>
-            <Setter Property="BorderBrush" Value="#F02426"/>
-            <Setter Property="BorderThickness" Value="1.5"/>
+
+        <Style x:Key="TabButtonStyle" TargetType="Button">
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="Transparent"/>
+                </Trigger>
+            </Style.Triggers>
+            
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="{TemplateBinding Background}">
+                            <ContentPresenter />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="28"/>
+            <Setter Property="FontWeight" Value="DemiBold"/>
         </Style>
 
-    </Page.Resources>
+        <Style x:Key="ActiveTabButtonStyle" TargetType="Button" BasedOn="{StaticResource TabButtonStyle}">
+            <Setter Property="Foreground" Value="#0070c0"/>
+        </Style>
 
+        <Style x:Key="UnactiveTabButtonStyle" TargetType="Button" BasedOn="{StaticResource TabButtonStyle}">
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="#0070c0"/>
+                    <Setter Property="FontSize" Value="29"/>
+                </Trigger>
+            </Style.Triggers>
+
+            <Setter Property="Foreground" Value="LightGray"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Page.Resources>
+    
     <Grid Background="#FAFBFF">
         <Grid.RowDefinitions>
             <RowDefinition Height="60"/>
-            <RowDefinition Height="*" MinHeight="30"/>
-            <RowDefinition Height="24*" MaxHeight="500" MinHeight="410"/>
-            <RowDefinition Height="3*"/>
+            <RowDefinition Height="24*"/>
         </Grid.RowDefinitions>
 
         <!--#region Menu -->
@@ -101,216 +120,30 @@
                         Style="{StaticResource ReturnButtonStyle}"
                         Click="ReturnButton_Click"
                         />
-                <TextBlock Grid.Column="1" Grid.Row="0"
-                           Text="Profil"
-                           FontSize="24"
-                           FontWeight="DemiBold"
-                           Foreground="#0070c0"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           />
+                
+                <Button Grid.Column="1" Grid.Row="0"
+                        x:Name="ProfilTabButton"
+                        Content="Profil"
+                        Style="{StaticResource ActiveTabButtonStyle}"
+                        Click="ProfilTabButton_Click"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        />
 
-                <TextBlock Grid.Column="3" Grid.Row="0"
-                           Text="Conversation"
-                           FontSize="28"
-                           Foreground="LightGray"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           Cursor="Hand"
-                           />
+                <Button Grid.Column="3" Grid.Row="0"
+                        x:Name="ConversationTabButton"
+                        Content="Conversation"
+                        Style="{StaticResource UnactiveTabButtonStyle}"
+                        Click="ConversationTabButton_Click"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        />
 
-                <Border Grid.Row="1" Grid.Column="1" BorderBrush="#0070c0" BorderThickness="1"/>
+                <Border Grid.Row="1" Grid.Column="1" x:Name="TabUnderline" BorderBrush="#0070c0" BorderThickness="1"/>
             </Grid>
         </Border>
         <!--#endregion-->
 
-        <!--#region Body -->
-        <Grid Grid.Row="2">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*"/>
-                <ColumnDefinition Width="5*" MinWidth="350" MaxWidth="400"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="5*" MinWidth="350" MaxWidth="600"/>
-                <ColumnDefinition Width="2*"/>
-            </Grid.ColumnDefinitions>
-
-            <!--#region Carte de profil -->
-            <Border Grid.Column="1" 
-                    Background="White"
-                    CornerRadius="14"
-                    BorderBrush="#D8D8D8" 
-                    BorderThickness="0"
-                    Padding="20">
-                
-                <Border.Effect>
-                    <DropShadowEffect Color="Black" 
-                          Opacity="0.15" 
-                          BlurRadius="10" 
-                          ShadowDepth="0"
-                          Direction="270"/>
-                </Border.Effect>
-
-                <Grid x:Name="CarteProfil">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="auto"/>
-                        <RowDefinition Height="auto"/>
-                        <RowDefinition Height="auto"/>
-                        <RowDefinition Height="auto"/>
-                        <RowDefinition Height="auto"/>
-                        <RowDefinition Height="*" MinHeight="20"/>
-                    </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0"
-                               FontFamily="Segoe MDL2 Assets"
-                               Text="&#xEA8C;"
-                               Foreground="DarkBlue"
-                               FontSize="48"
-                               HorizontalAlignment="Center"
-                               Margin="15"
-                               />
-
-                    <Button HorizontalAlignment="Left"
-                            VerticalAlignment="Top"
-                            x:Name="PrintButton"
-                            Style="{StaticResource PrintButtonStyle}"
-                            Click="PrintButton_Click"
-                            />
-
-                    <Button HorizontalAlignment="Right"
-                            VerticalAlignment="Top"
-                            x:Name="EditButton"
-                            Style="{StaticResource EditButtonStyle}"
-                            Click="EditButton_Click"
-                            />
-
-                    <!-- Nom -->
-                    <TextBlock Grid.Row="1"
-                               Text="{Binding Prospect.nomComplet}"
-                               FontSize="22"
-                               FontWeight="DemiBold"
-                               HorizontalAlignment="Center"
-                               Foreground="DarkBlue"
-                               Margin="15"
-                               />
-
-                    <!-- Tel -->
-                    <DockPanel Grid.Row="2" Margin="15" HorizontalAlignment="Left">
-                        <Image Source="/Ressources/phone.png" Width="30"/>
-                        <TextBlock Text="{Binding Prospect.telephoneFormate}"
-                                   FontSize="16"
-                                   Margin="5 0 0 0"
-                                   />
-                    </DockPanel>
-
-                    <!-- Sources -->
-                    <DockPanel Grid.Row="3" Margin="15" HorizontalAlignment="Left">
-                        <Image Source="/Ressources/lense.png" Width="30"/>
-
-                        <TextBlock Text="{Binding Prospect.sourcesFormatees}"
-                                   FontSize="16"
-                                   Margin="5 0 0 0"/>
-                    </DockPanel>
-
-                    <!-- Messages -->
-                    <DockPanel Grid.Row="4" Margin="15" HorizontalAlignment="Left">
-                        <Image Source="/Ressources/paper-plane.png" Width="30"/>
-
-                        <StackPanel Margin="10 0 0 0">
-                            <DockPanel>
-                                <Image Source="/Ressources/up-right-arrow.png" Width="24"/>
-
-                                <TextBlock Text="{Binding DernierEnvoi}"
-                                           FontSize="20"
-                                           VerticalAlignment="Center"
-                                           Margin="5 0 0 0"
-                                           />
-                            </DockPanel>
-
-                            <DockPanel>
-                                <Image Source="/Ressources/up-left-arrow.png" Width="24"/>
-
-                                <TextBlock Text="{Binding DernierRecu}"
-                                           FontSize="20"
-                                           Margin="5 0 0 0"
-                                           />
-                            </DockPanel>
-
-                        </StackPanel>
-                    </DockPanel>
-
-                    <!-- Date import -->
-                    <TextBlock Grid.Row="5" 
-                               HorizontalAlignment="Right"
-                               VerticalAlignment="Bottom"
-                               Text="{Binding DateImportMessage}"
-                               FontSize="13"
-                               Foreground="Gray"
-                               />
-
-                </Grid>
-            </Border>
-            <!--#endregion-->
-            
-            <!--#region Carte de bien -->
-            <Grid Grid.Column="3">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="50"/>
-                    <RowDefinition Height="*" MinHeight="23"/>
-                    <RowDefinition Height="16*"/>
-                </Grid.RowDefinitions>
-
-                <Border Grid.Row="0"
-                        MaxWidth="250"
-                        Width="auto"
-                        CornerRadius="14"
-                        BorderBrush="{Binding StatutContrasteBrush}"
-                        BorderThickness="3"
-                        Background="{Binding StatutBrush}">
-
-                    <TextBlock Foreground="{Binding StatutContrasteBrush}"
-                               Text="{Binding StatutMessage}"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               FontSize="20"
-                               FontWeight="Bold"
-                               />
-                </Border>
-
-                <Border Grid.Row="2"
-                    Background="White"
-                    CornerRadius="14"
-                    BorderBrush="#D8D8D8" 
-                    BorderThickness="0"
-                    Padding="20">
-                    <!-- Ombre légère ajoutée -->
-                    <Border.Effect>
-                        <DropShadowEffect Color="Black" 
-                          Opacity="0.15" 
-                          BlurRadius="10" 
-                          ShadowDepth="0"
-                          Direction="270"/>
-                    </Border.Effect>
-
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="auto"/>
-                            <RowDefinition Height="auto"/>
-                            <RowDefinition Height="auto"/>
-                            <RowDefinition Height="auto"/>
-                        </Grid.RowDefinitions>
-                        <TextBlock FontFamily="Segoe MDL2 Assets"
-                                   Text="&#xE8BD;"
-								   Grid.Row="0"
-                                   Foreground="DarkBlue"
-                                   FontSize="48"
-                                   HorizontalAlignment="Center"
-                                   />
-                    </Grid>
-                </Border>
-            </Grid>
-            <!--#endregion-->
-            
-        </Grid>
-        <!--#endregion-->
-        
+        <Frame Grid.Row="1" x:Name="Body"/>
     </Grid>
 </Page>

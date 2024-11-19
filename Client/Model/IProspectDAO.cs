@@ -1,4 +1,5 @@
-﻿using Model;
+﻿using Client.Reseau;
+using Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,52 +11,89 @@ namespace Client.Model
     public interface IProspectDAO
     {
         /// <summary>
-        /// Ajoute un nouveau prospect.
+        /// Ajoute un prospect sur le serveur.
         /// </summary>
-        /// <param name="prospect">Objet Prospect à ajouter</param>
-        /// <returns>Tâche asynchrone</returns>
-        Task AjouterProspect(Prospect? prospect);
+        /// <param name="prospect">Le prospect à ajouter.</param>
+        /// <returns>Retourne true si l'ajout est réussi, false sinon.</returns>
+        /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de l'ajout du prospect.</exception>
+        Task<bool> AjouterProspect(Prospect? prospect);
 
         /// <summary>
-        /// Modifie un prospect existant.
+        /// Modifie un prospect existant sur le serveur.
         /// </summary>
-        /// <param name="prospect">Objet Prospect à modifier</param>
-        /// <returns>Tâche asynchrone</returns>
+        /// <param name="prospect">Le prospect avec les informations modifiées.</param>
+        /// <returns>Retourne true si la modification est réussie, false sinon.</returns>
+        /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de la modification du prospect.</exception>
         Task<bool> ModifierProspect(Prospect prospect);
 
         /// <summary>
-        /// Récupère tous les prospects.
+        /// Récupère tous les prospects du serveur.
         /// </summary>
-        /// <returns>Une tâche retournant une liste de prospects.</returns>
+        /// <returns>Une collection de prospects, ou null en cas d'échec de la désérialisation.</returns>
+        /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de la récupération des prospects.</exception>
         Task<IEnumerable<Prospect>?> RecupererTousProspects();
 
         /// <summary>
-        /// Supprime un prospect.
+        /// Supprime un prospect sur le serveur.
         /// </summary>
-        /// <param name="prospect">Objet Prospect à supprimer</param>
-        /// <returns>Tâche asynchrone</returns>
+        /// <param name="prospect">Le prospect à supprimer.</param>
+        /// <returns>Retourne true si la suppression est réussie, false sinon.</returns>
+        /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de la suppression du prospect.</exception>
         Task<bool> SupprimerProspect(Prospect prospect);
 
-
         /// <summary>
-        /// Récupère les sources d'un prospect.
+        /// Récupère les sources d'un prospect par son identifiant.
         /// </summary>
-        /// <param name="id">Id du prospect</param>
-        /// <returns></returns>
+        /// <param name="id">L'identifiant du prospect.</param>
+        /// <returns>Une liste de chaînes de caractères représentant les sources du prospect.</returns>
+        /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de la récupération des sources.</exception>
         Task<List<string>> RecupererSourcesDeProspect(int id);
 
-
-
+        /// <summary>
+        /// Importe une liste de prospects sur le serveur.
+        /// </summary>
+        /// <param name="prospects">Liste des prospects à importer.</param>
+        /// <returns>Retourne true si l'importation est réussie, false sinon.</returns>
+        /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de l'importation des prospects.</exception>
         Task<bool> ImporterProspects(List<Prospect> prospects);
 
+        /// <summary>
+        /// Ajoute un prospect à la liste noire sur le serveur.
+        /// </summary>
+        /// <param name="id">L'identifiant du prospect à ajouter à la liste noire.</param>
+        /// <returns>Retourne true si l'ajout est réussi, false sinon.</returns>
+        /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de l'ajout du prospect à la liste noire.</exception>
         Task<bool> AjouterListeNoireProspect(int id);
 
-        Task<bool> RetirerListeNoireProspect(int id);
+        /// <summary>
+        /// Retire un prospect de la liste noire sur le serveur.
+        /// </summary>
+        /// <param name="numTel">Le numéro de téléphone d'un possible prospect à retirer de la liste noire.</param>
+        /// <returns>Retourne true si le retrait est réussi, false sinon.</returns>
+        /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors du retrait du prospect de la liste noire.</exception>
+        Task<ApiReponse> RetirerListeNoireProspect(string numTel);
 
+        /// <summary>
+        /// Récupère toutes les sources disponibles sur le serveur.
+        /// </summary>
+        /// <returns>Une liste de chaînes de caractères représentant toutes les sources.</returns>
+        /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de la récupération des sources.</exception>
         Task<List<string>> RecupererToutesSources();
 
+        /// <summary>
+        /// Supprime une liste de prospects sur le serveur.
+        /// </summary>
+        /// <param name="prospects">Liste des prospects à supprimer.</param>
+        /// <returns>Retourne true si la suppression est réussie, false sinon.</returns>
+        /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de la suppression de la liste de prospects.</exception>
         Task<bool> SupprimerListProspects(List<Prospect> prospects);
 
+        /// <summary>
+        /// Ajoute une source à un prospect sur le serveur.
+        /// </summary>
+        /// <param name="prospect">Le prospect auquel la source sera ajoutée.</param>
+        /// <returns>Retourne true si l'ajout est réussi, false sinon.</returns>
+        /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de l'ajout de la source au prospect.</exception>
         Task<bool> AjouterSourceProspect(Prospect prospect);
     }
 }

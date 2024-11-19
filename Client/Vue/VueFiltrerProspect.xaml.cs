@@ -1,4 +1,5 @@
-﻿using Client.Model.FiltreProspect;
+﻿using Client.Exceptions;
+using Client.Model.FiltreProspect;
 using Client.VueModel;
 using HandyControl.Data;
 using System;
@@ -57,7 +58,17 @@ namespace Client.Vue
         
         private async void InitialiserSources()
         {
-            List<string> sources = await vueModel.RecupererToutesSources();
+            List<string> sources = new List<string>();
+
+            try
+            {
+                sources = await vueModel.RecupererToutesSources();
+            }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+
             listeboxSources.Items.Clear();
             foreach (string source in sources)
             {
@@ -93,6 +104,10 @@ namespace Client.Vue
                     IconKey = ResourceToken.ErrorGeometry,
                     StyleKey = "MessageBoxCustom"
                 });
+            }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
