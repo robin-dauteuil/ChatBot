@@ -21,10 +21,10 @@ namespace ChatBot.Data
 
             // Step 1: Load Scenario and Initial Question
             string queryScenario = @"
-    SELECT s.idQuestionInitiale, q.intitule 
-    FROM Scenarios_Chatbot s
-    LEFT JOIN Questions q ON s.idQuestionInitiale = q.idQuestion
-    WHERE s.idScenario = @ScenarioId";
+                SELECT s.idQuestionInitiale, q.intitule 
+                FROM Scenarios_Chatbot s
+                LEFT JOIN Questions q ON s.idQuestionInitiale = q.idQuestion
+                WHERE s.idScenario = @ScenarioId";
 
             using (var command = await _connector.CreateCommandAsync(queryScenario, ("@ScenarioId", scenarioId)))
             using (var reader = await command.ExecuteReaderAsync())
@@ -54,9 +54,9 @@ namespace ChatBot.Data
 
             // Step 2: Load All Questions for the Scenario
             string queryQuestions = @"
-    SELECT q.idQuestion, q.intitule 
-    FROM Questions q
-    WHERE q.idScenario = @ScenarioId";
+                SELECT q.idQuestion, q.intitule 
+                FROM Questions q
+                WHERE q.idScenario = @ScenarioId";
 
             using (var command = await _connector.CreateCommandAsync(queryQuestions, ("@ScenarioId", scenarioId)))
             using (var reader = await command.ExecuteReaderAsync())
@@ -76,10 +76,10 @@ namespace ChatBot.Data
 
             // Step 3: Load Transitions for Questions
             string queryTransitions = @"
-    SELECT s.idQuestion, s.reponse, s.idSuivant 
-    FROM Suivre s
-    JOIN Questions q ON s.idQuestion = q.idQuestion
-    WHERE q.idScenario = @ScenarioId";
+                SELECT s.idQuestion, s.reponse, s.idSuivant 
+                FROM Suivre s
+                JOIN Questions q ON s.idQuestion = q.idQuestion
+                WHERE q.idScenario = @ScenarioId";
 
             using (var command = await _connector.CreateCommandAsync(queryTransitions, ("@ScenarioId", scenarioId)))
             using (var reader = await command.ExecuteReaderAsync())
