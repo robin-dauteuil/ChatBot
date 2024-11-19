@@ -16,27 +16,27 @@
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
 
-            <h:SideMenuItem Header="Prospect" Cursor="Hand">
+            <h:SideMenuItem Header="Prospects" Cursor="Hand">
                 <h:SideMenuItem.Icon>
-                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeProspect.png" Width="25" Height="25"/>
+                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeProspects.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
 
-            <h:SideMenuItem Header="Conversation" Cursor="Hand">
+            <h:SideMenuItem Header="Conversations" Cursor="Hand">
                 <h:SideMenuItem.Icon>
-                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeConversation.png" Width="25" Height="25"/>
+                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeConversations.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
 
-            <h:SideMenuItem Header="Scenario" Cursor="Hand">
+            <h:SideMenuItem Header="Scénarios" Cursor="Hand">
                 <h:SideMenuItem.Icon>
-                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeScenario.png" Width="25" Height="25"/>
+                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeScénarios.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
 
-            <h:SideMenuItem Header="Parametre" Cursor="Hand">
+            <h:SideMenuItem Header="Paramètres" Cursor="Hand">
                 <h:SideMenuItem.Icon>
-                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeParametre.png" Width="25" Height="25"/>
+                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeParamètres.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
         </h:SideMenu>

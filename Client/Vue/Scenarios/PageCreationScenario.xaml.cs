@@ -1,4 +1,5 @@
 ﻿using GraphLayout;
+using HandyControl.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using TreeContainer;
+using MessageBox = HandyControl.Controls.MessageBox;
 
 namespace Client.Vue.Scenarios
 {
@@ -239,7 +241,15 @@ namespace Client.Vue.Scenarios
         /// <param name="e"></param>
         private void SupprimerBouton_Click(object sender, RoutedEventArgs e)
         {
-            var result = MessageBox.Show("Voulez-vous vraiment supprimer ce noeud et tous ses descendants ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            MessageBoxResult? result = MessageBox.Show(new MessageBoxInfo
+            {
+                Message = "Voulez-vous vraiment supprimer ce noeud et tous ses descendants ?",
+                Caption = "Confirmation",
+                Button = MessageBoxButton.YesNo,
+                IconBrushKey = ResourceToken.AccentBrush,
+                IconKey = ResourceToken.AskGeometry,
+                StyleKey = "MessageBoxCustom"
+            });
 
             if (result == MessageBoxResult.Yes)
             {

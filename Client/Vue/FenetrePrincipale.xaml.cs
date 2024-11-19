@@ -85,18 +85,18 @@ namespace Client.Vue
                     /*case "Accueil":
                         ContentFrame.Navigate();
                         break;*/
-                    case "Prospect":
+                    case "Prospects":
                         ContentFrame.Navigate(new PagePrincipale(ContentFrame));
                         break;
                     case "Scénarios":
                         ContentFrame.Navigate(new PageCreationScenario(ContentFrame));
                         break;
-                    case "Conversation":
+                    case "Conversations":
                         var pageListeConversations = new PageListeConversations(ContentFrame, ProspectsVM);
                         ContentFrame.Navigate(pageListeConversations);
                         pageListeConversations.OnPageNavigated();
                         break;
-                    case "Parametre":
+                    case "Paramètres":
                         ContentFrame.Navigate(new PageParametre(ContentFrame));
                         break;  
                     default:
