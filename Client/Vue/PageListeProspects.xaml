@@ -572,7 +572,7 @@
                             <!-- Colonne avec case à cocher -->
                             <DataGridTemplateColumn Width="0.35*" HeaderStyle="{StaticResource CenteredHeaderStyle}">
                                 <DataGridTemplateColumn.Header>
-                                    <CheckBox x:Name="TousCocheButton" Cursor="Hand" IsChecked="False" Margin="0,10,0,0" HorizontalAlignment="Center"  Click="TousCocheButton_Click"/>
+                                    <CheckBox x:Name="TousCocheButton" Cursor="Hand" IsChecked="False" Margin="0,10,0,0" HorizontalAlignment="Center" PreviewMouseDoubleClick="CheckBox_PreviewMouseDoubleClick" Click="TousCocheButton_Click"/>
                                 </DataGridTemplateColumn.Header>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>

@@ -428,6 +428,8 @@ namespace Client.Vue
                     bool res = await prospectsVM.SupprimerListProspects(); 
                     if (res)
                     {
+                        SupprimerButton.Style = (Style)Resources["BoutonSupprimer"];
+
                         MessageBox.Show(new MessageBoxInfo
                         {
                             Message = "Tous les prospects ont été supprimés avec succès.",
