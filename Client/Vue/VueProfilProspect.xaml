@@ -1,0 +1,247 @@
+﻿<UserControl x:Class="Client.Vue.VueProfilProspect"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Client.Vue"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    
+    <UserControl.Resources>
+        <Style x:Key="RoundButton" TargetType="Button">
+            <Style.Resources>
+                <Style TargetType="Border">
+                    <Setter Property="CornerRadius" Value="20"/>
+                </Style>
+            </Style.Resources>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Width" Value="40"/>
+                    <Setter Property="Height" Value="40"/>
+                    <Setter Property="FontSize" Value="24"/>
+                    <Setter Property="Margin" Value="0"/>
+                </Trigger>
+            </Style.Triggers>
+
+            <Setter Property="Width" Value="38"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Margin" Value="1"/>
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="BorderBrush" Value="#4A4A4A"/>
+            <Setter Property="Background" Value="#d8d8d8"/>
+            <Setter Property="Foreground" Value="#4A4A4A"/>
+            <Setter Property="Cursor" Value="Hand"/>
+
+        </Style>
+
+        <Style x:Key="EditButtonStyle" TargetType="Button" BasedOn="{StaticResource RoundButton}">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="Content" Value="&#xE70F;"/>
+        </Style>
+
+        <Style x:Key="PrintButtonStyle" TargetType="Button" BasedOn="{StaticResource RoundButton}">
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="Content" Value="&#xEA90;"/>
+            <Setter Property="Background" Value="#e5e5e5"/>
+            <Setter Property="Foreground" Value="#F02426"/>
+            <Setter Property="BorderBrush" Value="#F02426"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+        </Style>
+
+    </UserControl.Resources>
+    
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*"/>
+            <ColumnDefinition Width="5*" MinWidth="350" MaxWidth="400"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="5*" MinWidth="350" MaxWidth="600"/>
+            <ColumnDefinition Width="2*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="2*"/>
+            <RowDefinition Height="20*" MaxHeight="500" MinHeight="410"/>
+            <RowDefinition Height="3*"/>
+        </Grid.RowDefinitions>
+
+        <!--#region Carte de profil -->
+        <Border Grid.Column="1" Grid.Row="1"
+                    Background="White"
+                    CornerRadius="14"
+                    BorderBrush="#D8D8D8" 
+                    BorderThickness="0"
+                    Padding="20">
+
+            <Border.Effect>
+                <DropShadowEffect Color="Black" 
+                          Opacity="0.15" 
+                          BlurRadius="10" 
+                          ShadowDepth="0"
+                          Direction="270"/>
+            </Border.Effect>
+
+            <Grid x:Name="CarteProfil">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="*" MinHeight="20"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0"
+                               FontFamily="Segoe MDL2 Assets"
+                               Text="&#xEA8C;"
+                               Foreground="DarkBlue"
+                               FontSize="48"
+                               HorizontalAlignment="Center"
+                               Margin="15"
+                               />
+
+                <Button HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            x:Name="PrintButton"
+                            Style="{StaticResource PrintButtonStyle}"
+                            Click="PrintButton_Click"
+                            />
+
+                <Button HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            x:Name="EditButton"
+                            Style="{StaticResource EditButtonStyle}"
+                            Click="EditButton_Click"
+                            />
+
+                <!-- Nom -->
+                <TextBlock Grid.Row="1"
+                               Text="{Binding Prospect.nomComplet}"
+                               FontSize="22"
+                               FontWeight="DemiBold"
+                               HorizontalAlignment="Center"
+                               Foreground="DarkBlue"
+                               Margin="15"
+                               />
+
+                <!-- Tel -->
+                <DockPanel Grid.Row="2" Margin="15" HorizontalAlignment="Left">
+                    <Image Source="/Ressources/phone.png" Width="30"/>
+                    <TextBlock Text="{Binding Prospect.telephoneFormate}"
+                                   FontSize="16"
+                                   Margin="5 0 0 0"
+                                   />
+                </DockPanel>
+
+                <!-- Sources -->
+                <DockPanel Grid.Row="3" Margin="15" HorizontalAlignment="Left">
+                    <Image Source="/Ressources/lense.png" Width="30"/>
+
+                    <TextBlock Text="{Binding Prospect.sourcesFormatees}"
+                                   FontSize="16"
+                                   Margin="5 0 0 0"/>
+                </DockPanel>
+
+                <!-- Messages -->
+                <DockPanel Grid.Row="4" Margin="15" HorizontalAlignment="Left">
+                    <Image Source="/Ressources/paper-plane.png" Width="30"/>
+
+                    <StackPanel Margin="10 0 0 0">
+                        <DockPanel>
+                            <Image Source="/Ressources/up-right-arrow.png" Width="24"/>
+
+                            <TextBlock Text="{Binding DernierEnvoi}"
+                                           FontSize="20"
+                                           VerticalAlignment="Center"
+                                           Margin="5 0 0 0"
+                                           />
+                        </DockPanel>
+
+                        <DockPanel>
+                            <Image Source="/Ressources/up-left-arrow.png" Width="24"/>
+
+                            <TextBlock Text="{Binding DernierRecu}"
+                                           FontSize="20"
+                                           Margin="5 0 0 0"
+                                           />
+                        </DockPanel>
+
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Date import -->
+                <TextBlock Grid.Row="5" 
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Bottom"
+                               Text="{Binding DateImportMessage}"
+                               FontSize="13"
+                               Foreground="Gray"
+                               />
+
+            </Grid>
+        </Border>
+        <!--#endregion-->
+
+        <!--#region Carte de conversation -->
+        <Grid Grid.Column="3" Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="50"/>
+                <RowDefinition Height="*" MinHeight="23"/>
+                <RowDefinition Height="16*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0"
+                        MaxWidth="250"
+                        Width="auto"
+                        CornerRadius="14"
+                        BorderBrush="{Binding StatutContrasteBrush}"
+                        BorderThickness="3"
+                        Background="{Binding StatutBrush}">
+
+                <TextBlock Foreground="{Binding StatutContrasteBrush}"
+                               Text="{Binding StatutMessage}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               />
+            </Border>
+
+            <Border Grid.Row="2"
+                    Background="White"
+                    CornerRadius="14"
+                    BorderBrush="#D8D8D8" 
+                    BorderThickness="0"
+                    Padding="20">
+                <!-- Ombre légère ajoutée -->
+                <Border.Effect>
+                    <DropShadowEffect Color="Black" 
+                          Opacity="0.15" 
+                          BlurRadius="10" 
+                          ShadowDepth="0"
+                          Direction="270"/>
+                </Border.Effect>
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock FontFamily="Segoe MDL2 Assets"
+                                   Text="&#xE8BD;"
+								   Grid.Row="0"
+                                   Foreground="DarkBlue"
+                                   FontSize="48"
+                                   HorizontalAlignment="Center"
+                                   />
+                </Grid>
+            </Border>
+        </Grid>
+        <!--#endregion-->
+
+    </Grid>
+    <!--#endregion-->
+</UserControl>

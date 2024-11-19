@@ -26,18 +26,29 @@ namespace Client.Vue
     public partial class FenetrePrincipale : System.Windows.Window
     {
         private SideMenuItem _previousSelectedItem;
-        private ProspectsVM prospectsVM = new ProspectsVM(new Model.Prospects());
+        public ProspectsVM ProspectsVM { get; } 
+
         public FenetrePrincipale()
         {
             InitializeComponent();
             Loaded += OnMainWindowLoaded;
+
+            ProspectsVM = new ProspectsVM(new Model.Prospects());
+            ProspectsVM?.SetProspects();
         }
 
-        private async void OnMainWindowLoaded(object sender, RoutedEventArgs e)
+        private void OnMainWindowLoaded(object sender, RoutedEventArgs e)
         {
             accueilMenu.IsSelected = true;
             accueilMenu.FontSize = 15;
             _previousSelectedItem = accueilMenu;
+            if (_previousSelectedItem.Icon is Image selectedIcon)
+            {
+                selectedIcon.Width = 30;
+                selectedIcon.Height = 30;
+                selectedIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + "Bleu.png"));
+            }
+            _previousSelectedItem.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0070c0"));
             ContentFrame.Navigate(new PagePrincipale(ContentFrame));
         }
 
@@ -47,9 +58,26 @@ namespace Client.Vue
             {
                 if (_previousSelectedItem != null)
                 {
-                    _previousSelectedItem.FontSize = 12; 
+                    _previousSelectedItem.FontSize = 12;
+                    // Réduire l'icône précédente si nécessaire
+                    if (_previousSelectedItem.Icon is Image previousIcon)
+                    {
+                        previousIcon.Width = 25; 
+                        previousIcon.Height = 25;
+                        previousIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + ".png"));
+                        _previousSelectedItem.Foreground = new SolidColorBrush(Colors.Black);
+                    }
                 }
                 selectedItem.FontSize = 15;
+
+                if (selectedItem.Icon is Image selectedIcon)
+                {
+                    selectedIcon.Width = 30; 
+                    selectedIcon.Height = 30;
+                    selectedIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + selectedItem.Header + "Bleu.png"));
+                    selectedItem.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0070c0"));
+                }
+
                 _previousSelectedItem = selectedItem;
 
                 switch (selectedItem.Header.ToString())
@@ -57,18 +85,20 @@ namespace Client.Vue
                     /*case "Accueil":
                         ContentFrame.Navigate();
                         break;*/
-                    case "Prospects":
+                    case "Prospect":
                         ContentFrame.Navigate(new PagePrincipale(ContentFrame));
                         break;
-                    /*case "Conversations":
-                        ContentFrame.Navigate();
-                        break;*/
                     case "Scénarios":
                         ContentFrame.Navigate(new PageCreationScenario(ContentFrame));
                         break;
-                    /*case "Paramètres":
-                        ContentFrame.Navigate();
-                        break;  */
+                    case "Conversation":
+                        var pageListeConversations = new PageListeConversations(ContentFrame, ProspectsVM);
+                        ContentFrame.Navigate(pageListeConversations);
+                        pageListeConversations.OnPageNavigated();
+                        break;
+                    case "Parametre":
+                        ContentFrame.Navigate(new PageParametre(ContentFrame));
+                        break;  
                     default:
                         break;
                 }

@@ -1,4 +1,5 @@
-﻿using Client.Model;
+﻿using Client.Exceptions;
+using Client.Model;
 using Client.VueModel;
 using HandyControl.Data;
 using Model;
@@ -77,8 +78,16 @@ namespace Client.Vue
         private void MAJProspects()
         {
             this.DataGridProspects.Items.Clear();
+            IEnumerable<ProspectVM> listProspects = new List<ProspectVM>();
 
-            IEnumerable<ProspectVM> listProspects = this.prospectsVM.listeProspects;
+            try
+            {
+                listProspects = this.prospectsVM.listeProspects;
+            }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
 
             foreach (ProspectVM prospect in listProspects)
             {
@@ -343,6 +352,7 @@ namespace Client.Vue
             if (DataGridProspects.Items.Cast<ProspectVM>().Any(p => p.EstSelectionne))
             {
                 MessageBoxResult result = MessageBox.Show(new MessageBoxInfo
+
                 {
                     Message = "Voulez-vous vraiment supprimer définitivement ces prospects ?",
                     Caption = "Confirmation",
@@ -397,7 +407,7 @@ namespace Client.Vue
             {
                 if (prospectVMSelected.statut == Statut.LISTE_NOIRE)
                 {
-                    listeNoireMenuItem.Header = "Retirer de la liste noire";
+                    listeNoireMenuItem.Visibility = Visibility.Collapsed;
                     ModifierProspectMenuItem.Visibility = Visibility.Collapsed;
                     SupprimerProspectMenuItem.Visibility = Visibility.Collapsed;
                 }
@@ -421,38 +431,27 @@ namespace Client.Vue
 
         private async void ListeNoireProspect_Click(object sender, RoutedEventArgs e)
         {
-            if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
+            try
             {
-                if (prospectVM.statut != Statut.LISTE_NOIRE)
+                if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
                 {
-                    await prospectsVM.AjouterListeNoireProspect(prospectVM);
-                }
-                else
-                {
-                    FenetreModificationProspect fenetreModificationProspect = new FenetreModificationProspect(prospectsVM, prospectVM, true);
-                    fenetreModificationProspect.ShowDialog();
+                    var result = MessageBox.Show("Voulez-vous vraiment ajouter ce prospect à la liste noire ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
 
-                    
-                    if (fenetreModificationProspect.ModificationEffectue)
+                    if (result == MessageBoxResult.Yes && prospectVM.statut != Statut.LISTE_NOIRE)
                     {
-                        bool res = await prospectsVM.RetirerListeNoireProspect(prospectVM.idProspect);
-
-                        if (res)
-                        {
-                            MessageBox.Show("Prospect retiré de la liste noire avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
-                        }
-                        else
-                        {
-                            MessageBox.Show("Erreur lors du retrait du prospect de la liste noire.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
-                        }
+                        await prospectsVM.AjouterListeNoireProspect(prospectVM);
                     }
                 }
+            }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
         private async void SupprimerProspect_Click(object sender, RoutedEventArgs e)
         {
-            if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
+            try
             {
                 // confirmation par l'utilisateur
                 MessageBoxResult result = MessageBox.Show(new MessageBoxInfo
@@ -463,15 +462,15 @@ namespace Client.Vue
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.AskGeometry,
                     StyleKey = "MessageBoxCustom"
-                }); 
-                
+                });
+
                 if (result == MessageBoxResult.No)
                 {
                     return; // on annule la suppression
                 }
                 else
                 {
-                    bool res = await prospectsVM.SupprimerProspect(prospectVM);
+                    bool res = await prospectsVM.SupprimerProspect(prospectVMSelected);
                     if (res)
                     {
                         MessageBox.Show(new MessageBoxInfo
@@ -498,6 +497,10 @@ namespace Client.Vue
                         MessageBox.Show("Erreur lors de la suppression du prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                 }
+            }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

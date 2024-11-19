@@ -1,9 +1,5 @@
-﻿using Client.Vue;
-using GalaSoft.MvvmLight.Command;
-using Model;
+﻿using Model;
 using System.Globalization;
-using System.IO;
-using System.Windows.Input;
 using System.Windows.Media;
 
 namespace Client.VueModel
@@ -49,8 +45,6 @@ namespace Client.VueModel
         /// Date du dernier message reçu
         /// </summary>
         public String DernierRecu { get; private set; }
-
-        public ICommand ImprimerCommande { get => new RelayCommand(ImprimerProfil); }
 
         /// <summary>
         /// Crée une instance de la classe ProfilProspectVM
@@ -115,28 +109,6 @@ namespace Client.VueModel
                     StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#4A4A4A");
                     break;
             }
-        }
-
-        private void ImprimerProfil()
-        {
-            //Document document = new Document();
-            //Section section = document.AddSection();
-            //Paragraph paragraph = section.AddParagraph();
-
-            //paragraph.AddFormattedText("Profil de " + prospect.nom + " " + prospect.prenom, new Font("Arial", 24));
-
-            //paragraph = section.AddParagraph();
-            //paragraph.AddFormattedText("Téléphone : " + prospect.telephone, new Font("Arial", 12));
-            //paragraph = section.AddParagraph();
-            //paragraph.AddFormattedText("Date d'import : " + prospect.dateImport.ToString("dd/MM/yyyy"), new Font("Arial", 12));
-            //paragraph = section.AddParagraph();
-            //paragraph.AddFormattedText("Statut : " + StatutMessage, new Font("Arial", 12));
-
-            //PdfDocumentRenderer pdfRenderer = new PdfDocumentRenderer(true);
-            //pdfRenderer.Document = document;
-            //pdfRenderer.RenderDocument();
-            //pdfRenderer.PdfDocument.Save("profil_prospect.pdf");
-            //System.Diagnostics.Process.Start("profil_prospect.pdf");
         }
     }
 }
