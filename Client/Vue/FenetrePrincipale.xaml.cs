@@ -1,5 +1,6 @@
 ﻿using Client.Model;
 using Client.Vue;
+using Client.Vue.Scenarios;
 using Client.VueModel;
 using HandyControl.Controls;
 using HandyControl.Data;
@@ -84,19 +85,19 @@ namespace Client.Vue
                     /*case "Accueil":
                         ContentFrame.Navigate();
                         break;*/
+
                     case "Prospect":
                         ContentFrame.Navigate(new PageListeProspects(ContentFrame));
                         break;
-                    case "Conversation":
+                    case "Scénarios":
+                        ContentFrame.Navigate(new PageCreationScenario(ContentFrame));
+                        break;
+                    case "Conversations":
                         var pageListeConversations = new PageListeConversations(ContentFrame, ProspectsVM);
                         ContentFrame.Navigate(pageListeConversations);
-
                         pageListeConversations.OnPageNavigated();
                         break;
-                    /*case "Scenario":
-                        ContentFrame.Navigate();
-                        break;*/
-                    case "Parametre":
+                    case "Paramètres":
                         ContentFrame.Navigate(new PageParametre(ContentFrame));
                         break;  
                     default:
