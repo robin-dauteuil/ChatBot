@@ -200,9 +200,6 @@ namespace Client.Vue
                         {
                             System.Windows.MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
                         }
-
-                        System.Windows.MessageBox.Show("Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.", "Prospect ajouté", MessageBoxButton.OK, MessageBoxImage.Information);
-
                     }
                     if (result == MessageBoxResult.Yes) this.Close();
                 }

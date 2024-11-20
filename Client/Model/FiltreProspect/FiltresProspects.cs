@@ -1,76 +1,132 @@
-﻿using Model;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel;
 
 namespace Client.Model.FiltreProspect
 {
-    public  class FiltresProspects
+    /// <summary>
+    /// Classe qui centralise tous les filtres pour la recherche de prospects.
+    /// Elle permet de stocker les critères de recherche appliqués lors du filtrage des prospects.
+    /// </summary>
+    public class FiltresProspects : INotifyPropertyChanged
     {
-
-        // Attributs privés
-        private string _nom = string.Empty;
-        private string _prenom = string.Empty;
         private List<string> _sourcesFiltrees = new List<string>();
         private DateTime? _dateDebut = null;
         private DateTime? _dateFin = null;
         private bool _voirSansListeNoire = true;
         private bool _voirListeNoire = false;
 
-        // Propriété pour l'attribut `Nom`
-        public string nom
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        
+
+        // Méthode pour notifier les changements de propriété
+        protected virtual void OnPropertyChanged(string propertyName)
         {
-            get { return _nom; }
-            set { _nom = value; }
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
-        // Propriété pour l'attribut `Prenom`
-        public string prenom
-        {
-            get { return _prenom; }
-            set { _prenom = value; }
-        }
-
-        // Propriété pour l'attribut `SourcesFiltrees`
+        /// <summary>
+        /// Propriété pour accéder ou modifier la liste des sources à filtrer.
+        /// </summary>
         public List<string> sourcesFiltrees
         {
-            get { return _sourcesFiltrees; }
-            set { _sourcesFiltrees = value; }
+            get { return new List<string>(_sourcesFiltrees); }
+            set
+            {
+                _sourcesFiltrees = new List<string>(value);
+                OnPropertyChanged(nameof(sourcesFiltrees));
+                OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
+            }
         }
 
+        /// <summary>
+        /// Propriété pour accéder ou modifier la date de début de l'intervalle.
+        /// </summary>
         public DateTime? dateDebut
         {
             get => _dateDebut;
             set
             {
-                _dateDebut = value;
-                VerifierCohérenceDates();
+                if (_dateDebut != value)
+                {
+                    _dateDebut = value;
+                    OnPropertyChanged(nameof(dateDebut));
+                    OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
+                }
             }
         }
 
+        /// <summary>
+        /// Propriété pour accéder ou modifier la date de fin de l'intervalle.
+        /// </summary>
         public DateTime? dateFin
         {
             get => _dateFin;
             set
             {
-                _dateFin = value;
-                VerifierCohérenceDates();
+                if (_dateFin != value)
+                {
+                    _dateFin = value;
+                    OnPropertyChanged(nameof(dateFin));
+                    OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
+                }
             }
         }
+
+        /// <summary>
+        /// Propriété pour accéder ou modifier l'indicateur de visualisation des prospects non blacklistés.
+        /// </summary>
         public bool voirSansListeNoire
         {
             get => _voirSansListeNoire;
-            set => _voirSansListeNoire = value;
+            set
+            {
+                if (_voirSansListeNoire != value)
+                {
+                    _voirSansListeNoire = value;
+                    OnPropertyChanged(nameof(voirSansListeNoire));
+                    OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
+                }
+            }
         }
+
+        /// <summary>
+        /// Propriété pour accéder ou modifier l'indicateur de visualisation des prospects sur liste noire.
+        /// </summary>
         public bool voirListeNoire
         {
             get => _voirListeNoire;
-            set => _voirListeNoire = value;
+            set
+            {
+                if (_voirListeNoire != value)
+                {
+                    _voirListeNoire = value;
+                    OnPropertyChanged(nameof(voirListeNoire));
+                    OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
+                }
+            }
         }
 
-        // Méthode pour vérifier la cohérence des dates
+        /// <summary>
+        /// Propriété calculée pour le nombre de filtres actifs.
+        /// </summary>
+        public int NbFiltres
+        {
+            get
+            {
+                int count = 0;
+                if (_sourcesFiltrees.Count > 0) count = count+_sourcesFiltrees.Count();
+                if (_dateDebut.HasValue) count++;
+                if (_dateFin.HasValue) count++;
+                
+                return count;
+            }
+        }
+
+        /// <summary>
+        /// Méthode privée pour vérifier la cohérence entre la date de début et la date de fin.
+        /// </summary>
         private void VerifierCohérenceDates()
         {
             if (_dateDebut.HasValue && _dateFin.HasValue && _dateDebut > _dateFin)
