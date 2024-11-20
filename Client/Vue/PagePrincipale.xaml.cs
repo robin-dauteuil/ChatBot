@@ -534,6 +534,8 @@ namespace Client.Vue
             this.Filtres.voirSansListeNoire = true;
             this.Filtres.voirListeNoire = false;
             await prospectsVM.SetProspects();
+
+            RendreVisibleCompteurFiltre(sender, e);
         }
 
 
@@ -594,10 +596,29 @@ namespace Client.Vue
             _fenetreFiltrer = new VueFiltrerProspect(prospectsVM, filtres);
             FilterPanel.Child = _fenetreFiltrer; 
             _fenetreFiltrer.lancerRechercheButton.Click += ApplyFilters_Click;
-            
-            
+            _fenetreFiltrer.lancerRechercheButton.Click += RendreVisibleCompteurFiltre;
+
+
+
             Overlay.Visibility = Visibility.Visible; 
             FilterPanel.Visibility = Visibility.Visible;            
+        }
+
+        /// <summary>
+        /// Permet d'afficher ou masquer le nombre de filtres (s'affiche si nbfiltres > 0)
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void RendreVisibleCompteurFiltre(object sender, RoutedEventArgs e)
+        {
+            if (filtres.NbFiltres <= 0)
+            {
+                compteurFiltres.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                compteurFiltres.Visibility = Visibility.Visible;
+            }
         }
 
         /// <summary>

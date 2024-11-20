@@ -44,9 +44,7 @@ namespace Client.Vue
             this.InitialiserSources();
             this.InitialiserAvecValeursDuFiltre();
 
-            // Initialisation par défaut des cases à cocher de filtrage de la liste noire
-            VoirListeNoire.IsChecked = false;
-            VoirSansListeNoire.IsChecked = true;
+            
         }
 
 
@@ -86,8 +84,7 @@ namespace Client.Vue
                 filtre.sourcesFiltrees = RecupererSourcesSelectionnees();
                 filtre.dateDebut = dateDebut.SelectedDate;
                 filtre.dateFin = dateFin.SelectedDate;
-                filtre.voirSansListeNoire = (bool)(VoirSansListeNoire.IsChecked.HasValue ? VoirSansListeNoire.IsChecked : true);
-                filtre.voirListeNoire = (bool)(VoirListeNoire.IsChecked.HasValue ? VoirListeNoire.IsChecked : false);
+                
                 
 
                 // Appeler la méthode de filtre avec l'instance de `FiltreProspect`
@@ -163,10 +160,7 @@ namespace Client.Vue
             dateDebut.SelectedDate = filtre.dateDebut;
             dateFin.SelectedDate = filtre.dateFin;
 
-            // Initialiser les cases à cocher pour la liste noire
-            VoirListeNoire.IsChecked = filtre.voirListeNoire;
-            VoirSansListeNoire.IsChecked = filtre.voirSansListeNoire;
-
+           
             // Initialiser les sources filtrées
             listeSourcesSelectionnees.Items.Clear();
             foreach (var source in filtre.sourcesFiltrees)
