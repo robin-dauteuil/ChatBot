@@ -51,7 +51,7 @@
 
   <ItemGroup>
     <Resource Include="Ressources\email.png" />
-    <Resource Include="Ressources\iconeConversation.png">
+  
     <Resource Include="Ressources\iconeNavigationMenu\iconeAccueil.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>
