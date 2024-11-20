@@ -1,5 +1,6 @@
-﻿using Client.Exceptions;
 using Client.Model;
+using Client.Model.FiltreProspect;
+using Client.Exceptions;
 using Client.VueModel;
 using HandyControl.Data;
 using Model;
@@ -37,6 +38,9 @@ namespace Client.Vue
         private ProspectVM prospectVMSelected;
         private VueFiltrerProspect _fenetreFiltrer;
         private FenetreImporterFichier fenetreImporterFichier;
+        private FiltresProspects filtres = new FiltresProspects();
+
+        public FiltresProspects Filtres { get => filtres;  }
 
         public PageListeProspects(Frame frame)
         {
@@ -605,7 +609,14 @@ namespace Client.Vue
 
         private async void Click_Reinit(object sender, RoutedEventArgs e)
         {
+            this.Filtres.sourcesFiltrees = new List<string>();
+            this.Filtres.dateDebut = null;
+            this.Filtres.dateFin = null;
+            this.Filtres.voirSansListeNoire = true;
+            this.Filtres.voirListeNoire = false;
             await prospectsVM.SetProspects();
+
+            RendreVisibleCompteurFiltre(sender, e);
         }
 
 
@@ -663,12 +674,32 @@ namespace Client.Vue
         /// <param name="e">Les arguments de l'événement</param>
         private void Filtrer_Click(object sender, RoutedEventArgs e)
         {
-            _fenetreFiltrer = new VueFiltrerProspect(prospectsVM);
+            _fenetreFiltrer = new VueFiltrerProspect(prospectsVM, filtres);
             FilterPanel.Child = _fenetreFiltrer; 
             _fenetreFiltrer.lancerRechercheButton.Click += ApplyFilters_Click;
+            _fenetreFiltrer.lancerRechercheButton.Click += RendreVisibleCompteurFiltre;
+
+
 
             Overlay.Visibility = Visibility.Visible; 
             FilterPanel.Visibility = Visibility.Visible;            
+        }
+
+        /// <summary>
+        /// Permet d'afficher ou masquer le nombre de filtres (s'affiche si nbfiltres > 0)
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void RendreVisibleCompteurFiltre(object sender, RoutedEventArgs e)
+        {
+            if (filtres.NbFiltres <= 0)
+            {
+                compteurFiltres.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                compteurFiltres.Visibility = Visibility.Visible;
+            }
         }
 
         /// <summary>
@@ -678,6 +709,7 @@ namespace Client.Vue
         /// <param name="e">Les arguments de l'événement</param>
         private void ApplyFilters_Click(object sender, RoutedEventArgs e)
         {
+            //nbFiltres.Text = filtres.NbFiltres.ToString();
             Overlay.Visibility = Visibility.Collapsed;
             FilterPanel.Visibility = Visibility.Collapsed;
         }

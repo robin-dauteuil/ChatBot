@@ -21,6 +21,11 @@ namespace Client.Exceptions
                     message = $"Erreur : Aucun prospect sélectionné";
                     titre = "Erreur suppression";
                     break;
+
+                case ExceptionNumTel:
+                    message = ex.Message;
+                    titre = "Erreur numéro de téléphone";
+                    break;
             }
 
             MessageBox.Show(message, titre, MessageBoxButton.OK, MessageBoxImage.Error);
