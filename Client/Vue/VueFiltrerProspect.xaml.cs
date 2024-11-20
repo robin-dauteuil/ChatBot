@@ -22,33 +22,38 @@ namespace Client.Vue
 {
     /// <summary>
     /// Logique d'interaction pour FiltrerProspect.xaml
+    /// Ce UserControl permet d'appliquer différents filtres pour affiner la recherche de prospects.
     /// </summary>
     public partial class VueFiltrerProspect : UserControl
     {
-        ProspectsVM vueModel;
+        private ProspectsVM vueModel;
+        private FiltresProspects filtre;
 
-        public VueFiltrerProspect(ProspectsVM vueModel)
+        public FiltresProspects Filtre { get => filtre;  }
+
+        /// <summary>
+        /// Constructeur de la classe VueFiltrerProspect.
+        /// Initialise les composants de la vue et récupère les sources disponibles.
+        /// </summary>
+        /// <param name="vueModel">Le ViewModel de la classe ProspectsVM utilisé pour interagir avec les prospects.</param>
+        public VueFiltrerProspect(ProspectsVM vueModel, FiltresProspects filtre)
         {
             InitializeComponent();
             this.vueModel = vueModel;
+            this.filtre = filtre;
             this.InitialiserSources();
+            this.InitialiserAvecValeursDuFiltre();
 
-            VoirListeNoire.IsChecked = false;
-            VoirSansListeNoire.IsChecked = true;
-
+            
         }
 
-        /// <summary>
-        /// Ajoute la source sélectionnée dans la ComboBox à la ListBox des sources sélectionnées.
-        /// </summary>
+
         private void btnAjouterSource_Click(object sender, RoutedEventArgs e)
         {
             TransfererSource(listeboxSources, listeSourcesSelectionnees, "sources disponibles");
         }
 
-        /// <summary>
-        /// Initialise les sources en récupérant la liste de toutes les sources disponibles.
-        /// </summary>
+        
         private async void InitialiserSources()
         {
             List<string> sources = new List<string>();
@@ -69,22 +74,18 @@ namespace Client.Vue
             }
         }
 
-        /// <summary>
-        /// Lancer la recherche avec les critères saisis.
-        /// </summary>
+        
         private void btnLancerRecherche_Click(object sender, RoutedEventArgs e)
         {
             try
             {
                 // Créer une instance de FiltreProspect et récupérer les valeurs saisies
-                FiltresProspects filtre = new FiltresProspects
-                {
-                    sourcesFiltrees = RecupererSourcesSelectionnees(),
-                    dateDebut = dateDebut.SelectedDate,
-                    dateFin = dateFin.SelectedDate,
-                    voirSansListeNoire = (bool)(VoirSansListeNoire.IsChecked.HasValue ? VoirSansListeNoire.IsChecked : true),
-                    voirListeNoire = (bool)(VoirListeNoire.IsChecked.HasValue ? VoirListeNoire.IsChecked : false)
-                };
+
+                filtre.sourcesFiltrees = RecupererSourcesSelectionnees();
+                filtre.dateDebut = dateDebut.SelectedDate;
+                filtre.dateFin = dateFin.SelectedDate;
+                
+                
 
                 // Appeler la méthode de filtre avec l'instance de `FiltreProspect`
                 this.vueModel.FiltrerProspect(filtre);
@@ -107,19 +108,13 @@ namespace Client.Vue
             }
         }
 
-        /// <summary>
-        /// Retire la source sélectionnée de la ListBox des sources sélectionnées.
-        /// </summary>
+        
         private void btnRetirerSource_Click(object sender, RoutedEventArgs e)
         {
             TransfererSource(listeSourcesSelectionnees, listeboxSources, "sources sélectionnées");
         }
 
-        /// <summary>
-        /// Transfère une source entre deux ListBox.
-        /// </summary>
-        /// <param name="sourceListBox">La ListBox d'origine où la source est sélectionnée.</param>
-        /// <param name="targetListBox">La ListBox cible où la source sera ajoutée.</param>
+        
         private void TransfererSource(ListBox sourceListBox, ListBox targetListBox, string message)
         {
             // Récupérer l'élément sélectionné dans la ListBox source
@@ -145,10 +140,7 @@ namespace Client.Vue
             }
         }
 
-        /// <summary>
-        /// Récupère les sources sélectionnées dans la ListBox des sources sélectionnées.
-        /// </summary>
-        /// <returns>Une liste des noms des sources sélectionnées.</returns>
+       
         private List<string> RecupererSourcesSelectionnees()
         {
             List<string> sourcesSelectionnees = new List<string>();
@@ -157,6 +149,46 @@ namespace Client.Vue
                 sourcesSelectionnees.Add(item.ToString());
             }
             return sourcesSelectionnees;
+        }
+
+        /// <summary>
+        /// Initialise les éléments de la page avec les valeurs actuelles du filtre.
+        /// </summary>
+        private void InitialiserAvecValeursDuFiltre()
+        {
+            // Initialiser les dates de début et de fin
+            dateDebut.SelectedDate = filtre.dateDebut;
+            dateFin.SelectedDate = filtre.dateFin;
+
+           
+            // Initialiser les sources filtrées
+            listeSourcesSelectionnees.Items.Clear();
+            foreach (var source in filtre.sourcesFiltrees)
+            {
+                listeSourcesSelectionnees.Items.Add(source);
+            }
+
+            // Réinitialiser la liste des sources disponibles en excluant les sources déjà sélectionnées
+            InitialiserSourcesDisponibles();
+        }
+
+        /// <summary>
+        /// Initialise la liste des sources disponibles en excluant les sources déjà sélectionnées.
+        /// </summary>
+        private async void InitialiserSourcesDisponibles()
+        {
+            // Récupère toutes les sources
+            List<string> toutesLesSources = await vueModel.RecupererToutesSources();
+
+            // Exclut les sources qui sont déjà sélectionnées dans `listeSourcesSelectionnees`
+            listeboxSources.Items.Clear();
+            foreach (var source in toutesLesSources)
+            {
+                if (!filtre.sourcesFiltrees.Contains(source))
+                {
+                    listeboxSources.Items.Add(source);
+                }
+            }
         }
     }
 }

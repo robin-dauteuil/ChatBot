@@ -1,5 +1,6 @@
-﻿using Client.Exceptions;
 using Client.Model;
+using Client.Model.FiltreProspect;
+using Client.Exceptions;
 using Client.VueModel;
 using HandyControl.Data;
 using Model;
@@ -7,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -29,15 +31,18 @@ namespace Client.Vue
     /// <summary>
     /// Logique d'interaction pour PagePrincipale.xaml
     /// </summary>
-    public partial class PagePrincipale : Page
+    public partial class PageListeProspects : Page
     {
         private ProspectsVM prospectsVM;
         private Frame parent;
         private ProspectVM prospectVMSelected;
         private VueFiltrerProspect _fenetreFiltrer;
         private FenetreImporterFichier fenetreImporterFichier;
+        private FiltresProspects filtres = new FiltresProspects();
 
-        public PagePrincipale(Frame frame)
+        public FiltresProspects Filtres { get => filtres;  }
+
+        public PageListeProspects(Frame frame)
         {
             InitializeComponent();
             this.parent = frame;
@@ -50,6 +55,8 @@ namespace Client.Vue
             // Capture l'événement SizeChanged pour fermer le popup lors du redimensionnement de la fenêtre
             this.SizeChanged += LorsRedimensionnementFenetre;
 
+            Mouse.AddMouseDownHandler(this, GestionnaireCLicsGlobauxDataGrid);
+
             // Gère la perte de focus de la fenêtre pour fermer le popup
             Window? parentWindow = Application.Current.MainWindow;
             if (parentWindow != null)
@@ -57,6 +64,8 @@ namespace Client.Vue
                 parentWindow.Deactivated += LorsDeLaPerteDeFocusDeLaFenetre;
             }
 
+            // Tri par défaut du DataGrid
+            TriParDefautDataGridProspects();
         }
 
         /// <summary>
@@ -98,8 +107,8 @@ namespace Client.Vue
             if (DataGridProspects.Items.Count == 0) TexteAucunProspect.Visibility = Visibility.Visible;
             else TexteAucunProspect.Visibility = Visibility.Hidden;
 
-            // Tri par défault du datagrid (ordre décroissant des dates d'import)
-            this.TriParDefautDataGridProspects();
+            // Rafraîchir le tri en cours
+            RefreshDataGridSorting();
         }
 
         /// <summary>
@@ -287,6 +296,59 @@ namespace Client.Vue
         }
 
         /// <summary>
+        /// Gère les clics globaux sur la fenêtre pour le DataGrid
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement de la souris</param>
+        private void GestionnaireCLicsGlobauxDataGrid(object sender, MouseButtonEventArgs e)
+        {
+            // Vérifie si le clic est en dehors du DataGrid
+            if (!IsMouseOverDataGrid(e.OriginalSource as DependencyObject))
+            {
+                DataGridProspects.UnselectAll();
+            }
+        }
+
+        /// <summary>
+        /// Vérifie si la souris est au-dessus du DataGrid.
+        /// </summary>
+        /// <param name="element">Élément de dépendance à vérifier.</param>
+        /// <returns>True si la souris est au-dessus du DataGrid, sinon false.</returns>
+        private bool IsMouseOverDataGrid(DependencyObject element)
+        {
+            // Si l'élément est null, on retourne false
+            if (element == null) return false;
+
+            // Si on trouve un DataGridRow ou une DataGridCell dans les parents, on est sur le DataGrid
+            while (element != null)
+            {
+                if (element is DataGridRow || element is DataGridCell || element is DataGrid)
+                    return true;
+
+                element = VisualTreeHelper.GetParent(element);
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Empêche la sélection de la ligne lors du clic sur la case à cocher
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void CheckBox_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            // Gère manuellement le cochage/décochage de la checkbox
+            if (sender is CheckBox checkBox)
+            {
+                checkBox.IsChecked = !checkBox.IsChecked;
+            }
+
+            // Empêche la propagation de l'événement (donc empêche la sélection de la ligne)
+            e.Handled = true;
+        }
+
+        /// <summary>
         /// Clic sur le bouton "Ajouter manuellement"
         /// </summary>
         /// <param name="sender"></param>
@@ -370,6 +432,8 @@ namespace Client.Vue
                     bool res = await prospectsVM.SupprimerListProspects(); 
                     if (res)
                     {
+                        SupprimerButton.Style = (Style)Resources["BoutonSupprimer"];
+
                         MessageBox.Show(new MessageBoxInfo
                         {
                             Message = "Tous les prospects ont été supprimés avec succès.",
@@ -419,13 +483,34 @@ namespace Client.Vue
                 }
             }
         }
+
+        /// <summary>
+        /// Rafraîchit le tri du DataGrid
+        /// </summary>
+        private void RefreshDataGridSorting()
+        {
+            // Récupère la colonne actuellement triée
+            var currentSortDescription = DataGridProspects.Items.SortDescriptions.FirstOrDefault();
+            if (currentSortDescription != null)
+            {
+                // Réapplique le tri
+                DataGridProspects.Items.SortDescriptions.Clear();
+                DataGridProspects.Items.SortDescriptions.Add(new SortDescription(
+                    currentSortDescription.PropertyName,
+                    currentSortDescription.Direction));
+
+                // Force la mise à jour de l'affichage
+                DataGridProspects.Items.Refresh();
+            }
+        }
+
         private void ModifierProspect_Click(object sender, RoutedEventArgs e)
         {
             // Get the selected ProspectVM
             if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
             {
                 FenetreModificationProspect fenetreModificationProspect = new FenetreModificationProspect(prospectsVM, prospectVM);
-                fenetreModificationProspect.Show();
+                fenetreModificationProspect.ShowDialog();
             }
         }
 
@@ -524,7 +609,14 @@ namespace Client.Vue
 
         private async void Click_Reinit(object sender, RoutedEventArgs e)
         {
+            this.Filtres.sourcesFiltrees = new List<string>();
+            this.Filtres.dateDebut = null;
+            this.Filtres.dateFin = null;
+            this.Filtres.voirSansListeNoire = true;
+            this.Filtres.voirListeNoire = false;
             await prospectsVM.SetProspects();
+
+            RendreVisibleCompteurFiltre(sender, e);
         }
 
 
@@ -582,12 +674,32 @@ namespace Client.Vue
         /// <param name="e">Les arguments de l'événement</param>
         private void Filtrer_Click(object sender, RoutedEventArgs e)
         {
-            _fenetreFiltrer = new VueFiltrerProspect(prospectsVM);
+            _fenetreFiltrer = new VueFiltrerProspect(prospectsVM, filtres);
             FilterPanel.Child = _fenetreFiltrer; 
             _fenetreFiltrer.lancerRechercheButton.Click += ApplyFilters_Click;
+            _fenetreFiltrer.lancerRechercheButton.Click += RendreVisibleCompteurFiltre;
+
+
 
             Overlay.Visibility = Visibility.Visible; 
             FilterPanel.Visibility = Visibility.Visible;            
+        }
+
+        /// <summary>
+        /// Permet d'afficher ou masquer le nombre de filtres (s'affiche si nbfiltres > 0)
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void RendreVisibleCompteurFiltre(object sender, RoutedEventArgs e)
+        {
+            if (filtres.NbFiltres <= 0)
+            {
+                compteurFiltres.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                compteurFiltres.Visibility = Visibility.Visible;
+            }
         }
 
         /// <summary>
@@ -597,6 +709,7 @@ namespace Client.Vue
         /// <param name="e">Les arguments de l'événement</param>
         private void ApplyFilters_Click(object sender, RoutedEventArgs e)
         {
+            //nbFiltres.Text = filtres.NbFiltres.ToString();
             Overlay.Visibility = Visibility.Collapsed;
             FilterPanel.Visibility = Visibility.Collapsed;
         }
@@ -622,7 +735,5 @@ namespace Client.Vue
             }
             SupprimerButton.Style = (Style)Resources["BoutonSupprimer"];
         }
-
-        
     }
 }
