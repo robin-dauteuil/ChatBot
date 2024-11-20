@@ -48,7 +48,7 @@ namespace Client.Vue
                 selectedIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + "Bleu.png"));
             }
             _previousSelectedItem.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0070c0"));
-            ContentFrame.Navigate(new PagePrincipale(ContentFrame));
+            ContentFrame.Navigate(new PageListeProspects(ContentFrame));
         }
 
         private void SideMenuSelectionChanged(object sender, FunctionEventArgs<object> e)
@@ -85,7 +85,7 @@ namespace Client.Vue
                         ContentFrame.Navigate();
                         break;*/
                     case "Prospect":
-                        ContentFrame.Navigate(new PagePrincipale(ContentFrame));
+                        ContentFrame.Navigate(new PageListeProspects(ContentFrame));
                         break;
                     case "Conversation":
                         var pageListeConversations = new PageListeConversations(ContentFrame, ProspectsVM);

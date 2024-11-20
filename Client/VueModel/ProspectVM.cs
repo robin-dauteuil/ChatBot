@@ -175,6 +175,7 @@ namespace Client.VueModel
             set
             { 
                 estSelectionne = value;
+                Notifier("EstSelectionne");
             } 
         }
 
