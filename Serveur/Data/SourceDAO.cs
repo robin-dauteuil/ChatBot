@@ -22,32 +22,44 @@ namespace Serveur.Data
         {
             List<string> sources = new List<string>();
 
+            
+
             try
             {
-                await _connector.Connection.OpenAsync();
-                // SQL query to retrieve all source names
+                // Ouvrir la connexion si elle n'est pas déjà ouverte
+                if (_connector.Connection.State != ConnectionState.Open)
+                {
+                    await _connector.Connection.OpenAsync();
+                }
+
+                // Requête SQL pour récupérer tous les noms des sources
                 string query = "SELECT Nom FROM sources";
 
-                // Execute the query using a command created by CreateCommandAsync
+                // Exécuter la requête et lire les résultats
                 using (var command = await _connector.CreateCommandAsync(query))
                 using (var reader = await command.ExecuteReaderAsync())
                 {
                     while (await reader.ReadAsync())
                     {
-                        // Add each source name to the list
+                        // Ajouter chaque nom de source à la liste
                         sources.Add(reader.GetString(0));
                     }
                 }
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
-                throw ex;
+                // Logguer l'exception ou la gérer (si un logger est configuré)
+                Console.WriteLine($"Erreur lors de la récupération des sources : {ex.Message}");
+                throw;
             }
             finally
             {
-                await _connector.Connection.CloseAsync();
+                // Fermer la connexion seulement si elle est ouverte
+                if (_connector.Connection.State == ConnectionState.Open)
+                {
+                    await _connector.Connection.CloseAsync();
+                }
             }
-
 
             return sources;
         }
