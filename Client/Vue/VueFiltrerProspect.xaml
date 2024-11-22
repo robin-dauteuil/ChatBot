@@ -170,8 +170,7 @@
                     <RowDefinition Height="2*" />
 
                 </Grid.RowDefinitions>
-                <CheckBox Cursor="Hand" x:Name="VoirListeNoire" Margin="20,10,0,10" VerticalAlignment="Center" Grid.Column="1" Grid.Row="5" Content="Voir uniquement la liste noire"  />
-                <CheckBox Cursor="Hand" x:Name="VoirSansListeNoire" Margin="20,0,0,10" VerticalAlignment="Center" Grid.Column="1" Grid.Row="6" Content="Voir sans la liste noire" />
+              
 
                 <!-- Liste des sources disponibles et sélectionnées -->
                 <Grid Grid.Column="0" Grid.Row="1" Margin="10" Grid.ColumnSpan="2">

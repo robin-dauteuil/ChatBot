@@ -1,5 +1,6 @@
-﻿using Client.Model;
+using Client.Model;
 using Client.Model.FiltreProspect;
+using Client.Exceptions;
 using Client.VueModel;
 using HandyControl.Data;
 using Model;
@@ -7,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -29,7 +31,7 @@ namespace Client.Vue
     /// <summary>
     /// Logique d'interaction pour PagePrincipale.xaml
     /// </summary>
-    public partial class PagePrincipale : Page
+    public partial class PageListeProspects : Page
     {
         private ProspectsVM prospectsVM;
         private Frame parent;
@@ -40,7 +42,7 @@ namespace Client.Vue
 
         public FiltresProspects Filtres { get => filtres;  }
 
-        public PagePrincipale(Frame frame)
+        public PageListeProspects(Frame frame)
         {
             InitializeComponent();
             this.parent = frame;
@@ -53,6 +55,8 @@ namespace Client.Vue
             // Capture l'événement SizeChanged pour fermer le popup lors du redimensionnement de la fenêtre
             this.SizeChanged += LorsRedimensionnementFenetre;
 
+            Mouse.AddMouseDownHandler(this, GestionnaireCLicsGlobauxDataGrid);
+
             // Gère la perte de focus de la fenêtre pour fermer le popup
             Window? parentWindow = Application.Current.MainWindow;
             if (parentWindow != null)
@@ -60,6 +64,8 @@ namespace Client.Vue
                 parentWindow.Deactivated += LorsDeLaPerteDeFocusDeLaFenetre;
             }
 
+            // Tri par défaut du DataGrid
+            TriParDefautDataGridProspects();
         }
 
         /// <summary>
@@ -81,8 +87,16 @@ namespace Client.Vue
         private void MAJProspects()
         {
             this.DataGridProspects.Items.Clear();
+            IEnumerable<ProspectVM> listProspects = new List<ProspectVM>();
 
-            IEnumerable<ProspectVM> listProspects = this.prospectsVM.listeProspects;
+            try
+            {
+                listProspects = this.prospectsVM.listeProspects;
+            }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
 
             foreach (ProspectVM prospect in listProspects)
             {
@@ -93,8 +107,8 @@ namespace Client.Vue
             if (DataGridProspects.Items.Count == 0) TexteAucunProspect.Visibility = Visibility.Visible;
             else TexteAucunProspect.Visibility = Visibility.Hidden;
 
-            // Tri par défault du datagrid (ordre décroissant des dates d'import)
-            this.TriParDefautDataGridProspects();
+            // Rafraîchir le tri en cours
+            RefreshDataGridSorting();
         }
 
         /// <summary>
@@ -282,6 +296,59 @@ namespace Client.Vue
         }
 
         /// <summary>
+        /// Gère les clics globaux sur la fenêtre pour le DataGrid
+        /// </summary>
+        /// <param name="sender">L'objet qui a déclenché l'événement</param>
+        /// <param name="e">Les arguments de l'événement de la souris</param>
+        private void GestionnaireCLicsGlobauxDataGrid(object sender, MouseButtonEventArgs e)
+        {
+            // Vérifie si le clic est en dehors du DataGrid
+            if (!IsMouseOverDataGrid(e.OriginalSource as DependencyObject))
+            {
+                DataGridProspects.UnselectAll();
+            }
+        }
+
+        /// <summary>
+        /// Vérifie si la souris est au-dessus du DataGrid.
+        /// </summary>
+        /// <param name="element">Élément de dépendance à vérifier.</param>
+        /// <returns>True si la souris est au-dessus du DataGrid, sinon false.</returns>
+        private bool IsMouseOverDataGrid(DependencyObject element)
+        {
+            // Si l'élément est null, on retourne false
+            if (element == null) return false;
+
+            // Si on trouve un DataGridRow ou une DataGridCell dans les parents, on est sur le DataGrid
+            while (element != null)
+            {
+                if (element is DataGridRow || element is DataGridCell || element is DataGrid)
+                    return true;
+
+                element = VisualTreeHelper.GetParent(element);
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Empêche la sélection de la ligne lors du clic sur la case à cocher
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void CheckBox_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            // Gère manuellement le cochage/décochage de la checkbox
+            if (sender is CheckBox checkBox)
+            {
+                checkBox.IsChecked = !checkBox.IsChecked;
+            }
+
+            // Empêche la propagation de l'événement (donc empêche la sélection de la ligne)
+            e.Handled = true;
+        }
+
+        /// <summary>
         /// Clic sur le bouton "Ajouter manuellement"
         /// </summary>
         /// <param name="sender"></param>
@@ -347,6 +414,7 @@ namespace Client.Vue
             if (DataGridProspects.Items.Cast<ProspectVM>().Any(p => p.EstSelectionne))
             {
                 MessageBoxResult result = MessageBox.Show(new MessageBoxInfo
+
                 {
                     Message = "Voulez-vous vraiment supprimer définitivement ces prospects ?",
                     Caption = "Confirmation",
@@ -364,6 +432,8 @@ namespace Client.Vue
                     bool res = await prospectsVM.SupprimerListProspects(); 
                     if (res)
                     {
+                        SupprimerButton.Style = (Style)Resources["BoutonSupprimer"];
+
                         MessageBox.Show(new MessageBoxInfo
                         {
                             Message = "Tous les prospects ont été supprimés avec succès.",
@@ -401,7 +471,7 @@ namespace Client.Vue
             {
                 if (prospectVMSelected.statut == Statut.LISTE_NOIRE)
                 {
-                    listeNoireMenuItem.Header = "Retirer de la liste noire";
+                    listeNoireMenuItem.Visibility = Visibility.Collapsed;
                     ModifierProspectMenuItem.Visibility = Visibility.Collapsed;
                     SupprimerProspectMenuItem.Visibility = Visibility.Collapsed;
                 }
@@ -413,50 +483,60 @@ namespace Client.Vue
                 }
             }
         }
+
+        /// <summary>
+        /// Rafraîchit le tri du DataGrid
+        /// </summary>
+        private void RefreshDataGridSorting()
+        {
+            // Récupère la colonne actuellement triée
+            var currentSortDescription = DataGridProspects.Items.SortDescriptions.FirstOrDefault();
+            if (currentSortDescription != null)
+            {
+                // Réapplique le tri
+                DataGridProspects.Items.SortDescriptions.Clear();
+                DataGridProspects.Items.SortDescriptions.Add(new SortDescription(
+                    currentSortDescription.PropertyName,
+                    currentSortDescription.Direction));
+
+                // Force la mise à jour de l'affichage
+                DataGridProspects.Items.Refresh();
+            }
+        }
+
         private void ModifierProspect_Click(object sender, RoutedEventArgs e)
         {
             // Get the selected ProspectVM
             if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
             {
                 FenetreModificationProspect fenetreModificationProspect = new FenetreModificationProspect(prospectsVM, prospectVM);
-                fenetreModificationProspect.Show();
+                fenetreModificationProspect.ShowDialog();
             }
         }
 
         private async void ListeNoireProspect_Click(object sender, RoutedEventArgs e)
         {
-            if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
+            try
             {
-                if (prospectVM.statut != Statut.LISTE_NOIRE)
+                if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
                 {
-                    await prospectsVM.AjouterListeNoireProspect(prospectVM);
-                }
-                else
-                {
-                    FenetreModificationProspect fenetreModificationProspect = new FenetreModificationProspect(prospectsVM, prospectVM, true);
-                    fenetreModificationProspect.ShowDialog();
+                    var result = MessageBox.Show("Voulez-vous vraiment ajouter ce prospect à la liste noire ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
 
-                    
-                    if (fenetreModificationProspect.ModificationEffectue)
+                    if (result == MessageBoxResult.Yes && prospectVM.statut != Statut.LISTE_NOIRE)
                     {
-                        bool res = await prospectsVM.RetirerListeNoireProspect(prospectVM.idProspect);
-
-                        if (res)
-                        {
-                            MessageBox.Show("Prospect retiré de la liste noire avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
-                        }
-                        else
-                        {
-                            MessageBox.Show("Erreur lors du retrait du prospect de la liste noire.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
-                        }
+                        await prospectsVM.AjouterListeNoireProspect(prospectVM);
                     }
                 }
+            }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
         private async void SupprimerProspect_Click(object sender, RoutedEventArgs e)
         {
-            if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
+            try
             {
                 // confirmation par l'utilisateur
                 MessageBoxResult result = MessageBox.Show(new MessageBoxInfo
@@ -467,15 +547,15 @@ namespace Client.Vue
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.AskGeometry,
                     StyleKey = "MessageBoxCustom"
-                }); 
-                
+                });
+
                 if (result == MessageBoxResult.No)
                 {
                     return; // on annule la suppression
                 }
                 else
                 {
-                    bool res = await prospectsVM.SupprimerProspect(prospectVM);
+                    bool res = await prospectsVM.SupprimerProspect(prospectVMSelected);
                     if (res)
                     {
                         MessageBox.Show(new MessageBoxInfo
@@ -502,6 +582,10 @@ namespace Client.Vue
                         MessageBox.Show("Erreur lors de la suppression du prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                 }
+            }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -531,6 +615,8 @@ namespace Client.Vue
             this.Filtres.voirSansListeNoire = true;
             this.Filtres.voirListeNoire = false;
             await prospectsVM.SetProspects();
+
+            RendreVisibleCompteurFiltre(sender, e);
         }
 
 
@@ -591,10 +677,29 @@ namespace Client.Vue
             _fenetreFiltrer = new VueFiltrerProspect(prospectsVM, filtres);
             FilterPanel.Child = _fenetreFiltrer; 
             _fenetreFiltrer.lancerRechercheButton.Click += ApplyFilters_Click;
-            
-            
+            _fenetreFiltrer.lancerRechercheButton.Click += RendreVisibleCompteurFiltre;
+
+
+
             Overlay.Visibility = Visibility.Visible; 
             FilterPanel.Visibility = Visibility.Visible;            
+        }
+
+        /// <summary>
+        /// Permet d'afficher ou masquer le nombre de filtres (s'affiche si nbfiltres > 0)
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void RendreVisibleCompteurFiltre(object sender, RoutedEventArgs e)
+        {
+            if (filtres.NbFiltres <= 0)
+            {
+                compteurFiltres.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                compteurFiltres.Visibility = Visibility.Visible;
+            }
         }
 
         /// <summary>
@@ -630,7 +735,5 @@ namespace Client.Vue
             }
             SupprimerButton.Style = (Style)Resources["BoutonSupprimer"];
         }
-
-        
     }
 }

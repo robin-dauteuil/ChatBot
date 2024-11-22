@@ -1,5 +1,8 @@
-﻿using Client.VueModel;
+
+using Client.VueModel;
 using HandyControl.Data;
+using Client.Exceptions;
+using Client.VueModel;
 using Model;
 using System;
 using System.Collections.Generic;
@@ -150,35 +153,53 @@ namespace Client.Vue
                         }
                         else
                         {
-                            // confirmation par l'utilisateur
-                            result = MessageBox.Show(new MessageBoxInfo
+                            try
                             {
-                                Message = "Ce prospect existe déjà. Voulez vous lui rajouter comme nouvelle source " + SourceTextBox.Text + " ?",
-                                Caption = "Confirmation",
-                                Button = MessageBoxButton.YesNo,
-                                IconBrushKey = ResourceToken.AccentBrush,
-                                IconKey = ResourceToken.AskGeometry,
-                                StyleKey = "MessageBoxCustom"
-                            });
-                            if (result == MessageBoxResult.Yes)
-                            {
-                                await vueModel.AjouterSourceProspect(this.prospectVueModel);
+                                // confirmation par l'utilisateur
+                                result = MessageBox.Show(new MessageBoxInfo
+                                {
+                                    Message = "Ce prospect existe déjà. Voulez vous lui rajouter comme nouvelle source " + SourceTextBox.Text + " ?",
+                                    Caption = "Confirmation",
+                                    Button = MessageBoxButton.YesNo,
+                                    IconBrushKey = ResourceToken.AccentBrush,
+                                    IconKey = ResourceToken.AskGeometry,
+                                    StyleKey = "MessageBoxCustom"
+                                });
+                                if (result == MessageBoxResult.Yes)
+                                {
+                                    await vueModel.AjouterSourceProspect(this.prospectVueModel);
+                                }
                             }
+                            catch (ExceptionReseau ex)
+                            {
+                                System.Windows.MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                            }
+
                         }
                     }
                     else
                     {
-                        result = MessageBoxResult.Yes;
-                        await vueModel.AjouterProspect(this.prospectVueModel);
-                        MessageBox.Show(new MessageBoxInfo
+                        
+
+                        try
                         {
-                            Message = "Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.",
-                            Caption = "Succès",
-                            Button = MessageBoxButton.OK,
-                            IconBrushKey = ResourceToken.AccentBrush,
-                            IconKey = ResourceToken.InfoGeometry,
-                            StyleKey = "MessageBoxCustom"
-                        });
+                            result = MessageBoxResult.Yes;
+
+                            await vueModel.AjouterProspect(this.prospectVueModel);
+                            MessageBox.Show(new MessageBoxInfo
+                            {
+                                Message = "Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.",
+                                Caption = "Succès",
+                                Button = MessageBoxButton.OK,
+                                IconBrushKey = ResourceToken.AccentBrush,
+                                IconKey = ResourceToken.InfoGeometry,
+                                StyleKey = "MessageBoxCustom"
+                            });
+                        }
+                        catch (ExceptionReseau ex)
+                        {
+                            System.Windows.MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                        }
                     }
                     if (result == MessageBoxResult.Yes) this.Close();
                 }

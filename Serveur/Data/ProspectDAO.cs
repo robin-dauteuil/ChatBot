@@ -4,224 +4,119 @@ using MySqlConnector;
 //using Microsoft.Data.Sqlite;
 using Serveur.Model;
 using System.Data.Common;
+using System.Net.NetworkInformation;
+using System.Runtime.Intrinsics.Arm;
+using System.Transactions;
 using System.Data;
-using System.Reflection.PortableExecutable;
+using Serveur.Services;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Serveur.Data
 {
-    public class ProspectDAO :  IProspectDAOServeur
+    public class ProspectDAO : IProspectDAOServeur
     {
-        
-        private SourceDAO sourceDAO;
 
         private IBDDConnector _connector = new BDDConnectorSQLite();
-
         public ProspectDAO()
         {
-            
-            sourceDAO = new SourceDAO();        
-        }
-
-        // Méthode pour Ajouter un Prospect
-        public async Task<bool> AjouterProspect(Prospect prospect)
-        {
-
-
-            bool result = false;
-
-            bool ouvertLocalement = false;
-
-            
-            // Vérifier si la connexion est déjà ouverte ; sinon, l'ouvrir localement
-            if (_connector.Connection.State != System.Data.ConnectionState.Open)
-            {
-                await _connector.Connection.OpenAsync();
-                ouvertLocalement = true;
-            }
-
-
-            string insertProspectQuery = @"INSERT INTO prospects (nom, prenom, telephone, dateImport, idStatus, adresse, codePostal, mail) 
-                                           VALUES (@nom, @prenom, @telephone, @dateImport, @idStatus, @adresse, @codePostal, @mail) ON CONFLICT (telephone) DO NOTHING;";
-
-
-
-            using (var command = await _connector.CreateCommandAsync(insertProspectQuery,
-                                                         ("@nom", prospect.nom),
-                                                         ("@prenom", prospect.prenom),
-                                                         ("@telephone", prospect.telephone),
-                                                         ("@dateImport", prospect.dateImport),
-                                                         ("@idStatus", prospect.statut),
-                                                         ("@adresse", prospect.adresse),
-                                                         ("@codePostal", prospect.codePostal),
-                                                         ("@mail", prospect.mail)))
-            {
-                await command.ExecuteNonQueryAsync();
-            }
-
-            await AjouterSourceProspect(prospect);
-
-            // Fermer la connexion seulement si elle a été ouverte localement
-            if (ouvertLocalement && _connector.Connection.State == System.Data.ConnectionState.Open)
-            {
-                await _connector.Connection.CloseAsync();
-            }
-
-
-            result = true;
-
-            return result;
-        }
-
-        // Méthode pour Modifier un Prospect
-        public async Task<bool> ModifierProspect(Prospect? prospect)
-        {
-            string requete = "UPDATE prospects SET nom = @nom, prenom = @prenom, telephone = @telephone, adresse = @adresse, codePostal = @codePostal, mail = @mail WHERE idProspect = @idProspect";
-            int rowsAffected;
-            using (var cmd = await _connector.CreateCommandAsync(
-                requete,
-                ("@nom", prospect.nom ?? (object)DBNull.Value),
-                ("@prenom", prospect.prenom ?? (object)DBNull.Value),
-                ("@telephone", prospect.telephone ?? (object)DBNull.Value),
-                ("@adresse", prospect.adresse ?? (object)DBNull.Value),
-                ("@codePostal", prospect.codePostal ?? (object)DBNull.Value),
-                ("@mail", prospect.mail ?? (object)DBNull.Value),
-                ("@idProspect", prospect.idProspect)))
-            {
-                await cmd.ExecuteNonQueryAsync();
-            }
-
-            // Delete old source associations from 'provenir'
-            string deleteQuery = "DELETE FROM provenir WHERE idProspect = @idProspect";
-            using (var deleteCmd = await _connector.CreateCommandAsync(deleteQuery, ("@idProspect", prospect.idProspect)))
-            {
-                await deleteCmd.ExecuteNonQueryAsync();
-            }
-
-            // Add new source associations
-            foreach (string sourceNom in prospect.sources)
-            {
-                int idSource;
-
-                // Check if the source already exists
-                string selectQuery = "SELECT idSource FROM sources WHERE Nom = @sourceNom";
-                using (var selectCmd = await _connector.CreateCommandAsync(selectQuery, ("@sourceNom", sourceNom)))
-                {
-                    object result = await selectCmd.ExecuteScalarAsync();
-                    if (result != null)
-                    {
-                        // Source exists, retrieve its ID
-                        idSource = Convert.ToInt32(result);
-                    }
-                    else
-                    {
-                        // Source does not exist, insert it into 'sources'
-                        string insertSourceQuery = "INSERT INTO sources (Nom) VALUES (@sourceNom)";
-                        using (var insertSourceCmd = await _connector.CreateCommandAsync(insertSourceQuery, ("@sourceNom", sourceNom)))
-                        {
-                            await insertSourceCmd.ExecuteNonQueryAsync();
-                        }
-
-                        // Retrieve the ID of the newly inserted source
-                        string getLastIdQuery = "SELECT last_insert_rowid()";
-                        using (var getLastIdCmd = await _connector.CreateCommandAsync(getLastIdQuery))
-                        {
-                            idSource = (int)(long)await getLastIdCmd.ExecuteScalarAsync();
-                        }
-                    }
-                }
-
-                // Insert association in 'provenir'
-                string insertProvenirQuery = "INSERT INTO provenir (idProspect, idSource) VALUES (@idProspect, @idSource)";
-                using (var insertProvenirCmd = await _connector.CreateCommandAsync(insertProvenirQuery, ("@idProspect", prospect.idProspect), ("@idSource", idSource)))
-                {
-                    await insertProvenirCmd.ExecuteNonQueryAsync();
-                }
-            }
-
-
-            return true;
-        }
-
-
-
-        // Méthode pour Ajouter un Prospect à la Liste Noire
-        public async Task<bool> AjouterListeNoireProspect(int prospectId)
-        {
-            /*
-            string updateProspectQuery = @"UPDATE prospects 
-                                           SET nom = NULL, prenom = NULL, idStatus = @idStatus
-                                           WHERE idProspect = @idProspect";
-
-            int rowsAffected = await adapteur.ExecuteNonQueryAsync(
-                updateProspectQuery,
-                ("@idStatus", 4),  // Statut 4 représente la liste noire
-                ("@idProspect", prospectId)
-            );
-
-            if (rowsAffected > 0)
-            {
-                // Supprimer l'association avec les sources
-                string deleteProvenirQuery = "DELETE FROM provenir WHERE idProspect = @idProspect";
-                await adapteur.ExecuteNonQueryAsync(deleteProvenirQuery, ("@idProspect", prospectId));
-
-                return true;
-            }
-            */
-            return false;
-        }
-
-        // Méthode pour Retirer un Prospect de la Liste Noire
-        public async Task<bool> RetirerListeNoireProspect(int id)
-        {
-            /*
-            string updateStatusQuery = "UPDATE prospects SET idStatus = 0 WHERE idProspect = @idProspect";
-
-            int rowsAffected = await adapteur.ExecuteNonQueryAsync(
-                updateStatusQuery,
-                ("@idProspect", id)
-            );
-
-            return rowsAffected > 0;*/
-
-            return false;
         }
 
         /// <summary>
-        /// Méthode principale pour importer plusieurs prospects avec une seule ouverture de connexion.
+        /// Modifie un prospect existant dans la base de données.
         /// </summary>
-        public async Task<bool> ImporterProspects(List<Prospect> prospects)
+        /// <param name="prospect">Le prospect avec les informations modifiées.</param>
+        /// <returns>True si la modification a réussi, False sinon.</returns>
+        public async Task<bool> ModifierProspect(Prospect prospect)
         {
-            bool result = false;
-            //SqliteConnection conn = CreateSQLiteConn();
             try
             {
-                // Ouvrir la connexion une fois pour l'importation globale
-                if (_connector.Connection.State != System.Data.ConnectionState.Open)
+                await _connector.Connection.OpenAsync();
+
+                // Mettre à jour les informations du prospect
+                string updateQuery = @"
+            UPDATE prospects 
+            SET nom = @nom, prenom = @prenom, telephone = @telephone, 
+                adresse = @adresse, codePostal = @codePostal, mail = @mail 
+            WHERE idProspect = @idProspect";
+
+                using (var updateCommand = await _connector.CreateCommandAsync(
+                           updateQuery,
+                           ("@nom", prospect.nom ?? (object)DBNull.Value),
+                           ("@prenom", prospect.prenom ?? (object)DBNull.Value),
+                           ("@telephone", prospect.telephone ?? (object)DBNull.Value),
+                           ("@adresse", prospect.adresse ?? (object)DBNull.Value),
+                           ("@codePostal", prospect.codePostal ?? (object)DBNull.Value),
+                           ("@mail", prospect.mail ?? (object)DBNull.Value),
+                           ("@idProspect", prospect.idProspect)))
                 {
-                    await _connector.Connection.OpenAsync();
-                }
-                
-                foreach (var prospect in prospects)
-                {
-                    if (prospect != null) await AjouterProspect(prospect);  // Appeler `AjouterProspect` avec la même connexion
+                    bool resProspect = await updateCommand.ExecuteNonQueryAsync() > 0;
+
+                    if (!resProspect)
+                        return false; // Si la mise à jour du prospect échoue, retourner false
                 }
 
-                result = true;
-                
+                // Supprimer les anciennes associations de sources
+                string deleteQuery = "DELETE FROM provenir WHERE idProspect = @idProspect";
+
+                using (var deleteCommand = await _connector.CreateCommandAsync(deleteQuery, ("@idProspect", prospect.idProspect)))
+                {
+                    await deleteCommand.ExecuteNonQueryAsync();
+                }
+
+                // Ajouter les nouvelles associations de sources
+                foreach (string sourceNom in prospect.sources)
+                {
+                    int idSource;
+
+                    // Vérifier si la source existe déjà
+                    string selectQuery = "SELECT idSource FROM sources WHERE Nom = @sourceNom";
+                    using (var selectCommand = await _connector.CreateCommandAsync(selectQuery, ("@sourceNom", sourceNom)))
+                    {
+                        object result = await selectCommand.ExecuteScalarAsync();
+
+                        if (result != null)
+                        {
+                            // La source existe déjà, récupérer son ID
+                            idSource = Convert.ToInt32(result);
+                        }
+                        else
+                        {
+                            // La source n'existe pas, on l'ajoute à la table sources
+                            string insertSourceQuery = "INSERT INTO sources (Nom) VALUES (@sourceNom)";
+                            using (var insertSourceCommand = await _connector.CreateCommandAsync(insertSourceQuery, ("@sourceNom", sourceNom)))
+                            {
+                                await insertSourceCommand.ExecuteNonQueryAsync();
+                            }
+
+                            // Récupérer l'ID de la nouvelle source
+                            string getLastIdQuery = "SELECT last_insert_rowid()";
+                            using (var getLastIdCommand = await _connector.CreateCommandAsync(getLastIdQuery))
+                            {
+                                idSource = (int)(long)await getLastIdCommand.ExecuteScalarAsync();
+                            }
+                        }
+                    }
+
+                    // Insérer l'association dans la table provenir
+                    string insertProvenirQuery = "INSERT INTO provenir (idProspect, idSource) VALUES (@idProspect, @idSource)";
+                    using (var insertProvenirCommand = await _connector.CreateCommandAsync(
+                               insertProvenirQuery,
+                               ("@idProspect", prospect.idProspect),
+                               ("@idSource", idSource)))
+                    {
+                        await insertProvenirCommand.ExecuteNonQueryAsync();
+                    }
+                }
+
+                return true;
             }
             finally
             {
-                // Fermer la connexion après toutes les opérations, si elle a été ouverte par cette méthode
-                if (_connector.Connection.State == System.Data.ConnectionState.Open)
-                {
-                    await _connector.Connection.CloseAsync();
-                }
+                await _connector.Connection.CloseAsync();
             }
-            return result;
         }
 
 
-        
         /// <summary>
         /// Récupère la liste des sources associées à un prospect.
         /// </summary>
@@ -230,217 +125,311 @@ namespace Serveur.Data
         public async Task<List<string>> RecupererSourcesDeProspect(int id)
         {
             List<string> sources = new List<string>();
-            string requete = @"
-                SELECT s.Nom 
-                FROM sources s
-                JOIN provenir p ON s.idSource = p.idSource
-                JOIN prospects pr ON p.idProspect = pr.idProspect
-                WHERE pr.idProspect = @idProspect;
-    ";
 
-            using (var command = await _connector.CreateCommandAsync(requete, ("@idProspect", id)))
-            using (var reader = await command.ExecuteReaderAsync())
+            try
             {
-                while (await reader.ReadAsync())
+                await _connector.Connection.OpenAsync();
+
+                string requete = @"
+            SELECT s.Nom 
+            FROM sources s
+            JOIN provenir p ON s.idSource = p.idSource
+            JOIN prospects pr ON p.idProspect = pr.idProspect
+            WHERE pr.idProspect = @idProspect;
+        ";
+
+                using (var cmd = await _connector.CreateCommandAsync(requete, ("@idProspect", id)))
+                using (var reader = await cmd.ExecuteReaderAsync())
                 {
-                    sources.Add(reader.GetString(0));
+                    while (await reader.ReadAsync())
+                    {
+                        sources.Add(reader.GetString(reader.GetOrdinal("Nom")));
+                    }
                 }
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
             }
 
             return sources;
         }
 
+
         /// <summary>
-        /// Permet de récupérer tous les prospects de la BDD.
+        /// Permet de récupérer tous les prospects de la BDD dont l'idStatus est différent de 4.
         /// </summary>
         /// <returns>Liste de tous les prospects.</returns>
         public async Task<IEnumerable<Prospect>> RécupererTousProspects()
         {
             List<Prospect> prospects = new List<Prospect>();
-            string query = "SELECT idProspect, nom, prenom, telephone, dateImport, idStatus FROM prospects";
-            await _connector.Connection.OpenAsync();
 
-            // Retrieve all prospects
-            using (var command = await _connector.CreateCommandAsync(query))
-            using (var reader = await command.ExecuteReaderAsync())
+            try
             {
-                while (await reader.ReadAsync())
+                await _connector.Connection.OpenAsync();
+
+                // Requête SQL pour récupérer tous les prospects dont idStatus est différent de 4
+                string query = @"
+                    SELECT idProspect, nom, prenom, telephone, dateImport, adresse, codePostal, mail, idStatus 
+                    FROM prospects
+                    WHERE idStatus != 4";
+
+                // Création de la commande SQL
+                using (var command = await _connector.CreateCommandAsync(query))
+                using (var reader = await command.ExecuteReaderAsync())
                 {
-                    var prospect = new Prospect
-                    (
-                        reader.GetInt32(0),
-                        reader.IsDBNull(1) ? "" : reader.GetString(1),
-                        reader.IsDBNull(2) ? "" : reader.GetString(2),
-                        reader.GetString(3),
-                        reader.IsDBNull(4) ? DateTime.MinValue : reader.GetDateTime(4),
-                        reader.IsDBNull(5) ? Statut.NON_CONTACTE : (Statut)reader.GetInt32(5)
-                    );
-                    prospects.Add(prospect);
-                }
-            }
-
-            // Retrieve all sources for prospects in a single query
-            var prospectIds = prospects.Select(p => p.idProspect).ToList();
-                string querySources = @"
-                SELECT P.idProspect, S.Nom 
-                FROM sources S 
-                INNER JOIN provenir P ON S.idSource = P.idSource 
-                WHERE P.idProspect IN (" + string.Join(",", prospectIds) + ")";
-
-            using (var command = await _connector.CreateCommandAsync(querySources))
-            using (var reader = await command.ExecuteReaderAsync())
-            {
-                var prospectSourceMap = prospects.ToDictionary(p => p.idProspect, p => p);
-
-                while (await reader.ReadAsync())
-                {
-                    int idProspect = reader.GetInt32(0);
-                    string sourceName = reader.GetString(1);
-
-                    if (prospectSourceMap.ContainsKey(idProspect))
+                    while (await reader.ReadAsync())
                     {
-                        prospectSourceMap[idProspect].sources.Add(sourceName);
+                        // Créer un objet Prospect pour chaque enregistrement
+                        Prospect prospect = new Prospect
+                        (
+                            reader.GetInt32(0),
+                            reader.IsDBNull(1) ? "" : reader.GetString(1),
+                            reader.IsDBNull(2) ? "" : reader.GetString(2),
+                            reader.GetString(3),
+                            reader.IsDBNull(4) ? DateTime.MinValue : DateTime.Parse(reader.GetString(4)),
+                            reader.IsDBNull(5) ? "" : reader.GetString(5),
+                            reader.IsDBNull(6) ? "" : reader.GetString(6),
+                            reader.IsDBNull(7) ? "" : reader.GetString(7),
+                            reader.IsDBNull(8) ? Statut.NON_CONTACTE : (Statut)reader.GetInt32(8)
+                        );
+
+                        prospects.Add(prospect);
                     }
                 }
+
+                // Charger les sources pour chaque prospect
+                foreach (var prospect in prospects)
+                {
+                    string querySources = @"
+                        SELECT S.Nom 
+                        FROM sources S 
+                        INNER JOIN provenir P ON S.idSource = P.idSource 
+                        WHERE P.idProspect = @idProspect";
+
+                    using (var commandSources = await _connector.CreateCommandAsync(querySources, ("@idProspect", prospect.idProspect)))
+                    using (var readerSources = await commandSources.ExecuteReaderAsync())
+                    {
+                        while (await readerSources.ReadAsync())
+                        {
+                            prospect.sources.Add(readerSources.GetString(0));
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
             }
 
             return prospects.AsEnumerable();
         }
 
 
-        
-
 
         /// <summary>
-        /// Supprime une liste de prospects à partir de leur ID.
+        /// Ajoute un prospect à la liste noire en chiffrant ses données sensibles et en mettant à jour son statut.
         /// </summary>
-        public async Task<bool> SupprimerListProspects(List<int> ids)
+        /// <param name="prospectId">L'ID du prospect à ajouter à la liste noire.</param>
+        /// <returns>True si l'opération réussit, False sinon.</returns>
+        public async Task<bool> AjouterListeNoireProspect(int prospectId)
         {
-            foreach (int id in ids)
-            {
-                if (!await SupprimerProspect(id)) return false;
-            }
-
-                
-            return true;
-        }
-
-        /// <summary>
-        /// Supprime un prospect à partir de son ID et supprime les sources orphelines associées.
-        /// </summary>
-        public async Task<bool> SupprimerProspect(int id)
-        {
-            
+            bool result = false;
 
             try
             {
-                // Retrieve associated source IDs
-                string queryRetrieveSources = @"SELECT idSource FROM provenir WHERE idProspect = @idProspect";
-                List<int> associatedSourceIds = new List<int>();
+                await _connector.Connection.OpenAsync();
 
-                using (var commandRetrieveSources = await _connector.CreateCommandAsync(queryRetrieveSources, ("@idProspect", id)))
-                using (var reader = await commandRetrieveSources.ExecuteReaderAsync())
+                // Étape 1 : Récupérer les informations du prospect
+                string querySelectProspect = @"
+            SELECT nom, prenom, telephone, dateImport, adresse, codePostal, mail 
+            FROM prospects 
+            WHERE idProspect = @idProspect";
+
+                Prospect prospect = new Prospect();
+
+                using (var commandSelect = await _connector.CreateCommandAsync(querySelectProspect, ("@idProspect", prospectId)))
+                using (var reader = await commandSelect.ExecuteReaderAsync())
                 {
-                    while (await reader.ReadAsync())
+                    if (await reader.ReadAsync())
                     {
-                        associatedSourceIds.Add(reader.GetInt32(0));
+                        prospect.nom = reader["nom"] != DBNull.Value ? reader["nom"].ToString() : null;
+                        prospect.prenom = reader["prenom"] != DBNull.Value ? reader["prenom"].ToString() : null;
+                        prospect.telephone = reader["telephone"].ToString();
+                        prospect.dateImport = DateTime.Parse(reader["dateImport"].ToString());
+                        prospect.adresse = reader["adresse"] != DBNull.Value ? reader["adresse"].ToString() : null;
+                        prospect.codePostal = reader["codePostal"] != DBNull.Value ? reader["codePostal"].ToString() : null;
+                        prospect.mail = reader["mail"] != DBNull.Value ? reader["mail"].ToString() : null;
                     }
                 }
 
-                // Delete prospect's associations in "provenir"
-                string queryDeleteAssociations = "DELETE FROM provenir WHERE idProspect = @idProspect";
-                using (var commandDeleteAssociations = await _connector.CreateCommandAsync(queryDeleteAssociations, ("@idProspect", id)))
+                // Étape 2 : Chiffrer les données du prospect
+                string nomChiffre = !string.IsNullOrEmpty(prospect.nom) ? ServiceChiffrement.Chiffrer(prospect.nom, prospect.telephone) : null;
+                string prenomChiffre = !string.IsNullOrEmpty(prospect.prenom) ? ServiceChiffrement.Chiffrer(prospect.prenom, prospect.telephone) : null;
+                string dateImportChiffre = ServiceChiffrement.Chiffrer(prospect.dateImport.ToString(), prospect.telephone);
+                string adresseChiffre = !string.IsNullOrEmpty(prospect.adresse) ? ServiceChiffrement.Chiffrer(prospect.adresse, prospect.telephone) : null;
+                string codePostalChiffre = !string.IsNullOrEmpty(prospect.codePostal) ? ServiceChiffrement.Chiffrer(prospect.codePostal, prospect.telephone) : null;
+                string mailChiffre = !string.IsNullOrEmpty(prospect.mail) ? ServiceChiffrement.Chiffrer(prospect.mail, prospect.telephone) : null;
+
+                // Hasher le numéro de téléphone
+                string hashTelephone = ServiceChiffrement.HashSHA256(prospect.telephone);
+
+                // Étape 3 : Mettre à jour le prospect avec les données chiffrées et le statut de liste noire
+                string queryUpdateProspect = @"
+            UPDATE prospects 
+            SET 
+                nom = @nomChiffre,
+                prenom = @prenomChiffre,
+                telephone = @hashTelephone,
+                dateImport = @dateImportChiffre,
+                adresse = @adresseChiffre,
+                codePostal = @codePostalChiffre,
+                mail = @mailChiffre,
+                idStatus = @idStatus
+            WHERE idProspect = @idProspect";
+
+                using (var commandUpdate = await _connector.CreateCommandAsync(
+                    queryUpdateProspect,
+                    ("@nomChiffre", nomChiffre ?? (object)DBNull.Value),
+                    ("@prenomChiffre", prenomChiffre ?? (object)DBNull.Value),
+                    ("@hashTelephone", hashTelephone),
+                    ("@dateImportChiffre", dateImportChiffre),
+                    ("@adresseChiffre", adresseChiffre ?? (object)DBNull.Value),
+                    ("@codePostalChiffre", codePostalChiffre ?? (object)DBNull.Value),
+                    ("@mailChiffre", mailChiffre ?? (object)DBNull.Value),
+                    ("@idStatus", 4), // 4 représente la liste noire
+                    ("@idProspect", prospectId)))
                 {
-                    await commandDeleteAssociations.ExecuteNonQueryAsync();
+                    await commandUpdate.ExecuteNonQueryAsync();
                 }
 
-                // Delete the prospect record
-                string queryDeleteProspect = "DELETE FROM prospects WHERE idProspect = @idProspect";
-                using (var commandDeleteProspect = await _connector.CreateCommandAsync(queryDeleteProspect, ("@idProspect", id)))
-                {
-                    await commandDeleteProspect.ExecuteNonQueryAsync();
-                }
-
-                // Check each associated source for orphan status and delete if orphaned
-                foreach (var sourceId in associatedSourceIds)
-                {
-                    string queryCheckOrphanSource = @"SELECT COUNT(*) FROM provenir WHERE idSource = @idSource";
-                    int count = 0;
-
-                    using (var commandCheckOrphan = await _connector.CreateCommandAsync(queryCheckOrphanSource, ("@idSource", sourceId)))
-                    {
-                        var result = await commandCheckOrphan.ExecuteScalarAsync();
-                        count = result != null ? Convert.ToInt32(result) : 0;
-                    }
-
-                    if (count == 0)
-                    {
-                        string queryDeleteOrphanSource = "DELETE FROM sources WHERE idSource = @idSource";
-                        using (var commandDeleteOrphanSource = await _connector.CreateCommandAsync(queryDeleteOrphanSource, ("@idSource", sourceId)))
-                        {
-                            await commandDeleteOrphanSource.ExecuteNonQueryAsync();
-                        }
-                    }
-                }
-
-                
-                return true;
+                result = true;
             }
-            catch
+            catch (Exception ex)
             {
-                
-                throw; // Rethrow the exception after rollback
+                Console.WriteLine($"Erreur lors de l'ajout du prospect à la liste noire : {ex.Message}");
             }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+
+            return result;
         }
 
 
 
-        /*
-        
         /// <summary>
-        /// Ajoute des sources à un prospect.
+        /// Méthode pour ajouter un prospect individuellement. Elle gère l'ouverture/fermeture de la connexion si nécessaire.
         /// </summary>
-        public async Task<bool> AjouterSourceProspect(Prospect prospect)
+        /// <param name="prospect">Le prospect à ajouter.</param>
+        /// <returns>True si l'ajout a réussi, False sinon.</returns>
+        public async Task<bool> AjouterProspect(Prospect prospect)
         {
-            int idProspect = await RecupererIdProspect(prospect.telephone);
-
-            int statusProspect = await RecupererStatutProspect(idProspect);
-
-            int maxSource = 3;
             bool result = false;
-            //Si il est pas dans la liste noire
-            if (statusProspect != 4)
+
+            try
             {
-                //Si il a un id
-                if (idProspect > 0)
+                await _connector.Connection.OpenAsync();
+
+                // Insérer le prospect dans la table `prospects` seulement s'il n'existe pas déjà (basé sur le téléphone)
+                string insertProspectQuery = @"
+            INSERT INTO prospects 
+            (nom, prenom, telephone, dateImport, idStatus, adresse, codePostal, mail) 
+            VALUES 
+            (@nom, @prenom, @telephone, @dateImport, @idStatus, @adresse, @codePostal, @mail) 
+            ON CONFLICT (telephone) DO NOTHING;
+        ";
+
+                using (var command = await _connector.CreateCommandAsync(
+                           insertProspectQuery,
+                           ("@nom", prospect.nom),
+                           ("@prenom", prospect.prenom),
+                           ("@telephone", prospect.telephone),
+                           ("@dateImport", prospect.dateImport),
+                           ("@idStatus", prospect.statut),
+                           ("@adresse", prospect.adresse),
+                           ("@codePostal", prospect.codePostal),
+                           ("@mail", prospect.mail)))
                 {
-                    //Récupération des sources que possède déjà le prospect en route pour être ajouté
-                    List<string> listSourceDeProspect = await sourceDAO.RecupererSourcesDeProspect(idProspect);
-
-                    //S'il n'a pas déjà atteint le seuil maximum de source
-                    if (listSourceDeProspect.Count < maxSource)
-                    {
-                        string insertProvenirQuery = @"INSERT INTO provenir (idProspect, idSource) VALUES (@idProspect, @idSource) ON CONFLICT DO NOTHING";
-
-                        //Pour chaque source qu'on veut rajouter, qui sont dans prospect.sources
-                        foreach (string source in prospect.sources)
-                        {
-                            int idSource = await sourceDAO.InsererSourceSiInexistante(source);
-                            if (idSource > 0)
-                            {
-                               await adapteur.ExecuteNonQueryAsync(insertProvenirQuery, ("@idProspect", idProspect), ("@idSource", idSource));
-
-                            }
-                        }
-                        result = true;
-                    }
+                    // Exécuter l'insertion. Si le prospect existe déjà, cette commande sera ignorée.
+                    await command.ExecuteNonQueryAsync();
                 }
+
+                // Ajouter les sources associées au prospect
+                await AjouterSourceProspect(prospect);
+
+                result = true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de l'ajout du prospect : {ex.Message}");
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
             }
 
             return result;
+        }
 
-        }*/
 
+
+        /// <summary>
+        /// Méthode principale pour importer plusieurs prospects avec une seule ouverture de connexion.
+        /// </summary>
+        /// <param name="prospects">La liste des prospects à importer.</param>
+        /// <returns>True si tous les prospects ont été importés avec succès, False sinon.</returns>
+        public async Task<bool> ImporterProspects(List<Prospect> prospects)
+        {
+            if (prospects == null || !prospects.Any())
+                return false;
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+
+                foreach (var prospect in prospects)
+                {
+                    if (prospect != null)
+                    {
+                        // Appeler `AjouterProspect` pour chaque prospect
+                        if (!await AjouterProspect(prospect))
+                        {
+                            Console.WriteLine($"Erreur lors de l'ajout du prospect : {prospect.nom} {prospect.prenom}");
+                            return false; // Si un prospect échoue, arrêter l'importation
+                        }
+                    }
+                }
+
+                Console.WriteLine("Tous les prospects ont été insérés avec succès dans la base de données.");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de l'importation des prospects : {ex.Message}");
+                return false;
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+        }
+
+
+        
+        private async Task<int> RecupererIdProspect(string telephone)
+        {
+            string selectQuery = @"SELECT idProspect FROM prospects WHERE telephone = @telephone LIMIT 1";
+
+            using (var command = await _connector.CreateCommandAsync(selectQuery, ("@telephone", telephone)))
+            {
+                var result = await command.ExecuteScalarAsync();
+                return result != null ? Convert.ToInt32(result) : 0;
+            }
+        }
+
+        
         private async Task<int> RecupererStatutProspect(int id)
         {
             string query = @"SELECT idStatus FROM prospects WHERE idProspect = @idProspect";
@@ -453,79 +442,245 @@ namespace Serveur.Data
         }
 
 
-        public async Task<bool> AjouterSourceProspect(Prospect prospect)
+        public async Task<bool> SupprimerListProspects(List<int> ids)
         {
-            bool openedLocally = false;
-            
-
-            SourceDAO sourceDAO = new SourceDAO();
-
-            // Vérifier si la connexion est déjà ouverte ; sinon, l'ouvrir localement
-            if (_connector.Connection.State != System.Data.ConnectionState.Open)
+            bool result = true;
+            foreach (int id in ids)
             {
-                await _connector.Connection.OpenAsync();
-                openedLocally = true;
-            }
-
-
-            bool result = false;
-            int maxSource = 3;
-            int idProspect = await RecupererIdProspect(prospect.telephone);
-            int statusProspect = await RecupererStatutProspect(idProspect);
-
-            if (statusProspect != 4)
-            {
-                //Si il a un id
-                if (idProspect > 0)
-                {
-                    //Récupération des sources que possède déjà le prospect en route pour être ajouté
-                    List<string> listSourceDeProspect = await sourceDAO.RecupererSourcesDeProspect(idProspect);
-
-                    //S'il n'a pas déjà atteint le seuil maximum de source
-                    if (listSourceDeProspect.Count < maxSource)
-                    {
-                        string insertProvenirQuery = @"INSERT INTO provenir (idProspect, idSource) VALUES (@idProspect, @idSource) ON CONFLICT DO NOTHING";
-
-                        //Pour chaque source qu'on veut rajouter, qui sont dans prospect.sources
-                        foreach (string source in prospect.sources)
-                        {
-                            int idSource = await sourceDAO.InsererSourceSiInexistante(source);
-                            if (idSource > 0)
-                            {
-                                using (var commandProvenir = await _connector.CreateCommandAsync(insertProvenirQuery,
-                                                                 ("@idProspect", idProspect),
-                                                                 ("@idSource", idSource)))
-                                {
-                                    await commandProvenir.ExecuteNonQueryAsync();
-                                }
-
-
-                            }
-                        }
-                        result = true;
-                    }
-                }
-            }
-            // Fermer la connexion seulement si elle a été ouverte localement
-            if (openedLocally && _connector.Connection.State == System.Data.ConnectionState.Open)
-            {
-                await _connector.Connection.CloseAsync();
+                if (!await this.SupprimerProspect(id)) { result = false; }
             }
 
             return result;
         }
 
-
-
-        private async Task<int> RecupererIdProspect(string telephone)
+        /// <summary>
+        /// Supprime un prospect de la base de données.
+        /// </summary>
+        /// <param name="id">L'ID du prospect à supprimer.</param>
+        /// <returns>True si la suppression a réussi, False sinon.</returns>
+        public async Task<bool> SupprimerProspect(int id)
         {
-            string selectQuery = @"SELECT idProspect FROM prospects WHERE telephone = @telephone LIMIT 1";
-
-            using (var commandSelect = await _connector.CreateCommandAsync(selectQuery, ("@telephone", telephone)))
+            try
             {
-                var result = await commandSelect.ExecuteScalarAsync();
-                return result != null ? Convert.ToInt32(result) : 0;
+                await _connector.Connection.OpenAsync();
+
+                // Étape 1 : Récupérer les IDs des sources associées au prospect
+                List<int> idSources = new List<int>();
+                string requeteRecupererSources = "SELECT idSource FROM provenir WHERE idProspect = @idProspect";
+                using (var command = await _connector.CreateCommandAsync(requeteRecupererSources, ("@idProspect", id)))
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        idSources.Add(reader.GetInt32(0));
+                    }
+                }
+
+                // Étape 2 : Supprimer les associations du prospect dans la table `Provenir`
+                string requeteSupprimerAssociations = "DELETE FROM provenir WHERE idProspect = @idProspect";
+                using (var command = await _connector.CreateCommandAsync(requeteSupprimerAssociations, ("@idProspect", id)))
+                {
+                    await command.ExecuteNonQueryAsync();
+                }
+
+                // Étape 3 : Supprimer le prospect de la table `Prospects`
+                string requeteSupprimerProspect = "DELETE FROM prospects WHERE idProspect = @idProspect";
+                using (var command = await _connector.CreateCommandAsync(requeteSupprimerProspect, ("@idProspect", id)))
+                {
+                    await command.ExecuteNonQueryAsync();
+                }
+
+                // Étape 4 : Vérifier et supprimer les sources orphelines
+                string requeteVerifierAutresProspects = "SELECT COUNT(*) FROM provenir WHERE idSource = @idSource";
+                string requeteSupprimerSource = "DELETE FROM sources WHERE idSource = @idSource";
+
+                foreach (int idSource in idSources)
+                {
+                    using (var command = await _connector.CreateCommandAsync(requeteVerifierAutresProspects, ("@idSource", idSource)))
+                    {
+                        int count = Convert.ToInt32(await command.ExecuteScalarAsync());
+                        if (count == 0)
+                        {
+                            using (var deleteCommand = await _connector.CreateCommandAsync(requeteSupprimerSource, ("@idSource", idSource)))
+                            {
+                                await deleteCommand.ExecuteNonQueryAsync();
+                            }
+                        }
+                    }
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de la suppression du prospect : {ex.Message}");
+                return false;
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
             }
         }
+
+
+
+        /// <summary>
+        /// Retire un prospect de la liste noire en le réactivant dans la base de données.
+        /// </summary>
+        /// <param name="numTel">Le numéro de téléphone du prospect.</param>
+        /// <returns>True si l'opération a réussi, False sinon.</returns>
+        public async Task<bool> RetirerListeNoireProspect(string numTel)
+        {
+            try
+            {
+                await _connector.Connection.OpenAsync();
+
+                // Hasher le numéro de téléphone avec SHA-256
+                string hashTelephone = ServiceChiffrement.HashSHA256(numTel);
+
+                // Étape 1 : Vérifier si le prospect existe avec ce numéro hashé
+                string requeteVerifierProspect = @"
+                    SELECT idProspect, nom, prenom, dateImport, adresse, codePostal, mail 
+                    FROM prospects 
+                    WHERE telephone = @hashTelephone AND idStatus = 4"; // 4 = Liste noire
+
+                int prospectId = -1;
+                string nomChiffre = null, prenomChiffre = null, dateImportChiffre = null;
+                string adresseChiffre = null, codePostalChiffre = null, mailChiffre = null;
+
+                using (var commandVerifier = await _connector.CreateCommandAsync(requeteVerifierProspect, ("@hashTelephone", hashTelephone)))
+                using (var reader = await commandVerifier.ExecuteReaderAsync())
+                {
+                    if (await reader.ReadAsync())
+                    {
+                        prospectId = reader.GetInt32(reader.GetOrdinal("idProspect"));
+                        nomChiffre = reader["nom"] as string;
+                        prenomChiffre = reader["prenom"] as string;
+                        dateImportChiffre = reader["dateImport"].ToString();
+                        adresseChiffre = reader["adresse"] as string;
+                        codePostalChiffre = reader["codePostal"] as string;
+                        mailChiffre = reader["mail"] as string;
+                    }
+                }
+
+                // Étape 2 : Si le prospect est trouvé, déchiffrer ses données et mettre à jour
+                if (prospectId != -1)
+                {
+                    // Déchiffrer les données avec AES
+                    string nomClair = !string.IsNullOrEmpty(nomChiffre) ? ServiceChiffrement.Dechiffrer(nomChiffre, numTel) : null;
+                    string prenomClair = !string.IsNullOrEmpty(prenomChiffre) ? ServiceChiffrement.Dechiffrer(prenomChiffre, numTel) : null;
+                    string dateImportClaire = ServiceChiffrement.Dechiffrer(dateImportChiffre, numTel);
+                    string adresseClaire = !string.IsNullOrEmpty(adresseChiffre) ? ServiceChiffrement.Dechiffrer(adresseChiffre, numTel) : null;
+                    string codePostalClair = !string.IsNullOrEmpty(codePostalChiffre) ? ServiceChiffrement.Dechiffrer(codePostalChiffre, numTel) : null;
+                    string mailClair = !string.IsNullOrEmpty(mailChiffre) ? ServiceChiffrement.Dechiffrer(mailChiffre, numTel) : null;
+
+                    // Mise à jour du prospect
+                    string requeteUpdateProspect = @"
+                        UPDATE prospects 
+                        SET nom = @nomClair, 
+                            prenom = @prenomClair, 
+                            telephone = @numTel, 
+                            dateImport = @dateImportClaire,
+                            adresse = @adresseClaire,
+                            codePostal = @codePostalClair,
+                            mail = @mailClair,
+                            idStatus = 0 
+                        WHERE idProspect = @idProspect";
+
+                    using (var commandUpdate = await _connector.CreateCommandAsync(requeteUpdateProspect,
+                        ("@nomClair", nomClair ?? (object)DBNull.Value),
+                        ("@prenomClair", prenomClair ?? (object)DBNull.Value),
+                        ("@numTel", numTel),
+                        ("@dateImportClaire", dateImportClaire),
+                        ("@adresseClaire", adresseClaire ?? (object)DBNull.Value),
+                        ("@codePostalClair", codePostalClair ?? (object)DBNull.Value),
+                        ("@mailClair", mailClair ?? (object)DBNull.Value),
+                        ("@idProspect", prospectId)))
+                    {
+                        await commandUpdate.ExecuteNonQueryAsync();
+                    }
+
+                    return true;
+                }
+
+                return false; // Prospect non trouvé
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors du retrait du prospect de la liste noire : {ex.Message}");
+                return false;
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+        }
+
+
+        /// <summary>
+        /// Méthode pour ajouter les sources à un prospect.
+        /// </summary>
+        /// <param name="prospect">Le prospect auquel les sources doivent être ajoutées.</param>
+        /// <returns>True si l'ajout a réussi, sinon False.</returns>
+        public async Task<bool> AjouterSourceProspect(Prospect prospect)
+        {
+            try
+            {
+                await _connector.Connection.OpenAsync();
+
+                // Récupérer l'ID et le statut du prospect
+                int idProspect = await RecupererIdProspect(prospect.telephone);
+                int statusProspect = await RecupererStatutProspect(idProspect);
+
+                const int maxSource = 3;
+
+                // Si le prospect n'est pas dans la liste noire
+                if (statusProspect != 4 && idProspect > 0)
+                {
+                    // Récupération des sources existantes pour ce prospect
+                    var sourceDAO = new SourceDAO();
+                    List<string> listSourceDeProspect = await sourceDAO.RecupererSourcesDeProspect(idProspect);
+
+                    // S'il n'a pas atteint le seuil maximum de sources
+                    if (listSourceDeProspect.Count < maxSource)
+                    {
+                        string insertProvenirQuery = @"
+                    INSERT INTO provenir (idProspect, idSource) 
+                    VALUES (@idProspect, @idSource) 
+                    ON CONFLICT DO NOTHING";
+
+                        // Ajouter chaque source au prospect
+                        foreach (string source in prospect.sources)
+                        {
+                            int idSource = await sourceDAO.InsererSourceSiInexistante(source);
+                            if (idSource > 0)
+                            {
+                                using (var command = await _connector.CreateCommandAsync(insertProvenirQuery,
+                                    ("@idProspect", idProspect),
+                                    ("@idSource", idSource)))
+                                {
+                                    await command.ExecuteNonQueryAsync();
+                                }
+                            }
+                        }
+
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de l'ajout des sources au prospect : {ex.Message}");
+                return false;
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+        }
+
     }
 }
+

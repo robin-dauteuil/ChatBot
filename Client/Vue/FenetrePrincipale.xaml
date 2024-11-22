@@ -7,40 +7,39 @@
         xmlns:h="https://handyorg.github.io/handycontrol"
         mc:Ignorable="d"
         Icon="/Ressources/logo.png"
-        Title="Chatbot RCS" Height="650" Width="1000">
+        Title="ChatbotRCS" Height="650" Width="1150">
+        
     <Grid>
         <h:SideMenu x:Name="sideMenu" Width="150" HorizontalAlignment="Left" SelectionChanged="SideMenuSelectionChanged">
             <h:SideMenuItem Header="Accueil" x:Name="accueilMenu" Cursor="Hand">
                 <h:SideMenuItem.Icon>
-                    <Image Source="pack://application:,,,/Ressources/iconeHome.png" Width="25" Height="25"/>
+                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeAccueil.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
 
             <h:SideMenuItem Header="Prospects" Cursor="Hand">
                 <h:SideMenuItem.Icon>
-                    <Image Source="pack://application:,,,/Ressources/iconeProspect.png" Width="25" Height="25"/>
+                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeProspects.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
 
             <h:SideMenuItem Header="Conversations" Cursor="Hand">
                 <h:SideMenuItem.Icon>
-                    <Image Source="pack://application:,,,/Ressources/iconeConversation.png" Width="25" Height="25"/>
+                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeConversations.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
 
             <h:SideMenuItem Header="Scénarios" Cursor="Hand">
                 <h:SideMenuItem.Icon>
-                    <Image Source="pack://application:,,,/Ressources/iconeScenario.png" Width="25" Height="25"/>
+                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeScénarios.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
 
             <h:SideMenuItem Header="Paramètres" Cursor="Hand">
                 <h:SideMenuItem.Icon>
-                    <Image Source="pack://application:,,,/Ressources/iconeParametre.png" Width="25" Height="25"/>
+                    <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeParamètres.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
-
-            
         </h:SideMenu>
         <Frame x:Name="ContentFrame" NavigationUIVisibility="Hidden" Margin="160,0,0,0"/>
     </Grid>

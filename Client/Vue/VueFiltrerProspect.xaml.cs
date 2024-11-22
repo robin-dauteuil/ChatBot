@@ -1,4 +1,5 @@
-﻿using Client.Model.FiltreProspect;
+﻿using Client.Exceptions;
+using Client.Model.FiltreProspect;
 using Client.VueModel;
 using HandyControl.Data;
 using System;
@@ -43,9 +44,7 @@ namespace Client.Vue
             this.InitialiserSources();
             this.InitialiserAvecValeursDuFiltre();
 
-            // Initialisation par défaut des cases à cocher de filtrage de la liste noire
-            VoirListeNoire.IsChecked = false;
-            VoirSansListeNoire.IsChecked = true;
+            
         }
 
 
@@ -57,7 +56,17 @@ namespace Client.Vue
         
         private async void InitialiserSources()
         {
-            List<string> sources = await vueModel.RecupererToutesSources();
+            List<string> sources = new List<string>();
+
+            try
+            {
+                sources = await vueModel.RecupererToutesSources();
+            }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+
             listeboxSources.Items.Clear();
             foreach (string source in sources)
             {
@@ -75,8 +84,7 @@ namespace Client.Vue
                 filtre.sourcesFiltrees = RecupererSourcesSelectionnees();
                 filtre.dateDebut = dateDebut.SelectedDate;
                 filtre.dateFin = dateFin.SelectedDate;
-                filtre.voirSansListeNoire = (bool)(VoirSansListeNoire.IsChecked.HasValue ? VoirSansListeNoire.IsChecked : true);
-                filtre.voirListeNoire = (bool)(VoirListeNoire.IsChecked.HasValue ? VoirListeNoire.IsChecked : false);
+                
                 
 
                 // Appeler la méthode de filtre avec l'instance de `FiltreProspect`
@@ -93,6 +101,10 @@ namespace Client.Vue
                     IconKey = ResourceToken.ErrorGeometry,
                     StyleKey = "MessageBoxCustom"
                 });
+            }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -148,10 +160,7 @@ namespace Client.Vue
             dateDebut.SelectedDate = filtre.dateDebut;
             dateFin.SelectedDate = filtre.dateFin;
 
-            // Initialiser les cases à cocher pour la liste noire
-            VoirListeNoire.IsChecked = filtre.voirListeNoire;
-            VoirSansListeNoire.IsChecked = filtre.voirSansListeNoire;
-
+           
             // Initialiser les sources filtrées
             listeSourcesSelectionnees.Items.Clear();
             foreach (var source in filtre.sourcesFiltrees)

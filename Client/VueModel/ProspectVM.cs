@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Documents;
+using System.Windows.Media;
 
 namespace Client.VueModel
 {
@@ -16,7 +17,6 @@ namespace Client.VueModel
         private Prospect _model;
 
         private bool estSelectionne;
-
 
         /// <summary>
         /// Prospect model
@@ -175,6 +175,7 @@ namespace Client.VueModel
             set
             { 
                 estSelectionne = value;
+                Notifier("EstSelectionne");
             } 
         }
 

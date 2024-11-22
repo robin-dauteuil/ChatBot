@@ -1,9 +1,5 @@
-﻿using Client.Vue;
-using GalaSoft.MvvmLight.Command;
-using Model;
+﻿using Model;
 using System.Globalization;
-using System.IO;
-using System.Windows.Input;
 using System.Windows.Media;
 
 namespace Client.VueModel
@@ -16,10 +12,30 @@ namespace Client.VueModel
         private readonly ProspectVM prospect;
 
         /// <summary>
-        /// Prospect
+        /// Nom complet du prospect
         /// </summary>
-        public ProspectVM Prospect => prospect;
-        
+        public string NomComplet { get; private set; }
+
+        /// <summary>
+        /// Sources du prospect
+        /// </summary>
+        public string SourcesFormatees { get; private set; }
+
+        /// <summary>
+        /// mail du prospect
+        /// </summary>
+        public string Mail { get; private set; }
+
+        /// <summary>
+        /// Telephone du prospect
+        /// </summary>
+        public string TelephoneFormate { get; private set; }
+
+        /// <summary>
+        /// Adresse du prospect
+        /// </summary>
+        public string Adresse { get; private set; }
+
         /// <summary>
         /// Couleur de contraste du panneau de statut
         /// </summary>
@@ -50,8 +66,6 @@ namespace Client.VueModel
         /// </summary>
         public String DernierRecu { get; private set; }
 
-        public ICommand ImprimerCommande { get => new RelayCommand(ImprimerProfil); }
-
         /// <summary>
         /// Crée une instance de la classe ProfilProspectVM
         /// </summary>
@@ -67,20 +81,27 @@ namespace Client.VueModel
         {
             SetStatut();
             SetInfosProspect();
-            SetInfosBien();
-        }
-
-        private void SetInfosBien()
-        {
-            //wip
         }
 
         private void SetInfosProspect()
         {
+            NomComplet = prospect.nomComplet;
+
+            SourcesFormatees = prospect.sourcesFormatees;
+
+            Mail = prospect.mail;
+
+            TelephoneFormate = prospect.telephoneFormate;
+
+            Adresse = prospect.adresse +
+                (string.IsNullOrWhiteSpace(prospect.codePostal) || string.IsNullOrWhiteSpace(prospect.adresse) ? "" : ", ") +
+                prospect.codePostal;
+
             DateImportMessage = "Importé le "
                 + prospect.dateImport?.ToString("dd/MM/yyyy", CultureInfo.InstalledUICulture)
                 + " à "
                 + prospect.dateImport?.ToString("t", CultureInfo.InstalledUICulture);
+
             //temp
             DernierEnvoi = "-";
             DernierRecu = "-";
@@ -115,28 +136,6 @@ namespace Client.VueModel
                     StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#4A4A4A");
                     break;
             }
-        }
-
-        private void ImprimerProfil()
-        {
-            //Document document = new Document();
-            //Section section = document.AddSection();
-            //Paragraph paragraph = section.AddParagraph();
-
-            //paragraph.AddFormattedText("Profil de " + prospect.nom + " " + prospect.prenom, new Font("Arial", 24));
-
-            //paragraph = section.AddParagraph();
-            //paragraph.AddFormattedText("Téléphone : " + prospect.telephone, new Font("Arial", 12));
-            //paragraph = section.AddParagraph();
-            //paragraph.AddFormattedText("Date d'import : " + prospect.dateImport.ToString("dd/MM/yyyy"), new Font("Arial", 12));
-            //paragraph = section.AddParagraph();
-            //paragraph.AddFormattedText("Statut : " + StatutMessage, new Font("Arial", 12));
-
-            //PdfDocumentRenderer pdfRenderer = new PdfDocumentRenderer(true);
-            //pdfRenderer.Document = document;
-            //pdfRenderer.RenderDocument();
-            //pdfRenderer.PdfDocument.Save("profil_prospect.pdf");
-            //System.Diagnostics.Process.Start("profil_prospect.pdf");
         }
     }
 }

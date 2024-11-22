@@ -267,12 +267,6 @@ namespace Client.VueModel
             return res;
         }
 
-        public async Task<bool> RetirerListeNoireProspect(int id)
-        {
-            bool res = await _prospectDAO.RetirerListeNoireProspect(id);
-            await SetProspects();
-            return res;
-        }
 
         public async Task AjouterSourceProspect(ProspectVM vueModel)
         {
