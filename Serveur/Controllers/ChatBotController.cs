@@ -44,5 +44,35 @@ namespace Serveur.Controllers
             // Si le scénario n'a pas été trouvé, renvoie un statut 404 Not Found
             return NotFound($"Scénario avec l'ID {id} non trouvé.");
         }
+
+        /// <summary>
+        /// Récupère tous les scénarios disponibles
+        /// </summary>
+        /// <returns>Une liste de tous les scénarios ou un message d'erreur si aucun n'est trouvé</returns>
+        [HttpGet("RecupererTousScenarios")]
+        public async Task<IActionResult> RecupererTousScenarios()
+        {
+            IActionResult result;
+
+            try
+            {
+                // Appel de la méthode pour récupérer tous les scénarios
+                var scenarios = await ChatBotManager.RecupererTousScenarios();
+
+                // Vérifie si des scénarios sont trouvés
+                result = (scenarios != null && scenarios.Any())
+                    ? Ok(scenarios)
+                    : NoContent();
+            }
+            catch (Exception ex)
+            {
+                // Gestion des exceptions
+                result = StatusCode(500, $"Erreur lors de la récupération des scénarios : {ex.Message}");
+            }
+
+            return result;
+        }
+
+
     }
 }

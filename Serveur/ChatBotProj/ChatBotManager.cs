@@ -86,6 +86,14 @@ namespace ChatBotProj
 
 
 
+        public async Task<List<Scenario>> RecupererTousScenarios()
+        {
+            List<Scenario> scenarios = await scenarioDAO.RecupererTousScenarios();
+
+            return scenarios;
+        }
+
+
 
         private void InitScenario()
         {

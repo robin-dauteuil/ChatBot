@@ -25,6 +25,7 @@ using Xceed.Wpf.Toolkit;
 using Color = System.Windows.Media.Color;
 using ColorConverter = System.Windows.Media.ColorConverter;
 using MessageBox = HandyControl.Controls.MessageBox;
+using Client.ChatBotProj.Vue;
 
 namespace Client.Vue
 {
@@ -734,6 +735,12 @@ namespace Client.Vue
                 return;
             }
             SupprimerButton.Style = (Style)Resources["BoutonSupprimer"];
+        }
+
+        private void DemarcherProspect_Button(object sender, RoutedEventArgs e)
+        {
+            PageDeclencherCampagne page = new PageDeclencherCampagne(parent);
+            parent.Navigate(page);
         }
     }
 }

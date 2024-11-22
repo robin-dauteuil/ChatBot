@@ -8,7 +8,8 @@ namespace ChatBotProj
 {
     public class Scenario
     {
-
+        private int id;
+        private string nom;
         private List<Question> questions;
 
         
@@ -27,7 +28,8 @@ namespace ChatBotProj
         public Question QuestionActuelle { get => questionActuelle; set => questionActuelle = value; }
         public Question QuestionInitiale { get => questionInitiale; set => questionInitiale = value; }
         public List<Question> Questions { get => questions; set => questions = value; }
-        
+        public string Nom { get => nom; set => nom = value; }
+        public int Id { get => id; set => id = value; }
 
         public Question PasserQuestionSuivante(ENUM_REPONSES reponse)
         {

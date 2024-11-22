@@ -110,6 +110,119 @@ namespace ChatBot.Data
             return scenario;
         }
 
+
+        /// <summary>
+        /// Récupère tous les scénarios avec leurs questions et transitions.
+        /// </summary>
+        /// <returns>Liste de scénarios.</returns>
+        public async Task<List<Scenario>> RecupererTousScenarios()
+        {
+            var scenarios = new List<Scenario>();
+            var questionsDictionary = new Dictionary<int, Question>();
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+
+                // Étape 1 : Charger tous les scénarios avec leurs questions initiales
+                string queryScenarios = @"
+            SELECT s.idScenario, s.nom, s.idQuestionInitiale, q.intitule AS intituleInitiale
+            FROM Scenarios_Chatbot s
+            LEFT JOIN Questions q ON s.idQuestionInitiale = q.idQuestion";
+
+                using (var command = await _connector.CreateCommandAsync(queryScenarios))
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        int idScenario = reader.GetInt32(reader.GetOrdinal("idScenario"));
+                        string nom = reader.GetString(reader.GetOrdinal("nom"));
+
+                        // Créer un nouveau scénario
+                        var scenario = new Scenario { Nom = nom };
+                        scenarios.Add(scenario);
+
+                        // Gérer la question initiale
+                        if (!reader.IsDBNull(reader.GetOrdinal("idQuestionInitiale")) &&
+                            !reader.IsDBNull(reader.GetOrdinal("intituleInitiale")))
+                        {
+                            int idQuestionInitiale = reader.GetInt32(reader.GetOrdinal("idQuestionInitiale"));
+                            string intituleInitiale = reader.GetString(reader.GetOrdinal("intituleInitiale"));
+
+                            var initialQuestion = new Question { Message = intituleInitiale };
+                            questionsDictionary[idQuestionInitiale] = initialQuestion;
+
+                            scenario.QuestionInitiale = initialQuestion;
+                            scenario.QuestionActuelle = initialQuestion;
+                        }
+                    }
+                }
+
+                // Étape 2 : Charger toutes les questions
+                string queryQuestions = @"
+            SELECT q.idQuestion, q.intitule, q.idScenario
+            FROM Questions q";
+
+                using (var command = await _connector.CreateCommandAsync(queryQuestions))
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        int idQuestion = reader.GetInt32(reader.GetOrdinal("idQuestion"));
+                        string intitule = reader.GetString(reader.GetOrdinal("intitule"));
+                        int idScenario = reader.GetInt32(reader.GetOrdinal("idScenario"));
+
+                        // Éviter d'écraser les questions initiales déjà chargées
+                        if (!questionsDictionary.ContainsKey(idQuestion))
+                        {
+                            questionsDictionary[idQuestion] = new Question { Message = intitule };
+                        }
+
+                        // Associer les questions aux scénarios
+                        var scenario = scenarios.FirstOrDefault(s => s.Id == idScenario);
+                        if (scenario != null)
+                        {
+                            scenario.Questions.Add(questionsDictionary[idQuestion]);
+                        }
+                    }
+                }
+
+                // Étape 3 : Charger toutes les transitions
+                string queryTransitions = @"
+            SELECT s.idQuestion, s.reponse, s.idSuivant
+            FROM Suivre s";
+
+                using (var command = await _connector.CreateCommandAsync(queryTransitions))
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        int idQuestion = reader.GetInt32(reader.GetOrdinal("idQuestion"));
+                        string responseText = reader.GetString(reader.GetOrdinal("reponse"));
+                        int idSuivant = reader.GetInt32(reader.GetOrdinal("idSuivant"));
+
+                        // Parse ENUM_REPONSES
+                        ENUM_REPONSES response = Enum.TryParse(responseText, true, out ENUM_REPONSES parsedResponse)
+                            ? parsedResponse
+                            : ENUM_REPONSES.TOUTES;
+
+                        // Ajouter la transition si les questions existent
+                        if (questionsDictionary.ContainsKey(idQuestion) && questionsDictionary.ContainsKey(idSuivant))
+                        {
+                            questionsDictionary[idQuestion].AjouterTransition(response, questionsDictionary[idSuivant]);
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+
+            return scenarios;
+        }
+
+
     }
 
 
