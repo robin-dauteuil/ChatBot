@@ -26,13 +26,17 @@ namespace Client.ChatBotProj.Vue
     {
         private Frame parent;
 
-        private ScenariosVM scenariosVM = new ScenariosVM(); 
-        public PageDeclencherCampagne(Frame frame)
+        private ScenariosVM scenariosVM = new ScenariosVM();
+
+        private ProspectsVM prospectsVM ;
+
+        public PageDeclencherCampagne(Frame frame, ProspectsVM prospectsVM)
         {
             InitializeComponent();
             this.parent = frame;
             this.scenariosVM.PropertyChanged += scenariosVM_PropertyChanged;
             this.scenariosVM.SetScenarios();
+            this.prospectsVM = prospectsVM;
         }
 
 
@@ -78,7 +82,7 @@ namespace Client.ChatBotProj.Vue
 
         public void DemarcheButton_Click(object sender, RoutedEventArgs e)
         {
-
+            scenariosVM.DeclencherCampagne(ScenarioListBox.SelectedItem as ScenarioVM, prospectsVM);
         }
     }
 }

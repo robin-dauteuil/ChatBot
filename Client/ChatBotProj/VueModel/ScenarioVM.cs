@@ -10,6 +10,13 @@ namespace Client.ChatBotProj.VueModel
     internal class ScenarioVM
     {
 
+        public string Nom
+        {
+            get { return model.nom; }
+        }
+
+        public Scenario Model { get => model;  }
+
         private Scenario model;
 
         public ScenarioVM(Scenario model)

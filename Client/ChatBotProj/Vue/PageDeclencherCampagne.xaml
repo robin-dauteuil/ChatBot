@@ -32,6 +32,6 @@
                 Width="200" 
                 Height="40"
                 Click="DemarcheButton_Click"
-                IsEnabled="False"/>
+                IsEnabled="True"/>
     </Grid>
 </Page>

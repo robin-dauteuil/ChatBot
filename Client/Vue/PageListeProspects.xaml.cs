@@ -739,7 +739,7 @@ namespace Client.Vue
 
         private void DemarcherProspect_Button(object sender, RoutedEventArgs e)
         {
-            PageDeclencherCampagne page = new PageDeclencherCampagne(parent);
+            PageDeclencherCampagne page = new PageDeclencherCampagne(parent, prospectsVM);
             parent.Navigate(page);
         }
     }

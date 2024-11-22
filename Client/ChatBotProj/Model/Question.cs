@@ -8,12 +8,13 @@ namespace Client.ChatBotProj.Model
 {
     public class Question
     {
-        private Dictionary<ENUM_REPONSES, Question> transitions = new Dictionary<ENUM_REPONSES, Question>();
+        private Dictionary<ENUM_REPONSES, Question> _transitions = new Dictionary<ENUM_REPONSES, Question>();
 
-        private string message;
+        private string _message = "";
 
-        public string Message { get; internal set; }
-        public Dictionary<ENUM_REPONSES, Question> Transitions { get => transitions; set => transitions = value; }
+        
+        public string message { get => _message; set => _message = value; }
+        public Dictionary<ENUM_REPONSES, Question> transitions { get => _transitions; set => _transitions = value; }
 
        
 
@@ -21,7 +22,7 @@ namespace Client.ChatBotProj.Model
 
         public void AjouterTransition(ENUM_REPONSES reponse, Question question)
         {
-            transitions.Add(reponse, question);
+            _transitions.Add(reponse, question);
         }
     }
 }

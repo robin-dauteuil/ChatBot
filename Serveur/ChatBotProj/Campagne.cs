@@ -9,13 +9,14 @@ using System.Threading.Tasks;
 
 namespace Serveur.ChatBotProj
 {
-    internal class Campagne
+    public class Campagne
     {
 
-        private Scenario scenario;
+        private Scenario _scenario;
 
-        private List<Prospect> prospects;
+        private List<Prospect> _prospects;
 
-
+        public Scenario scenario { get => _scenario; set => _scenario = value; }
+        public List<Prospect> prospects { get => _prospects; set => _prospects = value; }
     }
 }

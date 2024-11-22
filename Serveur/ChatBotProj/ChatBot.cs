@@ -11,7 +11,7 @@ namespace ChatBotProj
 
         public string RecupererQuestionSuivante(Scenario scenario,ENUM_REPONSES reponse)
         {
-            return scenario.PasserQuestionSuivante(reponse).Message;
+            return scenario.PasserQuestionSuivante(reponse).message;
         }
     }
 }

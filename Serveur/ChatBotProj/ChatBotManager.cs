@@ -1,5 +1,6 @@
 ﻿using ChatBot.Data;
 using Model;
+using Serveur.ChatBotProj;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -44,10 +45,10 @@ namespace ChatBotProj
         private ChatBot chatBot = new ChatBot();
         private IMessageAdapteur messageAdapteur = new MessageConsoleAdapteur();
 
-        public void InitierConversation(Scenario scenario, List<Prospect> prospects)
+        public void DeclencherCampagne(Campagne campagne)
         {
-            string question = scenario.QuestionInitiale.Message;
-            foreach (Prospect prospect in prospects)
+            string question = campagne.scenario.questionInitiale.message;
+            foreach (Prospect prospect in campagne.prospects)
             {
                 this.messageAdapteur.EnvoyerMessage(question, prospect);
             }
@@ -106,18 +107,18 @@ namespace ChatBotProj
             scenario = new Scenario();
 
             // Création des questions
-            Question question1 = new Question { Message = "Bonjour ! Quel est votre prénom ?" };
-            Question question2 = new Question { Message = "{Prénom}, êtes-vous prêt(e) à commencer l'estimation de votre bien ? (répondez par \"OUI\" ou \"NON\")" };
-            Question questionService = new Question { Message = "Souhaitez-vous en savoir plus sur nos services ? (répondez par \"OUI\" ou \"NON\")" };
-            Question question3 = new Question { Message = "Parfait, quelle est l'adresse de votre bien ?" };
-            Question question4 = new Question { Message = "Quelle est la superficie de votre bien en m2 ? (approximatif)" };
-            Question question5 = new Question { Message = "Envisagez-vous de vendre votre bien dans les prochains mois ? (\"OUI\" ou \"NON\")" };
-            Question questionDateVente = new Question { Message = "Avez-vous une date en tête pour la mise en vente ?" };
-            Question question6 = new Question { Message = "Souhaitez-vous être recontacté pour finaliser votre estimation ? (\"OUI\" ou \"NON\")" };
-            Question questionFinaleOui = new Question { Message = "Merci pour toutes ces informations ! Nous vous contacterons bientôt pour finaliser votre estimation." };
-            Question questionFinaleNon = new Question { Message = "Merci ! N'hésitez pas à revenir vers nous si vous souhaitez des informations complémentaires." };
-            Question questionFinEstimation = new Question { Message = "Merci pour votre temps ! Bonne journée." };
-            Question questionFinService = new Question { Message = "Merci d'avoir appris plus sur nos services ! Bonne journée." };
+            Question question1 = new Question { message = "Bonjour ! Quel est votre prénom ?" };
+            Question question2 = new Question { message = "{Prénom}, êtes-vous prêt(e) à commencer l'estimation de votre bien ? (répondez par \"OUI\" ou \"NON\")" };
+            Question questionService = new Question { message = "Souhaitez-vous en savoir plus sur nos services ? (répondez par \"OUI\" ou \"NON\")" };
+            Question question3 = new Question { message = "Parfait, quelle est l'adresse de votre bien ?" };
+            Question question4 = new Question { message = "Quelle est la superficie de votre bien en m2 ? (approximatif)" };
+            Question question5 = new Question { message = "Envisagez-vous de vendre votre bien dans les prochains mois ? (\"OUI\" ou \"NON\")" };
+            Question questionDateVente = new Question { message = "Avez-vous une date en tête pour la mise en vente ?" };
+            Question question6 = new Question { message = "Souhaitez-vous être recontacté pour finaliser votre estimation ? (\"OUI\" ou \"NON\")" };
+            Question questionFinaleOui = new Question { message = "Merci pour toutes ces informations ! Nous vous contacterons bientôt pour finaliser votre estimation." };
+            Question questionFinaleNon = new Question { message = "Merci ! N'hésitez pas à revenir vers nous si vous souhaitez des informations complémentaires." };
+            Question questionFinEstimation = new Question { message = "Merci pour votre temps ! Bonne journée." };
+            Question questionFinService = new Question { message = "Merci d'avoir appris plus sur nos services ! Bonne journée." };
 
             // Ajouter les transitions pour chaque question
             question1.AjouterTransition(ENUM_REPONSES.TOUTES, question2); // Passe à la confirmation après le prénom
@@ -148,7 +149,7 @@ namespace ChatBotProj
             question6.AjouterTransition(ENUM_REPONSES.NON, questionFinaleNon); // Si "NON", message final sans contact
 
             // Initialiser le scénario avec la première question
-            scenario.QuestionInitiale = question1;
+            scenario.questionInitiale = question1;
             
         }
     }

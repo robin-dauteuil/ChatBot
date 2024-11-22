@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Model;
+using Serveur.ChatBotProj;
 using Serveur.Model;
 using System.ComponentModel;
 
@@ -72,6 +73,35 @@ namespace Serveur.Controllers
 
             return result;
         }
+
+        /// <summary>
+        /// Déclenche une campagne en utilisant un scénario et une liste de prospects.
+        /// </summary>
+        /// <param name="scenario">Le scénario utilisé pour la campagne.</param>
+        /// <param name="prospects">La liste des prospects ciblés par la campagne.</param>
+        /// <returns>Un statut HTTP indiquant le succès ou l'échec de l'opération.</returns>
+        [HttpPost("DeclencherCampagne")]
+        public async Task<IActionResult> DeclencherCampagne([FromBody] Campagne campagne)
+        {
+            if (campagne == null || campagne.scenario == null || campagne.prospects == null || !campagne.prospects.Any())
+            {
+                return BadRequest("Les données de la campagne sont incomplètes ou invalides.");
+            }
+
+            try
+            {
+                // Déclencher la campagne
+                ChatBotManager.Instance.DeclencherCampagne(campagne);
+
+                // Retourner un statut OK si tout s'est bien passé
+                return Ok("Campagne déclenchée avec succès.");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Erreur lors du déclenchement de la campagne : {ex.Message}");
+            }
+        }
+
 
 
     }

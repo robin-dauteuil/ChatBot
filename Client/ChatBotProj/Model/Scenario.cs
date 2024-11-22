@@ -8,29 +8,32 @@ namespace Client.ChatBotProj.Model
 {
     public class Scenario
     {
+        private int _id;
+        private string _nom;
+        private List<Question> _questions;
 
-        private List<Question> questions;
 
 
-
-        private Question questionInitiale;
-        private Question questionActuelle;
+        private Question _questionInitiale;
+        private Question _questionActuelle;
 
 
         public Scenario()
         {
-            this.questions = new List<Question>();
+            this._questions = new List<Question>();
 
 
         }
 
-        public Question QuestionActuelle { get => questionActuelle; set => questionActuelle = value; }
-        public Question QuestionInitiale { get => questionInitiale; set => questionInitiale = value; }
-        public List<Question> Questions { get => questions;  }
+        public Question questionActuelle { get => _questionActuelle; set => _questionActuelle = value; }
+        public Question questionInitiale { get => _questionInitiale; set => _questionInitiale = value; }
+        public List<Question> questions { get => _questions;  }
+        public string nom { get => _nom; set => _nom = value; }
+        public int Id { get => _id; set => _id = value; }
 
         public void AjouterQuestion(Question question)
         {
-            questions.Add(question);
+            _questions.Add(question);
         }
 
 

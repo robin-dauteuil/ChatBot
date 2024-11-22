@@ -42,12 +42,12 @@ namespace ChatBot.Data
 
                     if (idQuestionInitiale.HasValue && !string.IsNullOrEmpty(intituleInitiale))
                     {
-                        var initialQuestion = new Question { Message = intituleInitiale };
+                        var initialQuestion = new Question { message = intituleInitiale };
                         questions[idQuestionInitiale.Value] = initialQuestion;
 
                         // Set the initial question in the scenario
-                        scenario.QuestionInitiale = initialQuestion;
-                        scenario.QuestionActuelle = initialQuestion;
+                        scenario.questionInitiale = initialQuestion;
+                        scenario.questionActuelle = initialQuestion;
                     }
                 }
             }
@@ -69,7 +69,7 @@ namespace ChatBot.Data
                     // Avoid overwriting the initial question if already loaded
                     if (!questions.ContainsKey(idQuestion))
                     {
-                        questions[idQuestion] = new Question { Message = intitule };
+                        questions[idQuestion] = new Question { message = intitule };
                     }
                 }
             }
@@ -103,7 +103,7 @@ namespace ChatBot.Data
             }
 
             // Add all questions to the scenario
-            scenario.Questions = questions.Values.ToList();
+            scenario.questions = questions.Values.ToList();
 
             await _connector.Connection.CloseAsync();
 
@@ -126,9 +126,9 @@ namespace ChatBot.Data
 
                 // Étape 1 : Charger tous les scénarios avec leurs questions initiales
                 string queryScenarios = @"
-            SELECT s.idScenario, s.nom, s.idQuestionInitiale, q.intitule AS intituleInitiale
-            FROM Scenarios_Chatbot s
-            LEFT JOIN Questions q ON s.idQuestionInitiale = q.idQuestion";
+        SELECT s.idScenario, s.nom, s.idQuestionInitiale, q.intitule AS intituleInitiale
+        FROM Scenarios_Chatbot s
+        LEFT JOIN Questions q ON s.idQuestionInitiale = q.idQuestion";
 
                 using (var command = await _connector.CreateCommandAsync(queryScenarios))
                 using (var reader = await command.ExecuteReaderAsync())
@@ -139,7 +139,7 @@ namespace ChatBot.Data
                         string nom = reader.GetString(reader.GetOrdinal("nom"));
 
                         // Créer un nouveau scénario
-                        var scenario = new Scenario { Nom = nom };
+                        var scenario = new Scenario { id = idScenario, nom = nom };
                         scenarios.Add(scenario);
 
                         // Gérer la question initiale
@@ -149,19 +149,19 @@ namespace ChatBot.Data
                             int idQuestionInitiale = reader.GetInt32(reader.GetOrdinal("idQuestionInitiale"));
                             string intituleInitiale = reader.GetString(reader.GetOrdinal("intituleInitiale"));
 
-                            var initialQuestion = new Question { Message = intituleInitiale };
+                            var initialQuestion = new Question { message = intituleInitiale };
                             questionsDictionary[idQuestionInitiale] = initialQuestion;
 
-                            scenario.QuestionInitiale = initialQuestion;
-                            scenario.QuestionActuelle = initialQuestion;
+                            scenario.questionInitiale = initialQuestion;
+                            scenario.questionActuelle = initialQuestion;
                         }
                     }
                 }
 
                 // Étape 2 : Charger toutes les questions
                 string queryQuestions = @"
-            SELECT q.idQuestion, q.intitule, q.idScenario
-            FROM Questions q";
+        SELECT q.idQuestion, q.intitule, q.idScenario
+        FROM Questions q";
 
                 using (var command = await _connector.CreateCommandAsync(queryQuestions))
                 using (var reader = await command.ExecuteReaderAsync())
@@ -175,22 +175,22 @@ namespace ChatBot.Data
                         // Éviter d'écraser les questions initiales déjà chargées
                         if (!questionsDictionary.ContainsKey(idQuestion))
                         {
-                            questionsDictionary[idQuestion] = new Question { Message = intitule };
+                            questionsDictionary[idQuestion] = new Question { message = intitule };
                         }
 
                         // Associer les questions aux scénarios
-                        var scenario = scenarios.FirstOrDefault(s => s.Id == idScenario);
+                        var scenario = scenarios.FirstOrDefault(s => s.id == idScenario);
                         if (scenario != null)
                         {
-                            scenario.Questions.Add(questionsDictionary[idQuestion]);
+                            scenario.questions.Add(questionsDictionary[idQuestion]);
                         }
                     }
                 }
 
                 // Étape 3 : Charger toutes les transitions
                 string queryTransitions = @"
-            SELECT s.idQuestion, s.reponse, s.idSuivant
-            FROM Suivre s";
+        SELECT s.idQuestion, s.reponse, s.idSuivant
+        FROM Suivre s";
 
                 using (var command = await _connector.CreateCommandAsync(queryTransitions))
                 using (var reader = await command.ExecuteReaderAsync())
@@ -219,8 +219,19 @@ namespace ChatBot.Data
                 await _connector.Connection.CloseAsync();
             }
 
+            // Initialiser les questions initiales et actuelles pour les scénarios sans questions initiales explicites
+            foreach (var scenario in scenarios)
+            {
+                if (scenario.questionInitiale == null && scenario.questions.Any())
+                {
+                    scenario.questionInitiale = scenario.questions.First();
+                    scenario.questionActuelle = scenario.questions.First();
+                }
+            }
+
             return scenarios;
         }
+
 
 
     }

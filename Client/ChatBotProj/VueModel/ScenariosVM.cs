@@ -77,13 +77,23 @@ namespace Client.ChatBotProj.VueModel
         }
 
         /// <summary>
-        /// Modifie la liste des prospects à l'aide du DAO
+        /// Modifie la liste des Scenarios à l'aide du DAO
         /// </summary>
         /// <returns></returns>
         public async Task SetScenarios()
         {
             _model.SetScenarios(await scenarioDAO.RecupererTousScenarios());
 
+        }
+
+
+        public void DeclencherCampagne(ScenarioVM scenario, ProspectsVM prospectsVM)
+        {
+            Campagne campagne = new Campagne();
+            campagne.scenario = scenario.Model;
+            List<ProspectVM> listeProspectVM = prospectsVM.ListeProspectsSelectionnes();
+            campagne.prospects = prospectsVM.ConvertirListeEnProspects(listeProspectVM);
+            scenarioDAO.DeclencherCampagne(campagne);
         }
     }
 }

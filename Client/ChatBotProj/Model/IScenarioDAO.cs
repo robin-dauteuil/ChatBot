@@ -10,5 +10,7 @@ namespace Client.ChatBotProj.Model
     {
 
         public Task<IEnumerable<Scenario>> RecupererTousScenarios();
+
+        public Task<bool> DeclencherCampagne(Campagne campagne);
     }
 }

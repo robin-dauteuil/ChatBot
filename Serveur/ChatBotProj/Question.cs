@@ -9,21 +9,22 @@ namespace ChatBotProj
     public class Question
     {
 
-        private Dictionary<ENUM_REPONSES, Question> transitions = new Dictionary<ENUM_REPONSES, Question>();
+        private Dictionary<ENUM_REPONSES, Question> _transitions = new Dictionary<ENUM_REPONSES, Question>();
 
-        private string message;
+        private string _message = "";
 
-        public string Message { get; internal set; }
-        public Dictionary<ENUM_REPONSES, Question> Transitions { get => transitions; set => transitions = value; }
+        
+        public Dictionary<ENUM_REPONSES, Question> Transitions { get => _transitions; set => _transitions = value; }
+        public string message { get => _message; set => _message = value; }
 
         public Question PasserSuivante(ENUM_REPONSES reponse)
         {
             Question question = this;
-            if (this.transitions.ContainsKey(reponse))
+            if (this._transitions.ContainsKey(reponse))
             {
-                question = this.transitions[reponse];
+                question = this._transitions[reponse];
             }
-            else if (!this.transitions.Any() || reponse == ENUM_REPONSES.STOP) throw new ExceptionFinScenario();
+            else if (!this._transitions.Any() || reponse == ENUM_REPONSES.STOP) throw new ExceptionFinScenario();
 
              return question;
         }
@@ -32,7 +33,7 @@ namespace ChatBotProj
 
         public void AjouterTransition(ENUM_REPONSES reponse, Question question)
         {
-            this.transitions.Add(reponse, question);
+            this._transitions.Add(reponse, question);
         }
     }
 }
