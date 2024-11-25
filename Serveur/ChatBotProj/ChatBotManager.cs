@@ -47,7 +47,7 @@ namespace ChatBotProj
 
         public void DeclencherCampagne(Campagne campagne)
         {
-            string question = campagne.scenario.questionInitiale.message;
+            string question = scenario.questionInitiale.message;
             foreach (Prospect prospect in campagne.prospects)
             {
                 this.messageAdapteur.EnvoyerMessage(question, prospect);
