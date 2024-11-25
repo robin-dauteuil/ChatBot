@@ -14,7 +14,7 @@ namespace Client.ChatBotProj.VueModel
     internal class ScenariosVM
     {
         
-        private IScenarioDAO scenarioDAO = new ScenarioDAO();
+        private ScenarioDAO scenarioDAO = new ScenarioDAO();
 
         private Scenarios _model;
 
@@ -93,7 +93,7 @@ namespace Client.ChatBotProj.VueModel
             campagne.scenario = scenario.Model;
             List<ProspectVM> listeProspectVM = prospectsVM.ListeProspectsSelectionnes();
             campagne.prospects = prospectsVM.ConvertirListeEnProspects(listeProspectVM);
-            scenarioDAO.DeclencherCampagne(campagne);
+            scenarioDAO.DeclencherCampagne(scenario.Model, prospectsVM.ConvertirListeEnProspects(listeProspectVM));
         }
     }
 }
