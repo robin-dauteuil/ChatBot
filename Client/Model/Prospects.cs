@@ -28,22 +28,7 @@ namespace Client.Model
             _listeProspects.Add(prospect);
             Notifier("listeProspects");
         }
-        public void ModifierProspect(Prospect prospect)
-        {
-
-        }
-        public void SupprimerProspect(Prospect prospect)
-        {
-            
-        }
-        public void RecupererProspectParId(int idProspect)
-        {
-
-        }
-        public void RecupererTousProspects()
-        {
-
-        }
+        
 
         protected void Notifier(string nom)
         {

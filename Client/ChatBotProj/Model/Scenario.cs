@@ -1,0 +1,41 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Client.ChatBotProj.Model
+{
+    public class Scenario
+    {
+        private int _id;
+        private string _nom;
+        private List<Question> _questions;
+
+
+
+        private Question _questionInitiale;
+        private Question _questionActuelle;
+
+
+        public Scenario()
+        {
+            this._questions = new List<Question>();
+
+
+        }
+
+        public Question questionActuelle { get => _questionActuelle; set => _questionActuelle = value; }
+        public Question questionInitiale { get => _questionInitiale; set => _questionInitiale = value; }
+        public List<Question> questions { get => _questions;  }
+        public string nom { get => _nom; set => _nom = value; }
+        public int Id { get => _id; set => _id = value; }
+
+        public void AjouterQuestion(Question question)
+        {
+            _questions.Add(question);
+        }
+
+
+    }
+}

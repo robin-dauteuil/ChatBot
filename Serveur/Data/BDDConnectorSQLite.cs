@@ -16,10 +16,10 @@ namespace Serveur.Data
         DbConnection IBDDConnector.Connection { get => _connection; }
 
 
-        // Constructeur qui initialise la connexion mais ne l'ouvre pas
         public BDDConnectorSQLite()
         {
-            _connection = new SqliteConnection("Data Source="+sqlitePath);
+            
+            _connection = new SqliteConnection($"Data Source={sqlitePath};");
         }
 
 
