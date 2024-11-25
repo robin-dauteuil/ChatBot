@@ -24,5 +24,17 @@ namespace Client.ChatBotProj.Model
         {
             _transitions.Add(reponse, question);
         }
+
+        public Question(string message)
+        {
+            this._message = message;
+            
+        }
+
+        public Question()
+        {
+            this._message = "";
+            
+        }
     }
 }
