@@ -9,7 +9,7 @@ namespace ChatBotProj
     public class Question
     {
         private int _id;
-        private Dictionary<string, Question> _transitions = new Dictionary<string, Question>();
+        private Dictionary<ENUM_REPONSES, Question> _transitions = new Dictionary<ENUM_REPONSES, Question>();
 
         private string _message = "";
 
