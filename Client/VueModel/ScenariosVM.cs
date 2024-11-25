@@ -8,6 +8,8 @@ using System.Threading.Tasks;
 
 namespace Client.VueModel
 {
+
+    /*
     public class ScenariosVM
     {
 
@@ -86,12 +88,12 @@ namespace Client.VueModel
 
         public void DeclencherCampagne(ScenarioVM scenario, ProspectsVM prospectsVM)
         {
-            Campagne campagne = new Campagne();
-            campagne.scenario = scenario.Model;
+            
+           
             List<ProspectVM> listeProspectVM = prospectsVM.ListeProspectsSelectionnes();
             campagne.prospects = prospectsVM.ConvertirListeEnProspects(listeProspectVM);
             scenarioDAO.DeclencherCampagne(campagne);
         }
-    }
+    }*/
 }
-}
+

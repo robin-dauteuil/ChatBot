@@ -431,6 +431,11 @@
                             Style="{StaticResource BoutonSupprimer}"
                             Click="SuppressionProspect_Button"/>
 
+                    <Button Content="Demarcher"
+                        x:Name="DemarcherButton"
+                        Style="{StaticResource BoutonSupprimer}"
+                        Click="DemarcherProspect_Button"/>
+
                     <!-- Bouton Ajouter (docké à droite) -->
                     <Button Content="Ajouter ▼" 
                             Style="{StaticResource BoutonAjouter}"

@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 
 namespace Client.VueModel
 {
+    /*
     public class ScenarioVM : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -43,5 +44,5 @@ namespace Client.VueModel
             if (e.PropertyName != null) Notifier(e.PropertyName);
         }
 
-    }
+    }*/
 }

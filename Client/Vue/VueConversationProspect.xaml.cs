@@ -11,7 +11,7 @@ namespace Client.Vue
         public VueConversationProspect()
         {
             InitializeComponent();
-            DataContext = new ConversationVM();
+            //DataContext = new ConversationVM();
         }
     }
 }
