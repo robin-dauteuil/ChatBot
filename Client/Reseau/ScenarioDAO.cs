@@ -1,45 +1,40 @@
-﻿using Client.Exceptions;
-using Client.Model.Scenarios;
-using Client.Model;
+﻿using Client.ChatBotProj.Model;
+using Client.Exceptions;
+using Client.Services;
+using Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
-using System.Text;
+using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading.Tasks;
 
-namespace Client.Reseau
+namespace Client.ChatBotProj.Reseau
 {
-    internal class ScenarioDAO : IScenarioDAO
+    /*
+    internal class ScenarioDAO
     {
         /// <summary>
-        /// Client http
+        /// Client HTTP
         /// </summary>
-        private HttpClient client;
+        private readonly HttpClient client;
 
-        private ServiceChiffrement serviceChiffrement;
+        private readonly ServiceChiffrement serviceChiffrement;
 
         /// <summary>
         /// Constructeur par défaut
         /// </summary>
         public ScenarioDAO()
         {
-            //HttpClientHandler handler = new HttpClientHandler();
-            //handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) =>
-            //{
-            //    // Compare the server's fingerprint to the known fingerprint
-            //    if (cert.GetCertHashString() == "B1ECCA8AA49E72D3A05376DA5B8700B1F9A5B72C")
-            //    {
-            //        return true;
-            //    }
-            //    return false;
-            //};
-            //this.client = new HttpClient(handler);
-
             this.client = new HttpClient();
-            serviceChiffrement = new ServiceChiffrement();
+            this.serviceChiffrement = new ServiceChiffrement();
         }
 
+        /// <summary>
+        /// Récupère tous les scénarios.
+        /// </summary>
+        /// <returns>Liste de tous les scénarios disponibles.</returns>
         public async Task<IEnumerable<Scenario>> RecupererTousScenarios()
         {
             List<Scenario> scenarios = new List<Scenario>();
@@ -47,7 +42,7 @@ namespace Client.Reseau
             try
             {
                 // Construire l'URL de l'API
-                string adresse = String.Format(Constants.API_URL + "/ChatBot/RecupererTousScenarios");
+                string adresse = $"{Constants.API_URL}/ChatBot/RecupererTousScenarios";
 
                 // Envoyer une requête GET à l'API
                 HttpResponseMessage responseHttp = await client.GetAsync(adresse);
@@ -57,7 +52,7 @@ namespace Client.Reseau
                 string response = await responseHttp.Content.ReadAsStringAsync();
 
                 // Désérialiser la réponse JSON en une liste de scénarios
-                scenarios = System.Text.Json.JsonSerializer.Deserialize<List<Scenario>>(response);
+                scenarios = JsonSerializer.Deserialize<List<Scenario>>(response);
             }
             catch (Exception ex)
             {
@@ -73,34 +68,37 @@ namespace Client.Reseau
         /// <param name="scenario">Le scénario utilisé pour la campagne.</param>
         /// <param name="prospects">La liste des prospects à contacter.</param>
         /// <returns>Un booléen indiquant si la campagne a été déclenchée avec succès.</returns>
-        public async Task<bool> DeclencherCampagne(Campagne campagne)
+        public async Task<bool> DeclencherCampagne(Scenario scenario, List<Prospect> prospects)
         {
-
             bool result = false;
+
             try
             {
                 // URL de l'API
-                string adresse = String.Format(Constants.API_URL + "/ChatBot/DeclencherCampagne");
+                string adresse = $"{Constants.API_URL}/ChatBot/DeclencherCampagne";
 
-                // Afficher les données pour déboguer
-                string json = System.Text.Json.JsonSerializer.Serialize(campagne);
+                // Préparer les données à envoyer
+                var campagneData = new
+                {
+                    scenario = scenario,
+                    prospects = prospects
+                };
 
                 // Effectuer la requête POST
-                HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresse, campagne);
+                HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresse, campagneData);
 
                 // Vérifier le statut de la réponse
                 reponseHttp.EnsureSuccessStatusCode();
                 result = reponseHttp.IsSuccessStatusCode;
+
+             
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Exception lors du déclenchement de la campagne : {ex.Message}");
-
             }
 
             return result;
         }
-
-
-    }
+    }*/
 }

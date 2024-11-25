@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Model;
 using Serveur.ChatBotProj;
+using Serveur.ChatBotProj.Data;
 using Serveur.Model;
 using System.ComponentModel;
 
@@ -81,19 +82,23 @@ namespace Serveur.Controllers
         /// <param name="prospects">La liste des prospects ciblés par la campagne.</param>
         /// <returns>Un statut HTTP indiquant le succès ou l'échec de l'opération.</returns>
         [HttpPost("DeclencherCampagne")]
-        public async Task<IActionResult> DeclencherCampagne([FromBody] Campagne campagne)
+        public async Task<IActionResult> DeclencherCampagne([FromBody] CampagneDTO campagneDto)
         {
-            if (campagne == null || campagne.scenario == null || campagne.prospects == null || !campagne.prospects.Any())
+            if (campagneDto == null || campagneDto.Scenario == null || campagneDto.Prospects == null)
             {
                 return BadRequest("Les données de la campagne sont incomplètes ou invalides.");
             }
 
             try
             {
-                // Déclencher la campagne
-                ChatBotManager.Instance.DeclencherCampagne(campagne);
+                // Accéder aux objets désérialisés
+                Scenario scenario = campagneDto.Scenario;
+                List<Prospect> prospects = campagneDto.Prospects;
+                string nomCampagne = campagneDto.NomCampagne;
 
-                // Retourner un statut OK si tout s'est bien passé
+                // Traiter la campagne ici
+                ChatBotManager.Instance.DeclencherCampagne(scenario, prospects, nomCampagne);
+
                 return Ok("Campagne déclenchée avec succès.");
             }
             catch (Exception ex)
@@ -101,6 +106,7 @@ namespace Serveur.Controllers
                 return StatusCode(500, $"Erreur lors du déclenchement de la campagne : {ex.Message}");
             }
         }
+
 
 
 

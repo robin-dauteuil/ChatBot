@@ -35,6 +35,7 @@ namespace Client.VueModel
             this.model.PropertyChanged += Model_PropertyChanged;
         }
 
+
         /// <summary>
         /// Envoie le message à l'API
         /// </summary>

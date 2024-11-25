@@ -126,9 +126,9 @@ namespace ChatBot.Data
 
                 // Étape 1 : Charger tous les scénarios avec leurs questions initiales
                 string queryScenarios = @"
-        SELECT s.idScenario, s.nom, s.idQuestionInitiale, q.intitule AS intituleInitiale
-        FROM Scenarios_Chatbot s
-        LEFT JOIN Questions q ON s.idQuestionInitiale = q.idQuestion";
+                SELECT s.idScenario, s.nom, s.idQuestionInitiale, q.intitule AS intituleInitiale
+                FROM Scenarios_Chatbot s
+                LEFT JOIN Questions q ON s.idQuestionInitiale = q.idQuestion";
 
                 using (var command = await _connector.CreateCommandAsync(queryScenarios))
                 using (var reader = await command.ExecuteReaderAsync())
@@ -149,7 +149,7 @@ namespace ChatBot.Data
                             int idQuestionInitiale = reader.GetInt32(reader.GetOrdinal("idQuestionInitiale"));
                             string intituleInitiale = reader.GetString(reader.GetOrdinal("intituleInitiale"));
 
-                            var initialQuestion = new Question { message = intituleInitiale };
+                            var initialQuestion = new Question { id = idQuestionInitiale, message = intituleInitiale };
                             questionsDictionary[idQuestionInitiale] = initialQuestion;
 
                             scenario.questionInitiale = initialQuestion;
@@ -160,8 +160,8 @@ namespace ChatBot.Data
 
                 // Étape 2 : Charger toutes les questions
                 string queryQuestions = @"
-        SELECT q.idQuestion, q.intitule, q.idScenario
-        FROM Questions q";
+                SELECT q.idQuestion, q.intitule, q.idScenario
+                FROM Questions q";
 
                 using (var command = await _connector.CreateCommandAsync(queryQuestions))
                 using (var reader = await command.ExecuteReaderAsync())
@@ -175,7 +175,7 @@ namespace ChatBot.Data
                         // Éviter d'écraser les questions initiales déjà chargées
                         if (!questionsDictionary.ContainsKey(idQuestion))
                         {
-                            questionsDictionary[idQuestion] = new Question { message = intitule };
+                            questionsDictionary[idQuestion] = new Question { id = idQuestion, message = intitule };
                         }
 
                         // Associer les questions aux scénarios
@@ -189,8 +189,8 @@ namespace ChatBot.Data
 
                 // Étape 3 : Charger toutes les transitions
                 string queryTransitions = @"
-        SELECT s.idQuestion, s.reponse, s.idSuivant
-        FROM Suivre s";
+                SELECT s.idQuestion, s.reponse, s.idSuivant
+                FROM Suivre s";
 
                 using (var command = await _connector.CreateCommandAsync(queryTransitions))
                 using (var reader = await command.ExecuteReaderAsync())
@@ -224,19 +224,15 @@ namespace ChatBot.Data
             {
                 if (scenario.questionInitiale == null && scenario.questions.Any())
                 {
-                    scenario.questionInitiale = scenario.questions.First();
-                    scenario.questionActuelle = scenario.questions.First();
+                    var firstQuestion = scenario.questions.First();
+                    scenario.questionInitiale = firstQuestion;
+                    scenario.questionActuelle = firstQuestion;
                 }
             }
 
             return scenarios;
         }
 
-
-
     }
-
-
-
 
 }

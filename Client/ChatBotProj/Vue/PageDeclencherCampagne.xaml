@@ -33,5 +33,6 @@
                 Height="40"
                 Click="DemarcheButton_Click"
                 IsEnabled="True"/>
+        <TextBox Name="nomCampagne" HorizontalAlignment="Left" Margin="111,406,0,0" TextWrapping="Wrap" Text="TextBox" VerticalAlignment="Top" Width="120" TextChanged="TextBox_TextChanged"/>
     </Grid>
 </Page>

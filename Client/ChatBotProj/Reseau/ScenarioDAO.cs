@@ -1,4 +1,5 @@
-﻿using Client.ChatBotProj.Model;
+﻿using Client.ChatBotProj.DTO;
+using Client.ChatBotProj.Model;
 using Client.Exceptions;
 using Client.Services;
 using Model;
@@ -67,7 +68,7 @@ namespace Client.ChatBotProj.Reseau
         /// <param name="scenario">Le scénario utilisé pour la campagne.</param>
         /// <param name="prospects">La liste des prospects à contacter.</param>
         /// <returns>Un booléen indiquant si la campagne a été déclenchée avec succès.</returns>
-        public async Task<bool> DeclencherCampagne(Scenario scenario, List<Prospect> prospects)
+        public async Task<bool> DeclencherCampagne(CampagneDTO campagneDTO)
         {
             bool result = false;
 
@@ -76,15 +77,10 @@ namespace Client.ChatBotProj.Reseau
                 // URL de l'API
                 string adresse = $"{Constants.API_URL}/ChatBot/DeclencherCampagne";
 
-                // Préparer les données à envoyer
-                var campagneData = new
-                {
-                    scenario = scenario,
-                    prospects = prospects
-                };
+                
 
                 // Effectuer la requête POST
-                HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresse, campagneData);
+                HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresse, campagneDTO);
 
                 // Vérifier le statut de la réponse
                 reponseHttp.EnsureSuccessStatusCode();

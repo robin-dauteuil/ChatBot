@@ -1,6 +1,7 @@
 ﻿using ChatBot.Data;
 using Model;
 using Serveur.ChatBotProj;
+using Serveur.ChatBotProj.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,6 +13,7 @@ namespace ChatBotProj
     internal class ChatBotManager
     {
         private ScenarioDAO scenarioDAO = new ScenarioDAO();
+        private CampagneDAO campagneDAO = new CampagneDAO();    
 
         private static Scenario scenario;
 
@@ -45,11 +47,13 @@ namespace ChatBotProj
         private ChatBot chatBot = new ChatBot();
         private IMessageAdapteur messageAdapteur = new MessageConsoleAdapteur();
 
-        public void DeclencherCampagne(Campagne campagne)
+        public async void DeclencherCampagne(Scenario scenario, List<Prospect> prospects, string nomCampagne)
         {
+
             string question = scenario.questionInitiale.message;
-            foreach (Prospect prospect in campagne.prospects)
+            foreach (Prospect prospect in prospects)
             {
+                await this.campagneDAO.CreerCampagneAvecConversations(scenario, prospects, nomCampagne);
                 this.messageAdapteur.EnvoyerMessage(question, prospect);
             }
             

@@ -82,7 +82,12 @@ namespace Client.ChatBotProj.Vue
 
         public void DemarcheButton_Click(object sender, RoutedEventArgs e)
         {
-            scenariosVM.DeclencherCampagne(ScenarioListBox.SelectedItem as ScenarioVM, prospectsVM);
+            scenariosVM.DeclencherCampagne(ScenarioListBox.SelectedItem as ScenarioVM, prospectsVM, nomCampagne.Text);
+        }
+
+        private void TextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+
         }
     }
 }

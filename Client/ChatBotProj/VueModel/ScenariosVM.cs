@@ -1,7 +1,9 @@
-﻿using Client.ChatBotProj.Model;
+﻿using Client.ChatBotProj.DTO;
+using Client.ChatBotProj.Model;
 using Client.ChatBotProj.Reseau;
 using Client.Model;
 using Client.VueModel;
+using Model;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -87,13 +89,25 @@ namespace Client.ChatBotProj.VueModel
         }
 
 
-        public void DeclencherCampagne(ScenarioVM scenario, ProspectsVM prospectsVM)
+        public async void DeclencherCampagne(ScenarioVM scenario, ProspectsVM prospectsVM, string nomCampagne)
         {
-            Campagne campagne = new Campagne();
-            campagne.scenario = scenario.Model;
+            
+            
             List<ProspectVM> listeProspectVM = prospectsVM.ListeProspectsSelectionnes();
-            campagne.prospects = prospectsVM.ConvertirListeEnProspects(listeProspectVM);
-            scenarioDAO.DeclencherCampagne(scenario.Model, prospectsVM.ConvertirListeEnProspects(listeProspectVM));
+            List<Prospect> prospects = prospectsVM.ConvertirListeEnProspects(listeProspectVM);
+
+            // Construire le DTO de la campagne
+            CampagneDTO campagneDTO = new CampagneDTO
+            {
+                Scenario= scenario.Model,
+                NomCampagne = nomCampagne,
+                Prospects = prospects
+            };
+
+            // Déclencher la campagne via le DAO
+            bool result = await scenarioDAO.DeclencherCampagne(campagneDTO);
+
+            
         }
     }
 }

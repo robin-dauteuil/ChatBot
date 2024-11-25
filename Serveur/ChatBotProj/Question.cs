@@ -8,7 +8,7 @@ namespace ChatBotProj
 {
     public class Question
     {
-
+        private int _id;
         private Dictionary<ENUM_REPONSES, Question> _transitions = new Dictionary<ENUM_REPONSES, Question>();
 
         private string _message = "";
@@ -16,6 +16,7 @@ namespace ChatBotProj
         
         public Dictionary<ENUM_REPONSES, Question> Transitions { get => _transitions; set => _transitions = value; }
         public string message { get => _message; set => _message = value; }
+        public int id { get => _id; set => _id = value; }
 
         public Question PasserSuivante(ENUM_REPONSES reponse)
         {
