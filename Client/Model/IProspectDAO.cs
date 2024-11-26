@@ -63,7 +63,7 @@ namespace Client.Model
         /// <param name="id">L'identifiant du prospect à ajouter à la liste noire.</param>
         /// <returns>Retourne true si l'ajout est réussi, false sinon.</returns>
         /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de l'ajout du prospect à la liste noire.</exception>
-        Task<bool> AjouterListeNoireProspect(int id);
+        Task<ApiReponse> AjouterListeNoireProspect(int id);
 
         /// <summary>
         /// Retire un prospect de la liste noire sur le serveur.

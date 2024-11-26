@@ -47,7 +47,7 @@ namespace Serveur.Model
         /// </summary>
         /// <param name="id">id de l'invité à supprimer</param>
         /// <returns></returns>
-        public async Task<bool> AjouterListeNoireProspect(int id)
+        public async Task<ApiReponse> AjouterListeNoireProspect(int id)
         {
             return await prospectDAO.AjouterListeNoireProspect(id);
         }
@@ -100,7 +100,7 @@ namespace Serveur.Model
             return await prospectDAO.SupprimerProspect(id);
         }
 
-        public async Task<bool> RetirerListeNoireProspect(string numTel)
+        public async Task<ApiReponse> RetirerListeNoireProspect(string numTel)
         {
             return await prospectDAO.RetirerListeNoireProspect(numTel);
         }

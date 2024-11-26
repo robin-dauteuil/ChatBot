@@ -43,12 +43,13 @@ namespace Client.Vue
             switch (apiReponse.Success)
             {
                 case 0:
-                    MessageBox.Show(apiReponse.Message);
+                    MessageBox.Show(apiReponse.Message, "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
                     this.Close();
                     break;
-                case 1:
-                    MessageBox.Show(apiReponse.Message);
+                default:
+                    MessageBox.Show(apiReponse.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                     break;
+
             }
         }
     }

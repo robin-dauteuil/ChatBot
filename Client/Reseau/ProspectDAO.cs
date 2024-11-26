@@ -187,28 +187,28 @@ namespace Client.Reseau
 
             return result;
         }
-        
-        public async Task<bool> AjouterListeNoireProspect(int id)
+
+        public async Task<ApiReponse> AjouterListeNoireProspect(int id)
         {
-            bool result = false;
+            ApiReponse result = new ApiReponse();
 
             try
             {
-                string adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/AjouterListeNoireProspect?id={0}", id);
-                HttpResponseMessage reponseHttp = await client.GetAsync(adresseEnvoie);
+                string adresseEnvoie = $"{Constants.API_URL}/ProspectControlleur/AjouterListeNoireProspect?id={id}";
 
+                HttpResponseMessage reponseHttp = await client.GetAsync(adresseEnvoie);
                 reponseHttp.EnsureSuccessStatusCode();
-                result = reponseHttp.IsSuccessStatusCode;
+
+                result = await reponseHttp.Content.ReadFromJsonAsync<ApiReponse>();
             }
             catch (Exception ex)
             {
                 throw new ExceptionReseau("Erreur lors de l'ajout du prospect à la liste noire : " + ex.Message);
             }
 
-
             return result;
         }
-        
+
         public async Task<ApiReponse> RetirerListeNoireProspect(string numTel)
         {
             bool result = false;

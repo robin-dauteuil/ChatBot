@@ -86,7 +86,7 @@ namespace Client.Vue
                         ContentFrame.Navigate();
                         break;*/
 
-                    case "Prospect":
+                    case "Prospects":
                         ContentFrame.Navigate(new PageListeProspects(ContentFrame));
                         break;
                     case "Scénarios":

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Model;
+using Serveur.Data;
 using Serveur.Model;
 using System.ComponentModel;
 
@@ -51,15 +52,14 @@ namespace Serveur.Controllers
         public async Task<IActionResult> AjouterListeNoireProspect(int? id)
         {
             IActionResult response = BadRequest("No id specified");
+            ApiReponse apiReponse;
             if (id.HasValue)
             {
                 response = NotFound();
-                if (await ProspectManager.Instance.AjouterListeNoireProspect(id.Value))
-                {
-                    response = Ok("Utilisateur ajoute a la liste noire");
-                }
+                apiReponse = await ProspectManager.Instance.AjouterListeNoireProspect(id.Value);
+                return Ok(apiReponse);
             }
-            return response;
+            return Ok(response);
         }
 
         /// <summary>
@@ -187,16 +187,8 @@ namespace Serveur.Controllers
             IActionResult response = BadRequest("No numTel specified");
             if (!string.IsNullOrEmpty(numTel))
             {
-                bool prospectRetire = await ProspectManager.Instance.RetirerListeNoireProspect(numTel);
-
-                if (prospectRetire)
-                {
-                    return Ok(new { Success = 0, Message = "Prospect retiré de la liste noire." });
-                }
-                else
-                {
-                    return Ok(new { Success = 1, Message = "Aucun prospect correspondant trouvé dans la liste noire." });
-                }
+                ApiReponse apiReponse = await ProspectManager.Instance.RetirerListeNoireProspect(numTel);
+                return Ok(apiReponse);
             }
             return response;
         }

@@ -1,4 +1,5 @@
 ﻿using Model;
+using Serveur.Data;
 using System.ComponentModel;
 
 namespace Serveur.Model
@@ -41,14 +42,14 @@ namespace Serveur.Model
         /// </summary>
         /// <param name="id">id du prospect a mettre sous liste noire</param>
         /// <returns>Si cela à fonctionner ou pas en bool</returns>
-        public Task<bool> AjouterListeNoireProspect(int id);
+        public Task<ApiReponse> AjouterListeNoireProspect(int id);
 
         /// <summary>
         /// Enlève de la liste noire (données hashé et chiffrer) un prospect
         /// </summary>
         /// <param name="numTel">son numéro de téléphone comme clé de chiffrement</param>
         /// <returns>Si cela à fonctionner ou pas en bool</returns>
-        public Task<bool> RetirerListeNoireProspect(string numTel);
+        public Task<ApiReponse> RetirerListeNoireProspect(string numTel);
 
         public Task<bool> SupprimerListProspects(List<int> ids);
 

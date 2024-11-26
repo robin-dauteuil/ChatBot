@@ -26,6 +26,7 @@ using Color = System.Windows.Media.Color;
 using ColorConverter = System.Windows.Media.ColorConverter;
 using MessageBox = HandyControl.Controls.MessageBox;
 using Client.ChatBotProj.Vue;
+using Client.Reseau;
 
 namespace Client.Vue
 {
@@ -525,7 +526,16 @@ namespace Client.Vue
 
                     if (result == MessageBoxResult.Yes && prospectVM.statut != Statut.LISTE_NOIRE)
                     {
-                        await prospectsVM.AjouterListeNoireProspect(prospectVM);
+                        ApiReponse apiReponse = await prospectsVM.AjouterListeNoireProspect(prospectVM);
+                        switch (apiReponse.Success)
+                        {
+                            case 0:
+                                MessageBox.Show(apiReponse.Message, "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                                break;
+                            default:
+                                MessageBox.Show(apiReponse.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                                break;
+                        }
                     }
                 }
             }
