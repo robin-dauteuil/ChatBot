@@ -1,7 +1,4 @@
-﻿
-using ChatBotProj;
-using Model;
-using Serveur.Model.Conversations;
+﻿using Serveur.Model.Conversations;
 using System;
 using System.Collections.Generic;
 using System.Linq;

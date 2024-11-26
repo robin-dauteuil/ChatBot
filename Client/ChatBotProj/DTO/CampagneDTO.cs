@@ -1,5 +1,5 @@
-﻿using Client.ChatBotProj.Model;
-using Model;
+﻿using Client.Model.Prospectss;
+using Client.Model.Scenarioss;
 using System;
 using System.Collections.Generic;
 using System.Linq;

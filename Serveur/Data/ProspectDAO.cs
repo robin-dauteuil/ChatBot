@@ -1,8 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
-using Model;
 using MySqlConnector;
 //using Microsoft.Data.Sqlite;
-using Serveur.Model;
 using System.Data.Common;
 using System.Net.NetworkInformation;
 using System.Runtime.Intrinsics.Arm;
@@ -10,6 +8,8 @@ using System.Transactions;
 using System.Data;
 using Serveur.Services;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using Serveur.Model.Prospects;
+using Serveur.Data.ConnexionBDD;
 
 namespace Serveur.Data
 {
