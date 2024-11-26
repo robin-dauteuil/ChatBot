@@ -64,7 +64,7 @@ namespace ChatBotProj
         public void RecevoirReponse(Prospect prospect, string message)
         {
 
-            string response = parser.StandardizeMessage(message);
+            ENUM_REPONSES response = parser.ParseReponse(message);
 
             string questionSuivante;
             try
@@ -101,7 +101,7 @@ namespace ChatBotProj
 
 
         private void InitScenario()
-        {
+        {/*
             ChatBotManager.scenario = new Scenario();
 
             Prospect prospect1 = new Prospect { prenom = "Jean" };
@@ -153,7 +153,7 @@ namespace ChatBotProj
             question6.AjouterTransition(ENUM_REPONSES.NON, questionFinaleNon); // Si "NON", message final sans contact
 
             // Initialiser le scénario avec la première question
-            scenario.questionInitiale = question1;
+            scenario.questionInitiale = question1;*/
             
         }
     }

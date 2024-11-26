@@ -1,6 +1,7 @@
 ﻿using ChatBotProj;
 using Model;
 using Serveur.Data;
+using Serveur.Model.Conversations;
 
 namespace Serveur.ChatBotProj.Data
 {
@@ -19,16 +20,15 @@ namespace Serveur.ChatBotProj.Data
                 SELECT last_insert_rowid() AS idCampagne;
             ";
 
-                    string queryInsertConversation = @"
-                INSERT INTO Conversations (idProspect, idCampagne, idQuestionActuelle)
-                VALUES (@idProspect, @idCampagne, @idQuestionActuelle);
-            ";
+            string queryInsertConversation = @"
+                INSERT INTO Conversations (idProspect, idCampagne, idQuestion, idEtat)
+                VALUES (@idProspect, @idCampagne, @idQuestionActuelle, @idEtat);";
+            
 
             try
             {
                 await _connector.Connection.OpenAsync();
-                using (var transaction = await _connector.Connection.BeginTransactionAsync())
-                {
+                
                     // Étape 1 : Insérer la campagne
                     int idCampagne;
                     using (var command = await _connector.CreateCommandAsync(queryInsertCampagne,
@@ -42,19 +42,19 @@ namespace Serveur.ChatBotProj.Data
                     // Étape 2 : Insérer les conversations pour chaque prospect
                     foreach (var prospect in prospects)
                     {
-                        using (var command = await _connector.CreateCommandAsync(queryInsertConversation,
-                            ("@idProspect", prospect.idProspect),
-                            ("@idCampagne", idCampagne),
-                            ("@idQuestionActuelle", scenario.questionInitiale.id)))
-                        {
-                            await command.ExecuteNonQueryAsync();
-                        }
+                        var commandConversation = await _connector.CreateCommandAsync(queryInsertConversation,
+                        ("@idProspect", prospect.idProspect),
+                        ("@idCampagne", idCampagne),
+                        ("@idQuestionActuelle", scenario.questionInitiale.id),
+                        ("@idEtat", (int)EtatConversation.PasCommencee)); // Initialise l'état à "PasCommencee"
+                        
+                        await commandConversation.ExecuteNonQueryAsync();
+                        
                     }
 
-                    // Commit de la transaction
-                    await transaction.CommitAsync();
+                    
                     success = true;
-                }
+                
             }
             catch (Exception ex)
             {

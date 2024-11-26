@@ -12,22 +12,20 @@ namespace ChatBotProj
 
 
         /// <summary>
-        /// Standardise une chaîne en supprimant les espaces superflus et en la transformant en majuscules.
+        /// Convertit une chaîne en une valeur de l'énumération <see cref="ENUM_REPONSES"/>.
+        /// Gère la casse, les espaces inutiles et les valeurs non définies.
         /// </summary>
-        /// <param name="value">La chaîne d'entrée à standardiser.</param>
-        /// <returns>Une chaîne standardisée.</returns>
-        /// <exception cref="ArgumentException">Si la chaîne est nulle ou vide.</exception>
-        public string StandardizeMessage(string value)
+        /// <param name="input">La chaîne à convertir.</param>
+        /// <returns>La valeur correspondante de <see cref="ENUM_REPONSES"/> ou une valeur par défaut.</returns>
+        public ENUM_REPONSES ParseReponse(string input)
         {
-            // Vérifie que l'entrée n'est pas nulle ou vide
-            if (string.IsNullOrWhiteSpace(value))
-            {
-                throw new ArgumentException("La valeur fournie est vide ou nulle.");
-            }
+            // Normaliser la chaîne en supprimant les espaces et en mettant tout en majuscules
+            string normalizedInput = string.IsNullOrWhiteSpace(input) ? string.Empty : input.Trim().ToUpper();
 
-            // Supprime les espaces superflus et transforme la chaîne en majuscules
-            return value.Trim().ToUpper();
+            // Tenter de convertir en ENUM_REPONSES ou retourner ENUM_REPONSES.TOUTES par défaut
+            return Enum.TryParse(normalizedInput, true, out ENUM_REPONSES result) ? result : ENUM_REPONSES.TOUTES;
         }
-    }
+
+
     }
 }

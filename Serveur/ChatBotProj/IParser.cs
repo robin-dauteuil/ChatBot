@@ -9,7 +9,7 @@ namespace ChatBotProj
     internal interface IParser
     {
 
-        public string StandardizeMessage(string value);
+        public ENUM_REPONSES ParseReponse(string value);
 
 
     }

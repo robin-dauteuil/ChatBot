@@ -14,25 +14,25 @@ namespace ChatBotProj
         private string _message = "";
 
         
-        public Dictionary<string, Question> Transitions { get => _transitions; set => _transitions = value; }
+        public Dictionary<ENUM_REPONSES, Question> Transitions { get => _transitions; set => _transitions = value; }
         public string message { get => _message; set => _message = value; }
         public int id { get => _id; set => _id = value; }
 
-        public Question PasserSuivante(string reponse)
+        public Question PasserSuivante(ENUM_REPONSES reponse)
         {
             Question question = this;
             if (this._transitions.ContainsKey(reponse))
             {
                 question = this._transitions[reponse];
             }
-            else if (!this._transitions.Any() || reponse == "stop") throw new ExceptionFinScenario();
+            else if (!this._transitions.Any() || reponse == ENUM_REPONSES.STOP) throw new ExceptionFinScenario();
 
              return question;
         }
 
 
 
-        public void AjouterTransition(string reponse, Question question)
+        public void AjouterTransition(ENUM_REPONSES reponse, Question question)
         {
             this._transitions.Add(reponse, question);
         }
