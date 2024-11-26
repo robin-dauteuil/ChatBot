@@ -30,7 +30,7 @@ namespace Client.Vue
     public partial class FenetrePrincipale : System.Windows.Window
     {
         private SideMenuItem _previousSelectedItem;
-        public ProspectsVM ProspectsVM { get; } 
+        public ProspectsVM ProspectsVM { get; }
 
         public FenetrePrincipale()
         {
@@ -44,7 +44,6 @@ namespace Client.Vue
         private void OnMainWindowLoaded(object sender, RoutedEventArgs e)
         {
             menuSelectedItem(accueilMenu);
-            ContentFrame.Navigate(new PageListeProspects(ContentFrame));
         }
         private void menuSelectedItem(SideMenuItem item)
         {
@@ -71,19 +70,20 @@ namespace Client.Vue
                 selectedIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + "Bleu.png"));
             }
             _previousSelectedItem.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0070c0"));
+            ContentFrame.Navigate(new PageAccueil(ContentFrame));
         }
 
         private void SideMenuSelectionChanged(object sender, FunctionEventArgs<object> e)
         {
             if (e.Info is SideMenuItem selectedItem)
-            {               
+            {
                 menuSelectedItem(selectedItem);
 
                 switch (selectedItem.Header.ToString())
                 {
-                    /*case "Accueil":
-                        ContentFrame.Navigate();
-                        break;*/
+                    case "Accueil":
+                        ContentFrame.Navigate(new PageAccueil(ContentFrame));
+                        break;
 
                     case "Prospects":
                         ContentFrame.Navigate(new PageListeProspects(ContentFrame));
@@ -98,12 +98,12 @@ namespace Client.Vue
                         break;
                     case "Paramètres":
                         ContentFrame.Navigate(new PageParametre(ContentFrame));
-                        break;  
+                        break;
                     default:
                         break;
                 }
             }
-            
-        } 
+
+        }
     }
 }
