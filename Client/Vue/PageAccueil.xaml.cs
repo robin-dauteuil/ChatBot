@@ -13,7 +13,9 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Client.Exceptions;
+using Client.Model.Prospectss;
 using Client.VueModel;
+using Client.VueModel.Prospectss;
 
 namespace Client.Vue
 {
@@ -31,7 +33,7 @@ namespace Client.Vue
 
             this.parent = frame;
             // Récupération des prospects depuis le serveur
-            this.prospectsVM = new ProspectsVM(new Model.Prospects());
+            this.prospectsVM = new ProspectsVM(new Prospects());
             this.prospectsVM.PropertyChanged += prospectsVM_PropertyChanged;
             this.prospectsVM.SetProspects();
             DataContext = this;
