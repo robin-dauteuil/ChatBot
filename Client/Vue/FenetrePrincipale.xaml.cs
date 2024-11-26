@@ -1,10 +1,14 @@
 ﻿using Client.Model;
+using Client.Model.Prospectss;
 using Client.Vue;
+using Client.Vue.Conversationss;
+using Client.Vue.Paramètres;
+using Client.Vue.Prospectss;
 using Client.Vue.Scenarios;
-using Client.VueModel;
+using Client.Vue.Scenarioss;
+using Client.VueModel.Prospectss;
 using HandyControl.Controls;
 using HandyControl.Data;
-using Model;
 using System.DirectoryServices;
 using System.Text;
 using System.Windows;
@@ -33,7 +37,7 @@ namespace Client.Vue
             InitializeComponent();
             Loaded += OnMainWindowLoaded;
 
-            ProspectsVM = new ProspectsVM(new Model.Prospects());
+            ProspectsVM = new ProspectsVM(new Prospects());
             ProspectsVM?.SetProspects();
         }
 

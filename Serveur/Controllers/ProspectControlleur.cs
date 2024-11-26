@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
-using Model;
-using Serveur.Model;
+using Serveur.Model.Prospects;
 using System.ComponentModel;
 
 namespace Serveur.Controllers

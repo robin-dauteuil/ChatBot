@@ -1,5 +1,6 @@
 ﻿using Microsoft.Data.Sqlite;
-using Serveur.Model;
+using Serveur.Data.ConnexionBDD;
+using Serveur.Model.Prospects;
 using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
