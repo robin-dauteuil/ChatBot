@@ -1,10 +1,9 @@
-﻿using ChatBotProj;
+﻿using Serveur.ChatBotProj;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
-using Model;
 using Serveur.ChatBotProj;
-using Serveur.ChatBotProj.Data;
 using Serveur.Model;
+using Serveur.Model.Prospects;
 using System.ComponentModel;
 
 namespace Serveur.Controllers
