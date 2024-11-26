@@ -1,4 +1,4 @@
-using Client.Model;
+﻿using Client.Model;
 using Client.Exceptions;
 using HandyControl.Data;
 using System;
@@ -22,6 +22,8 @@ using Xceed.Wpf.Toolkit;
 using Color = System.Windows.Media.Color;
 using ColorConverter = System.Windows.Media.ColorConverter;
 using MessageBox = HandyControl.Controls.MessageBox;
+using Client.ChatBotProj.Vue;
+using Client.Reseau;
 using Client.Model.Prospectss.FiltreProspect;
 using Client.Model.Prospectss;
 using Client.VueModel.Prospectss;
@@ -40,7 +42,7 @@ namespace Client.Vue.Prospectss
         private FenetreImporterFichier fenetreImporterFichier;
         private FiltresProspects filtres = new FiltresProspects();
 
-        public FiltresProspects Filtres { get => filtres;  }
+        public FiltresProspects Filtres { get => filtres; }
 
         public PageListeProspects(Frame frame)
         {
@@ -51,7 +53,7 @@ namespace Client.Vue.Prospectss
             this.prospectsVM.PropertyChanged += prospectsVM_PropertyChanged;
             this.prospectsVM.SetProspects();
             DataContext = this;
-  
+
             // Capture l'événement SizeChanged pour fermer le popup lors du redimensionnement de la fenêtre
             this.SizeChanged += LorsRedimensionnementFenetre;
 
@@ -360,7 +362,7 @@ namespace Client.Vue.Prospectss
             // Gérer l'ajout manuel ici
             FenetreAjoutManuel window = new FenetreAjoutManuel(prospectsVM);
             window.Show();
-            
+
         }
 
         /// <summary>
@@ -429,7 +431,7 @@ namespace Client.Vue.Prospectss
                 }
                 else
                 {
-                    bool res = await prospectsVM.SupprimerListProspects(); 
+                    bool res = await prospectsVM.SupprimerListProspects();
                     if (res)
                     {
                         SupprimerButton.Style = (Style)Resources["BoutonSupprimer"];
@@ -520,11 +522,23 @@ namespace Client.Vue.Prospectss
             {
                 if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
                 {
-                    var result = MessageBox.Show("Voulez-vous vraiment ajouter ce prospect à la liste noire ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                    var result = MessageBox.Show("Voulez-vous vraiment ajouter ce prospect à la liste noire ? \n" +
+                        "Cela implique que vous n'aurez plus de données sur ce prospect.\n" +
+                        "Vous ne pourrez plus le contacter de nouveau.",
+                        "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
 
                     if (result == MessageBoxResult.Yes && prospectVM.statut != Statut.LISTE_NOIRE)
                     {
-                        await prospectsVM.AjouterListeNoireProspect(prospectVM);
+                        ApiReponse apiReponse = await prospectsVM.AjouterListeNoireProspect(prospectVM);
+                        switch (apiReponse.Success)
+                        {
+                            case 0:
+                                MessageBox.Show(apiReponse.Message, "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                                break;
+                            default:
+                                MessageBox.Show(apiReponse.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                                break;
+                        }
                     }
                 }
             }
@@ -626,10 +640,10 @@ namespace Client.Vue.Prospectss
         }
         private void TousCocheButton_Click(object sender, RoutedEventArgs e)
         {
-            if(TousCocheButton.IsChecked.HasValue)
+            if (TousCocheButton.IsChecked.HasValue)
             {
                 SetAllItemsSelection(TousCocheButton.IsChecked.Value);
-                if(!TousCocheButton.IsChecked.Value)
+                if (!TousCocheButton.IsChecked.Value)
                 {
                     SupprimerButton.Style = (Style)Resources["BoutonSupprimer"];
                 }
@@ -640,7 +654,7 @@ namespace Client.Vue.Prospectss
         private void HeaderCheckBox_Unchecked(object sender, RoutedEventArgs e)
         {
             SetAllItemsSelection(false);
-            
+
 
         }
 
@@ -675,14 +689,14 @@ namespace Client.Vue.Prospectss
         private void Filtrer_Click(object sender, RoutedEventArgs e)
         {
             _fenetreFiltrer = new VueFiltrerProspect(prospectsVM, filtres);
-            FilterPanel.Child = _fenetreFiltrer; 
+            FilterPanel.Child = _fenetreFiltrer;
             _fenetreFiltrer.lancerRechercheButton.Click += ApplyFilters_Click;
             _fenetreFiltrer.lancerRechercheButton.Click += RendreVisibleCompteurFiltre;
 
 
 
-            Overlay.Visibility = Visibility.Visible; 
-            FilterPanel.Visibility = Visibility.Visible;            
+            Overlay.Visibility = Visibility.Visible;
+            FilterPanel.Visibility = Visibility.Visible;
         }
 
         /// <summary>
@@ -721,15 +735,15 @@ namespace Client.Vue.Prospectss
 
         private void SelectionCheckBox_Unchecked(object sender, RoutedEventArgs e)
         {
-            if(TousCocheButton.IsChecked.HasValue)
+            if (TousCocheButton.IsChecked.HasValue)
             {
                 if (TousCocheButton.IsChecked.Value)
                 {
                     TousCocheButton.IsChecked = false;
                 }
             }
-            
-            if(DataGridProspects.Items.Cast<ProspectVM>().Any(p => p.EstSelectionne))
+
+            if (DataGridProspects.Items.Cast<ProspectVM>().Any(p => p.EstSelectionne))
             {
                 return;
             }

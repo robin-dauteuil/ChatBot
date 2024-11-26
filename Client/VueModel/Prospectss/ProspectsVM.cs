@@ -259,11 +259,11 @@ namespace Client.VueModel.Prospectss
             return _listeProspects.Where(p => p.EstSelectionne).ToList();
         }
 
-        public async Task<bool> AjouterListeNoireProspect(ProspectVM prospectVM)
+        public async Task<ApiReponse> AjouterListeNoireProspect(ProspectVM prospectVM)
         {
-            bool res = await _prospectDAO.AjouterListeNoireProspect(prospectVM.model.idProspect);
+            ApiReponse apiReponse = await _prospectDAO.AjouterListeNoireProspect(prospectVM.model.idProspect);
             await SetProspects();
-            return res;
+            return apiReponse;
         }
 
 
