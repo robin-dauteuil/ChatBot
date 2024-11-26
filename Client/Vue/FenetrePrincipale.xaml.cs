@@ -43,46 +43,41 @@ namespace Client.Vue
 
         private void OnMainWindowLoaded(object sender, RoutedEventArgs e)
         {
-            accueilMenu.IsSelected = true;
-            accueilMenu.FontSize = 15;
-            _previousSelectedItem = accueilMenu;
-            if (_previousSelectedItem.Icon is Image selectedIcon)
+            menuSelectedItem(accueilMenu);
+            ContentFrame.Navigate(new PageListeProspects(ContentFrame));
+        }
+        private void menuSelectedItem(SideMenuItem item)
+        {
+            if (_previousSelectedItem != null)
+            {
+                _previousSelectedItem.FontSize = 12;
+                // Réduire l'icône précédente si nécessaire
+                if (_previousSelectedItem.Icon is Image previousIcon)
+                {
+                    previousIcon.Width = 25;
+                    previousIcon.Height = 25;
+                    previousIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + ".png"));
+                    _previousSelectedItem.Foreground = new SolidColorBrush(Colors.Black);
+                }
+            }
+
+            item.IsSelected = true;
+            item.FontSize = 14;
+            _previousSelectedItem = item;
+            if (item.Icon is Image selectedIcon)
             {
                 selectedIcon.Width = 30;
                 selectedIcon.Height = 30;
                 selectedIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + "Bleu.png"));
             }
             _previousSelectedItem.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0070c0"));
-            ContentFrame.Navigate(new PageListeProspects(ContentFrame));
         }
 
         private void SideMenuSelectionChanged(object sender, FunctionEventArgs<object> e)
         {
             if (e.Info is SideMenuItem selectedItem)
-            {
-                if (_previousSelectedItem != null)
-                {
-                    _previousSelectedItem.FontSize = 12;
-                    // Réduire l'icône précédente si nécessaire
-                    if (_previousSelectedItem.Icon is Image previousIcon)
-                    {
-                        previousIcon.Width = 25; 
-                        previousIcon.Height = 25;
-                        previousIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + ".png"));
-                        _previousSelectedItem.Foreground = new SolidColorBrush(Colors.Black);
-                    }
-                }
-                selectedItem.FontSize = 15;
-
-                if (selectedItem.Icon is Image selectedIcon)
-                {
-                    selectedIcon.Width = 30; 
-                    selectedIcon.Height = 30;
-                    selectedIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + selectedItem.Header + "Bleu.png"));
-                    selectedItem.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0070c0"));
-                }
-
-                _previousSelectedItem = selectedItem;
+            {               
+                menuSelectedItem(selectedItem);
 
                 switch (selectedItem.Header.ToString())
                 {
@@ -90,7 +85,7 @@ namespace Client.Vue
                         ContentFrame.Navigate();
                         break;*/
 
-                    case "Prospect":
+                    case "Prospects":
                         ContentFrame.Navigate(new PageListeProspects(ContentFrame));
                         break;
                     case "Scénarios":

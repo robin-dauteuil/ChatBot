@@ -113,7 +113,7 @@
             </Style.Triggers>
         </Style>
 
-        
+
 
         <!-- Style du bouton réinitailiser -->
         <Style x:Key="BoutonReinitialiser" TargetType="Button">
@@ -144,128 +144,114 @@
             </Style.Triggers>
         </Style>
     </Page.Resources>
-    
-    
-    <Grid Background="#FAFBFF">
-        
-        <Border Grid.Row="1" Background="White" CornerRadius="20" Margin="20" BorderBrush="#D8D8D8" BorderThickness="0">
-            <!-- Ombre légère ajoutée -->
-            <Border.Effect>
-                <DropShadowEffect Color="Black" 
-                          Opacity="0.15" 
-                          BlurRadius="10" 
-                          ShadowDepth="0"
-                          Direction="270"/>
-            </Border.Effect>
 
-            <DockPanel Margin="20">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"></ColumnDefinition>
-                        <ColumnDefinition Width="6*"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
+    <Grid Background="White">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"></ColumnDefinition>
+            <ColumnDefinition Width="6*"></ColumnDefinition>
+        </Grid.ColumnDefinitions>
 
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="1*"></RowDefinition>
-                        <RowDefinition Height="0.5*"></RowDefinition>
-                        <RowDefinition Height="8*"></RowDefinition>
-                    </Grid.RowDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="1*"></RowDefinition>
+            <RowDefinition Height="1*"></RowDefinition>
+            <RowDefinition Height="1*"></RowDefinition>
+            <RowDefinition Height="8*"></RowDefinition>
+        </Grid.RowDefinitions>
+        <!-- Bordures pour les séparations -->
+        <Border Grid.Row="0" Grid.ColumnSpan="2" Height="1" Background="#D3D3D3" VerticalAlignment="Bottom" />
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Height="1" Background="#D3D3D3" VerticalAlignment="Bottom" />
+        <Border Grid.Column="1" Grid.Row="1" Grid.RowSpan="2" Width="1" Background="#D3D3D3" HorizontalAlignment="Left" />
 
-                    <Grid Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="0" Margin="0,0,0,10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="5*"/>
-                            <ColumnDefinition Width="1*"/>
-                            <ColumnDefinition Width="1*"/>
-                        </Grid.ColumnDefinitions>
+        <!--TextChanged="rechercheTextChange"
+                GotFocus="TextBoxRecherche_GotFocus"
+                LostFocus="TextBoxRecherche_LostFocus" -->
 
-                        <!-- TextBox pour la recherche -->
-                        <xctk:WatermarkTextBox x:Name="TextBoxRecherche"
-                         Style="{StaticResource RoundedWatermarkTextBoxStyle}" 
-                         Watermark="Rechercher un nom ou un prénom..."
-                         Height="35"
-                         Margin="10,0,50,0"
-                         VerticalAlignment="Center"
-                         Padding="5,0,0,0"
-                         Grid.Column="0" />
-                        <!--TextChanged="rechercheTextChange"
-                         GotFocus="TextBoxRecherche_GotFocus"
-                         LostFocus="TextBoxRecherche_LostFocus" -->
+            <!-- Bouton Filtrer -->
+            <Button Content="Filtrer" 
+                Style="{StaticResource BoutonTriFiltre}" 
+                Margin="10,0,0,0"
+                Cursor="Hand" 
+                Height="35"
+                Width="80"
+                Grid.Row="1"
+                HorizontalAlignment="Left"
+                />
+            <!--Click="Filtrer_Click"-->
 
-                        <!-- Bouton Filtrer -->
-                        <Button Content="Filtrer" 
-                            Style="{StaticResource BoutonTriFiltre}" 
-                            Margin="5,0,0,0"
-                            Cursor="Hand" 
-                            Height="35"
-                                Width="80"
-                            Grid.Column="1"/>
-                        <!--Click="Filtrer_Click"-->
+            <!-- Bouton Réinitialiser -->
+            <Button FontFamily="Segoe UI Symbol" Content="&#xE14A;"
+                Style="{StaticResource BoutonReinitialiser}" 
+                Margin="5,0,10,0"
+                Cursor="Hand"
+                Width="30" 
+                Height="30"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Grid.Row="1"/>
+        <!--Click="Click_Reinit"-->      
 
-                        <!-- Bouton Réinitialiser -->
-                        <Button FontFamily="Segoe UI Symbol" Content="&#xE14A;"
-                            Style="{StaticResource BoutonReinitialiser}" 
-                            Margin="5,0,0,0"
-                            Cursor="Hand"
-                            Width="30" 
-                            Height="30"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Grid.Column="2"/>
-                    </Grid>
-                    <!--Click="Click_Reinit"-->
 
-                    <Label Grid.Column="0" Grid.Row="1" Content="Prospects" FontSize="20" BorderThickness="0" Background="White" Foreground="Black" Height="50" FontFamily="Black" HorizontalAlignment="Center" VerticalAlignment="Center"></Label>
-                    <Label Grid.Column="1" Grid.Row="1" Content="Conversation" FontSize="20" BorderThickness="0" Background="White" Height="50" FontFamily="Black" HorizontalAlignment="Center" VerticalAlignment="Center"></Label>
+        <Label Grid.Row="0" Content="Conversations" FontSize="25" BorderThickness="0" Background="White" Foreground="Black" Height="50" FontFamily="Black" HorizontalAlignment="Left" VerticalAlignment="Center"></Label>
+       
+        <!-- TextBox pour la recherche -->
+        <xctk:WatermarkTextBox x:Name="TextBoxRecherche"
+             Style="{StaticResource RoundedWatermarkTextBoxStyle}" 
+             Watermark="Rechercher un nom ou un prénom..."
+             Height="35"
+             Margin="10,0,10,0"
+             VerticalAlignment="Center"
+             Padding="5,0,0,0"
+             Grid.Column="0"
+             Grid.Row="2"/>
 
-                    <ListBox x:Name="ListBoxProspects" Grid.Column="0" Grid.Row="2"
-                         ItemsSource="{Binding ProspectsVM.listeProspects}"
-                         SelectedItem="{Binding SelectedProspect, Mode=TwoWay}"
-                         VirtualizingPanel.ScrollUnit="Pixel"
-                         SelectionChanged="ListBoxProspects_MouseClick">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Orientation="Vertical">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,5,0,5">
-                                        <Border Background="#0070c0" Width="20" Height="20" BorderBrush="Transparent" BorderThickness="1" CornerRadius="10" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,5,10,0">
-                                            <TextBlock Text="3" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="12"/>
-                                        </Border>
-                                        <StackPanel Orientation="Vertical" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding nomComplet}" Margin="0,0,5,0"/>
-                                            <TextBlock Text="Dernier message..." Foreground="LightGray"></TextBlock>
-                                        </StackPanel>
-                                        
-                                        <Border Background="#cce2f2" BorderBrush="Transparent" Height="20" BorderThickness="1" CornerRadius="5" Margin="10,0,5,0">
-                                            <TextBlock Text="Campagne" Foreground="#1d80c7" VerticalAlignment="Center" Padding="10"/>
-                                        </Border>
-                                        <Grid VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5,0,5,0">
-                                            <h:CircleProgressBar 
-                                                Width="40"
-                                                Height="40"
-                                                Value="70"
-                                                ShowText="False"
-                                                Background="LightGray"
-                                                Foreground="Green">
-                                            </h:CircleProgressBar>
-                                            <TextBlock 
-                                                Text="7/10"
-                                                VerticalAlignment="Center"
-                                                HorizontalAlignment="Center"
-                                                FontSize="10"
-                                                Foreground="Black"/>
-                                        </Grid>
-                                    </StackPanel>
-                                    
-                                    <Border Height="1" Background="#D3D3D3" Margin="0,0,0,0"/>
+        <ListBox x:Name="ListBoxProspects" Grid.Column="0" Grid.Row="3"
+         ItemsSource="{Binding ProspectsVM.listeProspects}"
+         SelectedItem="{Binding SelectedProspect, Mode=TwoWay}"
+         VirtualizingPanel.ScrollUnit="Pixel"
+         SelectionChanged="ListBoxProspects_MouseClick">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Vertical">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,5,0,5">
+                                <Border Background="#0070c0" Width="20" Height="20" BorderBrush="Transparent" BorderThickness="1" CornerRadius="10" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,5,10,0">
+                                    <TextBlock Text="3" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="12"/>
+                                </Border>
+                                <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding nomComplet}" Margin="0,0,5,0"/>
+                                    <TextBlock Text="Dernier message..." Foreground="LightGray"></TextBlock>
                                 </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
 
-                    <TextBlock x:Name="TexteAucunProspect" Margin="0,0,0,0" Visibility="Collapsed" FontSize="10" Grid.Row="2" Text="Aucun prospect" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="TextePasDeConversation" Margin="0,0,0,0" Visibility="Collapsed" FontSize="25" Grid.Row="2" Grid.Column="1" Text="Aucune conversation sélectionnée." HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    <Frame Grid.Column="1" Grid.Row="2" Name="ContentFrame" NavigationUIVisibility="Hidden"/>
-                </Grid>
-            </DockPanel>
-        </Border>
+                                <Border Background="#cce2f2" BorderBrush="Transparent" Height="20" BorderThickness="1" CornerRadius="5" Margin="10,0,5,0">
+                                    <TextBlock Text="Campagne" Foreground="#1d80c7" VerticalAlignment="Center" Padding="10"/>
+                                </Border>
+                                <Grid VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5,0,5,0">
+                                    <h:CircleProgressBar 
+                             Width="40"
+                             Height="40"
+                             Value="70"
+                             ShowText="False"
+                             Background="LightGray"
+                             Foreground="Green">
+                                    </h:CircleProgressBar>
+                                    <TextBlock 
+                             Text="7/10"
+                             VerticalAlignment="Center"
+                             HorizontalAlignment="Center"
+                             FontSize="10"
+                             Foreground="Black"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <Border Height="1" Background="#D3D3D3" Margin="0,0,0,0"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        <TextBlock x:Name="TexteAucunProspect" Margin="0,0,0,0" Visibility="Collapsed" FontSize="20" Grid.Row="3" Text="Aucun prospect" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+        <TextBlock Grid.Column="1" Grid.Row="1" Text="{Binding SelectedItem.nomComplet, ElementName=ListBoxProspects}" VerticalAlignment="Center" FontSize="17" Margin="10,0" ></TextBlock>
+
+        <Frame Name="ContentFrame"  Grid.Column="1" Grid.Row="2" Grid.RowSpan="2"  NavigationUIVisibility="Hidden" Background="#FAFBFF"/>
+        <TextBlock x:Name="TextePasDeConversation" Margin="0,0,0,0" Visibility="Collapsed" FontSize="25" Grid.Row="2" Grid.RowSpan="2" Grid.Column="1" Text="Aucune conversation sélectionnée." HorizontalAlignment="Center" VerticalAlignment="Center"/>
     </Grid>
 </Page>

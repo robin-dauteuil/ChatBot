@@ -15,6 +15,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Client.Model;
+using Client.Vue.Prospectss;
 using Client.VueModel.Prospectss;
 
 namespace Client.Vue.Conversationss
@@ -65,6 +66,7 @@ namespace Client.Vue.Conversationss
             {
                 ///rajouter la logique pour ouvrir le frame de la conversation du selectedProspect
                 TextePasDeConversation.Visibility = Visibility.Collapsed;
+                ContentFrame.Navigate(new VueConversationProspect());
             }
         }
 
