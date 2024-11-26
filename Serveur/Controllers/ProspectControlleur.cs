@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
-using Model;
 using Serveur.Data;
 using Serveur.Model;
 using Serveur.Model.Prospects;
