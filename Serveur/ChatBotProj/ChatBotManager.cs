@@ -64,7 +64,7 @@ namespace ChatBotProj
         public void RecevoirReponse(Prospect prospect, string message)
         {
 
-            ENUM_REPONSES response = parser.ConvertMessageToResponse(message);
+            string response = parser.StandardizeMessage(message);
 
             string questionSuivante;
             try
