@@ -23,7 +23,12 @@ namespace Serveur.ChatBotProj.Data
             string queryInsertConversation = @"
                 INSERT INTO Conversations (idProspect, idCampagne, idQuestion, idEtat)
                 VALUES (@idProspect, @idCampagne, @idQuestionActuelle, @idEtat);";
-            
+
+            string queryUpdateProspectStatus = @"
+                UPDATE Prospects
+                SET idStatus = @idStatus
+                WHERE idProspect = @idProspect;";
+
 
             try
             {
@@ -49,7 +54,15 @@ namespace Serveur.ChatBotProj.Data
                         ("@idEtat", (int)EtatConversation.PasCommencee)); // Initialise l'état à "PasCommencee"
                         
                         await commandConversation.ExecuteNonQueryAsync();
+
+                    // Update prospect status
+                        var commandUpdateStatus = await _connector.CreateCommandAsync(queryUpdateProspectStatus,
+                            ("@idStatus", (int)Statut.EN_COURS),
+                        ("@idProspect", prospect.idProspect));
                         
+                        await commandUpdateStatus.ExecuteNonQueryAsync();
+                    
+
                     }
 
                     

@@ -79,15 +79,41 @@ namespace Client.ChatBotProj.Vue
             
         }
 
+        /// <summary>
+        /// Vérifie si les conditions pour activer le bouton Démarrer sont remplies
+        /// (scénario sélectionné et nom de la campagne renseigné).
+        /// </summary>
+        private void VerifierEtatBoutonDeclencher()
+        {
+            // Vérifier si un scénario est sélectionné
+            bool scenarioSelectionne = ScenarioListBox.SelectedItem != null;
+
+            // Vérifier si un nom de campagne a été renseigné
+            bool nomCampagneRenseigne = !string.IsNullOrWhiteSpace(nomCampagne.Text);
+
+            // Activer le bouton Démarrer seulement si les deux conditions sont remplies
+            DemarcheButton.IsEnabled = scenarioSelectionne && nomCampagneRenseigne;
+
+            // Changer le curseur pour montrer l'état cliquable ou non
+            DemarcheButton.Cursor = DemarcheButton.IsEnabled ? Cursors.Hand : Cursors.No;
+        }
+
 
         public void DemarcheButton_Click(object sender, RoutedEventArgs e)
         {
             scenariosVM.DeclencherCampagne(ScenarioListBox.SelectedItem as ScenarioVM, prospectsVM, nomCampagne.Text);
         }
 
-        private void TextBox_TextChanged(object sender, TextChangedEventArgs e)
-        {
+        
 
+        private void ScenarioListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            VerifierEtatBoutonDeclencher();
+        }
+
+        private void nomCampagne_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            VerifierEtatBoutonDeclencher();
         }
     }
 }
