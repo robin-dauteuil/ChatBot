@@ -1,7 +1,5 @@
 using Client.Exceptions;
-using Client.Model;
 using Client.VueModel;
-using Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,6 +11,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Security.Cryptography;
 using Client.Services;
+using Client.Model.Prospectss;
 
 
 

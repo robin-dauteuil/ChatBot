@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Model;
 using Serveur.Data;
 using Serveur.Model;
+using Serveur.Model.Prospects;
 using System.ComponentModel;
 
 namespace Serveur.Controllers
@@ -92,7 +93,7 @@ namespace Serveur.Controllers
 
             if (prospect != null && prospect.idProspect > 0)
             {
-                
+
                 if (ProspectManager.Instance.ModifierProspect(prospect).Result)
                 {
                     response = Ok("Utilisateur Modifié");
@@ -208,7 +209,7 @@ namespace Serveur.Controllers
             {
                 response = Ok(sources);
             }
-            
+
             return response;
         }
 
@@ -216,7 +217,7 @@ namespace Serveur.Controllers
         public async Task<ActionResult> AjouterSourceProspectExistant(Prospect prospect)
         {
             ActionResult result = BadRequest();
-            if(await ProspectManager.Instance.AjouterSourceProspect(prospect)) result = Ok(prospect);
+            if (await ProspectManager.Instance.AjouterSourceProspect(prospect)) result = Ok(prospect);
             return result;
         }
     }

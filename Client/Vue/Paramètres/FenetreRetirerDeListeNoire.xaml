@@ -1,0 +1,14 @@
+﻿<Window x:Class="Client.Vue.Paramètres.FenetreRetirerDeListeNoire"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Client.Vue.Paramètres"
+        mc:Ignorable="d"
+        Title="FenetreRetirerDeListeNoire" Height="450" Width="800">
+    <Grid>
+        <TextBox x:Name="textBoxRetirerListeNoire" HorizontalAlignment="Left" Margin="280,93,0,0" TextWrapping="Wrap" Text="TextBox" VerticalAlignment="Top" Width="120"/>
+        <Button Content="ButtonRetirerListeNoire" HorizontalAlignment="Left" Margin="282,189,0,0" VerticalAlignment="Top" Click="ButtonRetirerListeNoire_Click"/>
+
+    </Grid>
+</Window>

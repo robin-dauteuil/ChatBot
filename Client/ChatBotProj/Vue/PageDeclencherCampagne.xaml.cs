@@ -1,6 +1,6 @@
-﻿using Client.ChatBotProj.VueModel;
-using Client.Exceptions;
-using Client.VueModel;
+﻿using Client.Exceptions;
+using Client.VueModel.Prospectss;
+using Client.VueModel.Scenarioss;
 using System;
 using System.Collections.Generic;
 using System.Linq;
