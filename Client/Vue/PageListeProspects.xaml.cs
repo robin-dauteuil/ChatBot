@@ -522,7 +522,10 @@ namespace Client.Vue
             {
                 if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
                 {
-                    var result = MessageBox.Show("Voulez-vous vraiment ajouter ce prospect à la liste noire ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                    var result = MessageBox.Show("Voulez-vous vraiment ajouter ce prospect à la liste noire ? \n" +
+                        "Cela implique que vous n'aurez plus de données sur ce prospect.\n" +
+                        "Vous ne pourrez plus le contacter de nouveau.", 
+                        "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
 
                     if (result == MessageBoxResult.Yes && prospectVM.statut != Statut.LISTE_NOIRE)
                     {
