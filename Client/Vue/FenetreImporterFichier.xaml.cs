@@ -16,6 +16,8 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using Client.Model;
+using HandyControl.Data;
+using MessageBox = HandyControl.Controls.MessageBox;
 
 namespace Client.Vue
 {
@@ -86,7 +88,15 @@ namespace Client.Vue
                 MessageBoxResult result = MessageBoxResult.Yes;
                 if (message.Length > 0)
                 {
-                     result = MessageBox.Show(message.ToString(), "Importation de prospects", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                    result = MessageBox.Show(new MessageBoxInfo
+                    {
+                        Message = message.ToString(),
+                        Caption = "Importation de prospects",
+                        Button = MessageBoxButton.YesNo,
+                        IconBrushKey = ResourceToken.AccentBrush,
+                        IconKey = ResourceToken.WarningGeometry,
+                        StyleKey = "MessageBoxCustom"
+                    });
                 }
                 // Afficher une MessageBox avec le message
                 
@@ -98,18 +108,42 @@ namespace Client.Vue
 
                     if (importationReussie)
                     {
-                        MessageBox.Show("L'importation des prospects a réussi !", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                        MessageBox.Show(new MessageBoxInfo
+                        {
+                            Message = "L'importation des prospects a réussi !",
+                            Caption = "Succès",
+                            Button = MessageBoxButton.OK,
+                            IconBrushKey = ResourceToken.AccentBrush,
+                            IconKey = ResourceToken.InfoGeometry,
+                            StyleKey = "MessageBoxCustom"
+                        });
                         this.Close();
                     }
                     else
                     {
-                        MessageBox.Show("L'importation a échoué. Veuillez vérifier les données.", "Échec", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        MessageBox.Show(new MessageBoxInfo
+                        {
+                            Message = "L'importation a échoué. Veuillez vérifier les données.",
+                            Caption = "Échec",
+                            Button = MessageBoxButton.OK,
+                            IconBrushKey = ResourceToken.AccentBrush,
+                            IconKey = ResourceToken.WarningGeometry,
+                            StyleKey = "MessageBoxCustom"
+                        });
                     }
                 }
             }
             catch (ExceptionReseau ex)
             {
-                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = ex.Message,
+                    Caption = "Erreur réseau",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.ErrorGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
             }
             catch (Exception ex)
             {
