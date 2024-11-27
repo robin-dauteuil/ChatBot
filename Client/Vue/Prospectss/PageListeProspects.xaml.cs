@@ -100,7 +100,7 @@ namespace Client.Vue.Prospectss
                 MessageBox.Show(new MessageBoxInfo
                 {
                     Message = ex.Message,
-                    Caption = "rreur réseau",
+                    Caption = "Erreur réseau",
                     Button = MessageBoxButton.OK,
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.ErrorGeometry,
@@ -715,7 +715,7 @@ namespace Client.Vue.Prospectss
             MessageBoxResult result = MessageBox.Show(new MessageBoxInfo
             {
                 Message = message,
-                Caption = "titre",
+                Caption = titre,
                 Button = MessageBoxButton.YesNo,
                 IconBrushKey = ResourceToken.AccentBrush,
                 IconKey = ResourceToken.AskGeometry,
