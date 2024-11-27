@@ -161,6 +161,7 @@
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
+                <TextBlock x:Name="TextePasDeConversation" Visibility="Collapsed" FontSize="25" Grid.Row="1" Text="Pas de nouvelle conversation" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Grid>
         </Border>
     </Grid>
