@@ -352,6 +352,18 @@ namespace Serveur.Data
             {
                 await _connector.Connection.OpenAsync();
 
+
+                // Vérifier si les champs obligatoires sont valides
+                if (string.IsNullOrWhiteSpace(prospect.nom))
+                {
+                    throw new ArgumentException("Le nom du prospect ne peut pas être vide.");
+                }
+
+                if (string.IsNullOrWhiteSpace(prospect.prenom))
+                {
+                    throw new ArgumentException("Le prénom du prospect ne peut pas être vide.");
+                }
+
                 // Insérer le prospect dans la table `prospects` seulement s'il n'existe pas déjà (basé sur le téléphone)
                 string insertProspectQuery = @"
                 INSERT INTO prospects 
