@@ -29,15 +29,15 @@ namespace Serveur.Data
                 string query = "SELECT Nom FROM sources";
 
                 // Execute the query using a command created by CreateCommandAsync
-                using (var command = await _connector.CreateCommandAsync(query))
-                using (var reader = await command.ExecuteReaderAsync())
-                {
+                var command = await _connector.CreateCommandAsync(query) ;
+                    var reader = await command.ExecuteReaderAsync();
+                
                     while (await reader.ReadAsync())
                     {
                         // Add each source name to the list
                         sources.Add(reader.GetString(0));
                     }
-                }
+                
             }
             catch (Exception ex) 
             {

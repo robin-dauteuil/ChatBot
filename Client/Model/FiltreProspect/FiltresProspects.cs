@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Model;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 
@@ -15,6 +16,13 @@ namespace Client.Model.FiltreProspect
         private DateTime? _dateFin = null;
         private bool _voirSansListeNoire = true;
         private bool _voirListeNoire = false;
+        private List<Statut> _statutsFiltrees = new List<Statut>();
+
+
+        public FiltresProspects()
+        {
+            
+        }
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -50,6 +58,7 @@ namespace Client.Model.FiltreProspect
             {
                 if (_dateDebut != value)
                 {
+                    VerifierCohérenceDates(value, _dateFin); // Vérifie la cohérence avec la nouvelle valeur
                     _dateDebut = value;
                     OnPropertyChanged(nameof(dateDebut));
                     OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
@@ -67,6 +76,7 @@ namespace Client.Model.FiltreProspect
             {
                 if (_dateFin != value)
                 {
+                    VerifierCohérenceDates(_dateDebut, value); // Vérifie la cohérence avec la nouvelle valeur
                     _dateFin = value;
                     OnPropertyChanged(nameof(dateFin));
                     OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
@@ -82,6 +92,7 @@ namespace Client.Model.FiltreProspect
             get => _voirSansListeNoire;
             set
             {
+                
                 if (_voirSansListeNoire != value)
                 {
                     _voirSansListeNoire = value;
@@ -99,6 +110,7 @@ namespace Client.Model.FiltreProspect
             get => _voirListeNoire;
             set
             {
+                
                 if (_voirListeNoire != value)
                 {
                     _voirListeNoire = value;
@@ -119,20 +131,40 @@ namespace Client.Model.FiltreProspect
                 if (_sourcesFiltrees.Count > 0) count = count+_sourcesFiltrees.Count();
                 if (_dateDebut.HasValue) count++;
                 if (_dateFin.HasValue) count++;
+                // Compter les statuts sélectionnés
+                
+                if (_statutsFiltrees.Count > 0) count = count + _statutsFiltrees.Count();
                 
                 return count;
             }
         }
 
+        public List<Statut> StatutsFiltrees 
+        { 
+            get => _statutsFiltrees; 
+            set 
+            {
+                _statutsFiltrees = value;
+                OnPropertyChanged(nameof(StatutsFiltrees));
+                OnPropertyChanged(nameof(NbFiltres));
+            } 
+        }
+
         /// <summary>
-        /// Méthode privée pour vérifier la cohérence entre la date de début et la date de fin.
+        /// Méthode privée pour vérifier la cohérence entre deux dates.
         /// </summary>
-        private void VerifierCohérenceDates()
+        /// <param name="dateDebut">La date de début proposée.</param>
+        /// <param name="dateFin">La date de fin proposée.</param>
+        /// <exception cref="ArgumentException">Levée si la cohérence des dates est invalide.</exception>
+        private void VerifierCohérenceDates(DateTime? dateDebut, DateTime? dateFin)
         {
-            if (_dateDebut.HasValue && _dateFin.HasValue && _dateDebut > _dateFin)
+            if (dateDebut.HasValue && dateFin.HasValue && dateDebut > dateFin)
             {
                 throw new ArgumentException("La date de début ne peut pas être postérieure à la date de fin.");
             }
         }
+
+
+        
     }
 }
