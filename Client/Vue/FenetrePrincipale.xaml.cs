@@ -1,12 +1,13 @@
 ﻿using Client.Model;
 using Client.Model.Prospectss;
+using Client.Model.Scenarioss;
 using Client.Vue;
 using Client.Vue.Conversationss;
 using Client.Vue.Paramètres;
 using Client.Vue.Prospectss;
-using Client.Vue.Scenarios;
 using Client.Vue.Scenarioss;
 using Client.VueModel.Prospectss;
+using Client.VueModel.Scenarioss;
 using HandyControl.Controls;
 using HandyControl.Data;
 using System.DirectoryServices;
@@ -31,6 +32,7 @@ namespace Client.Vue
     {
         private SideMenuItem _previousSelectedItem;
         public ProspectsVM ProspectsVM { get; }
+        public ScenariosVM ScenariosVM { get; }
 
         public FenetrePrincipale()
         {
@@ -38,6 +40,7 @@ namespace Client.Vue
             Loaded += OnMainWindowLoaded;
 
             ProspectsVM = new ProspectsVM(new Prospects());
+            ScenariosVM = new ScenariosVM(new Scenarios());
             ProspectsVM?.SetProspects();
         }
 
@@ -89,7 +92,7 @@ namespace Client.Vue
                         ContentFrame.Navigate(new PageListeProspects(ContentFrame));
                         break;
                     case "Scénarios":
-                        ContentFrame.Navigate(new PageCreationScenario(ContentFrame));
+                        ContentFrame.Navigate(new PageCreationScenario(ContentFrame, ScenariosVM));
                         break;
                     case "Conversations":
                         var pageListeConversations = new PageListeConversations(ContentFrame, ProspectsVM);

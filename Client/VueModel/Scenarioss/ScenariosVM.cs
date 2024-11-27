@@ -10,17 +10,18 @@ using Client.Reseau;
 using Client.Model.Scenarioss;
 using Client.VueModel.Prospectss;
 using Client.Model.Prospectss;
+using Client.Vue.Scenarioss.ArbreScenarios.TreeContainer;
 
 namespace Client.VueModel.Scenarioss
 {
     public class ScenariosVM
     {
 
-        private IScenarioDAO scenarioDAO = new ScenarioDAO();
+        private IScenarioDAO _scenarioDAO;
 
         private Scenarios _model;
 
-        private List<ScenarioVM> _listeScenarios = new List<ScenarioVM>();
+        private List<ScenarioVM> _listeScenarios;
 
 
 
@@ -36,6 +37,7 @@ namespace Client.VueModel.Scenarioss
         public ScenariosVM(Scenarios model)
         {
             _model = model;
+            _scenarioDAO = new ScenarioDAO();
             _listeScenarios = new List<ScenarioVM>();
             _model.PropertyChanged += Model_PropertyChanged;
 
@@ -43,6 +45,7 @@ namespace Client.VueModel.Scenarioss
         public ScenariosVM()
         {
             _model = new Scenarios();
+            _scenarioDAO = new ScenarioDAO();
             _listeScenarios = new List<ScenarioVM>();
             _model.PropertyChanged += Model_PropertyChanged;
 
@@ -64,6 +67,29 @@ namespace Client.VueModel.Scenarioss
 
         }
 
+        public async Task EnregistrerScenario(ScenarioVM scenarioVM)
+        {
+            if (scenarioVM.Id == 0)
+            {
+                await AjouterScenario(scenarioVM);
+            }
+            else
+            {
+                await ModifierScenario(scenarioVM);
+            }
+        }
+
+        public async Task AjouterScenario(ScenarioVM scenarioVM)
+        {
+            await _scenarioDAO.AjouterScenario(scenarioVM.Model);
+            await SetScenarios();
+        }
+
+        public async Task ModifierScenario(ScenarioVM scenarioVM)
+        {
+            await _scenarioDAO.ModifierScenario(scenarioVM.Model);
+            await SetScenarios();
+        }
 
         /// <summary>
         /// Met à jour la liste visuelle des prospects
@@ -84,7 +110,7 @@ namespace Client.VueModel.Scenarioss
         /// <returns></returns>
         public async Task SetScenarios()
         {
-            _model.SetScenarios(await scenarioDAO.RecupererTousScenarios());
+            _model.SetScenarios(await _scenarioDAO.RecupererTousScenarios());
 
         }
 
@@ -105,7 +131,7 @@ namespace Client.VueModel.Scenarioss
             };
 
             // Déclencher la campagne via le DAO
-            bool result = await scenarioDAO.DeclencherCampagne(campagneDTO);
+            bool result = await _scenarioDAO.DeclencherCampagne(campagneDTO);
 
 
         }

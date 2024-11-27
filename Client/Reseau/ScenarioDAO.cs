@@ -72,6 +72,53 @@ namespace Client.Reseau
         }
 
         /// <summary>
+        /// Ajoute un scénario
+        /// </summary>
+        /// <param name="scenario">scénario à ajouter</param>
+        /// <returns></returns>
+        public async Task AjouterScenario(Scenario scenario)
+        {
+            try
+            {
+                // URL de l'API
+                string adresse = $"{Constants.API_URL}/ChatBot/AjouterScenario";
+
+                // Effectuer la requête POST
+                HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresse, scenario);
+
+                // Vérifier le statut de la réponse
+                reponseHttp.EnsureSuccessStatusCode();
+
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception lors de l'ajout du scénario : {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Modifie un scénario
+        /// </summary>
+        /// <param name="scenario">scénario à modifier</param>
+        /// <returns></returns>
+        public async Task ModifierScenario(Scenario scenario)
+        {
+            try
+            {
+                // URL de l'API
+                string adresse = $"{Constants.API_URL}/ChatBot/ModifierScenario";
+
+                // Effectuer la requête
+                HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresse, scenario);
+                reponseHttp.EnsureSuccessStatusCode();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception lors de la modification du scénario : {ex.Message}");
+            }
+        }
+
+        /// <summary>
         /// Déclenche une campagne en utilisant un scénario et une liste de prospects.
         /// </summary>
         /// <param name="scenario">Le scénario utilisé pour la campagne.</param>

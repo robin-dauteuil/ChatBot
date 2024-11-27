@@ -4,7 +4,8 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:Client.Vue.Scenarioss" 
-      xmlns:tc="clr-namespace:Client.Vue.Scenarios.ArbreScenarios.TreeContainer"
+      xmlns:hc="https://handyorg.github.io/handycontrol"
+      xmlns:tc="clr-namespace:Client.Vue.Scenarioss.ArbreScenarios.TreeContainer"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="PageCreationScenario">
@@ -210,7 +211,7 @@
             </Style.Triggers>
         </Style>
     </Page.Resources>
-    <Grid PreviewMouseDown="Grid_PreviewMouseDown">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="75"/>
             <RowDefinition Height="*"/>
@@ -239,11 +240,11 @@
 
 
             <!-- Nom du scénario -->
-            <TextBox x:Name="TxtNomScenario"
-                     Text="Nom✎"
+            <hc:TextBox x:Name="TxtNomScenario"
+                        Text="{Binding Nom, UpdateSourceTrigger=PropertyChanged}"
+                     hc:InfoElement.Placeholder="Nom✎"
                  FontSize="25" 
                  FontWeight="Bold" 
-                 Foreground="Gray"
                  HorizontalAlignment="Center"
                  VerticalAlignment="Center"
                  Grid.Column="1"
@@ -259,7 +260,7 @@
             <!-- Bouton Enregistrer -->
             <Button x:Name="BtnEnregistrer" 
             Style="{StaticResource BoutonEnregistrer}"
-            Grid.Column="2"/>
+            Grid.Column="2" Click="BtnEnregistrer_Click"/>
         </Grid>
 
         <ScrollViewer HorizontalAlignment="Stretch" Grid.Row="1" VerticalAlignment="Stretch" Width="Auto" Height="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">

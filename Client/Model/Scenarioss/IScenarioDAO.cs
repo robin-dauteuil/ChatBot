@@ -11,6 +11,10 @@ namespace Client.Model.Scenarioss
     {
         public Task<IEnumerable<Scenario>> RecupererTousScenarios();
 
+        public Task AjouterScenario(Scenario scenario);
+
+        public Task ModifierScenario(Scenario scenario);
+
         public Task<bool> DeclencherCampagne(CampagneDTO campagneDTO);
     }
 }
