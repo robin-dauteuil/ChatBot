@@ -10,7 +10,8 @@
 
     <Grid Background="#FAFBFF">
         <Grid.RowDefinitions>
-            <RowDefinition Height="1*"></RowDefinition>
+            <RowDefinition Height="Auto"></RowDefinition>
+            <RowDefinition Height="aUTO"></RowDefinition>
             <RowDefinition Height="1*"></RowDefinition>
 
         </Grid.RowDefinitions>
@@ -23,7 +24,34 @@
                        ShadowDepth="0"
                        Direction="270"/>
             </Border.Effect>
-            <Button x:Name="ButtonRetirerListeNoire" Content="Retirer de la liste noire un prospect" Click="ButtonRetirerListeNoire_Click"/>
+            <StackPanel Orientation="Vertical">
+                <TextBlock Text="Liste Noire - Explications" FontSize="18" FontWeight="Bold" Padding="15"/>
+                <TextBlock Text="Ajouter une personne à la liste noire signifie qu’elle n’aura plus aucun accès à ses données sur la plateforme. Cette action est destinée à protéger les informations et empêcher toute interaction future."
+                   FontSize="15"
+                   TextWrapping="Wrap"
+                   Padding="15,0,15,15"/>
+            </StackPanel>
         </Border>
+        <Border Grid.Row="1" Background="White" CornerRadius="20" Margin="10" BorderBrush="#D8D8D8" BorderThickness="0">
+            <!-- Ombre légère ajoutée -->
+            <Border.Effect>
+                <DropShadowEffect Color="Black" 
+               Opacity="0.15" 
+               BlurRadius="10" 
+               ShadowDepth="0"
+               Direction="270"/>
+            </Border.Effect>
+            <StackPanel Orientation="Vertical">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="⚠️ " FontSize="18" FontWeight="Bold" Padding="15,15,0,15" Foreground="#c89600"></TextBlock>
+                    <TextBlock Text="Attention : " FontSize="18" FontWeight="Bold" Padding="0,15,0,15"/>
+                </StackPanel>
+                <TextBlock Text="Pour retirer une personne de la liste noire, vous devrez impérativement obtenir son accord et renseigner son numéro pour valider l’opération. Assurez-vous de bien réfléchir avant d’ajouter quelqu’un, car cette action peut avoir des implications importantes."
+               FontSize="15"
+               TextWrapping="Wrap"
+               Padding="15,0,15,15"/>
+            </StackPanel>
+        </Border>
+        <Button x:Name="ButtonRetirerListeNoire" Grid.Row="2" Content="Retirer de la liste noire un prospect" Click="ButtonRetirerListeNoire_Click"/>
     </Grid>
 </Page>
