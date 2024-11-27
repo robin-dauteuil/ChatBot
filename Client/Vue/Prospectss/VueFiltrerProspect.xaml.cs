@@ -1,5 +1,6 @@
 ﻿using Client.Exceptions;
 using Client.Model.Prospectss.FiltreProspect;
+using Client.Reseau;
 using Client.VueModel.Prospectss;
 using HandyControl.Data;
 using System;
@@ -42,9 +43,7 @@ namespace Client.Vue.Prospectss
             this.vueModel = vueModel;
             this.filtre = filtre;
             this.InitialiserSources();
-            this.InitialiserAvecValeursDuFiltre();
-
-            
+            this.InitialiserAvecValeursDuFiltre();   
         }
 
 
@@ -53,7 +52,6 @@ namespace Client.Vue.Prospectss
             TransfererSource(listeboxSources, listeSourcesSelectionnees, "sources disponibles");
         }
 
-        
         private async void InitialiserSources()
         {
             List<string> sources = new List<string>();
@@ -64,7 +62,15 @@ namespace Client.Vue.Prospectss
             }
             catch (ExceptionReseau ex)
             {
-                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = ex.Message,
+                    Caption = "Erreur réseau",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.ErrorGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
             }
 
             listeboxSources.Items.Clear();
@@ -80,13 +86,10 @@ namespace Client.Vue.Prospectss
             try
             {
                 // Créer une instance de FiltreProspect et récupérer les valeurs saisies
-
                 filtre.sourcesFiltrees = RecupererSourcesSelectionnees();
                 filtre.dateDebut = dateDebut.SelectedDate;
                 filtre.dateFin = dateFin.SelectedDate;
-                
-                
-
+                              
                 // Appeler la méthode de filtre avec l'instance de `FiltreProspect`
                 this.vueModel.FiltrerProspect(filtre);
             }
@@ -104,7 +107,15 @@ namespace Client.Vue.Prospectss
             }
             catch (ExceptionReseau ex)
             {
-                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = ex.Message,
+                    Caption = "Erreur réseau",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.ErrorGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
             }
         }
 

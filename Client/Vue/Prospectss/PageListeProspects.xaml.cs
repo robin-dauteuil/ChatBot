@@ -97,7 +97,15 @@ namespace Client.Vue.Prospectss
             }
             catch (ExceptionReseau ex)
             {
-                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = ex.Message,
+                    Caption = "rreur réseau",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.ErrorGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
             }
 
             foreach (ProspectVM prospect in listProspects)
@@ -533,18 +541,40 @@ namespace Client.Vue.Prospectss
                         switch (apiReponse.Success)
                         {
                             case 0:
-                                MessageBox.Show(apiReponse.Message, "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
-                                break;
+                                MessageBox.Show(new MessageBoxInfo
+                                {
+                                    Message = apiReponse.Message,
+                                    Caption = "Succès",
+                                    Button = MessageBoxButton.OK,
+                                    IconBrushKey = ResourceToken.AccentBrush,
+                                    IconKey = ResourceToken.InfoGeometry,
+                                    StyleKey = "MessageBoxCustom"
+                                }); break;
                             default:
-                                MessageBox.Show(apiReponse.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
-                                break;
+                                MessageBox.Show(new MessageBoxInfo
+                                {
+                                    Message = apiReponse.Message,
+                                    Caption = "Erreur",
+                                    Button = MessageBoxButton.OK,
+                                    IconBrushKey = ResourceToken.AccentBrush,
+                                    IconKey = ResourceToken.ErrorGeometry,
+                                    StyleKey = "MessageBoxCustom"
+                                }); break;
                         }
                     }
                 }
             }
             catch (ExceptionReseau ex)
             {
-                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = ex.Message,
+                    Caption = "Erreur réseau",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.ErrorGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
             }
         }
 
@@ -593,13 +623,20 @@ namespace Client.Vue.Prospectss
                             IconKey = ResourceToken.ErrorGeometry,
                             StyleKey = "MessageBoxCustom"
                         });
-                        MessageBox.Show("Erreur lors de la suppression du prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                 }
             }
             catch (ExceptionReseau ex)
             {
-                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = ex.Message,
+                    Caption = "Erreur réseau",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.ErrorGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
             }
         }
 
@@ -675,7 +712,15 @@ namespace Client.Vue.Prospectss
         private bool AfficherMessageConfirmation(string message, string titre)
         {
             // Affiche une boîte de message avec Oui et Non
-            MessageBoxResult result = System.Windows.MessageBox.Show(message, titre, MessageBoxButton.YesNo, MessageBoxImage.Question);
+            MessageBoxResult result = MessageBox.Show(new MessageBoxInfo
+            {
+                Message = message,
+                Caption = "titre",
+                Button = MessageBoxButton.YesNo,
+                IconBrushKey = ResourceToken.AccentBrush,
+                IconKey = ResourceToken.AskGeometry,
+                StyleKey = "MessageBoxCustom"
+            });
 
             // Si l'utilisateur clique sur Oui, retourner true, sinon false
             return result == MessageBoxResult.Yes;
@@ -692,7 +737,6 @@ namespace Client.Vue.Prospectss
             FilterPanel.Child = _fenetreFiltrer;
             _fenetreFiltrer.lancerRechercheButton.Click += ApplyFilters_Click;
             _fenetreFiltrer.lancerRechercheButton.Click += RendreVisibleCompteurFiltre;
-
 
 
             Overlay.Visibility = Visibility.Visible;
