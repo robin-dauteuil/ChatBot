@@ -26,7 +26,7 @@
             </Border.Effect>
             <StackPanel Orientation="Vertical">
                 <TextBlock Text="Liste Noire - Explications" FontSize="18" FontWeight="Bold" Padding="15"/>
-                <TextBlock Text="Ajouter une personne à la liste noire signifie qu’elle n’aura plus aucun accès à ses données sur la plateforme. Cette action est destinée à protéger les informations et empêcher toute interaction future."
+                <TextBlock Text="Ajouter une personne à la liste noire signifie que vous n'aurez plus accès a ses données sur la plateforme. Cette action est destinée à protéger les informations et empêcher toute interaction future."
                    FontSize="15"
                    TextWrapping="Wrap"
                    Padding="15,0,15,15"/>
