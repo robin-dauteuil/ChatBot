@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Serveur.Model.Scenarios;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,7 +13,7 @@ namespace Serveur.ChatBotProj
     {
 
 
-        public string RecupererQuestionSuivante(Scenario scenario, ENUM_REPONSES reponse)
+        public string RecupererQuestionSuivante(Scenario scenario, string reponse)
         {
             return scenario.PasserQuestionSuivante(reponse).message;
         }

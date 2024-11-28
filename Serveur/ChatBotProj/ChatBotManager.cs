@@ -1,4 +1,3 @@
-using Model;
 using Serveur.ChatBotProj;
 using Serveur.ChatBotProj.Data;
 using Serveur.Data;
@@ -15,7 +14,7 @@ namespace ChatBotProj
 {
     internal class ChatBotManager
     {
-        private ScenarioDAO scenarioDAO = new ScenarioDAO();
+        private ScenarioDAOChatbot scenarioDAO = new ScenarioDAOChatbot();
 
         private CampagneDAO campagneDAO = new CampagneDAO();    
 
@@ -69,7 +68,7 @@ namespace ChatBotProj
         {
 
 
-            ENUM_REPONSES response = parser.ParseReponse(message);
+            string response = parser.ParseReponse(message);
             //ENUM_REPONSES response = parser.ConvertMessageToResponse(message);
 
 
@@ -167,7 +166,7 @@ namespace ChatBotProj
 
             scenario.questionInitiale = question1;*/
 
-            scenario.questionInitiale = question1;
+     
 
             
         }

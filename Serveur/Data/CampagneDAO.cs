@@ -1,15 +1,16 @@
-﻿using Serveur.Data.ConnexionBDD;
-using Serveur.Model.Campagnes;
+﻿using Serveur.Data;
+using Serveur.Data.ConnexionBDD;
+using Serveur.Model.Conversations;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
 
-namespace Serveur.Data
+namespace Serveur.ChatBotProj.Data
 {
-    public class CampagneDAO : ICampagneDAO
+    public class CampagneDAO
     {
         private IBDDConnector _connector = new BDDConnectorSQLite();
 
-        public async Task<bool> CreerCampagneAvecConversations(ChatBotProj.Scenario scenario, List<Prospect> prospects, string nomCampagne)
+        public async Task<bool> CreerCampagneAvecConversations(Scenario scenario, List<Prospect> prospects, string nomCampagne)
         {
             bool success = false;
 
@@ -21,15 +22,19 @@ namespace Serveur.Data
             ";
 
             string queryInsertConversation = @"
-                INSERT INTO Conversations (idProspect, idCampagne, idQuestionActuelle)
-                VALUES (@idProspect, @idCampagne, @idQuestionActuelle);
-            ";
+                INSERT INTO Conversations (idProspect, idCampagne, idQuestion, idEtat)
+                VALUES (@idProspect, @idCampagne, @idQuestionActuelle, @idEtat);";
+
+            string queryUpdateProspectStatus = @"
+                UPDATE Prospects
+                SET idStatus = @idStatus
+                WHERE idProspect = @idProspect;";
+
 
             try
             {
                 await _connector.Connection.OpenAsync();
-                using (var transaction = await _connector.Connection.BeginTransactionAsync())
-                {
+                
                     // Étape 1 : Insérer la campagne
                     int idCampagne;
                     using (var command = await _connector.CreateCommandAsync(queryInsertCampagne,
@@ -43,19 +48,27 @@ namespace Serveur.Data
                     // Étape 2 : Insérer les conversations pour chaque prospect
                     foreach (var prospect in prospects)
                     {
-                        using (var command = await _connector.CreateCommandAsync(queryInsertConversation,
-                            ("@idProspect", prospect.idProspect),
-                            ("@idCampagne", idCampagne),
-                            ("@idQuestionActuelle", scenario.questionInitiale.id)))
-                        {
-                            await command.ExecuteNonQueryAsync();
-                        }
+                        var commandConversation = await _connector.CreateCommandAsync(queryInsertConversation,
+                        ("@idProspect", prospect.idProspect),
+                        ("@idCampagne", idCampagne),
+                        ("@idQuestionActuelle", scenario.questionInitiale.id),
+                        ("@idEtat", (int)EtatConversation.PasCommencee)); // Initialise l'état à "PasCommencee"
+                        
+                        await commandConversation.ExecuteNonQueryAsync();
+
+                    // Update prospect status
+                        var commandUpdateStatus = await _connector.CreateCommandAsync(queryUpdateProspectStatus,
+                            ("@idStatus", (int)Statut.EN_COURS),
+                        ("@idProspect", prospect.idProspect));
+                        
+                        await commandUpdateStatus.ExecuteNonQueryAsync();
+                    
+
                     }
 
-                    // Commit de la transaction
-                    await transaction.CommitAsync();
+                    
                     success = true;
-                }
+                
             }
             catch (Exception ex)
             {

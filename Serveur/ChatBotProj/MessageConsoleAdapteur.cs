@@ -1,4 +1,4 @@
-using Model;
+using Serveur.ChatBotProj;
 using Serveur.Model.Prospects;
 
 using System;

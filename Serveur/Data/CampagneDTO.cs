@@ -1,11 +1,10 @@
-
 using ChatBotProj;
-using Model;
-
+using Serveur.ChatBotProj;
 using Serveur.Model.Prospects;
+using Serveur.Model.Scenarios;
 
 
-namespace Serveur.ChatBotProj
+namespace Serveur.Data
 {
     public class CampagneDTO
     {

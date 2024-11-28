@@ -1,11 +1,11 @@
-﻿using Client.ChatBotProj.Model;
+﻿using Client.Model.Scenarioss;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Client.ChatBotProj.VueModel
+namespace Client.VueModel.Conversationss
 {
     internal class QuestionVM
     {

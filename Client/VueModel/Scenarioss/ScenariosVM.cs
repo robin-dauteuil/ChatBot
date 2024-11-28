@@ -4,12 +4,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Client.ChatBotProj.DTO;
 using System.ComponentModel;
 using Client.Reseau;
 using Client.Model.Scenarioss;
 using Client.VueModel.Prospectss;
 using Client.Model.Prospectss;
+using Client.Reseau.DTO;
 
 namespace Client.VueModel.Scenarioss
 {

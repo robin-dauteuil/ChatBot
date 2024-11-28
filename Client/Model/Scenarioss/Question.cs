@@ -8,6 +8,8 @@ namespace Client.Model.Scenarioss
 {
     public class Question
     {
+
+        private int _id;
         private Dictionary<string, Question> _transitions;
 
         private string _message;
@@ -15,6 +17,7 @@ namespace Client.Model.Scenarioss
 
         public string message { get => _message; set => _message = value; }
         public Dictionary<string, Question> transitions { get => _transitions; set => _transitions = value; }
+        public int id { get => _id; set => _id = value; }
 
         public Question PasserSuivante(string reponse)
         {

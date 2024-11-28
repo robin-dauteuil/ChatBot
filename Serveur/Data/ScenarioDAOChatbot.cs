@@ -6,8 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Question = Serveur.ChatBotProj.Question;
-using Scenario = Serveur.ChatBotProj.Scenario;
+
 
 namespace Serveur.Data
 {
@@ -50,7 +49,7 @@ namespace Serveur.Data
 
                         // Set the initial question in the scenario
                         scenario.questionInitiale = initialQuestion;
-                        scenario.questionActuelle = initialQuestion;
+                        
                     }
                 }
             }
@@ -93,20 +92,21 @@ namespace Serveur.Data
                     string responseText = reader.GetString(reader.GetOrdinal("reponse"));
                     int idSuivant = reader.GetInt32(reader.GetOrdinal("idSuivant"));
 
+                    /*
                     // Parse ENUM_REPONSES from the database string
                     ENUM_REPONSES response = Enum.TryParse(responseText, true, out ENUM_REPONSES parsedResponse)
                         ? parsedResponse
-                        : ENUM_REPONSES.TOUTES;
+                        : ENUM_REPONSES.TOUTES;*/
 
                     if (questions.ContainsKey(idQuestion) && questions.ContainsKey(idSuivant))
                     {
-                        questions[idQuestion].AjouterTransition(response, questions[idSuivant]);
+                        questions[idQuestion].AjouterTransition(responseText, questions[idSuivant]);
                     }
                 }
             }
 
             // Add all questions to the scenario
-            scenario.questions = questions.Values.ToList();
+            //scenario.questions = questions.Values.ToList();
 
             await _connector.Connection.CloseAsync();
 
@@ -156,7 +156,7 @@ namespace Serveur.Data
                             questionsDictionary[idQuestionInitiale] = initialQuestion;
 
                             scenario.questionInitiale = initialQuestion;
-                            scenario.questionActuelle = initialQuestion;
+                            
                         }
                     }
                 }
@@ -185,7 +185,7 @@ namespace Serveur.Data
                         var scenario = scenarios.FirstOrDefault(s => s.id == idScenario);
                         if (scenario != null)
                         {
-                            scenario.questions.Add(questionsDictionary[idQuestion]);
+                            //scenario.questions.Add(questionsDictionary[idQuestion]);
                         }
                     }
                 }
@@ -204,24 +204,30 @@ namespace Serveur.Data
                         string responseText = reader.GetString(reader.GetOrdinal("reponse"));
                         int idSuivant = reader.GetInt32(reader.GetOrdinal("idSuivant"));
 
+                        /*
                         // Parse ENUM_REPONSES
                         ENUM_REPONSES response = Enum.TryParse(responseText, true, out ENUM_REPONSES parsedResponse)
                             ? parsedResponse
-                            : ENUM_REPONSES.TOUTES;
+                            : ENUM_REPONSES.TOUTES;*/
 
                         // Ajouter la transition si les questions existent
                         if (questionsDictionary.ContainsKey(idQuestion) && questionsDictionary.ContainsKey(idSuivant))
                         {
-                            questionsDictionary[idQuestion].AjouterTransition(response, questionsDictionary[idSuivant]);
+                            questionsDictionary[idQuestion].AjouterTransition(responseText, questionsDictionary[idSuivant]);
                         }
                     }
                 }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
             }
             finally
             {
                 await _connector.Connection.CloseAsync();
             }
 
+            /*
             // Initialiser les questions initiales et actuelles pour les scénarios sans questions initiales explicites
             foreach (var scenario in scenarios)
             {
@@ -229,9 +235,9 @@ namespace Serveur.Data
                 {
                     var firstQuestion = scenario.questions.First();
                     scenario.questionInitiale = firstQuestion;
-                    scenario.questionActuelle = firstQuestion;
+                    
                 }
-            }
+            }*/
 
             return scenarios;
         }

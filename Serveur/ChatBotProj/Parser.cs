@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ChatBotProj;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,19 +13,21 @@ namespace Serveur.ChatBotProj
 
 
         /// <summary>
-        /// Convertit une chaîne en une valeur de l'énumération <see cref="ENUM_REPONSES"/>.
-        /// Gère la casse, les espaces inutiles et les valeurs non définies.
+        /// Convertit une chaîne en une version normalisée et standardisée.
+        /// Supprime les espaces inutiles, gère la casse et renvoie une chaîne par défaut si l'entrée est invalide.
         /// </summary>
         /// <param name="input">La chaîne à convertir.</param>
-        /// <returns>La valeur correspondante de <see cref="ENUM_REPONSES"/> ou une valeur par défaut.</returns>
-        public ENUM_REPONSES ParseReponse(string input)
+        /// <returns>La chaîne normalisée ou "TOUTES" par défaut si l'entrée est invalide.</returns>
+        public string ParseReponse(string input)
         {
+          
             // Normaliser la chaîne en supprimant les espaces et en mettant tout en majuscules
-            string normalizedInput = string.IsNullOrWhiteSpace(input) ? string.Empty : input.Trim().ToUpper();
+            string normalizedInput = input.Trim().ToUpper();
 
-            // Tenter de convertir en ENUM_REPONSES ou retourner ENUM_REPONSES.TOUTES par défaut
-            return Enum.TryParse(normalizedInput, true, out ENUM_REPONSES result) ? result : ENUM_REPONSES.TOUTES;
+            // Retourner la chaîne normalisée
+            return normalizedInput;
         }
+
 
     }
 }

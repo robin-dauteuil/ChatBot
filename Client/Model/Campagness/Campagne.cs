@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Client.Model.Scenarioss;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,6 +12,7 @@ namespace Client.Model.Campagness
         private int _id;
         private string _nom;
         private DateTime _dateDebut;
+        private Scenario _scenario;
 
         /// <summary>
         /// id de la campagne
@@ -54,6 +56,10 @@ namespace Client.Model.Campagness
                 _dateDebut = value;
             }
         }
+
+
+
+        public Scenario scenario { get => _scenario; set => _scenario = value; }
 
         /// <summary>
         /// Constructeur

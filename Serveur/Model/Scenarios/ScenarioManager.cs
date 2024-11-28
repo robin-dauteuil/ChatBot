@@ -9,7 +9,7 @@ namespace Serveur.Model.Scenarios
         /// </summary>
         private static ScenarioManager instance;
 
-        private IScenarioDAO scenarioDAO = new ScenarioDAO();
+        //private IScenarioDAO scenarioDAO = new ScenarioDAO();
 
         public static ScenarioManager Instance
         {
