@@ -52,6 +52,6 @@
                Padding="15,0,15,15"/>
             </StackPanel>
         </Border>
-        <Button x:Name="ButtonRetirerListeNoire" Grid.Row="2" Content="Retirer de la liste noire un prospect" Click="ButtonRetirerListeNoire_Click"/>
+        <Button x:Name="ButtonRetirerListeNoire" Height="50"  Grid.Row="2" Content="Retirer de la liste noire un prospect" FontSize="18" Click="ButtonRetirerListeNoire_Click" Cursor="Hand"/>
     </Grid>
 </Page>

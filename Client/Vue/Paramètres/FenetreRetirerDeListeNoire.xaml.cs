@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -29,12 +30,53 @@ namespace Client.Vue.Paramètres
         {
             InitializeComponent();
             _prospectDAO = new ProspectDAO();
-            textBoxRetirerListeNoire.Text = "";
+
+            this.ResizeMode = ResizeMode.NoResize; //empêche le changement de taille de la fenêtre
+        }
+
+        /// <summary>
+        /// Permet de vérifier si l'entrée dans la textbox est bien un chiffre
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void TelephoneTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            if (!char.IsDigit(e.Text, e.Text.Length - 1))
+            {
+                Regex regex = new Regex("[^0-9]+");
+                e.Handled = regex.IsMatch(e.Text);
+            }
+        }
+
+        private void TelephoneTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            string currentText = new string(textBoxRetirerListeNoire.Text.Where(char.IsDigit).ToArray());
+            if (currentText.Length > 10)
+            {
+                currentText = currentText.Substring(0, 10);
+            }
+
+            // Formater le numéro de téléphone en groupes de 2 chiffres
+            if (currentText.Length > 0)
+            {
+                currentText = string.Format("{0} {1} {2} {3} {4}",
+                    currentText.Substring(0, Math.Min(2, currentText.Length)),
+                    currentText.Length > 2 ? currentText.Substring(2, Math.Min(2, currentText.Length - 2)) : "",
+                    currentText.Length > 4 ? currentText.Substring(4, Math.Min(2, currentText.Length - 4)) : "",
+                    currentText.Length > 6 ? currentText.Substring(6, Math.Min(2, currentText.Length - 6)) : "",
+                    currentText.Length > 8 ? currentText.Substring(8, Math.Min(2, currentText.Length - 8)) : "").Trim();
+            }
+
+            textBoxRetirerListeNoire.TextChanged -= TelephoneTextBox_TextChanged;
+            textBoxRetirerListeNoire.Text = currentText;
+            textBoxRetirerListeNoire.CaretIndex = textBoxRetirerListeNoire.Text.Length;
+            textBoxRetirerListeNoire.TextChanged += TelephoneTextBox_TextChanged;
         }
 
         private async void ButtonRetirerListeNoire_Click(object sender, RoutedEventArgs e)
         {
-            if((!textBoxRetirerListeNoire.Text.All(chiffre => char.IsDigit(chiffre))) || textBoxRetirerListeNoire.Text.Length != 10)
+            string telephoneSansEspaces = textBoxRetirerListeNoire.Text.Replace(" ", "");
+            if ((!telephoneSansEspaces.All(chiffre => char.IsDigit(chiffre))) || telephoneSansEspaces.Length != 10)
             {
                 MessageBox.Show(new MessageBoxInfo
                 {
@@ -47,7 +89,7 @@ namespace Client.Vue.Paramètres
                 });
                 return;
             }
-            ApiReponse apiReponse = await _prospectDAO.RetirerListeNoireProspect(textBoxRetirerListeNoire.Text);
+            ApiReponse apiReponse = await _prospectDAO.RetirerListeNoireProspect(telephoneSansEspaces);
             switch (apiReponse.Success)
             {
                 case 0:
