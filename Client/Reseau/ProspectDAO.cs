@@ -164,27 +164,40 @@ namespace Client.Reseau
 
             return result;
         }
-        
+
+        /// <summary>
+        /// Envoie une liste de prospects au serveur pour importation.
+        /// </summary>
+        /// <param name="prospects">La liste des prospects à importer.</param>
+        /// <returns>Un booléen indiquant si l'importation a réussi.</returns>
+        /// <exception cref="ExceptionReseau">
+        /// Lancée si une erreur réseau ou une autre exception survient lors de la communication avec le serveur.
+        /// </exception>
         public async Task<bool> ImporterProspects(List<Prospect> prospects)
         {
-            bool result = false;
+            bool resultat = false;
 
             try
             {
-                String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/ImporterProspects");
+                string adresseEnvoie = $"{Constants.API_URL}/ProspectControlleur/ImporterProspects";
                 HttpResponseMessage reponse = await client.PostAsJsonAsync(adresseEnvoie, prospects);
-                
-                // Vérification de la réponse
-                reponse.EnsureSuccessStatusCode();
-                result = reponse.IsSuccessStatusCode;
 
+                // Gérer le code de statut HTTP
+                if (reponse.StatusCode == System.Net.HttpStatusCode.OK)
+                {
+                    resultat = true;
+                }
+               
+                
             }
             catch (Exception ex)
             {
-                throw new ExceptionReseau("Erreur lors de l'importation des prospects par CSV : " + ex.Message);
+                throw new ExceptionReseau("Erreur lors de l'importation des prospects : " + ex.Message);
             }
 
-            return result;
+            return resultat;
+        
+
         }
 
         public async Task<ApiReponse> AjouterListeNoireProspect(int id)

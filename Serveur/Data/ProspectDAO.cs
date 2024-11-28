@@ -344,6 +344,9 @@ namespace Serveur.Data
         /// </summary>
         /// <param name="prospect">Le prospect à ajouter.</param>
         /// <returns>True si l'ajout a réussi, False sinon.</returns>
+        /// /// <exception cref="ArgumentException">
+        /// Levée si l'un des champs obligatoires (nom, prénom, telephone) est vide ou nul.
+        /// </exception>
         public async Task<bool> AjouterProspect(Prospect prospect)
         {
             bool result = false;
@@ -351,6 +354,23 @@ namespace Serveur.Data
             try
             {
                 await _connector.Connection.OpenAsync();
+
+
+                // Vérifier si les champs obligatoires sont valides
+                if (string.IsNullOrWhiteSpace(prospect.nom))
+                {
+                    throw new ArgumentException("Le nom du prospect ne peut pas être vide.");
+                }
+
+                if (string.IsNullOrWhiteSpace(prospect.prenom))
+                {
+                    throw new ArgumentException("Le prénom du prospect ne peut pas être vide.");
+                }
+
+                if (string.IsNullOrWhiteSpace(prospect.telephone))
+                {
+                    throw new ArgumentException("Le prénom du prospect ne peut pas être vide.");
+                }
 
                 // Insérer le prospect dans la table `prospects` seulement s'il n'existe pas déjà (basé sur le téléphone)
                 string insertProspectQuery = @"
@@ -402,38 +422,32 @@ namespace Serveur.Data
         /// <returns>True si tous les prospects ont été importés avec succès, False sinon.</returns>
         public async Task<bool> ImporterProspects(List<Prospect> prospects)
         {
-            if (prospects == null || !prospects.Any())
-                return false;
+            bool result = false; 
 
-            try
+           
+            await _connector.Connection.OpenAsync();
+
+            foreach (var prospect in prospects)
             {
-                await _connector.Connection.OpenAsync();
-
-                foreach (var prospect in prospects)
+                try
                 {
-                    if (prospect != null)
-                    {
-                        // Appeler `AjouterProspect` pour chaque prospect
-                        if (!await AjouterProspect(prospect))
-                        {
-                            Console.WriteLine($"Erreur lors de l'ajout du prospect : {prospect.nom} {prospect.prenom}");
-                            return false; // Si un prospect échoue, arrêter l'importation
-                        }
-                    }
-                }
 
-                Console.WriteLine("Tous les prospects ont été insérés avec succès dans la base de données.");
-                return true;
+                    await AjouterProspect(prospect);   
+                        
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Erreur lors de l'ajout du prospect : {prospect.nom} {prospect.prenom}. Erreur : {ex.Message}");
+                    result = false; // Si un prospect échoue, la fonction retourne globalement `false`
+                }
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de l'importation des prospects : {ex.Message}");
-                return false;
-            }
-            finally
-            {
-                await _connector.Connection.CloseAsync();
-            }
+
+          
+            await _connector.Connection.CloseAsync();
+
+            return result;
+
+
         }
 
 
