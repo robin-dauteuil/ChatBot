@@ -1,6 +1,14 @@
-﻿using ChatBotProj;
-using Model;
+
+﻿using Serveur.Model.Campagnes;
+using Serveur.Model.Prospects;
+using Serveur.Model.Scenarios;
+using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
 
 namespace Serveur.Model.Conversations
 {
@@ -9,10 +17,16 @@ namespace Serveur.Model.Conversations
         private int _id;
         private EtatConversation _etat;
         private List<Message> _messages;
+
         private Prospect _prospect;
-        private Question _questionActuelle;
+       
+
 
         public event PropertyChangedEventHandler? PropertyChanged;
+
+        private Question _questionActuelle;
+        private Campagne _campagne;
+
 
         /// <summary>
         /// id de la conversation
@@ -90,6 +104,22 @@ namespace Serveur.Model.Conversations
         }
 
         /// <summary>
+        /// Campagne de la conversation
+        /// </summary>
+        public Campagne campagne
+        {
+            get
+            {
+                return _campagne;
+            }
+
+            set
+            {
+                _campagne = value;
+            }
+        }
+
+        /// <summary>
         /// Constructeur
         /// </summary>
         /// <param name="id"></param>
@@ -105,5 +135,8 @@ namespace Serveur.Model.Conversations
             _prospect = prospect;
             _questionActuelle = questionActuelle;
         }
+
+
+
     }
 }

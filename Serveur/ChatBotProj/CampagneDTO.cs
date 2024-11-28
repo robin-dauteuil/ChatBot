@@ -1,5 +1,9 @@
-﻿using ChatBotProj;
+
+using ChatBotProj;
 using Model;
+
+using Serveur.Model.Prospects;
+
 
 namespace Serveur.ChatBotProj
 {

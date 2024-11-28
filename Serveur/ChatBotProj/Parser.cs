@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ChatBotProj
-{
 
+namespace Serveur.ChatBotProj
+{
     internal class Parser : IParser
     {
 
@@ -25,7 +25,6 @@ namespace ChatBotProj
             // Tenter de convertir en ENUM_REPONSES ou retourner ENUM_REPONSES.TOUTES par défaut
             return Enum.TryParse(normalizedInput, true, out ENUM_REPONSES result) ? result : ENUM_REPONSES.TOUTES;
         }
-
 
     }
 }

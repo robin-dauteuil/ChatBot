@@ -1,8 +1,14 @@
-﻿namespace Serveur.Model.Conversations
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Serveur.Model.Conversations
 {
     public class Message
     {
-       
+
         private int _id;
         private string _contenu;
         private DateTime _date;
@@ -95,5 +101,6 @@
             this._envoyeParProspect = envoyeParProspect;
             this._estImage = estImage;
         }
+
     }
 }

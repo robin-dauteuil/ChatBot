@@ -4,7 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ChatBotProj
+
+namespace Serveur.ChatBotProj
 {
     public class Question
     {

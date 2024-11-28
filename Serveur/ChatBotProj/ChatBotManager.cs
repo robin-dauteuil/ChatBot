@@ -1,18 +1,22 @@
-﻿using ChatBot.Data;
 using Model;
 using Serveur.ChatBotProj;
 using Serveur.ChatBotProj.Data;
+using Serveur.Data;
+using Serveur.Model.Prospects;
+using Serveur.Model.Scenarios;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+
 namespace ChatBotProj
 {
     internal class ChatBotManager
     {
         private ScenarioDAO scenarioDAO = new ScenarioDAO();
+
         private CampagneDAO campagneDAO = new CampagneDAO();    
 
         private static Scenario scenario;
@@ -64,7 +68,10 @@ namespace ChatBotProj
         public void RecevoirReponse(Prospect prospect, string message)
         {
 
+
             ENUM_REPONSES response = parser.ParseReponse(message);
+            //ENUM_REPONSES response = parser.ConvertMessageToResponse(message);
+
 
             string questionSuivante;
             try
@@ -101,7 +108,11 @@ namespace ChatBotProj
 
 
         private void InitScenario()
+
         {/*
+
+        {
+
             ChatBotManager.scenario = new Scenario();
 
             Prospect prospect1 = new Prospect { prenom = "Jean" };
@@ -153,7 +164,11 @@ namespace ChatBotProj
             question6.AjouterTransition(ENUM_REPONSES.NON, questionFinaleNon); // Si "NON", message final sans contact
 
             // Initialiser le scénario avec la première question
+
             scenario.questionInitiale = question1;*/
+
+            scenario.questionInitiale = question1;
+
             
         }
     }

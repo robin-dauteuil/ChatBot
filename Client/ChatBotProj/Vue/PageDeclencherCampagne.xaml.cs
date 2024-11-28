@@ -1,6 +1,8 @@
-﻿using Client.ChatBotProj.VueModel;
+
 using Client.Exceptions;
-using Client.VueModel;
+using Client.VueModel.Prospectss;
+using Client.VueModel.Scenarioss;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -79,6 +81,7 @@ namespace Client.ChatBotProj.Vue
             
         }
 
+
         /// <summary>
         /// Vérifie si les conditions pour activer le bouton Démarrer sont remplies
         /// (scénario sélectionné et nom de la campagne renseigné).
@@ -99,10 +102,12 @@ namespace Client.ChatBotProj.Vue
         }
 
 
+
         public void DemarcheButton_Click(object sender, RoutedEventArgs e)
         {
             scenariosVM.DeclencherCampagne(ScenarioListBox.SelectedItem as ScenarioVM, prospectsVM, nomCampagne.Text);
         }
+
 
         
 
@@ -114,6 +119,7 @@ namespace Client.ChatBotProj.Vue
         private void nomCampagne_TextChanged(object sender, TextChangedEventArgs e)
         {
             VerifierEtatBoutonDeclencher();
+
         }
     }
 }

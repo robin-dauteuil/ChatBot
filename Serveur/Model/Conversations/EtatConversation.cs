@@ -1,4 +1,12 @@
-﻿namespace Serveur.Model.Conversations
+
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Serveur.Model.Conversations
+
 {
     public enum EtatConversation
     {
