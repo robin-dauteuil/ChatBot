@@ -22,6 +22,10 @@ namespace Serveur.Model.Campagnes
             {
                 return _id;
             }
+            set
+            {
+                _id = value;
+            }
         }
 
         /// <summary>

@@ -28,6 +28,7 @@ namespace Client.Model.Conversationss
             {
                 return _id;
             }
+
         }
 
         /// <summary>
@@ -109,6 +110,9 @@ namespace Client.Model.Conversationss
             this._messages = messages;
             this._questionActuelle = questionActuelle;
         }
+
+
+
 
         public Conversation()
         {

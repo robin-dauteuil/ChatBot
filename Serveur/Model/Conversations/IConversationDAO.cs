@@ -2,5 +2,7 @@
 {
     public interface IConversationDAO
     {
+
+        Task<Conversation?> RecupererConversationProspect(int idProspect);
     }
 }

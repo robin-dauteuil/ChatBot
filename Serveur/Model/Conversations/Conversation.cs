@@ -37,6 +37,10 @@ namespace Serveur.Model.Conversations
             {
                 return _id;
             }
+            set 
+            { 
+                _id = value;
+            }
         }
 
         /// <summary>
@@ -134,6 +138,13 @@ namespace Serveur.Model.Conversations
             _messages = messages;
             _prospect = prospect;
             _questionActuelle = questionActuelle;
+        }
+
+
+
+
+        public Conversation()
+        {
         }
 
 

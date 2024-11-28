@@ -1,6 +1,7 @@
 using Serveur.ChatBotProj;
 using Serveur.ChatBotProj.Data;
 using Serveur.Data;
+using Serveur.Model.Conversations;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
 using System;
@@ -16,7 +17,9 @@ namespace ChatBotProj
     {
         private ScenarioDAOChatbot scenarioDAO = new ScenarioDAOChatbot();
 
-        private CampagneDAO campagneDAO = new CampagneDAO();    
+        private CampagneDAO campagneDAO = new CampagneDAO();  
+        
+        private IConversationDAO conversationDAO = new ConversationDAO();
 
         private static Scenario scenario;
 
@@ -64,9 +67,10 @@ namespace ChatBotProj
 
 
 
-        public void RecevoirReponse(Prospect prospect, string message)
+        public async void RecevoirReponse(Prospect prospect, string message)
         {
 
+            Conversation conversationEncours = await RecupererConversation(prospect.idProspect);
 
             string response = parser.ParseReponse(message);
             //ENUM_REPONSES response = parser.ConvertMessageToResponse(message);
@@ -85,6 +89,13 @@ namespace ChatBotProj
 
             messageAdapteur.EnvoyerMessage(questionSuivante, prospect);
 
+        }
+
+
+        private async Task<Conversation> RecupererConversation(int idProspect)
+        {
+            Conversation conversation = await conversationDAO.RecupererConversationProspect(idProspect);
+            return conversation;
         }
 
 
