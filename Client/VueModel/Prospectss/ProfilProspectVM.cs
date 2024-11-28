@@ -85,22 +85,28 @@ namespace Client.VueModel.Prospectss
 
         private void SetInfosProspect()
         {
-            NomComplet = prospect.nomComplet;
+            NomComplet = string.IsNullOrEmpty(prospect.nomComplet) ? "-" : prospect.nomComplet;
 
-            SourcesFormatees = prospect.sourcesFormatees;
+            SourcesFormatees = string.IsNullOrEmpty(prospect.sourcesFormatees) ? "-" : prospect.sourcesFormatees;
 
-            Mail = prospect.mail;
+            Mail = string.IsNullOrEmpty(prospect.mail) ? "-" : prospect.mail;
 
-            TelephoneFormate = prospect.telephoneFormate;
+            TelephoneFormate = string.IsNullOrEmpty(prospect.telephoneFormate) ? "-" : prospect.telephoneFormate;
 
-            Adresse = prospect.adresse +
-                (string.IsNullOrWhiteSpace(prospect.codePostal) || string.IsNullOrWhiteSpace(prospect.adresse) ? "" : ", ") +
-                prospect.codePostal;
+            Adresse = (string.IsNullOrWhiteSpace(prospect.codePostal) && string.IsNullOrWhiteSpace(prospect.adresse)) ? "-" :
+                (
+                    prospect.adresse +
+                    (string.IsNullOrWhiteSpace(prospect.codePostal) || string.IsNullOrWhiteSpace(prospect.adresse) ? "" : ", ") +
+                    prospect.codePostal
+                );
 
-            DateImportMessage = "Importé le "
-                + prospect.dateImport?.ToString("dd/MM/yyyy", CultureInfo.InstalledUICulture)
-                + " à "
-                + prospect.dateImport?.ToString("t", CultureInfo.InstalledUICulture);
+            DateImportMessage = (prospect.dateImport is null) ? "-" :
+                (
+                    "Importé le "
+                    + prospect.dateImport?.ToString("dd/MM/yyyy", CultureInfo.InstalledUICulture)
+                    + " à "
+                    + prospect.dateImport?.ToString("t", CultureInfo.InstalledUICulture)
+                );
 
             //temp
             DernierEnvoi = "-";
