@@ -6,21 +6,21 @@ using System.Threading.Tasks;
 
 namespace Serveur.ChatBotProj
 {
-    public class Question
+    public class QuestionChatbot
     {
         private int _id;
-        private Dictionary<ENUM_REPONSES, Question> _transitions = new Dictionary<ENUM_REPONSES, Question>();
+        private Dictionary<ENUM_REPONSES, QuestionChatbot> _transitions = new Dictionary<ENUM_REPONSES, QuestionChatbot>();
 
         private string _message = "";
 
         
-        public Dictionary<ENUM_REPONSES, Question> Transitions { get => _transitions; set => _transitions = value; }
+        public Dictionary<ENUM_REPONSES, QuestionChatbot> Transitions { get => _transitions; set => _transitions = value; }
         public string message { get => _message; set => _message = value; }
         public int id { get => _id; set => _id = value; }
 
-        public Question PasserSuivante(ENUM_REPONSES reponse)
+        public QuestionChatbot PasserSuivante(ENUM_REPONSES reponse)
         {
-            Question question = this;
+            QuestionChatbot question = this;
             if (this._transitions.ContainsKey(reponse))
             {
                 question = this._transitions[reponse];
@@ -32,7 +32,7 @@ namespace Serveur.ChatBotProj
 
 
 
-        public void AjouterTransition(ENUM_REPONSES reponse, Question question)
+        public void AjouterTransition(ENUM_REPONSES reponse, QuestionChatbot question)
         {
             this._transitions.Add(reponse, question);
         }

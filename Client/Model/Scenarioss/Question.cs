@@ -33,7 +33,6 @@ namespace Client.Model.Scenarioss
             _transitions.Add(reponse, question);
         }
 
-
         public Question(string message)
         {
             this._message = message;

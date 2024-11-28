@@ -69,26 +69,8 @@ namespace Client.VueModel.Scenarioss
 
         public async Task EnregistrerScenario(ScenarioVM scenarioVM)
         {
-            if (scenarioVM.Id == 0)
-            {
-                await AjouterScenario(scenarioVM);
-            }
-            else
-            {
-                await ModifierScenario(scenarioVM);
-            }
-        }
-
-        public async Task AjouterScenario(ScenarioVM scenarioVM)
-        {
-            await _scenarioDAO.AjouterScenario(scenarioVM.Model);
-            await SetScenarios();
-        }
-
-        public async Task ModifierScenario(ScenarioVM scenarioVM)
-        {
-            await _scenarioDAO.ModifierScenario(scenarioVM.Model);
-            await SetScenarios();
+            await _scenarioDAO.EnregistrerScenario(scenarioVM.Model);
+            //await SetScenarios();
         }
 
         /// <summary>

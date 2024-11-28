@@ -72,16 +72,16 @@ namespace Client.Reseau
         }
 
         /// <summary>
-        /// Ajoute un scénario
+        /// Enregistre un scénario
         /// </summary>
-        /// <param name="scenario">scénario à ajouter</param>
+        /// <param name="scenario">scénario à enregistrer</param>
         /// <returns></returns>
-        public async Task AjouterScenario(Scenario scenario)
+        public async Task EnregistrerScenario(Scenario scenario)
         {
             try
             {
                 // URL de l'API
-                string adresse = $"{Constants.API_URL}/ChatBot/AjouterScenario";
+                string adresse = $"{Constants.API_URL}/ScenarioControlleur/EnregistrerScenario";
 
                 // Effectuer la requête POST
                 HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresse, scenario);
@@ -92,29 +92,7 @@ namespace Client.Reseau
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Exception lors de l'ajout du scénario : {ex.Message}");
-            }
-        }
-
-        /// <summary>
-        /// Modifie un scénario
-        /// </summary>
-        /// <param name="scenario">scénario à modifier</param>
-        /// <returns></returns>
-        public async Task ModifierScenario(Scenario scenario)
-        {
-            try
-            {
-                // URL de l'API
-                string adresse = $"{Constants.API_URL}/ChatBot/ModifierScenario";
-
-                // Effectuer la requête
-                HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresse, scenario);
-                reponseHttp.EnsureSuccessStatusCode();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Exception lors de la modification du scénario : {ex.Message}");
+                throw new ExceptionReseau($"Erreur lors de l'enregistrement du scénario : {ex.Message}");
             }
         }
 

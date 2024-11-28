@@ -19,5 +19,15 @@ namespace Serveur.Model.Scenarios
                 return instance;
             }
         }
+
+        /// <summary>
+        /// Enregistre un scénario
+        /// </summary>
+        /// <param name="scenario"></param>
+        /// <returns></returns>
+        public async Task<bool> EnregistrerScenario(Scenario scenario)
+        {
+            return await scenarioDAO.EnregistrerScenario(scenario);
+        }
     }
 }

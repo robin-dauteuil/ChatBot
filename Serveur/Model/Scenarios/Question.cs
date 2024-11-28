@@ -8,6 +8,7 @@ namespace Serveur.Model.Scenarios
 {
     public class Question
     {
+
         private Dictionary<string, Question> _transitions;
 
         private string _message;
@@ -32,7 +33,6 @@ namespace Serveur.Model.Scenarios
         {
             _transitions.Add(reponse, question);
         }
-
 
         public Question(string message)
         {
