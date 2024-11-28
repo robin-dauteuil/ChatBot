@@ -1,19 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Client.VueModel;
 using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Documents;
 
 
 namespace Client.Model.Prospectss
 {
-    public class Prospects : INotifyPropertyChanged
+    public class Prospects : Notificateur
     {
         private List<Prospect> _listeProspects = new List<Prospect>();
-
-        public event PropertyChangedEventHandler? PropertyChanged;
 
         public List<Prospect> listeProspects { get => _listeProspects; }
 
@@ -25,15 +18,8 @@ namespace Client.Model.Prospectss
         public void AjouterProspect(Prospect prospect)
         {
             _listeProspects.Add(prospect);
-            Notifier("listeProspects");
+            Notifier(nameof(listeProspects));
         }
-
-
-        protected void Notifier(string nom)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nom));
-        }
-
 
         /// <summary>
         /// Change la liste des utilisateurs
@@ -46,7 +32,7 @@ namespace Client.Model.Prospectss
             {
                 _listeProspects.Add(prospect);
             }
-            Notifier("listeProspects");
+            Notifier(nameof(listeProspects));
         }
 
 

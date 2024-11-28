@@ -1,19 +1,7 @@
 ﻿using Client.Services;
 using Client.VueModel.Prospectss;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace Client.Vue.Prospectss
 {
@@ -30,7 +18,7 @@ namespace Client.Vue.Prospectss
         {
             InitializeComponent();
 
-            this.DataContext = new ProfilProspectVM(prospectVM);
+            this.DataContext = new VueProfilProspectVM(prospectVM);
 
             this.mainFrame = mainFrame;
             this.prospectsVM = prospectsVM;
