@@ -665,6 +665,11 @@ namespace Client.Vue.Prospectss
             this.Filtres.dateFin = null;
             this.Filtres.voirSansListeNoire = true;
             this.Filtres.voirListeNoire = false;
+
+
+            // Réinitialiser les statuts
+            this.Filtres.StatutsFiltrees = new List<Statut>();
+
             await prospectsVM.SetProspects();
 
             RendreVisibleCompteurFiltre(sender, e);
@@ -737,7 +742,6 @@ namespace Client.Vue.Prospectss
             FilterPanel.Child = _fenetreFiltrer;
             _fenetreFiltrer.lancerRechercheButton.Click += ApplyFilters_Click;
             _fenetreFiltrer.lancerRechercheButton.Click += RendreVisibleCompteurFiltre;
-
 
             Overlay.Visibility = Visibility.Visible;
             FilterPanel.Visibility = Visibility.Visible;

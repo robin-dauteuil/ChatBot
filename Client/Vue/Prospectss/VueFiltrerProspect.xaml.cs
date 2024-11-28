@@ -3,6 +3,7 @@ using Client.Model.Prospectss.FiltreProspect;
 using Client.Reseau;
 using Client.VueModel.Prospectss;
 using HandyControl.Data;
+using Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,7 +31,7 @@ namespace Client.Vue.Prospectss
         private ProspectsVM vueModel;
         private FiltresProspects filtre;
 
-        public FiltresProspects Filtre { get => filtre;  }
+        public FiltresProspects Filtre { get => filtre; }
 
         /// <summary>
         /// Constructeur de la classe VueFiltrerProspect.
@@ -43,7 +44,8 @@ namespace Client.Vue.Prospectss
             this.vueModel = vueModel;
             this.filtre = filtre;
             this.InitialiserSources();
-            this.InitialiserAvecValeursDuFiltre();   
+            this.InitialiserAvecValeursDuFiltre();
+            GenerateStatusCheckboxes();
         }
 
 
@@ -80,7 +82,7 @@ namespace Client.Vue.Prospectss
             }
         }
 
-        
+
         private void btnLancerRecherche_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -89,7 +91,8 @@ namespace Client.Vue.Prospectss
                 filtre.sourcesFiltrees = RecupererSourcesSelectionnees();
                 filtre.dateDebut = dateDebut.SelectedDate;
                 filtre.dateFin = dateFin.SelectedDate;
-                              
+                filtre.StatutsFiltrees = RecupererStatutsSelectionnes();
+
                 // Appeler la méthode de filtre avec l'instance de `FiltreProspect`
                 this.vueModel.FiltrerProspect(filtre);
             }
@@ -119,13 +122,13 @@ namespace Client.Vue.Prospectss
             }
         }
 
-        
+
         private void btnRetirerSource_Click(object sender, RoutedEventArgs e)
         {
             TransfererSource(listeSourcesSelectionnees, listeboxSources, "sources sélectionnées");
         }
 
-        
+
         private void TransfererSource(ListBox sourceListBox, ListBox targetListBox, string message)
         {
             // Récupérer l'élément sélectionné dans la ListBox source
@@ -151,7 +154,7 @@ namespace Client.Vue.Prospectss
             }
         }
 
-       
+
         private List<string> RecupererSourcesSelectionnees()
         {
             List<string> sourcesSelectionnees = new List<string>();
@@ -160,6 +163,32 @@ namespace Client.Vue.Prospectss
                 sourcesSelectionnees.Add(item.ToString());
             }
             return sourcesSelectionnees;
+        }
+
+
+        private List<Statut> RecupererStatutsSelectionnes()
+        {
+            // Vérifier l'existence du conteneur
+            if (!(this.FindName("StatusCheckboxContainer") is StackPanel checkboxContainer))
+                throw new InvalidOperationException("Cannot find 'StatusCheckboxContainer' in XAML.");
+
+            // Initialiser la liste des statuts cochés
+            var statutsSelectionnes = new List<Statut>();
+
+            // Parcourir tous les enfants du conteneur
+            foreach (var child in checkboxContainer.Children)
+            {
+                if (child is CheckBox checkBox && checkBox.IsChecked == true)
+                {
+                    // Récupérer le statut à partir du contenu de la CheckBox
+                    if (Enum.TryParse(typeof(Statut), checkBox.Content.ToString(), out var statut))
+                    {
+                        statutsSelectionnes.Add((Statut)statut);
+                    }
+                }
+            }
+
+            return statutsSelectionnes;
         }
 
         /// <summary>
@@ -171,7 +200,7 @@ namespace Client.Vue.Prospectss
             dateDebut.SelectedDate = filtre.dateDebut;
             dateFin.SelectedDate = filtre.dateFin;
 
-           
+
             // Initialiser les sources filtrées
             listeSourcesSelectionnees.Items.Clear();
             foreach (var source in filtre.sourcesFiltrees)
@@ -199,6 +228,48 @@ namespace Client.Vue.Prospectss
                 {
                     listeboxSources.Items.Add(source);
                 }
+            }
+        }
+
+
+        private void GenerateStatusCheckboxes()
+        {
+            // Get all values from the enum
+            var statuses = Enum.GetValues(typeof(Statut)).Cast<Statut>();
+
+            // Find the container where checkboxes will be added
+            var checkboxContainer = this.FindName("StatusCheckboxContainer") as StackPanel;
+            if (checkboxContainer == null)
+                throw new InvalidOperationException("Cannot find 'StatusCheckboxContainer' in XAML.");
+
+            // Clear existing children
+            checkboxContainer.Children.Clear();
+
+            // Add a checkbox for each status
+            foreach (var status in statuses)
+            {
+                if (status != Statut.LISTE_NOIRE)
+                {
+                    var checkBox = new CheckBox
+                    {
+                        Content = status.ToString(),
+                        Margin = new Thickness(0, 5, 0, 5),
+                        IsChecked = filtre.StatutsFiltrees.Contains(status) // Cocher la case si le statut est présent dans la liste
+                    };
+
+
+                    /*
+                    // Bind the IsChecked property to the ViewModel's StatusFilters dictionary
+                    checkBox.SetBinding(CheckBox.IsCheckedProperty, new Binding
+                    {
+                        Path = new PropertyPath($"StatusFilters[{status}]"),
+                        Mode = BindingMode.TwoWay
+                    });*/
+
+                    checkboxContainer.Children.Add(checkBox);
+
+                }
+
             }
         }
     }

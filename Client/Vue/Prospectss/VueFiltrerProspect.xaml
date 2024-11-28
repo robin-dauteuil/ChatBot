@@ -167,6 +167,7 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="*" />
+                    <RowDefinition Height="*" />
                     <RowDefinition Height="2*" />
 
                 </Grid.RowDefinitions>
@@ -212,10 +213,17 @@
                     <DatePicker x:Name="dateFin" Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center"  Width="225" Margin="20,0,0,0" 
                                 h:InfoElement.Title="Date de fin :" h:InfoElement.TitleWidth="85" h:InfoElement.TitlePlacement="left" Style="{StaticResource DatePickerExtend}" FontSize="14"/>
 
+                    
+
                 </Grid>
+                <StackPanel x:Name="StatusCheckboxContainer"
+                    
+                    Margin="20,0,0,10" Grid.Row="7">
+                    <!-- Dynamically generated checkboxes will be added here -->
+                </StackPanel>
 
                 <!-- Bouton pour lancer la recherche -->
-                <Button Cursor="Hand" Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="2" Content="Lancer la Recherche" 
+                <Button Cursor="Hand" Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="2" Content="Lancer la Recherche" 
         Width="200" x:Name="lancerRechercheButton" Height="50" Style="{StaticResource BoutonRechercheStyle}"
         HorizontalAlignment="Center" Click="btnLancerRecherche_Click"/>
             </Grid>
