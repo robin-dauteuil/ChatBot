@@ -1,8 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
-using Model;
 using MySqlConnector;
 //using Microsoft.Data.Sqlite;
-using Serveur.Model;
 using System.Data.Common;
 using System.Net.NetworkInformation;
 using System.Runtime.Intrinsics.Arm;
@@ -10,15 +8,21 @@ using System.Transactions;
 using System.Data;
 using Serveur.Services;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using Serveur.Model.Prospects;
+using Serveur.Data.ConnexionBDD;
 
 namespace Serveur.Data
 {
     public class ProspectDAO : IProspectDAOServeur
     {
-
-        private IBDDConnector _connector = new BDDConnectorSQLite();
+        private string sel1;
+        private string sel2;
+        private IBDDConnector _connector;
         public ProspectDAO()
         {
+            sel1 = "sel1";
+            sel2 = "scelle2";
+            _connector = new BDDConnectorSQLite();
         }
 
         /// <summary>
@@ -232,9 +236,9 @@ namespace Serveur.Data
         /// </summary>
         /// <param name="prospectId">L'ID du prospect à ajouter à la liste noire.</param>
         /// <returns>True si l'opération réussit, False sinon.</returns>
-        public async Task<bool> AjouterListeNoireProspect(int prospectId)
+        public async Task<ApiReponse> AjouterListeNoireProspect(int prospectId)
         {
-            bool result = false;
+            ApiReponse apiReponse = new ApiReponse();
 
             try
             {
@@ -264,15 +268,20 @@ namespace Serveur.Data
                 }
 
                 // Étape 2 : Chiffrer les données du prospect
-                string nomChiffre = !string.IsNullOrEmpty(prospect.nom) ? ServiceChiffrement.Chiffrer(prospect.nom, prospect.telephone) : null;
-                string prenomChiffre = !string.IsNullOrEmpty(prospect.prenom) ? ServiceChiffrement.Chiffrer(prospect.prenom, prospect.telephone) : null;
-                string dateImportChiffre = ServiceChiffrement.Chiffrer(prospect.dateImport.ToString(), prospect.telephone);
-                string adresseChiffre = !string.IsNullOrEmpty(prospect.adresse) ? ServiceChiffrement.Chiffrer(prospect.adresse, prospect.telephone) : null;
-                string codePostalChiffre = !string.IsNullOrEmpty(prospect.codePostal) ? ServiceChiffrement.Chiffrer(prospect.codePostal, prospect.telephone) : null;
-                string mailChiffre = !string.IsNullOrEmpty(prospect.mail) ? ServiceChiffrement.Chiffrer(prospect.mail, prospect.telephone) : null;
 
-                // Hasher le numéro de téléphone
-                string hashTelephone = ServiceChiffrement.HashSHA256(prospect.telephone);
+                //Ajout d'un sel par constante lors du chiffrement
+
+                string hashDonneesTel = sel1 + prospect.telephone;
+
+                string nomChiffre = !string.IsNullOrEmpty(prospect.nom) ? ServiceChiffrement.Chiffrer(prospect.nom, hashDonneesTel) : null; 
+                string prenomChiffre = !string.IsNullOrEmpty(prospect.prenom) ? ServiceChiffrement.Chiffrer(prospect.prenom, hashDonneesTel) : null;
+                string dateImportChiffre = ServiceChiffrement.Chiffrer(prospect.dateImport.ToString(), hashDonneesTel);
+                string adresseChiffre = !string.IsNullOrEmpty(prospect.adresse) ? ServiceChiffrement.Chiffrer(prospect.adresse, hashDonneesTel) : null;
+                string codePostalChiffre = !string.IsNullOrEmpty(prospect.codePostal) ? ServiceChiffrement.Chiffrer(prospect.codePostal, hashDonneesTel) : null;
+                string mailChiffre = !string.IsNullOrEmpty(prospect.mail) ? ServiceChiffrement.Chiffrer(prospect.mail, hashDonneesTel) : null;
+
+                // Hasher le numéro de téléphone avec un sel différent de celui utilisé pour le chiffrement
+                string hashTelephone = ServiceChiffrement.HashSHA256(sel2 + prospect.telephone);
 
                 // Étape 3 : Mettre à jour le prospect avec les données chiffrées et le statut de liste noire
                 string queryUpdateProspect = @"
@@ -288,7 +297,9 @@ namespace Serveur.Data
                 idStatus = @idStatus
             WHERE idProspect = @idProspect";
 
-                using (var commandUpdate = await _connector.CreateCommandAsync(
+                try
+                {
+                    using (var commandUpdate = await _connector.CreateCommandAsync(
                     queryUpdateProspect,
                     ("@nomChiffre", nomChiffre ?? (object)DBNull.Value),
                     ("@prenomChiffre", prenomChiffre ?? (object)DBNull.Value),
@@ -299,22 +310,31 @@ namespace Serveur.Data
                     ("@mailChiffre", mailChiffre ?? (object)DBNull.Value),
                     ("@idStatus", 4), // 4 représente la liste noire
                     ("@idProspect", prospectId)))
-                {
-                    await commandUpdate.ExecuteNonQueryAsync();
+                    {
+                        await commandUpdate.ExecuteNonQueryAsync();
+                        apiReponse.Success = 0; // Succès
+                        apiReponse.Message = $"Le prospect {prospect.telephone} ({prospect.nom} {prospect.prenom}) a été ajouté à la liste noire avec succès.";
+                    }
                 }
-
-                result = true;
+                catch (Exception ex)
+                {
+                    apiReponse.Success = 1; // Erreur lors de la mise à jour du prospect dans la database
+                    apiReponse.Message = $"Erreur lors de l'ajout du prospect à la liste noire : {ex.Message}";
+                    Console.WriteLine($"Erreur lors de l'ajout du prospect à la liste noire : {ex.Message}");
+                }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Erreur lors de l'ajout du prospect à la liste noire : {ex.Message}");
+                apiReponse.Success = 2; // Erreur générale
+                apiReponse.Message = $"Erreur lors de l'ajout du prospect à la liste noire, avant la tentative d'envoie en base de données : {ex.Message}";
+                Console.WriteLine($"Erreur lors de l'ajout du prospect à la liste noire, avant la tentative d'envoie en base de données : {ex.Message}");
             }
             finally
             {
                 await _connector.Connection.CloseAsync();
             }
 
-            return result;
+            return apiReponse;
         }
 
 
@@ -324,6 +344,9 @@ namespace Serveur.Data
         /// </summary>
         /// <param name="prospect">Le prospect à ajouter.</param>
         /// <returns>True si l'ajout a réussi, False sinon.</returns>
+        /// /// <exception cref="ArgumentException">
+        /// Levée si l'un des champs obligatoires (nom, prénom, telephone) est vide ou nul.
+        /// </exception>
         public async Task<bool> AjouterProspect(Prospect prospect)
         {
             bool result = false;
@@ -332,14 +355,31 @@ namespace Serveur.Data
             {
                 await _connector.Connection.OpenAsync();
 
+
+                // Vérifier si les champs obligatoires sont valides
+                if (string.IsNullOrWhiteSpace(prospect.nom))
+                {
+                    throw new ArgumentException("Le nom du prospect ne peut pas être vide.");
+                }
+
+                if (string.IsNullOrWhiteSpace(prospect.prenom))
+                {
+                    throw new ArgumentException("Le prénom du prospect ne peut pas être vide.");
+                }
+
+                if (string.IsNullOrWhiteSpace(prospect.telephone))
+                {
+                    throw new ArgumentException("Le prénom du prospect ne peut pas être vide.");
+                }
+
                 // Insérer le prospect dans la table `prospects` seulement s'il n'existe pas déjà (basé sur le téléphone)
                 string insertProspectQuery = @"
-            INSERT INTO prospects 
-            (nom, prenom, telephone, dateImport, idStatus, adresse, codePostal, mail) 
-            VALUES 
-            (@nom, @prenom, @telephone, @dateImport, @idStatus, @adresse, @codePostal, @mail) 
-            ON CONFLICT (telephone) DO NOTHING;
-        ";
+                INSERT INTO prospects 
+                (nom, prenom, telephone, dateImport, idStatus, adresse, codePostal, mail) 
+                VALUES 
+                (@nom, @prenom, @telephone, @dateImport, @idStatus, @adresse, @codePostal, @mail) 
+                ON CONFLICT (telephone) DO NOTHING;
+                ";
 
                 using (var command = await _connector.CreateCommandAsync(
                            insertProspectQuery,
@@ -382,38 +422,32 @@ namespace Serveur.Data
         /// <returns>True si tous les prospects ont été importés avec succès, False sinon.</returns>
         public async Task<bool> ImporterProspects(List<Prospect> prospects)
         {
-            if (prospects == null || !prospects.Any())
-                return false;
+            bool result = false; 
 
-            try
+           
+            await _connector.Connection.OpenAsync();
+
+            foreach (var prospect in prospects)
             {
-                await _connector.Connection.OpenAsync();
-
-                foreach (var prospect in prospects)
+                try
                 {
-                    if (prospect != null)
-                    {
-                        // Appeler `AjouterProspect` pour chaque prospect
-                        if (!await AjouterProspect(prospect))
-                        {
-                            Console.WriteLine($"Erreur lors de l'ajout du prospect : {prospect.nom} {prospect.prenom}");
-                            return false; // Si un prospect échoue, arrêter l'importation
-                        }
-                    }
-                }
 
-                Console.WriteLine("Tous les prospects ont été insérés avec succès dans la base de données.");
-                return true;
+                    await AjouterProspect(prospect);   
+                        
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Erreur lors de l'ajout du prospect : {prospect.nom} {prospect.prenom}. Erreur : {ex.Message}");
+                    result = false; // Si un prospect échoue, la fonction retourne globalement `false`
+                }
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de l'importation des prospects : {ex.Message}");
-                return false;
-            }
-            finally
-            {
-                await _connector.Connection.CloseAsync();
-            }
+
+          
+            await _connector.Connection.CloseAsync();
+
+            return result;
+
+
         }
 
 
@@ -529,14 +563,15 @@ namespace Serveur.Data
         /// </summary>
         /// <param name="numTel">Le numéro de téléphone du prospect.</param>
         /// <returns>True si l'opération a réussi, False sinon.</returns>
-        public async Task<bool> RetirerListeNoireProspect(string numTel)
+        public async Task<ApiReponse> RetirerListeNoireProspect(string numTel)
         {
+            ApiReponse apiReponse = new ApiReponse();
             try
             {
                 await _connector.Connection.OpenAsync();
 
                 // Hasher le numéro de téléphone avec SHA-256
-                string hashTelephone = ServiceChiffrement.HashSHA256(numTel);
+                string hashTelephone = ServiceChiffrement.HashSHA256(sel2 + numTel);
 
                 // Étape 1 : Vérifier si le prospect existe avec ce numéro hashé
                 string requeteVerifierProspect = @"
@@ -547,6 +582,9 @@ namespace Serveur.Data
                 int prospectId = -1;
                 string nomChiffre = null, prenomChiffre = null, dateImportChiffre = null;
                 string adresseChiffre = null, codePostalChiffre = null, mailChiffre = null;
+
+                string nomClair;
+                string prenomClair;
 
                 using (var commandVerifier = await _connector.CreateCommandAsync(requeteVerifierProspect, ("@hashTelephone", hashTelephone)))
                 using (var reader = await commandVerifier.ExecuteReaderAsync())
@@ -567,12 +605,13 @@ namespace Serveur.Data
                 if (prospectId != -1)
                 {
                     // Déchiffrer les données avec AES
-                    string nomClair = !string.IsNullOrEmpty(nomChiffre) ? ServiceChiffrement.Dechiffrer(nomChiffre, numTel) : null;
-                    string prenomClair = !string.IsNullOrEmpty(prenomChiffre) ? ServiceChiffrement.Dechiffrer(prenomChiffre, numTel) : null;
-                    string dateImportClaire = ServiceChiffrement.Dechiffrer(dateImportChiffre, numTel);
-                    string adresseClaire = !string.IsNullOrEmpty(adresseChiffre) ? ServiceChiffrement.Dechiffrer(adresseChiffre, numTel) : null;
-                    string codePostalClair = !string.IsNullOrEmpty(codePostalChiffre) ? ServiceChiffrement.Dechiffrer(codePostalChiffre, numTel) : null;
-                    string mailClair = !string.IsNullOrEmpty(mailChiffre) ? ServiceChiffrement.Dechiffrer(mailChiffre, numTel) : null;
+                    string hashDonneesTel = sel1 + numTel;
+                    nomClair = !string.IsNullOrEmpty(nomChiffre) ? ServiceChiffrement.Dechiffrer(nomChiffre, hashDonneesTel) : null;
+                    prenomClair = !string.IsNullOrEmpty(prenomChiffre) ? ServiceChiffrement.Dechiffrer(prenomChiffre, hashDonneesTel) : null;
+                    string dateImportClaire = ServiceChiffrement.Dechiffrer(dateImportChiffre, hashDonneesTel);
+                    string adresseClaire = !string.IsNullOrEmpty(adresseChiffre) ? ServiceChiffrement.Dechiffrer(adresseChiffre, hashDonneesTel) : null;
+                    string codePostalClair = !string.IsNullOrEmpty(codePostalChiffre) ? ServiceChiffrement.Dechiffrer(codePostalChiffre, hashDonneesTel) : null;
+                    string mailClair = !string.IsNullOrEmpty(mailChiffre) ? ServiceChiffrement.Dechiffrer(mailChiffre, hashDonneesTel) : null;
 
                     // Mise à jour du prospect
                     string requeteUpdateProspect = @"
@@ -587,7 +626,9 @@ namespace Serveur.Data
                             idStatus = 0 
                         WHERE idProspect = @idProspect";
 
-                    using (var commandUpdate = await _connector.CreateCommandAsync(requeteUpdateProspect,
+                    try
+                    {
+                        using (var commandUpdate = await _connector.CreateCommandAsync(requeteUpdateProspect,
                         ("@nomClair", nomClair ?? (object)DBNull.Value),
                         ("@prenomClair", prenomClair ?? (object)DBNull.Value),
                         ("@numTel", numTel),
@@ -596,24 +637,33 @@ namespace Serveur.Data
                         ("@codePostalClair", codePostalClair ?? (object)DBNull.Value),
                         ("@mailClair", mailClair ?? (object)DBNull.Value),
                         ("@idProspect", prospectId)))
-                    {
-                        await commandUpdate.ExecuteNonQueryAsync();
+                        {
+                            await commandUpdate.ExecuteNonQueryAsync();
+                            apiReponse.Success = 0;
+                            apiReponse.Message = $"Le prospect {numTel} ({nomClair} {prenomClair}) a été retiré de la liste noire.";
+                        }
                     }
-
-                    return true;
+                    catch (Exception ex)
+                    {
+                        apiReponse.Success = 1; // Erreur lors de la mise à jour du prospect dans la database
+                        apiReponse.Message = $"Erreur lors de la mise à jour du prospect dans la base de données : {ex.Message}";
+                        Console.WriteLine(ex.Message);
+                    }
                 }
-
-                return false; // Prospect non trouvé
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Erreur lors du retrait du prospect de la liste noire : {ex.Message}");
-                return false;
+                apiReponse.Success = 2;
+                apiReponse.Message = $"Erreur lors de la tentative de retrait du prospect de la liste noire : {ex.Message}";
+                Console.WriteLine($"Erreur lors de la tentative de retrait du prospect de la liste noire : {ex.Message}");
             }
             finally
             {
                 await _connector.Connection.CloseAsync();
             }
+            
+
+            return apiReponse;
         }
 
 

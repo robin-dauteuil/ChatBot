@@ -1,0 +1,38 @@
+﻿using Client.VueModel;
+
+namespace Client.Model.Conversationss
+{
+    public class Conversations : Notificateur
+    {
+        private List<Conversation> _listeConversations;
+
+        public List<Conversation> listConversations
+        {
+            get
+            {
+                return _listeConversations;
+            }
+        }
+
+        public Conversations()
+        {
+            _listeConversations = new List<Conversation>();
+        }
+
+        public void AjouterConversation(Conversation conversation)
+        {
+            _listeConversations.Add(conversation);
+            Notifier(nameof(listConversations));
+        }
+
+        public void SetConversations(IEnumerable<Conversation> list)
+        {
+            _listeConversations.Clear();
+            foreach (Conversation conversation in list)
+            {
+                _listeConversations.Add(conversation);
+            }
+            Notifier(nameof(listConversations));
+        }
+    }
+}

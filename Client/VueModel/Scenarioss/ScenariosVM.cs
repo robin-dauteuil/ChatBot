@@ -1,0 +1,102 @@
+﻿using Client.ChatBotProj.DTO;
+using Client.Model.Prospectss;
+using Client.Model.Scenarioss;
+using Client.Reseau;
+using Client.VueModel.Prospectss;
+using System.ComponentModel;
+
+namespace Client.VueModel.Scenarioss
+{
+    public class ScenariosVM : Notificateur
+    {
+
+        private IScenarioDAO scenarioDAO = new ScenarioDAO();
+
+        private Scenarios _model;
+
+        private List<ScenarioVM> _listeScenarios;
+
+
+
+        public IEnumerable<ScenarioVM> listeScenarios
+        {
+            get
+            {
+                return _listeScenarios;
+            }
+        }
+
+
+        public ScenariosVM(Scenarios model)
+        {
+            _model = model;
+            _listeScenarios = new List<ScenarioVM>(_model.listeScenarios.Select(s => new ScenarioVM(s)));
+            _model.PropertyChanged += Model_PropertyChanged;
+
+        }
+        public ScenariosVM()
+        {
+            _model = new Scenarios();
+            _listeScenarios = new List<ScenarioVM>();
+            _model.PropertyChanged += Model_PropertyChanged;
+
+        }
+
+        private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(_model.listeScenarios))
+            {
+                UpdateListeScenarios();
+            }
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+
+        /// <summary>
+        /// Met à jour la liste visuelle des prospects
+        /// </summary>
+        private void UpdateListeScenarios()
+        {
+            _listeScenarios.Clear();
+            foreach (Scenario scenario in _model.listeScenarios)
+            {
+                _listeScenarios.Add(new ScenarioVM(scenario));
+            }
+            Notifier(nameof(listeScenarios));
+        }
+
+        /// <summary>
+        /// Modifie la liste des Scenarios à l'aide du DAO
+        /// </summary>
+        /// <returns></returns>
+        public async Task SetScenarios()
+        {
+            _model.SetScenarios(await scenarioDAO.RecupererTousScenarios());
+
+        }
+
+
+        public async void DeclencherCampagne(ScenarioVM scenario, ProspectsVM prospectsVM, string nomCampagne)
+        {
+
+
+            List<ProspectVM> listeProspectVM = prospectsVM.ListeProspectsSelectionnes();
+            List<Prospect> prospects = prospectsVM.ConvertirListeEnProspects(listeProspectVM);
+
+            // Construire le DTO de la campagne
+            CampagneDTO campagneDTO = new CampagneDTO
+            {
+                Scenario = scenario.model,
+                NomCampagne = nomCampagne,
+                Prospects = prospects
+            };
+
+            // Déclencher la campagne via le DAO
+            bool result = await scenarioDAO.DeclencherCampagne(campagneDTO);
+
+
+        }
+    }
+}
+

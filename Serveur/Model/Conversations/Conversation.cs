@@ -1,6 +1,12 @@
-﻿using ChatBotProj;
-using Model;
+﻿using Serveur.Model.Campagnes;
+using Serveur.Model.Prospects;
+using Serveur.Model.Scenarios;
+using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace Serveur.Model.Conversations
 {
@@ -9,10 +15,8 @@ namespace Serveur.Model.Conversations
         private int _id;
         private EtatConversation _etat;
         private List<Message> _messages;
-        private Prospect _prospect;
         private Question _questionActuelle;
-
-        public event PropertyChangedEventHandler? PropertyChanged;
+        private Campagne _campagne;
 
         /// <summary>
         /// id de la conversation
@@ -58,22 +62,6 @@ namespace Serveur.Model.Conversations
         }
 
         /// <summary>
-        /// Prospect de la conversation
-        /// </summary>
-        public Prospect prospect
-        {
-            get
-            {
-                return _prospect;
-            }
-
-            set
-            {
-                _prospect = value;
-            }
-        }
-
-        /// <summary>
         /// Question actuelle de la conversation dans le scénario
         /// </summary>
         public Question questionActuelle
@@ -90,6 +78,22 @@ namespace Serveur.Model.Conversations
         }
 
         /// <summary>
+        /// Campagne de la conversation
+        /// </summary>
+        public Campagne campagne
+        {
+            get
+            {
+                return _campagne;
+            }
+
+            set
+            {
+                _campagne = value;
+            }
+        }
+
+        /// <summary>
         /// Constructeur
         /// </summary>
         /// <param name="id"></param>
@@ -97,13 +101,16 @@ namespace Serveur.Model.Conversations
         /// <param name="messages"></param>
         /// <param name="prospect"></param>
         /// <param name="questionActuelle"></param>
-        public Conversation(int id, EtatConversation etat, List<Message> messages, Prospect prospect, Question questionActuelle)
+        public Conversation(int id, EtatConversation etat, List<Message> messages, Question questionActuelle)
         {
-            _id = id;
-            _etat = etat;
-            _messages = messages;
-            _prospect = prospect;
-            _questionActuelle = questionActuelle;
+            this._id = id;
+            this._etat = etat;
+            this._messages = messages;
+            this._questionActuelle = questionActuelle;
+        }
+
+        public Conversation()
+        {
         }
     }
 }

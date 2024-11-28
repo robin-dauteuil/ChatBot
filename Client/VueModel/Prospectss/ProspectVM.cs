@@ -1,0 +1,195 @@
+﻿using Client.Model.Prospectss;
+using System.ComponentModel;
+
+namespace Client.VueModel.Prospectss
+{
+    public class ProspectVM : Notificateur
+    {
+        private Prospect _model;
+
+        private bool estSelectionne;
+
+        /// <summary>
+        /// Prospect model
+        /// </summary>
+        public Prospect model { get { return _model; } }
+
+        /// <summary>
+        /// Identifiant du prospect
+        /// </summary>
+        public int idProspect
+        {
+            get { return _model.idProspect; }
+            set { _model.idProspect = value; }
+        }
+
+        /// <summary>
+        /// Nom de famille du prospect
+        /// </summary>
+        public string nom
+        {
+            get { return _model.nom; }
+            set { _model.nom = value; }
+        }
+
+        /// <summary>
+        /// Prénom du prospect
+        /// </summary>
+        public string prenom
+        {
+            get { return _model.prenom; }
+            set { _model.prenom = value; }
+        }
+
+        /// <summary>
+        /// Nom complet du prospect
+        /// </summary>
+        public string nomComplet
+        {
+            get { return $"{_model.prenom} {_model.nom}"; }
+        }
+
+        /// <summary>
+        /// Numéro de téléphone du prospect
+        /// </summary>
+        public string telephone
+        {
+            get { return _model.telephone; }
+            set { _model.telephone = value; }
+        }
+
+        /// <summary>
+        /// Numéro de téléphone du prospect, formaté (## ## ## ## ##)
+        /// </summary>
+        public string telephoneFormate
+        {
+            get
+            {
+                string res = telephone;
+                if (telephone.Length == 10)
+                {
+                    res = string.Format("{0} {1} {2} {3} {4}",
+                                         telephone.Substring(0, 2),
+                                         telephone.Substring(2, 2),
+                                         telephone.Substring(4, 2),
+                                         telephone.Substring(6, 2),
+                                         telephone.Substring(8, 2));
+                }
+                else if (telephone.StartsWith("+"))
+                    res = string.Format("0{0} {1} {2} {3} {4}",
+                                         telephone.Substring(3, 1),
+                                         telephone.Substring(4, 2),
+                                         telephone.Substring(6, 2),
+                                         telephone.Substring(8, 2),
+                                         telephone.Substring(10, 2));
+
+                return res;
+            }
+        }
+
+        /// <summary>
+        /// Date d'importation du prospect
+        /// </summary>
+        public DateTime? dateImport
+        {
+            get { return _model.dateImport; }
+            set { _model.dateImport = value; }
+        }
+
+        /// <summary>
+        /// Formatte la date d'importation pour afficher la date et l'heure
+        /// </summary>
+        public string? dateImportFormatee
+        {
+            get { return dateImport?.ToString("dd/MM/yyyy HH:mm:ss"); }
+        }
+
+        /// <summary>
+        /// Adresse du prospect
+        /// </summary>
+        public string adresse
+        {
+            get { return _model.adresse; }
+            set { _model.adresse = value; }
+        }
+
+        /// <summary>
+        /// Code postal du prospect
+        /// </summary>
+        public string codePostal
+        {
+            get { return _model.codePostal; }
+            set { _model.codePostal = value; }
+        }
+
+        /// <summary>
+        /// Mail du prospect
+        /// </summary>
+        public string mail
+        {
+            get { return _model.mail; }
+            set { _model.mail = value; }
+        }
+
+        /// <summary>
+        /// Statut actuel du prospect
+        /// </summary>
+        public Statut statut
+        {
+            get { return _model.statut; }
+            set { _model.statut = value; }
+        }
+
+        /// <summary>
+        /// Liste des sources associées au prospect
+        /// </summary>
+        public List<string> sources
+        {
+            get { return _model.sources; }
+            set { _model.sources = value; }
+        }
+
+        /// <summary>
+        /// Chaine de caractères des sources associées au prospect, séparées par des virgules
+        /// </summary>
+        public string sourcesFormatees
+        {
+            get
+            {
+                return string.Join(", ", sources);
+            }
+        }
+
+        public bool EstSelectionne
+        {
+            get => estSelectionne;
+            set
+            {
+                estSelectionne = value;
+                Notifier("EstSelectionne");
+            }
+        }
+
+        public ProspectVM(Prospect model)
+        {
+            _model = model;
+            _model.PropertyChanged += Model_PropertyChanged;
+        }
+
+        public ProspectVM()
+        {
+
+            _model = new Prospect(0, "", "", "", DateTime.Now, "", "", "", Statut.NON_CONTACTE);
+            _model.PropertyChanged += Model_PropertyChanged;
+        }
+
+        public void copy(ProspectVM copy) { }
+
+        private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != null) Notifier(e.PropertyName);
+        }
+
+
+    }
+}

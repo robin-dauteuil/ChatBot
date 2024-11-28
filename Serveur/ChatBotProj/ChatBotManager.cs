@@ -1,18 +1,17 @@
-﻿using ChatBot.Data;
-using Model;
-using Serveur.ChatBotProj;
-using Serveur.ChatBotProj.Data;
+﻿using Serveur.Data;
+using Serveur.Model.Prospects;
+using Serveur.Model.Scenarios;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ChatBotProj
+namespace Serveur.ChatBotProj
 {
     internal class ChatBotManager
     {
-        private ScenarioDAO scenarioDAO = new ScenarioDAO();
+        private ScenarioDAOChatbot scenarioDAO = new ScenarioDAOChatbot();
         private CampagneDAO campagneDAO = new CampagneDAO();    
 
         private static Scenario scenario;
