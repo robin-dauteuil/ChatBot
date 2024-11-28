@@ -1,4 +1,4 @@
-﻿using Client.VueModel;
+﻿using Client.VueModel.Prospectss;
 using System.Windows.Controls;
 
 namespace Client.Vue.Prospectss
@@ -11,7 +11,7 @@ namespace Client.Vue.Prospectss
         public VueConversationProspect()
         {
             InitializeComponent();
-            //DataContext = new ConversationVM();
+            DataContext = new VueConversationProspectVM();
         }
     }
 }

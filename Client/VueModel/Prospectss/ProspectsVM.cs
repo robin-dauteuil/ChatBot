@@ -1,18 +1,12 @@
 ﻿using Client.Model.Prospectss;
 using Client.Model.Prospectss.FiltreProspect;
 using Client.Reseau;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Documents;
-using Xceed.Wpf.AvalonDock.Properties;
 
 namespace Client.VueModel.Prospectss
 {
-    public class ProspectsVM : INotifyPropertyChanged
+    public class ProspectsVM : Notificateur
     {
 
         private Prospects _model;
@@ -43,18 +37,10 @@ namespace Client.VueModel.Prospectss
 
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == "listeProspects")
+            if (e.PropertyName == nameof(_model.listeProspects))
             {
                 UpdateListeProspects();
             }
-        }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        protected void Notifier(string name)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-
         }
 
         #region --------------- Methodes ---------------
@@ -68,7 +54,7 @@ namespace Client.VueModel.Prospectss
             {
                 _listeProspects.Add(new ProspectVM(prospect));
             }
-            Notifier("listeProspects");
+            Notifier(nameof(listeProspects));
         }
 
         /// <summary>
