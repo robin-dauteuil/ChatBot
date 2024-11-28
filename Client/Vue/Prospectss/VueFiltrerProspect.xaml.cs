@@ -1,9 +1,9 @@
 ﻿using Client.Exceptions;
+using Client.Model.Prospectss;
 using Client.Model.Prospectss.FiltreProspect;
 using Client.Reseau;
 using Client.VueModel.Prospectss;
 using HandyControl.Data;
-using Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -171,6 +171,14 @@ namespace Client.VueModel.Prospectss
 
             StringBuilder message = new StringBuilder();
 
+            if(troisSourcesOuPlus.Count > 0)
+            {
+                foreach (Prospect prospect in troisSourcesOuPlus)
+                {
+                    doublonsNumero.Remove(prospect);
+                }
+            }
+
             if (doublonsNumero.Count > 0 || troisSourcesOuPlus.Count > 0)
             {
 
@@ -182,17 +190,17 @@ namespace Client.VueModel.Prospectss
                         message.Append(prospect.telephone + ", ");
                     }
                     message.Remove(message.Length - 2, 2);
-                    message.Append(".\n \n Ils ne seront donc pas rajouté. \n \n \n");
+                    message.Append(".\n \n Ils ne seront donc pas rajouté et la source leur sera rajouté. \n \n \n");
                 }
                 if (troisSourcesOuPlus.Count > 0)
                 {
                     message.Append("Les prospects suivants ont déjà 3 sources : ");
                     foreach (Prospect prospect in troisSourcesOuPlus)
                     {
-                        message.Append(prospect.nom + " " + prospect.prenom + ", ");
+                        message.Append(prospect.telephone + ", ");
                     }
                     message.Remove(message.Length - 2, 2);
-                    message.Append(".\n \n Ces sources ne seront donc pas rajouté a ces prospects. \n \n \n");
+                    message.Append(".\n \nCes prospects existent déjà et la nouvelle source ne leur sera donc pas rajouté. \n \n \n");
                 }
                 message.Append("Voulez-vous continuer l'importation ?");
 
