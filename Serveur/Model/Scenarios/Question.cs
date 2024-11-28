@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ChatBotProj;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,14 +22,23 @@ namespace Serveur.Model.Scenarios
 
         public Question PasserSuivante(string reponse)
         {
-            Question question = this;
+            VerifierFinConversation(reponse);
+
+            Question prochaineQuestion = this;
             if (this._transitions.ContainsKey(reponse))
             {
-                question = this._transitions[reponse];
+                prochaineQuestion = this._transitions[reponse];
             }
-            else if (!this._transitions.Any() || reponse == "STOP") throw new Exception();
+            else if(this._transitions.ContainsKey("TOUTES")) prochaineQuestion = transitions["TOUTES"];
 
-            return question;
+            return prochaineQuestion;
+        }
+
+
+        private void VerifierFinConversation(string reponse)
+        {
+            if (!this._transitions.Any() || reponse == "STOP") throw new ExceptionFinScenario();
+
         }
 
         public void AjouterTransition(string reponse, Question question)

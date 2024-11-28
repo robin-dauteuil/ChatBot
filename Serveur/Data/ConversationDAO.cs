@@ -15,40 +15,53 @@ namespace Serveur.Data
         {
             Conversation? conversation = null;
 
-            string query = @"
-            SELECT 
-                c.ConversationId AS ConversationId,
-                c.idEtat AS EtatConversation,
-                q.idQuestion AS QuestionId,
-                q.intitule AS QuestionIntitule,
-                ca.idCampagne AS CampagneId,
-                ca.nom AS CampagneNom
-            FROM 
-                Conversations c
-            JOIN 
-                Questions q ON c.idQuestion = q.idQuestion
-            JOIN 
-                Campagnes ca ON c.idCampagne = ca.idCampagne
-            WHERE 
-                c.idProspect = @idProspect
-            AND c.idEtat = @etatEnCours;";
+            string queryConversation = @"
+                SELECT 
+                    c.idConversation AS ConversationId,
+                    c.idEtat AS EtatConversation,
+                    q.idQuestion AS QuestionId,
+                    q.intitule AS QuestionIntitule,
+                    ca.idCampagne AS CampagneId,
+                    ca.nom AS CampagneNom
+                FROM 
+                    Conversations c
+                JOIN 
+                    Questions q ON c.idQuestion = q.idQuestion
+                JOIN 
+                    Campagnes ca ON c.idCampagne = ca.idCampagne
+                WHERE 
+                    c.idProspect = @idProspect
+                AND c.idEtat = @etatEnCours;";
+
+            string queryTransitions = @"
+                SELECT 
+                    t.reponse AS Reponse,
+                    t.idSuivant AS QuestionSuivanteId,
+                    q.intitule AS QuestionSuivanteIntitule
+                FROM 
+                    Suivre t
+                JOIN 
+                    Questions q ON t.idSuivant = q.idQuestion
+                WHERE 
+                    t.idQuestion = @idQuestionActuelle;";
 
             try
             {
                 await _connector.Connection.OpenAsync();
 
-                using (var command = await _connector.CreateCommandAsync(query,
+                using (var commandConversation = await _connector.CreateCommandAsync(queryConversation,
                     ("@idProspect", idProspect),
                     ("@etatEnCours", (int)EtatConversation.EnCours)))
                 {
-                    using (var reader = await command.ExecuteReaderAsync())
+                    using (var reader = await commandConversation.ExecuteReaderAsync())
                     {
                         if (await reader.ReadAsync())
                         {
                             var question = new Question
                             {
                                 id = reader.GetInt32(reader.GetOrdinal("QuestionId")),
-                                message = reader.GetString(reader.GetOrdinal("QuestionIntitule"))
+                                message = reader.GetString(reader.GetOrdinal("QuestionIntitule")),
+                                transitions = new Dictionary<string, Question>() // Initialisation du dictionnaire des transitions
                             };
 
                             var campagne = new Campagne
@@ -61,9 +74,29 @@ namespace Serveur.Data
                             {
                                 id = reader.GetInt32(reader.GetOrdinal("ConversationId")),
                                 etat = (EtatConversation)reader.GetInt32(reader.GetOrdinal("EtatConversation")),
-                                questionActuelle = question
-                                
+                                questionActuelle = question,
+                                campagne = campagne
                             };
+
+                            // Récupérer les transitions pour la question actuelle
+                            var commandTransitions = await _connector.CreateCommandAsync(queryTransitions,
+                                ("@idQuestionActuelle", question.id));
+
+                            var readerTransitions = await commandTransitions.ExecuteReaderAsync();
+                                
+                            while (await readerTransitions.ReadAsync())
+                            {
+                                string reponse = readerTransitions.GetString(readerTransitions.GetOrdinal("Reponse"));
+                                var questionSuivante = new Question
+                                {
+                                    id = readerTransitions.GetInt32(readerTransitions.GetOrdinal("QuestionSuivanteId")),
+                                    message = readerTransitions.GetString(readerTransitions.GetOrdinal("QuestionSuivanteIntitule"))
+                                };
+
+                                question.transitions[reponse] = questionSuivante;
+                            }
+                                
+                            
                         }
                     }
                 }
@@ -79,6 +112,114 @@ namespace Serveur.Data
 
             return conversation;
         }
+
+
+        public async Task<bool> MettreAJourQuestionActuelle(Conversation conversation, Question question)
+        {
+            string query = @"
+                UPDATE Conversations
+                SET idQuestion = @idQuestion
+                WHERE idConversation = @idConversation;";
+
+            bool result = false;
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+
+                using (var command = await _connector.CreateCommandAsync(query,
+                    ("@idQuestion", question.id),
+                    ("@idConversation", conversation.id)))
+                {
+                    int rowsAffected = await command.ExecuteNonQueryAsync();
+                    result = rowsAffected > 0; // Vérifie si une ligne a été mise à jour
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de la mise à jour de la question actuelle : {ex.Message}");
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Insère un message envoyé par un prospect dans la table Messages.
+        /// </summary>
+        /// <param name="contenuMessage">Le contenu du message.</param>
+        /// <param name="conversation">La conversation associée au message.</param>
+        /// <returns>True si l'insertion est réussie, false sinon.</returns>
+        public async Task<bool> InsererMessageProspect(string contenuMessage, Conversation conversation)
+        {
+            return await InsererMessage(contenuMessage, conversation, true);
+        }
+
+
+        /// <summary>
+        /// Insère un message envoyé par une autre source (chatbot, conseiller, etc.) dans la table Messages.
+        /// </summary>
+        /// <param name="contenuMessage">Le contenu du message.</param>
+        /// <param name="conversation">La conversation associée au message.</param>
+        /// <returns>True si l'insertion est réussie, false sinon.</returns>
+        public async Task<bool> InsererMessageChatBot(string contenuMessage, Conversation conversation)
+        {
+            return await InsererMessage(contenuMessage, conversation, false);
+        }
+
+        /// <summary>
+        /// Méthode générique pour insérer un message dans la table Messages.
+        /// </summary>
+        /// <param name="contenuMessage">Le contenu du message.</param>
+        /// <param name="conversation">La conversation associée au message.</param>
+        /// <param name="estProspect">Indique si le message provient d'un prospect.</param>
+        /// <returns>True si l'insertion est réussie, false sinon.</returns>
+        private async Task<bool> InsererMessage(string contenuMessage, Conversation conversation, bool estProspect)
+        {
+            bool succes = false;
+
+            if (string.IsNullOrWhiteSpace(contenuMessage))
+                throw new ArgumentException("Le contenu du message ne peut pas être vide ou null.");
+
+            string query = @"
+                INSERT INTO Messages (message, dateMessage, estProspect, estImage, idConversation)
+                VALUES (@message, @dateMessage, @estProspect, @estImage, @idConversation);";
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+
+                using (var command = await _connector.CreateCommandAsync(
+                    query,
+                    ("@message", contenuMessage),
+                    ("@dateMessage", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")),
+                    ("@estProspect", estProspect),
+                    ("@estImage", false), // Par défaut, pas une image
+                    ("@idConversation", conversation.id)))
+                {
+                    await command.ExecuteNonQueryAsync();
+                    succes = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de l'insertion du message : {ex.Message}");
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+
+            return succes;
+        }
+
+
+
+
+
 
     }
 }

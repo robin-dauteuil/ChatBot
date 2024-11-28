@@ -17,7 +17,6 @@ namespace Serveur.ChatBotProj
         /// Supprime les espaces inutiles, gère la casse et renvoie une chaîne par défaut si l'entrée est invalide.
         /// </summary>
         /// <param name="input">La chaîne à convertir.</param>
-        /// <returns>La chaîne normalisée ou "TOUTES" par défaut si l'entrée est invalide.</returns>
         public string ParseReponse(string input)
         {
           

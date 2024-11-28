@@ -19,17 +19,7 @@ namespace Client.Model.Scenarioss
         public Dictionary<string, Question> transitions { get => _transitions; set => _transitions = value; }
         public int id { get => _id; set => _id = value; }
 
-        public Question PasserSuivante(string reponse)
-        {
-            Question question = this;
-            if (this._transitions.ContainsKey(reponse))
-            {
-                question = this._transitions[reponse];
-            }
-            else if (!this._transitions.Any() || reponse == "STOP") throw new Exception();
-
-            return question;
-        }
+        
 
         public void AjouterTransition(string reponse, Question question)
         {

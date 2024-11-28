@@ -13,9 +13,9 @@ namespace Serveur.ChatBotProj
     {
 
 
-        public string RecupererQuestionSuivante(Scenario scenario, string reponse)
+        public Question RecupererQuestionSuivante(Question question, string reponse)
         {
-            return scenario.PasserQuestionSuivante(reponse).message;
+            return question.PasserSuivante(reponse);
         }
     }
 }
