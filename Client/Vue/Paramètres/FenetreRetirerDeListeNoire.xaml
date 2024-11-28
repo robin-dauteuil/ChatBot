@@ -3,12 +3,29 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         xmlns:local="clr-namespace:Client.Vue.Paramètres"
         mc:Ignorable="d"
-        Title="FenetreRetirerDeListeNoire" Height="450" Width="800">
+        Title="Retirer de la liste noire" WindowStartupLocation="CenterScreen" Height="150" Width="300" >
     <Grid>
-        <TextBox x:Name="textBoxRetirerListeNoire" HorizontalAlignment="Left" Margin="280,93,0,0" TextWrapping="Wrap" Text="TextBox" VerticalAlignment="Top" Width="120"/>
-        <Button Content="ButtonRetirerListeNoire" HorizontalAlignment="Left" Margin="282,189,0,0" VerticalAlignment="Top" Click="ButtonRetirerListeNoire_Click"/>
+        <Grid.RowDefinitions>
+            <RowDefinition></RowDefinition>
+            <RowDefinition></RowDefinition>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Label Content="Téléphone" FontSize="12" HorizontalAlignment="Left" Margin="-10,0,0,0" BorderThickness="0"  ToolTip="Champ obligatoire" ToolTipService.InitialShowDelay="500" Cursor="Help"/>
+            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="5" Background="White"  Width="205" Height="24" HorizontalAlignment="Left" >
+                <Border.Effect>
+                    <DropShadowEffect Color="Black" 
+                  Opacity="0.15" 
+                  BlurRadius="10" 
+                  ShadowDepth="0"
+                  Direction="270"/>
+                </Border.Effect>
+                <xctk:WatermarkTextBox Name="textBoxRetirerListeNoire" Watermark="Entrez le téléphone (06...)" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" MaxLength="14" PreviewTextInput="TelephoneTextBox_PreviewTextInput" TextChanged="TelephoneTextBox_TextChanged" />
+            </Border>
+        </StackPanel>
+        <Button Grid.Row="1" VerticalAlignment="Center" Content="Retirer de la liste noire" Click="ButtonRetirerListeNoire_Click" Cursor="Hand"/>
 
     </Grid>
 </Window>

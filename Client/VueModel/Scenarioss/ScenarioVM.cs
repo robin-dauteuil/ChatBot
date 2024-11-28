@@ -1,46 +1,34 @@
 ﻿using Client.Model.Scenarioss;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Client.VueModel.Scenarioss
 {
-    public class ScenarioVM : INotifyPropertyChanged
+    public class ScenarioVM : Notificateur
     {
-        public event PropertyChangedEventHandler? PropertyChanged;
+        private Scenario _model;
 
-        private Scenario model;
+        public Scenario model { get { return _model; } }
 
-        public Scenario Model { get { return model; } }
-
-        public int Id
+        public int id
         {
-            get { return model.id; }
-            set { model.id = value; }
+            get { return _model.id; }
+            set { _model.id = value; }
         }
 
-        public string Nom
+        public string nom
         {
-            get { return model.nom; }
-            set { model.nom = value; }
+            get { return _model.nom; }
+            set { _model.nom = value; }
         }
 
-        public Question QuestionInitiale
+        public Question questionInitiale
         {
-            get { return model.questionInitiale; }
+            get { return _model.questionInitiale; }
         }
 
         public ScenarioVM(Scenario model)
         {
-            this.model = model;
-        }
-
-        protected void Notifier(string name)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+            this._model = model;
         }
 
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)

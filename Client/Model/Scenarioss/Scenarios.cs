@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Client.VueModel;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -7,11 +8,9 @@ using System.Threading.Tasks;
 
 namespace Client.Model.Scenarioss
 {
-    public class Scenarios : INotifyPropertyChanged
+    public class Scenarios : Notificateur
     {
         private List<Scenario> _listeScenarios = new List<Scenario>();
-
-        public event PropertyChangedEventHandler? PropertyChanged;
 
         public List<Scenario> listeScenarios { get => _listeScenarios; }
 
@@ -23,15 +22,8 @@ namespace Client.Model.Scenarioss
         public void AjouterProspect(Scenario scenario)
         {
             _listeScenarios.Add(scenario);
-            Notifier("listeScenarios");
+            Notifier(nameof(listeScenarios));
         }
-
-
-        protected void Notifier(string nom)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nom));
-        }
-
 
         /// <summary>
         /// Change la liste des utilisateurs
@@ -44,7 +36,7 @@ namespace Client.Model.Scenarioss
             {
                 _listeScenarios.Add(scenario);
             }
-            Notifier("listeScenarios");
+            Notifier(nameof(listeScenarios));
         }
 
     }
