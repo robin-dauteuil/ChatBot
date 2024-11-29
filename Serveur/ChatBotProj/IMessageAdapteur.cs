@@ -1,24 +1,24 @@
 using Serveur.Model.Prospects;
 using System;
 
-namespace ChatBotProj
+namespace Serveur.ChatBotProj
 {
     /// <summary>
-    /// Interface définissant les méthodes d'adaptation pour l'envoi et la réception de messages dans le contexte du chatbot.
+    /// Interface dï¿½finissant les mï¿½thodes d'adaptation pour l'envoi et la rï¿½ception de messages dans le contexte du chatbot.
     /// </summary>
     internal interface IMessageAdapteur
     {
         /// <summary>
-        /// Envoie un message à un prospect spécifique.
+        /// Envoie un message ï¿½ un prospect spï¿½cifique.
         /// </summary>
-        /// <param name="message">Le contenu du message à envoyer.</param>
-        /// <param name="prospect">Le prospect à qui le message est destiné.</param>
+        /// <param name="message">Le contenu du message ï¿½ envoyer.</param>
+        /// <param name="prospect">Le prospect ï¿½ qui le message est destinï¿½.</param>
         void EnvoyerMessage(string message, Prospect prospect);
 
         /// <summary>
-        /// Reçoit un message. Utilisé pour capturer la réponse d'un prospect.
+        /// Reï¿½oit un message. Utilisï¿½ pour capturer la rï¿½ponse d'un prospect.
         /// </summary>
-        /// <returns>Le message reçu sous forme de chaîne.</returns>
+        /// <returns>Le message reï¿½u sous forme de chaï¿½ne.</returns>
         string RecevoirMessage();
     }
 }

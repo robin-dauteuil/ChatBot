@@ -28,7 +28,6 @@ using Client.Model.Prospectss.FiltreProspect;
 using Client.Model.Prospectss;
 using Client.VueModel.Prospectss;
 
-
 namespace Client.Vue.Prospectss
 {
     /// <summary>
@@ -45,14 +44,14 @@ namespace Client.Vue.Prospectss
 
         public FiltresProspects Filtres { get => filtres; }
 
-        public PageListeProspects(Frame frame)
+        public PageListeProspects(Frame frame, ProspectsVM prospectsVM)
         {
             InitializeComponent();
             this.parent = frame;
             // Récupération des prospects depuis le serveur
-            this.prospectsVM = new ProspectsVM(new Prospects());
-            this.prospectsVM.PropertyChanged += prospectsVM_PropertyChanged;
+            this.prospectsVM = prospectsVM;
             this.prospectsVM.SetProspects();
+            this.prospectsVM.PropertyChanged += prospectsVM_PropertyChanged;
             DataContext = this;
 
             // Capture l'événement SizeChanged pour fermer le popup lors du redimensionnement de la fenêtre
@@ -98,7 +97,15 @@ namespace Client.Vue.Prospectss
             }
             catch (ExceptionReseau ex)
             {
-                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = ex.Message,
+                    Caption = "Erreur réseau",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.ErrorGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
             }
 
             foreach (ProspectVM prospect in listProspects)
@@ -547,18 +554,40 @@ namespace Client.Vue.Prospectss
                         switch (apiReponse.Success)
                         {
                             case 0:
-                                MessageBox.Show(apiReponse.Message, "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
-                                break;
+                                MessageBox.Show(new MessageBoxInfo
+                                {
+                                    Message = apiReponse.Message,
+                                    Caption = "Succès",
+                                    Button = MessageBoxButton.OK,
+                                    IconBrushKey = ResourceToken.AccentBrush,
+                                    IconKey = ResourceToken.InfoGeometry,
+                                    StyleKey = "MessageBoxCustom"
+                                }); break;
                             default:
-                                MessageBox.Show(apiReponse.Message, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
-                                break;
+                                MessageBox.Show(new MessageBoxInfo
+                                {
+                                    Message = apiReponse.Message,
+                                    Caption = "Erreur",
+                                    Button = MessageBoxButton.OK,
+                                    IconBrushKey = ResourceToken.AccentBrush,
+                                    IconKey = ResourceToken.ErrorGeometry,
+                                    StyleKey = "MessageBoxCustom"
+                                }); break;
                         }
                     }
                 }
             }
             catch (ExceptionReseau ex)
             {
-                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = ex.Message,
+                    Caption = "Erreur réseau",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.ErrorGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
             }
         }
 
@@ -607,13 +636,20 @@ namespace Client.Vue.Prospectss
                             IconKey = ResourceToken.ErrorGeometry,
                             StyleKey = "MessageBoxCustom"
                         });
-                        MessageBox.Show("Erreur lors de la suppression du prospect.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                 }
             }
             catch (ExceptionReseau ex)
             {
-                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = ex.Message,
+                    Caption = "Erreur réseau",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.ErrorGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
             }
         }
 
@@ -642,6 +678,11 @@ namespace Client.Vue.Prospectss
             this.Filtres.dateFin = null;
             this.Filtres.voirSansListeNoire = true;
             this.Filtres.voirListeNoire = false;
+
+
+            // Réinitialiser les statuts
+            this.Filtres.StatutsFiltrees = new List<Statut>();
+
             await prospectsVM.SetProspects();
 
             RendreVisibleCompteurFiltre(sender, e);
@@ -689,7 +730,15 @@ namespace Client.Vue.Prospectss
         private bool AfficherMessageConfirmation(string message, string titre)
         {
             // Affiche une boîte de message avec Oui et Non
-            MessageBoxResult result = System.Windows.MessageBox.Show(message, titre, MessageBoxButton.YesNo, MessageBoxImage.Question);
+            MessageBoxResult result = MessageBox.Show(new MessageBoxInfo
+            {
+                Message = message,
+                Caption = titre,
+                Button = MessageBoxButton.YesNo,
+                IconBrushKey = ResourceToken.AccentBrush,
+                IconKey = ResourceToken.AskGeometry,
+                StyleKey = "MessageBoxCustom"
+            });
 
             // Si l'utilisateur clique sur Oui, retourner true, sinon false
             return result == MessageBoxResult.Yes;
@@ -706,8 +755,6 @@ namespace Client.Vue.Prospectss
             FilterPanel.Child = _fenetreFiltrer;
             _fenetreFiltrer.lancerRechercheButton.Click += ApplyFilters_Click;
             _fenetreFiltrer.lancerRechercheButton.Click += RendreVisibleCompteurFiltre;
-
-
 
             Overlay.Visibility = Visibility.Visible;
             FilterPanel.Visibility = Visibility.Visible;
@@ -765,12 +812,6 @@ namespace Client.Vue.Prospectss
             }
             MettreaJourStyleBtnConversation();
             SupprimerButton.Style = (Style)Resources["BoutonSupprimer"];
-        }
-
-        private void DemarcherProspect_Button(object sender, RoutedEventArgs e)
-        {
-            PageDeclencherCampagne page = new PageDeclencherCampagne(parent, prospectsVM);
-            parent.Navigate(page);
         }
     }
 }

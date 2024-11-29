@@ -1,4 +1,4 @@
-﻿using Serveur.Data;
+using Serveur.Data;
 
 namespace Serveur.Model.Prospects
 {

@@ -27,7 +27,7 @@
                 <TextBlock Text="Campagne 2024" FontSize="22" FontWeight="Bold" Foreground="#0070c0"></TextBlock>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,20,0" VerticalAlignment="Center" HorizontalAlignment="Right">
-                <TextBlock Text="50" FontSize="22" FontWeight="Bold"></TextBlock>
+                <TextBlock Text="X" FontSize="22" FontWeight="Bold"></TextBlock>
                 <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeProspects.png" Width="35"></Image>
             </StackPanel>
         </Grid>
@@ -53,10 +53,10 @@
                     </Border>
                     <StackPanel Orientation="Vertical" VerticalAlignment="Center" Margin="10">
                         <TextBlock Text="Accepté" FontSize="11" Foreground="Gray"/>
-                        <TextBlock Text="7" FontSize="20"/>
+                        <TextBlock Text="x" FontSize="20"/>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="↑" Foreground="Green" FontSize="15"></TextBlock>
-                            <TextBlock Text="2" FontSize="13" Foreground="Green" VerticalAlignment="Center"/>
+                            <TextBlock Text="x" FontSize="13" Foreground="Green" VerticalAlignment="Center"/>
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
@@ -67,10 +67,10 @@
                     </Border>
                     <StackPanel Orientation="Vertical" VerticalAlignment="Center" Margin="10">
                         <TextBlock Text="Refusé" FontSize="11" Foreground="Gray"/>
-                        <TextBlock Text="24" FontSize="20"/>
+                        <TextBlock Text="x" FontSize="20"/>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="↑" Foreground="#c00000" FontSize="15"></TextBlock>
-                            <TextBlock Text="4" FontSize="13" Foreground="#c00000" VerticalAlignment="Center"/>
+                            <TextBlock Text="x" FontSize="13" Foreground="#c00000" VerticalAlignment="Center"/>
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
@@ -81,10 +81,10 @@
                     </Border>
                     <StackPanel Orientation="Vertical" VerticalAlignment="Center" Margin="10">
                         <TextBlock Text="En cours" FontSize="11" Foreground="Gray"/>
-                        <TextBlock Text="12" FontSize="20"/>
+                        <TextBlock Text="x" FontSize="20"/>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="↓" Foreground="#c89600" FontSize="15"></TextBlock>
-                            <TextBlock Text="3" FontSize="13" Foreground="#c89600" VerticalAlignment="Center"/>
+                            <TextBlock Text="x" FontSize="13" Foreground="#c89600" VerticalAlignment="Center"/>
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
@@ -161,6 +161,7 @@
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
+                <TextBlock x:Name="TextePasDeConversation" Visibility="Collapsed" FontSize="25" Grid.Row="1" Text="Pas de nouvelle conversation" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Grid>
         </Border>
     </Grid>

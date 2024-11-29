@@ -1,9 +1,10 @@
-﻿using Serveur.ChatBotProj.ExceptionChatBot;
+using Serveur.ChatBotProj.ExceptionChatBot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+
 
 namespace Serveur.Model.Scenarios
 {
@@ -90,15 +91,22 @@ namespace Serveur.Model.Scenarios
             _transitions.Add(reponse, question);
         }
 
+
         /// <summary>
         /// Initialise une nouvelle instance de la classe <see cref="Question"/> avec un message donné.
         /// </summary>
         /// <param name="message">Le message associé à la question.</param>
         public Question(string message)
         {
+
+        public Question(string message, int id = 0)
+        {
+            this._id = id;
+
             this._message = message;
             this._transitions = new Dictionary<string, Question>();
         }
+
 
         /// <summary>
         /// Initialise une nouvelle instance vide de la classe <see cref="Question"/>.
@@ -130,5 +138,13 @@ namespace Serveur.Model.Scenarios
             // Retourner le message formaté
             return messageFormat;
         }
+
+        public Question()
+        {
+            this.id = 0;
+            this._message = "";
+            this._transitions = new Dictionary<string, Question>();
+        }
+
     }
 }

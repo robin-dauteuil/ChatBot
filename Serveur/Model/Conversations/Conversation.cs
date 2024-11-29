@@ -1,5 +1,4 @@
-
-﻿using Serveur.Model.Campagnes;
+using Serveur.Model.Campagnes;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
 using System;
@@ -9,7 +8,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-
 namespace Serveur.Model.Conversations
 {
     public class Conversation
@@ -18,11 +16,13 @@ namespace Serveur.Model.Conversations
         private EtatConversation _etat;
         private List<Message> _messages;
 
-        private Prospect _prospect;
-       
 
+        private Prospect _prospect;
 
         public event PropertyChangedEventHandler? PropertyChanged;
+        private Question _questionActuelle;
+        private Campagne _campagne;
+
 
         private Question _questionActuelle;
         private Campagne _campagne;
@@ -76,22 +76,6 @@ namespace Serveur.Model.Conversations
         }
 
         /// <summary>
-        /// Prospect de la conversation
-        /// </summary>
-        public Prospect prospect
-        {
-            get
-            {
-                return _prospect;
-            }
-
-            set
-            {
-                _prospect = value;
-            }
-        }
-
-        /// <summary>
         /// Question actuelle de la conversation dans le scénario
         /// </summary>
         public Question questionActuelle
@@ -131,13 +115,16 @@ namespace Serveur.Model.Conversations
         /// <param name="messages"></param>
         /// <param name="prospect"></param>
         /// <param name="questionActuelle"></param>
-        public Conversation(int id, EtatConversation etat, List<Message> messages, Prospect prospect, Question questionActuelle)
+        public Conversation(int id, EtatConversation etat, List<Message> messages, Question questionActuelle)
         {
-            _id = id;
-            _etat = etat;
-            _messages = messages;
-            _prospect = prospect;
-            _questionActuelle = questionActuelle;
+            this._id = id;
+            this._etat = etat;
+            this._messages = messages;
+            this._questionActuelle = questionActuelle;
+        }
+
+        public Conversation()
+        {
         }
 
 

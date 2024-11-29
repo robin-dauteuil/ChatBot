@@ -1,4 +1,5 @@
-﻿using Client.Model.Conversationss;
+using Client.Model.Conversationss;
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -9,7 +10,8 @@ using System.Threading.Tasks;
 
 namespace Client.Model.Prospectss
 {
-    public class Prospect : INotifyPropertyChanged
+    public class Prospect : Notificateur
+
     {
         private int _idProspect;
         private string? _nom;
@@ -59,12 +61,14 @@ namespace Client.Model.Prospectss
         {
             sources = new List<string>();
             conversations = new List<Conversation>();
+
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void Notifier(string name)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
         }
     }
 }

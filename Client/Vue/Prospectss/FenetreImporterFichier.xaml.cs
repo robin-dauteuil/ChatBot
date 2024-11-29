@@ -124,7 +124,7 @@ namespace Client.Vue.Prospectss
                     {
                         MessageBox.Show(new MessageBoxInfo
                         {
-                            Message = "L'importation a échoué. Veuillez vérifier les données.",
+                            Message = "Une erreur est survenue. Veuillez vérifier les données.",
                             Caption = "Échec",
                             Button = MessageBoxButton.OK,
                             IconBrushKey = ResourceToken.AccentBrush,

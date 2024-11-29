@@ -19,5 +19,17 @@
         /// </summary>
         /// <returns>Une liste de tous les scénarios disponibles.</returns>
         Task<List<Scenario>> RecupererTousScenarios();
+
+
+
+        /// <summary>
+        /// Enregistre un scénario
+        /// </summary>
+        /// <param name="scenario"></param>
+        /// <returns></returns>
+        public Task<bool> EnregistrerScenario(Scenario scenario);
+
+
+
     }
 }

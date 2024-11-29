@@ -1,4 +1,4 @@
-﻿using Client.Model;
+using Client.Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -49,13 +49,16 @@ namespace Client.VueModel.Scenarioss
             _model.PropertyChanged += Model_PropertyChanged;
         }
 
+
         /// <summary>
         /// Constructeur par défaut, initialise un modèle vide.
         /// </summary>
         public ScenariosVM()
         {
+   
             _model = new Scenarios();
-            _listeScenarios = new List<ScenarioVM>();
+            _scenarioDAO = new ScenarioDAO();
+>            _listeScenarios = new List<ScenarioVM>();
             _model.PropertyChanged += Model_PropertyChanged;
         }
 
@@ -86,8 +89,21 @@ namespace Client.VueModel.Scenarioss
             }
         }
 
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        protected void Notifier(string name)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        }
+
+        public async Task EnregistrerScenario(ScenarioVM scenarioVM)
+        {
+            await _scenarioDAO.EnregistrerScenario(scenarioVM.Model);
+            await SetScenarios();
+        }
+
         /// <summary>
-        /// Met à jour la liste visuelle des scénarios pour refléter le modèle sous-jacent.
+        /// Met à jour la liste visuelle des prospects
         /// </summary>
         private void UpdateListeScenarios()
         {

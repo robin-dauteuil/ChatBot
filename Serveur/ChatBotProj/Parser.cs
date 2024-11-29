@@ -5,7 +5,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-
 namespace Serveur.ChatBotProj
 {
     internal class Parser : IParser

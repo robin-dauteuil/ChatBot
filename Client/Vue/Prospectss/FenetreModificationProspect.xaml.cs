@@ -337,7 +337,8 @@ namespace Client.Vue.Prospectss
                     Content = "-",
                     VerticalContentAlignment = VerticalAlignment.Center,
                     HorizontalContentAlignment = HorizontalAlignment.Center,
-                    Padding = new Thickness(0)
+                    Padding = new Thickness(0),
+                    Cursor = Cursors.Hand
                 };
                 Panel.SetZIndex(removeButton, 100);
 

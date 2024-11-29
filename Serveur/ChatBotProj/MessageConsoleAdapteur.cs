@@ -1,7 +1,7 @@
 using Serveur.ChatBotProj;
 using Serveur.Model.Prospects;
 
-namespace ChatBotProj
+namespace Serveur.ChatBotProj
 {
     /// <summary>
     /// Adaptateur pour la gestion des messages via la console.
@@ -9,31 +9,31 @@ namespace ChatBotProj
     /// </summary>
     internal class MessageConsoleAdapteur : IMessageAdapteur
     {
-        // Instance du service pour gérer les interactions avec la console
+        // Instance du service pour gï¿½rer les interactions avec la console
         private MessageConsoleService messageConsoleService = new MessageConsoleService();
 
         /// <summary>
-        /// Envoie un message à un prospect et traite immédiatement la réponse saisie dans la console.
+        /// Envoie un message ï¿½ un prospect et traite immï¿½diatement la rï¿½ponse saisie dans la console.
         /// </summary>
-        /// <param name="message">Le message envoyé au prospect.</param>
+        /// <param name="message">Le message envoyï¿½ au prospect.</param>
         /// <param name="prospect">Le prospect destinataire du message.</param>
         public void EnvoyerMessage(string message, Prospect prospect)
         {
-            // Envoie le message au prospect via la console et récupère la réponse saisie par l'utilisateur
+            // Envoie le message au prospect via la console et rï¿½cupï¿½re la rï¿½ponse saisie par l'utilisateur
             string response = messageConsoleService.EnvoyerMessageEtRecevoirReponse(prospect, message);
 
-            // Transmet la réponse du prospect au gestionnaire du chatbot pour traitement
+            // Transmet la rï¿½ponse du prospect au gestionnaire du chatbot pour traitement
             ChatBotManager.Instance.RecevoirReponse(prospect, response);
         }
 
         /// <summary>
-        /// Cette méthode n'est pas implémentée car l'adaptateur est centré sur l'envoi/réponse.
+        /// Cette mï¿½thode n'est pas implï¿½mentï¿½e car l'adaptateur est centrï¿½ sur l'envoi/rï¿½ponse.
         /// </summary>
-        /// <returns>Une exception est levée si cette méthode est appelée.</returns>
+        /// <returns>Une exception est levï¿½e si cette mï¿½thode est appelï¿½e.</returns>
         public string RecevoirMessage()
         {
-            // Méthode non implémentée dans ce contexte
-            throw new NotImplementedException("Cette méthode n'est pas implémentée dans l'adaptateur de console.");
+            // Mï¿½thode non implï¿½mentï¿½e dans ce contexte
+            throw new NotImplementedException("Cette mï¿½thode n'est pas implï¿½mentï¿½e dans l'adaptateur de console.");
         }
     }
 }

@@ -1,24 +1,10 @@
 ﻿using Client.Model.Prospectss;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Client.VueModel.Prospectss
 {
-    /// <summary>
-    /// VueModèle pour représenter et gérer un prospect.
-    /// Fournit une interface entre le modèle sous-jacent et l'interface utilisateur.
-    /// </summary>
-    public class ProspectVM : INotifyPropertyChanged
+    public class ProspectVM : Notificateur
     {
-        /// <summary>
-        /// Événement déclenché lorsque les propriétés du VueModèle changent.
-        /// </summary>
-        public event PropertyChangedEventHandler? PropertyChanged;
-
         private Prospect _model;
         private bool estSelectionne;
 

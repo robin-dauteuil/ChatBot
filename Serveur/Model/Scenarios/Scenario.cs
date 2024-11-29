@@ -16,6 +16,18 @@ namespace Serveur.Model.Scenarios
         private string _nom;
         private Question _questionInitiale;
 
+
+        
+
+        public Question questionInitiale
+        {
+            get => _questionInitiale;
+            set { _questionInitiale = value; }
+        }
+        public string nom { get => _nom; set => _nom = value; }
+        public int id { get => _id; set => _id = value; }
+
+
         /// <summary>
         /// Initialise une nouvelle instance de la classe <see cref="Scenario"/> avec les valeurs spécifiées.
         /// </summary>

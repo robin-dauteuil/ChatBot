@@ -2,10 +2,8 @@
 using Client.Model.Scenarioss;
 using System;
 using System.Collections.Generic;
+
 using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Client.Model.Conversationss
 {
@@ -110,9 +108,6 @@ namespace Client.Model.Conversationss
             this._messages = messages;
             this._questionActuelle = questionActuelle;
         }
-
-
-
 
         public Conversation()
         {

@@ -1,4 +1,4 @@
-﻿using Serveur.Model.Scenarios;
+using Serveur.Model.Scenarios;
 
 namespace Serveur.Model.Conversations
 {

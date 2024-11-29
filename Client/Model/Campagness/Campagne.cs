@@ -1,5 +1,6 @@
-﻿using Client.Model.Scenarioss;
-using System;
+
+using Client.Model.Scenarioss;
+ S4
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,7 +13,6 @@ namespace Client.Model.Campagness
         private int _id;
         private string _nom;
         private DateTime _dateDebut;
-        private Scenario _scenario;
 
         /// <summary>
         /// id de la campagne
@@ -57,10 +57,6 @@ namespace Client.Model.Campagness
             }
         }
 
-
-
-        public Scenario scenario { get => _scenario; set => _scenario = value; }
-
         /// <summary>
         /// Constructeur
         /// </summary>
@@ -74,10 +70,8 @@ namespace Client.Model.Campagness
             _dateDebut = dateDebut;
         }
 
-        public Campagne(int id, string nom)
+        public Campagne()
         {
-            this._id = id;
-            this._nom = nom;
         }
     }
 }

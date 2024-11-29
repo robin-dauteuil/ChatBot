@@ -12,7 +12,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ChatBotProj
+namespace Serveur.ChatBotProj
 {
     /// <summary>
     /// Classe principale de gestion du chatbot.

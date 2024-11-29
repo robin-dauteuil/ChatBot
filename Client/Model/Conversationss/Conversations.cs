@@ -1,16 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Client.VueModel;
 
 namespace Client.Model.Conversationss
 {
-    public class Conversations : INotifyPropertyChanged
+    public class Conversations : Notificateur
     {
-        public event PropertyChangedEventHandler? PropertyChanged;
-
         private List<Conversation> _listeConversations;
 
         public List<Conversation> listConversations
@@ -29,12 +22,7 @@ namespace Client.Model.Conversationss
         public void AjouterConversation(Conversation conversation)
         {
             _listeConversations.Add(conversation);
-            Notifier("conversations");
-        }
-
-        protected void Notifier(string nom)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nom));
+            Notifier(nameof(listConversations));
         }
 
         public void SetConversations(IEnumerable<Conversation> list)
@@ -44,7 +32,7 @@ namespace Client.Model.Conversationss
             {
                 _listeConversations.Add(conversation);
             }
-            Notifier("conversations");
+            Notifier(nameof(listConversations));
         }
     }
 }

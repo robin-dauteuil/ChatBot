@@ -1,4 +1,6 @@
-﻿using Serveur.Model.Conversations;
+using Serveur.Model.Conversations;
+using Client.Model.Conversationss;
+using Serveur.Model.Conversations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -73,8 +75,8 @@ namespace Serveur.Model.Campagnes
             _dateDebut = dateDebut;
         }
 
-        public Campagne() { }
-
-
+        public Campagne()
+        {
+        }
     }
 }

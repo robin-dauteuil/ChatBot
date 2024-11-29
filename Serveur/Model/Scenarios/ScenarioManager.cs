@@ -9,7 +9,7 @@ namespace Serveur.Model.Scenarios
         /// </summary>
         private static ScenarioManager instance;
 
-        //private IScenarioDAO scenarioDAO = new ScenarioDAO();
+        private IScenarioDAO scenarioDAO = new ScenarioDAO();
 
         public static ScenarioManager Instance
         {
@@ -18,6 +18,25 @@ namespace Serveur.Model.Scenarios
                 if (instance == null) instance = new ScenarioManager();
                 return instance;
             }
+        }
+
+        /// <summary>
+        /// Enregistre un scénario
+        /// </summary>
+        /// <param name="scenario"></param>
+        /// <returns></returns>
+        public async Task<bool> EnregistrerScenario(Scenario scenario)
+        {
+            return await scenarioDAO.EnregistrerScenario(scenario);
+        }
+
+        /// <summary>
+        /// Récupère tous les scénarios
+        /// </summary>
+        /// <returns></returns>
+        public async Task<List<Scenario>> RecupererTousScenarios()
+        {
+            return await scenarioDAO.RecupererTousScenarios();
         }
     }
 }

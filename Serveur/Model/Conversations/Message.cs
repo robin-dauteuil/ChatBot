@@ -1,4 +1,5 @@
 using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -100,6 +101,11 @@ namespace Serveur.Model.Conversations
             this._date = date;
             this._envoyeParProspect = envoyeParProspect;
             this._estImage = estImage;
+        }
+
+
+        public Message()
+        {
         }
 
     }

@@ -1,91 +1,150 @@
 ﻿using Client.Model.Scenarioss;
+using Client.Vue.Scenarioss.ArbreScenarios.TreeContainer;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.DirectoryServices.ActiveDirectory;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Controls;
+using System.Xml.Linq;
+using System.ComponentModel;
 
 namespace Client.VueModel.Scenarioss
 {
-    /// <summary>
-    /// VueModèle (ViewModel) pour représenter un scénario dans l'interface utilisateur.
-    /// </summary>
-    public class ScenarioVM : INotifyPropertyChanged
+    public class ScenarioVM : Notificateur
     {
-        /// <summary>
-        /// Événement déclenché lorsqu'une propriété de l'objet est modifiée.
-        /// </summary>
-        public event PropertyChangedEventHandler? PropertyChanged;
 
-        // Modèle de données sous-jacent représentant le scénario.
         private Scenario model;
+        private TreeContainer treeContainer;
 
-        /// <summary>
-        /// Accès au modèle sous-jacent.
-        /// </summary>
         public Scenario Model { get { return model; } }
 
-        /// <summary>
-        /// Identifiant unique du scénario.
-        /// </summary>
+        public TreeContainer TreeContainer
+        {
+            get { return treeContainer; }
+            set { treeContainer = value; }
+        }
+
         public int Id
         {
             get { return model.id; }
-            set
-            {
-                model.id = value;
-                Notifier(nameof(Id));
-            }
+            set { model.id = value; }
         }
 
-        /// <summary>
-        /// Nom du scénario.
-        /// </summary>
         public string Nom
         {
             get { return model.nom; }
-            set
-            {
-                model.nom = value;
-                Notifier(nameof(Nom));
-            }
+            set { model.nom = value; }
         }
 
-        /// <summary>
-        /// Question initiale associée au scénario.
-        /// </summary>
-        public Question QuestionInitiale
+        public Question questionInitiale
         {
             get { return model.questionInitiale; }
         }
 
-        /// <summary>
-        /// Constructeur de la classe ScenarioVM.
-        /// </summary>
-        /// <param name="model">Le modèle de scénario à encapsuler dans ce VueModèle.</param>
+        public ScenarioVM(Scenario model, TreeContainer treeContainer)
+        {
+            this.model = model;
+            this.treeContainer = treeContainer;
+        }
+
         public ScenarioVM(Scenario model)
         {
             this.model = model;
+            treeContainer = new TreeContainer();
+        }
+
+        public ScenarioVM(TreeContainer treeContainer)
+        {
+            model = new Scenario();
+            this.treeContainer = treeContainer;
+        }
+
+        public ScenarioVM()
+        {
+            model = new Scenario();
+            treeContainer = new TreeContainer();
+        }
+
+
+        /// <summary>
+        /// Crée les questions du scénario à partir du treeContainer
+        /// </summary>
+        /// <exception cref="Exception">se lève si le noeud racine n'est pas trouvé</exception>
+        public void CreerQuestionsScenario()
+        {
+            TreeNode noeudRacine = treeContainer.FindName(treeContainer.Root) as TreeNode;
+
+            if (noeudRacine == null)
+            {
+                throw new Exception("Le noeud racine n'a pas été trouvé");
+            }
+
+            Question questionInitiale = NoeudVersQuestion(noeudRacine);
+
+            model.questionInitiale = questionInitiale;
         }
 
         /// <summary>
-        /// Notifie l'interface utilisateur qu'une propriété a été modifiée.
+        /// Permet de convertir une arborescence de TreeNodes en une arborescence de Questions
         /// </summary>
-        /// <param name="name">Nom de la propriété modifiée.</param>
-        protected void Notifier(string name)
+        /// <param name="noeud">neoud racine</param>
+        /// <returns>question initiale</returns>
+        private Question NoeudVersQuestion(TreeNode noeud)
         {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+            Question question = new Question();
+
+            // Récupérer le texte du bouton principal
+            question.message = RecupererTexteNoeud(noeud);
+
+            // Parcourir les enfants qui sont des réponses
+            foreach (TreeNode reponseNoeud in noeud.TreeChildren)
+            {
+                string texteReponse = RecupererTexteNoeud(reponseNoeud);
+
+                // Si le noeud n'a pas d'enfants, c'est une transition vers une question nulle (fin du scénario)
+                if (reponseNoeud.TreeChildren.Count == 0)
+                {
+                    question.AjouterTransition(texteReponse, null);
+                }
+                else
+                {
+                    foreach (TreeNode reponseNoeudEnfant in reponseNoeud.TreeChildren)
+                    {
+                        question.AjouterTransition(texteReponse, NoeudVersQuestion(reponseNoeudEnfant));
+                    }
+                }
+            }
+
+            return question;
         }
 
         /// <summary>
-        /// Gestionnaire d'événements pour notifier les modifications de propriétés dans le modèle sous-jacent.
+        /// Récupère le texte du noeud
         /// </summary>
-        /// <param name="sender">L'objet source de l'événement.</param>
-        /// <param name="e">Données associées à l'événement.</param>
-        private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        /// <param name="noeud"></param>
+        /// <returns></returns>
+        /// <exception cref="Exception">si le contenu du noeud n'est pas trouvé</exception>
+        private string RecupererTexteNoeud(TreeNode noeud)
         {
-            if (e.PropertyName != null) Notifier(e.PropertyName);
+            // Récupérer le contenu du noeud
+            Grid grid = noeud.Content as Grid;
+            if (grid == null)
+            {
+                throw new Exception("Le contenu du noeud n'est pas un Grid");
+            }
+
+            // Chercher le bouton principal avec son Tag
+            Button boutonPrincipal = grid.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
+            if (boutonPrincipal == null)
+            {
+                throw new Exception("Le bouton principal n'a pas été trouvé");
+            }
+
+            return boutonPrincipal.Content.ToString();
         }
+
     }
 }

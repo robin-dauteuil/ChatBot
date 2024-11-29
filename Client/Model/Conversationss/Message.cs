@@ -1,9 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace Client.Model.Conversationss
 {
     public class Message
@@ -33,6 +27,11 @@ namespace Client.Model.Conversationss
             get
             {
                 return _contenu;
+            }
+
+            set
+            {
+                _contenu = value;
             }
         }
 

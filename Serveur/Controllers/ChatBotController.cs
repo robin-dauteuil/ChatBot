@@ -2,7 +2,6 @@ using ChatBotProj;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Serveur.ChatBotProj;
-using Serveur.ChatBotProj.Data;
 using Serveur.Model;
 using Serveur.Model.Prospects;
 using System.ComponentModel;
@@ -33,7 +32,7 @@ namespace Serveur.Controllers
         /// <param name="id">L'ID du scénario à récupérer</param>
         /// <returns>Le scénario correspondant ou une erreur si non trouvé</returns>
         [HttpGet("RecupererScenario/{id}")]
-        public async Task<ActionResult<Scenario>> RecupererScenario(int id)
+        public async Task<ActionResult<ScenarioChatbot>> RecupererScenario(int id)
         {
             // Appel de la méthode pour récupérer le scénario par ID
             var scenario = await ChatBotManager.RecupererScenario(id);
@@ -94,7 +93,7 @@ namespace Serveur.Controllers
             try
             {
                 // Accéder aux objets désérialisés
-                Scenario scenario = campagneDto.Scenario;
+                ScenarioChatbot scenario = campagneDto.Scenario;
                 List<Prospect> prospects = campagneDto.Prospects;
                 string nomCampagne = campagneDto.NomCampagne;
 

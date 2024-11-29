@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace ChatBotProj
+namespace Serveur.ChatBotProj
 {
     /// <summary>
     /// Interface définissant un parseur pour analyser et traiter les réponses du chatbot.
