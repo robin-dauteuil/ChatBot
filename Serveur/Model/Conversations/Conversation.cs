@@ -139,5 +139,11 @@ namespace Serveur.Model.Conversations
             _prospect = prospect;
             _questionActuelle = questionActuelle;
         }
+
+
+        public Conversation()
+        {
+
+        }
     }
 }

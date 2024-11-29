@@ -74,8 +74,10 @@ namespace Client.Model.Campagness
             _dateDebut = dateDebut;
         }
 
-        public Campagne()
+        public Campagne(int id, string nom)
         {
+            this._id = id;
+            this._nom = nom;
         }
     }
 }
