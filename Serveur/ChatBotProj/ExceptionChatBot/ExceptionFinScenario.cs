@@ -1,11 +1,11 @@
 ﻿using System;
 
-namespace ChatBotProj
+namespace Serveur.ChatBotProj.ExceptionChatBot
 {
     /// <summary>
     /// Exception levée lorsque le scénario atteint sa fin, quand il n'y a plus de question ou lorsque le prospect envoie stop.
     /// </summary>
-    internal class ExceptionFinScenario : Exception
+    public class ExceptionFinScenario : System.Exception
     {
         /// <summary>
         /// Initialise une nouvelle instance de la classe <see cref="ExceptionFinScenario"/> avec un message par défaut.

@@ -1,5 +1,6 @@
 using Serveur.ChatBotProj;
 using Serveur.ChatBotProj.Data;
+using Serveur.ChatBotProj.ExceptionChatBot;
 using Serveur.Data;
 using Serveur.Model.Campagnes;
 using Serveur.Model.Conversations;
