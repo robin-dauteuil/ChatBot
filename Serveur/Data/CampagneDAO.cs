@@ -9,7 +9,7 @@ namespace Serveur.Data
     {
         private IBDDConnector _connector = new BDDConnectorSQLite();
 
-        public async Task<bool> CreerCampagneAvecConversations(ChatBotProj.Scenario scenario, List<Prospect> prospects, string nomCampagne)
+        public async Task<bool> CreerCampagneAvecConversations(ChatBotProj.ScenarioChatbot scenario, List<Prospect> prospects, string nomCampagne)
         {
             bool success = false;
 

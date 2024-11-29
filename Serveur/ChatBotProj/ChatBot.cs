@@ -9,7 +9,7 @@ namespace Serveur.ChatBotProj
     internal class ChatBot
     {
 
-        public string RecupererQuestionSuivante(Scenario scenario,ENUM_REPONSES reponse)
+        public string RecupererQuestionSuivante(ScenarioChatbot scenario,ENUM_REPONSES reponse)
         {
             return scenario.PasserQuestionSuivante(reponse).message;
         }

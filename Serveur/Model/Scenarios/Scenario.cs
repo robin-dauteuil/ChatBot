@@ -12,6 +12,14 @@ namespace Serveur.Model.Scenarios
         private string _nom;
         private Question _questionInitiale;
 
+        public Question questionInitiale
+        {
+            get => _questionInitiale;
+            set { _questionInitiale = value; }
+        }
+        public string nom { get => _nom; set => _nom = value; }
+        public int id { get => _id; set => _id = value; }
+
         public Scenario(int id, string nom, Question questionInitiale)
         {
             this._id = id;
@@ -21,12 +29,7 @@ namespace Serveur.Model.Scenarios
 
         public Scenario()
         {
-
+            this._id = 0;
         }
-
-        public Question questionInitiale { get => _questionInitiale; }
-        public string nom { get => _nom; set => _nom = value; }
-        public int id { get => _id; set => _id = value; }
-
     }
 }

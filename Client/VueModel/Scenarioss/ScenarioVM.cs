@@ -1,39 +1,149 @@
 ﻿using Client.Model.Scenarioss;
+using Client.Vue.Scenarioss.ArbreScenarios.TreeContainer;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.DirectoryServices.ActiveDirectory;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Controls;
+using System.Xml.Linq;
 using System.ComponentModel;
 
 namespace Client.VueModel.Scenarioss
 {
     public class ScenarioVM : Notificateur
     {
-        private Scenario _model;
 
-        public Scenario model { get { return _model; } }
+        private Scenario model;
+        private TreeContainer treeContainer;
 
-        public int id
+        public Scenario Model { get { return model; } }
+
+        public TreeContainer TreeContainer
         {
-            get { return _model.id; }
-            set { _model.id = value; }
+            get { return treeContainer; }
+            set { treeContainer = value; }
         }
 
-        public string nom
+        public int Id
         {
-            get { return _model.nom; }
-            set { _model.nom = value; }
+            get { return model.id; }
+            set { model.id = value; }
+        }
+
+        public string Nom
+        {
+            get { return model.nom; }
+            set { model.nom = value; }
         }
 
         public Question questionInitiale
         {
-            get { return _model.questionInitiale; }
+            get { return model.questionInitiale; }
+        }
+
+        public ScenarioVM(Scenario model, TreeContainer treeContainer)
+        {
+            this.model = model;
+            this.treeContainer = treeContainer;
         }
 
         public ScenarioVM(Scenario model)
         {
-            this._model = model;
+            this.model = model;
+            treeContainer = new TreeContainer();
         }
 
-        private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        public ScenarioVM(TreeContainer treeContainer)
         {
-            if (e.PropertyName != null) Notifier(e.PropertyName);
+            model = new Scenario();
+            this.treeContainer = treeContainer;
+        }
+
+        public ScenarioVM()
+        {
+            model = new Scenario();
+            treeContainer = new TreeContainer();
+        }
+
+
+        /// <summary>
+        /// Crée les questions du scénario à partir du treeContainer
+        /// </summary>
+        /// <exception cref="Exception">se lève si le noeud racine n'est pas trouvé</exception>
+        public void CreerQuestionsScenario()
+        {
+            TreeNode noeudRacine = treeContainer.FindName(treeContainer.Root) as TreeNode;
+
+            if (noeudRacine == null)
+            {
+                throw new Exception("Le noeud racine n'a pas été trouvé");
+            }
+
+            Question questionInitiale = NoeudVersQuestion(noeudRacine);
+
+            model.questionInitiale = questionInitiale;
+        }
+
+        /// <summary>
+        /// Permet de convertir une arborescence de TreeNodes en une arborescence de Questions
+        /// </summary>
+        /// <param name="noeud">neoud racine</param>
+        /// <returns>question initiale</returns>
+        private Question NoeudVersQuestion(TreeNode noeud)
+        {
+            Question question = new Question();
+
+            // Récupérer le texte du bouton principal
+            question.message = RecupererTexteNoeud(noeud);
+
+            // Parcourir les enfants qui sont des réponses
+            foreach (TreeNode reponseNoeud in noeud.TreeChildren)
+            {
+                string texteReponse = RecupererTexteNoeud(reponseNoeud);
+
+                // Si le noeud n'a pas d'enfants, c'est une transition vers une question nulle (fin du scénario)
+                if (reponseNoeud.TreeChildren.Count == 0)
+                {
+                    question.AjouterTransition(texteReponse, null);
+                }
+                else
+                {
+                    foreach (TreeNode reponseNoeudEnfant in reponseNoeud.TreeChildren)
+                    {
+                        question.AjouterTransition(texteReponse, NoeudVersQuestion(reponseNoeudEnfant));
+                    }
+                }
+            }
+
+            return question;
+        }
+
+        /// <summary>
+        /// Récupère le texte du noeud
+        /// </summary>
+        /// <param name="noeud"></param>
+        /// <returns></returns>
+        /// <exception cref="Exception">si le contenu du noeud n'est pas trouvé</exception>
+        private string RecupererTexteNoeud(TreeNode noeud)
+        {
+            // Récupérer le contenu du noeud
+            Grid grid = noeud.Content as Grid;
+            if (grid == null)
+            {
+                throw new Exception("Le contenu du noeud n'est pas un Grid");
+            }
+
+            // Chercher le bouton principal avec son Tag
+            Button boutonPrincipal = grid.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
+            if (boutonPrincipal == null)
+            {
+                throw new Exception("Le bouton principal n'a pas été trouvé");
+            }
+
+            return boutonPrincipal.Content.ToString();
         }
 
     }

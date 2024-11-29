@@ -9,6 +9,6 @@ namespace Serveur.Model.Campagnes
 {
     public interface ICampagneDAO
     {
-        public Task<bool> CreerCampagneAvecConversations(ChatBotProj.Scenario scenario, List<Prospect> prospects, string nomCampagne);
+        public Task<bool> CreerCampagneAvecConversations(ChatBotProj.ScenarioChatbot scenario, List<Prospect> prospects, string nomCampagne);
     }
 }
