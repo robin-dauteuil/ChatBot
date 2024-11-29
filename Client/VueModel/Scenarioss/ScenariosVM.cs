@@ -99,7 +99,7 @@ namespace Client.VueModel.Scenarioss
             // Construire le DTO de la campagne
             CampagneDTO campagneDTO = new CampagneDTO
             {
-                Scenario = scenario.model,
+                Scenario = scenario.Model,
                 NomCampagne = nomCampagne,
                 Prospects = prospects
             };

@@ -33,7 +33,7 @@ namespace Client.VueModel.Scenarioss
             set { model.id = value; }
         }
 
-        public string nom
+        public string Nom
         {
             get { return model.nom; }
             set { model.nom = value; }
@@ -144,16 +144,6 @@ namespace Client.VueModel.Scenarioss
             }
 
             return boutonPrincipal.Content.ToString();
-        }
-
-        protected void Notifier(string name)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-        }
-
-        private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName != null) Notifier(e.PropertyName);
         }
 
     }
