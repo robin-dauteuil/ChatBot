@@ -42,6 +42,14 @@
             </Style.Triggers>
         </Style>
 
+        <Style x:Key="BoutonQuestionDesactive" BasedOn="{StaticResource BoutonArrondi}" TargetType="Button">
+            <Setter Property="BorderBrush" Value="#004F89"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="#0070c0"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Cursor" Value="Arrow"/>
+        </Style>
+
         <Style x:Key="BoutonReponse" BasedOn="{StaticResource BoutonArrondi}" TargetType="Button">
             <Setter Property="BorderBrush" Value="#BABABA"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -52,6 +60,14 @@
                     <Setter Property="Background" Value="#CCCCCC"/>
                 </Trigger>
             </Style.Triggers>
+        </Style>
+
+        <Style x:Key="BoutonReponseDesactive" BasedOn="{StaticResource BoutonArrondi}" TargetType="Button">
+            <Setter Property="BorderBrush" Value="#BABABA"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="#d8d8d8"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="Cursor" Value="Arrow"/>
         </Style>
 
         <Style x:Key="BoutonSupprimer" TargetType="Button">
@@ -170,7 +186,6 @@
             </Style.Triggers>
         </Style>
 
-        <!-- Style spécifique pour le bouton trier/filtrer -->
         <Style x:Key="BoutonEnregistrer" TargetType="Button">
             <Setter Property="Content" Value="Enregistrer"/>
             <Setter Property="Margin" Value="20,20,35,20"/>
@@ -236,7 +251,7 @@
             <!-- Bouton retour -->
             <Button x:Name="BtnRetour" 
             Style="{StaticResource BoutonRetour}"
-            Grid.Column="0"/>
+            Grid.Column="0" Click="BtnRetour_Click"/>
 
 
             <!-- Nom du scénario -->

@@ -44,14 +44,14 @@ namespace Client.Vue.Prospectss
 
         public FiltresProspects Filtres { get => filtres; }
 
-        public PageListeProspects(Frame frame)
+        public PageListeProspects(Frame frame, ProspectsVM prospectsVM)
         {
             InitializeComponent();
             this.parent = frame;
             // Récupération des prospects depuis le serveur
-            this.prospectsVM = new ProspectsVM(new Prospects());
-            this.prospectsVM.PropertyChanged += prospectsVM_PropertyChanged;
+            this.prospectsVM = prospectsVM;
             this.prospectsVM.SetProspects();
+            this.prospectsVM.PropertyChanged += prospectsVM_PropertyChanged;
             DataContext = this;
 
             // Capture l'événement SizeChanged pour fermer le popup lors du redimensionnement de la fenêtre

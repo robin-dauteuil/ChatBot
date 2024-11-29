@@ -29,5 +29,14 @@ namespace Serveur.Model.Scenarios
         {
             return await scenarioDAO.EnregistrerScenario(scenario);
         }
+
+        /// <summary>
+        /// Récupère tous les scénarios
+        /// </summary>
+        /// <returns></returns>
+        public async Task<List<Scenario>> RecupererTousScenarios()
+        {
+            return await scenarioDAO.RecupererTousScenarios();
+        }
     }
 }

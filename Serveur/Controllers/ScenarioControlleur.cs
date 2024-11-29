@@ -36,5 +36,23 @@ namespace Serveur.Controllers
 
             return reponse;
         }
+
+        /// <summary>
+        /// Récupère tous les scénarios
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet("RecupererTousScenarios")]
+        public async Task<ActionResult<IEnumerable<string>>> RecupererTousScenarios()
+        {
+            ActionResult<IEnumerable<string>> result = new BadRequestResult();
+            IEnumerable<Scenario> scenarios = await scenarioManager.RecupererTousScenarios();
+
+            if (scenarios != null)
+            {
+                result = Ok(scenarios);
+            }
+
+            return result;
+        }
     }
 }

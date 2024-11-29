@@ -33,22 +33,20 @@ namespace Client.VueModel.Scenarioss
             }
         }
 
-
         public ScenariosVM(Scenarios model)
         {
             _model = model;
             _scenarioDAO = new ScenarioDAO();
             _listeScenarios = new List<ScenarioVM>();
             _model.PropertyChanged += Model_PropertyChanged;
-
         }
+
         public ScenariosVM()
         {
             _model = new Scenarios();
             _scenarioDAO = new ScenarioDAO();
             _listeScenarios = new List<ScenarioVM>();
             _model.PropertyChanged += Model_PropertyChanged;
-
         }
 
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -70,7 +68,7 @@ namespace Client.VueModel.Scenarioss
         public async Task EnregistrerScenario(ScenarioVM scenarioVM)
         {
             await _scenarioDAO.EnregistrerScenario(scenarioVM.Model);
-            //await SetScenarios();
+            await SetScenarios();
         }
 
         /// <summary>

@@ -51,7 +51,7 @@ namespace Client.Reseau
             try
             {
                 // Construire l'URL de l'API
-                string adresse = $"{Constants.API_URL}/ChatBot/RecupererTousScenarios";
+                string adresse = $"{Constants.API_URL}/ScenarioControlleur/RecupererTousScenarios";
 
                 // Envoyer une requête GET à l'API
                 HttpResponseMessage responseHttp = await client.GetAsync(adresse);

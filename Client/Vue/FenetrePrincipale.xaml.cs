@@ -42,6 +42,7 @@ namespace Client.Vue
             ProspectsVM = new ProspectsVM(new Prospects());
             ScenariosVM = new ScenariosVM(new Scenarios());
             ProspectsVM?.SetProspects();
+            ScenariosVM?.SetScenarios();
         }
 
         private void OnMainWindowLoaded(object sender, RoutedEventArgs e)
@@ -89,10 +90,10 @@ namespace Client.Vue
                         break;
 
                     case "Prospects":
-                        ContentFrame.Navigate(new PageListeProspects(ContentFrame));
+                        ContentFrame.Navigate(new PageListeProspects(ContentFrame, ProspectsVM));
                         break;
                     case "Scénarios":
-                        ContentFrame.Navigate(new PageCreationScenario(ContentFrame, ScenariosVM));
+                        ContentFrame.Navigate(new PageListeScenarios(ContentFrame, ScenariosVM));
                         break;
                     case "Conversations":
                         var pageListeConversations = new PageListeConversations(ContentFrame, ProspectsVM);

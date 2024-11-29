@@ -68,6 +68,7 @@ namespace Client.VueModel.Scenarioss
             treeContainer = new TreeContainer();
         }
 
+        
         /// <summary>
         /// Crée les questions du scénario à partir du treeContainer
         /// </summary>
@@ -91,7 +92,7 @@ namespace Client.VueModel.Scenarioss
         /// </summary>
         /// <param name="noeud">neoud racine</param>
         /// <returns>question initiale</returns>
-        public Question NoeudVersQuestion(TreeNode noeud)
+        private Question NoeudVersQuestion(TreeNode noeud)
         {
             Question question = new Question();
 
