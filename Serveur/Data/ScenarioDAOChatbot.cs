@@ -26,7 +26,7 @@ namespace Serveur.Data
         /// </summary>
         /// <param name="scenarioId">L'ID du scénario à charger.</param>
         /// <returns>Un objet <see cref="Scenario"/> contenant toutes les informations.</returns>
-        public async Task<Scenario> LoadScenarioAsync(int scenarioId)
+        public async Task<Scenario> RecupererScenario(int scenarioId)
         {
             await _connector.Connection.OpenAsync();
 

@@ -12,7 +12,7 @@
         /// </summary>
         /// <param name="scenarioId">L'ID du scénario à charger.</param>
         /// <returns>Le scénario chargé, y compris ses questions et transitions.</returns>
-        Task<Scenario> LoadScenarioAsync(int scenarioId);
+        Task<Scenario> RecupererScenario(int scenarioId);
 
         /// <summary>
         /// Récupère tous les scénarios disponibles, avec leurs questions et transitions.

@@ -21,7 +21,7 @@ namespace ChatBotProj
     internal class ChatBotManager
     {
         
-        private ScenarioDAOChatbot scenarioDAO = new ScenarioDAOChatbot();
+        private IScenarioDAO scenarioDAO = new ScenarioDAOChatbot();
 
         
         private ICampagneDAO campagneDAO = new CampagneDAO();
@@ -155,7 +155,7 @@ namespace ChatBotProj
         /// <returns>Le scénario correspondant.</returns>
         public async Task<Scenario> RecupererScenario(int idScenario)
         {
-            Scenario scenario = await scenarioDAO.LoadScenarioAsync(idScenario);
+            Scenario scenario = await scenarioDAO.RecupererScenario(idScenario);
             return scenario;
         }
 
