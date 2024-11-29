@@ -40,6 +40,30 @@
             <Setter Property="Margin" Value="20"/>
         </Style>
 
+        <!-- Style du bouton valider (vert) -->
+        <Style x:Key="ValidateButtonStyle" BasedOn="{StaticResource RoundedButtonStyle}" TargetType="Button">
+            <Setter Property="Background" Value="#0070C0"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#0070C0"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Style.Triggers>
+                <!-- Si le bouton est désactivé -->
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#B0BEC5"/>
+                    <Setter Property="Foreground" Value="#ECEFF1"/>
+                    <Setter Property="BorderBrush" Value="#B0BEC5"/>
+                </Trigger>
+                <!-- Si la souris est sur le bouton -->
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#005a9e"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+
+        
+
         <!-- 2ème style générique pour les boutons arrondis (arrondi moins important) -->
         <Style x:Key="RoundedButtonStyle2" TargetType="Button">
             <Setter Property="Template">
@@ -60,6 +84,27 @@
             <Setter Property="Padding" Value="0"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Margin" Value="20"/>
+        </Style>
+
+        <Style x:Key="BoutonConv" BasedOn="{StaticResource RoundedButtonStyle2}" TargetType="Button">
+
+
+            <Style.Triggers>
+                <!-- Si le bouton est désactivé -->
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#BBE2FF"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+                <!-- Si la souris est sur le bouton -->
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#005a9e"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="True">
+                    <Setter Property="Background" Value="#0070c0"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <!-- Style spécifique pour le boutons supprimer -->
@@ -109,10 +154,7 @@
         </Style>
 
         <!-- Style spécifique pour le bouton lancer une conversation -->
-        <Style x:Key="BoutonConv" BasedOn="{StaticResource RoundedButtonStyle2}" TargetType="Button">
-            <Setter Property="Background" Value="#BBE2FF"/>
-            <Setter Property="Foreground" Value="White"/>
-        </Style>
+
 
         <!-- Style spécifique pour le bouton ajouter -->
         <Style x:Key="BoutonAjouter" BasedOn="{StaticResource RoundedButtonStyle}" TargetType="Button">
@@ -423,7 +465,9 @@
                         Style="{StaticResource BoutonConv}" 
                         DockPanel.Dock="Left"
                         Margin="35,20,20,20"
-                        Click="DemarcherProspect_Button"/>
+                        Click="DemarcherProspect_Button"
+                        Name="DemarcheBouton"
+                        IsEnabled="False"/>
 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right" Margin="0,0,20,0">
                     <!-- Bouton Supprimer (docké à droite) -->

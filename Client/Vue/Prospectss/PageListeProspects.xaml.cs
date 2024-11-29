@@ -487,6 +487,19 @@ namespace Client.Vue.Prospectss
             }
         }
 
+
+
+        private void MettreaJourStyleBtnConversation()
+        {
+            // Vérifiez si au moins un prospect est sélectionné dans la grille
+            bool auMoinsUnSelectionne = prospectsVM.listeProspects.Any(prospect => prospect.EstSelectionne);
+
+            if(auMoinsUnSelectionne) DemarcheBouton.IsEnabled = auMoinsUnSelectionne;
+            else DemarcheBouton.IsEnabled = false;
+
+
+        }
+
         /// <summary>
         /// Rafraîchit le tri du DataGrid
         /// </summary>
@@ -732,6 +745,8 @@ namespace Client.Vue.Prospectss
         private void SelectionCheckBox_Checked(object sender, RoutedEventArgs e)
         {
             SupprimerButton.Style = (Style)Resources["BoutonSupprimerOk"];
+
+            MettreaJourStyleBtnConversation();
         }
 
         private void SelectionCheckBox_Unchecked(object sender, RoutedEventArgs e)
@@ -748,6 +763,7 @@ namespace Client.Vue.Prospectss
             {
                 return;
             }
+            MettreaJourStyleBtnConversation();
             SupprimerButton.Style = (Style)Resources["BoutonSupprimer"];
         }
 
