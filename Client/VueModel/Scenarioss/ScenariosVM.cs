@@ -114,7 +114,7 @@ namespace Client.VueModel.Scenarioss
         /// <param name="scenario">Scénario sélectionné pour la campagne.</param>
         /// <param name="prospectsVM">VueModèle des prospects pour récupérer les prospects sélectionnés.</param>
         /// <param name="nomCampagne">Nom de la campagne à créer.</param>
-        public async void DeclencherCampagne(ScenarioVM scenario, ProspectsVM prospectsVM, string nomCampagne)
+        public async Task<bool> DeclencherCampagne(ScenarioVM scenario, ProspectsVM prospectsVM, string nomCampagne)
         {
             // Récupérer les prospects sélectionnés depuis le VueModèle des prospects.
             List<ProspectVM> listeProspectVM = prospectsVM.ListeProspectsSelectionnes();
@@ -136,6 +136,8 @@ namespace Client.VueModel.Scenarioss
             {
                 Console.WriteLine("Erreur lors du déclenchement de la campagne.");
             }
+
+            return result;
         }
     }
 }

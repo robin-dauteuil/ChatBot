@@ -150,7 +150,7 @@ namespace Client.Vue.Prospectss
             {
                 // Utiliser la méthode centralisée pour gérer l'affichage de l'exception
                 GestionExceptionFichier.GererException(ex);
-                GestionExceptionProspect.GererException(ex);
+                AffichageErreurProspect.AfficherMessage(ex);
             }
 
         }

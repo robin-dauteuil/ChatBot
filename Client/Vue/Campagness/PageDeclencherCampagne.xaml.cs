@@ -104,13 +104,31 @@ namespace Client.ChatBotProj.Vue
 
 
 
-        public void DemarcheButton_Click(object sender, RoutedEventArgs e)
+        public async void DemarcheButton_Click(object sender, RoutedEventArgs e)
         {
-            scenariosVM.DeclencherCampagne(ScenarioListBox.SelectedItem as ScenarioVM, prospectsVM, nomCampagne.Text);
+            // Vérifier si un scénario est sélectionné et si le nom de la campagne est renseigné
+            if (ScenarioListBox.SelectedItem is ScenarioVM selectedScenario && !string.IsNullOrWhiteSpace(nomCampagne.Text))
+            {
+                try
+                {
+                    // Appeler la méthode pour déclencher la campagne
+                    bool result = await scenariosVM.DeclencherCampagne(selectedScenario, prospectsVM, nomCampagne.Text);
+
+                    
+                }
+                catch (Exception ex)
+                {
+                    // Gérer les exceptions inattendues
+                    MessageBox.Show($"Une erreur inattendue s'est produite : {ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            else
+            {
+                // MessageBox pour indiquer que les champs nécessaires ne sont pas remplis
+                MessageBox.Show("Veuillez sélectionner un scénario et saisir un nom pour la campagne.", "Attention", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
-
-        
 
         private void ScenarioListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
