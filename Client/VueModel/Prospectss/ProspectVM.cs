@@ -5,26 +5,30 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Windows.Documents;
-using System.Windows.Media;
 
 namespace Client.VueModel.Prospectss
 {
+    /// <summary>
+    /// VueModèle pour représenter et gérer un prospect.
+    /// Fournit une interface entre le modèle sous-jacent et l'interface utilisateur.
+    /// </summary>
     public class ProspectVM : INotifyPropertyChanged
     {
+        /// <summary>
+        /// Événement déclenché lorsque les propriétés du VueModèle changent.
+        /// </summary>
         public event PropertyChangedEventHandler? PropertyChanged;
 
         private Prospect _model;
-
         private bool estSelectionne;
 
         /// <summary>
-        /// Prospect model
+        /// Modèle sous-jacent du prospect.
         /// </summary>
         public Prospect model { get { return _model; } }
 
         /// <summary>
-        /// Identifiant du prospect
+        /// Identifiant unique du prospect.
         /// </summary>
         public int idProspect
         {
@@ -33,7 +37,7 @@ namespace Client.VueModel.Prospectss
         }
 
         /// <summary>
-        /// Nom de famille du prospect
+        /// Nom de famille du prospect.
         /// </summary>
         public string nom
         {
@@ -42,7 +46,7 @@ namespace Client.VueModel.Prospectss
         }
 
         /// <summary>
-        /// Prénom du prospect
+        /// Prénom du prospect.
         /// </summary>
         public string prenom
         {
@@ -51,7 +55,7 @@ namespace Client.VueModel.Prospectss
         }
 
         /// <summary>
-        /// Nom complet du prospect
+        /// Nom complet du prospect (Prénom + Nom).
         /// </summary>
         public string nomComplet
         {
@@ -59,7 +63,7 @@ namespace Client.VueModel.Prospectss
         }
 
         /// <summary>
-        /// Numéro de téléphone du prospect
+        /// Numéro de téléphone du prospect.
         /// </summary>
         public string telephone
         {
@@ -68,7 +72,7 @@ namespace Client.VueModel.Prospectss
         }
 
         /// <summary>
-        /// Numéro de téléphone du prospect, formaté (## ## ## ## ##)
+        /// Numéro de téléphone formaté pour une meilleure lisibilité.
         /// </summary>
         public string telephoneFormate
         {
@@ -85,19 +89,20 @@ namespace Client.VueModel.Prospectss
                                          telephone.Substring(8, 2));
                 }
                 else if (telephone.StartsWith("+"))
+                {
                     res = string.Format("0{0} {1} {2} {3} {4}",
                                          telephone.Substring(3, 1),
                                          telephone.Substring(4, 2),
                                          telephone.Substring(6, 2),
                                          telephone.Substring(8, 2),
                                          telephone.Substring(10, 2));
-
+                }
                 return res;
             }
         }
 
         /// <summary>
-        /// Date d'importation du prospect
+        /// Date d'importation du prospect.
         /// </summary>
         public DateTime? dateImport
         {
@@ -106,7 +111,7 @@ namespace Client.VueModel.Prospectss
         }
 
         /// <summary>
-        /// Formatte la date d'importation pour afficher la date et l'heure
+        /// Date d'importation formatée en chaîne (jour/mois/année heure:minute:seconde).
         /// </summary>
         public string? dateImportFormatee
         {
@@ -114,7 +119,7 @@ namespace Client.VueModel.Prospectss
         }
 
         /// <summary>
-        /// Adresse du prospect
+        /// Adresse du prospect.
         /// </summary>
         public string adresse
         {
@@ -123,7 +128,7 @@ namespace Client.VueModel.Prospectss
         }
 
         /// <summary>
-        /// Code postal du prospect
+        /// Code postal du prospect.
         /// </summary>
         public string codePostal
         {
@@ -132,7 +137,7 @@ namespace Client.VueModel.Prospectss
         }
 
         /// <summary>
-        /// Mail du prospect
+        /// Adresse e-mail du prospect.
         /// </summary>
         public string mail
         {
@@ -141,7 +146,7 @@ namespace Client.VueModel.Prospectss
         }
 
         /// <summary>
-        /// Statut actuel du prospect
+        /// Statut actuel du prospect (exemple : Non contacté, En cours).
         /// </summary>
         public Statut statut
         {
@@ -150,7 +155,7 @@ namespace Client.VueModel.Prospectss
         }
 
         /// <summary>
-        /// Liste des sources associées au prospect
+        /// Liste des sources associées au prospect.
         /// </summary>
         public List<string> sources
         {
@@ -159,7 +164,7 @@ namespace Client.VueModel.Prospectss
         }
 
         /// <summary>
-        /// Chaine de caractères des sources associées au prospect, séparées par des virgules
+        /// Liste des sources formatée sous forme de chaîne (séparée par des virgules).
         /// </summary>
         public string sourcesFormatees
         {
@@ -169,6 +174,9 @@ namespace Client.VueModel.Prospectss
             }
         }
 
+        /// <summary>
+        /// Indique si le prospect est sélectionné dans l'interface utilisateur.
+        /// </summary>
         public bool EstSelectionne
         {
             get => estSelectionne;
@@ -179,33 +187,51 @@ namespace Client.VueModel.Prospectss
             }
         }
 
+        /// <summary>
+        /// Constructeur prenant un modèle de prospect.
+        /// </summary>
+        /// <param name="model">Modèle sous-jacent du prospect.</param>
         public ProspectVM(Prospect model)
         {
             _model = model;
             _model.PropertyChanged += Model_PropertyChanged;
         }
 
+        /// <summary>
+        /// Constructeur par défaut, initialise un prospect avec des valeurs par défaut.
+        /// </summary>
         public ProspectVM()
         {
-
             _model = new Prospect(0, "", "", "", DateTime.Now, "", "", "", Statut.NON_CONTACTE);
             _model.PropertyChanged += Model_PropertyChanged;
         }
 
-        public void copy(ProspectVM copy) { }
+        /// <summary>
+        /// Copie les valeurs d'un autre VueModèle de prospect.
+        /// </summary>
+        /// <param name="copy">VueModèle source pour copier les données.</param>
+        public void copy(ProspectVM copy)
+        {
+            // Implémentez cette méthode si nécessaire.
+        }
 
-
-
+        /// <summary>
+        /// Notifie les observateurs d'un changement de propriété.
+        /// </summary>
+        /// <param name="name">Nom de la propriété modifiée.</param>
         protected void Notifier(string name)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
 
+        /// <summary>
+        /// Gestionnaire d'événement pour propager les modifications du modèle sous-jacent.
+        /// </summary>
+        /// <param name="sender">Objet source de l'événement.</param>
+        /// <param name="e">Données de l'événement.</param>
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName != null) Notifier(e.PropertyName);
         }
-
-
     }
 }

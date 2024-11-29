@@ -10,10 +10,22 @@ using System.Threading.Tasks;
 
 namespace Serveur.Data
 {
-    public class ScenarioDAOChatbot
+
+    /// <summary>
+    /// DAO pour la gestion des scénarios de chatbot.
+    /// Fournit des méthodes pour charger des scénarios, leurs questions et leurs transitions.
+    /// </summary>
+    public class ScenarioDAOChatbot : IScenarioDAO
     {
         private IBDDConnector _connector = new BDDConnectorSQLite();
 
+
+
+        /// <summary>
+        /// Charge un scénario spécifique par son ID, y compris ses questions et transitions.
+        /// </summary>
+        /// <param name="scenarioId">L'ID du scénario à charger.</param>
+        /// <returns>Un objet <see cref="Scenario"/> contenant toutes les informations.</returns>
         public async Task<Scenario> LoadScenarioAsync(int scenarioId)
         {
             await _connector.Connection.OpenAsync();
@@ -92,12 +104,6 @@ namespace Serveur.Data
                     string responseText = reader.GetString(reader.GetOrdinal("reponse"));
                     int idSuivant = reader.GetInt32(reader.GetOrdinal("idSuivant"));
 
-                    /*
-                    // Parse ENUM_REPONSES from the database string
-                    ENUM_REPONSES response = Enum.TryParse(responseText, true, out ENUM_REPONSES parsedResponse)
-                        ? parsedResponse
-                        : ENUM_REPONSES.TOUTES;*/
-
                     if (questions.ContainsKey(idQuestion) && questions.ContainsKey(idSuivant))
                     {
                         questions[idQuestion].AjouterTransition(responseText, questions[idSuivant]);
@@ -115,9 +121,9 @@ namespace Serveur.Data
 
 
         /// <summary>
-        /// Récupère tous les scénarios avec leurs questions et transitions.
+        /// Récupère tous les scénarios, y compris leurs questions initiales et transitions.
         /// </summary>
-        /// <returns>Liste de scénarios.</returns>
+        /// <returns>Liste de scénarios avec leurs détails.</returns>
         public async Task<List<Scenario>> RecupererTousScenarios()
         {
             var scenarios = new List<Scenario>();
@@ -204,12 +210,6 @@ namespace Serveur.Data
                         string responseText = reader.GetString(reader.GetOrdinal("reponse"));
                         int idSuivant = reader.GetInt32(reader.GetOrdinal("idSuivant"));
 
-                        /*
-                        // Parse ENUM_REPONSES
-                        ENUM_REPONSES response = Enum.TryParse(responseText, true, out ENUM_REPONSES parsedResponse)
-                            ? parsedResponse
-                            : ENUM_REPONSES.TOUTES;*/
-
                         // Ajouter la transition si les questions existent
                         if (questionsDictionary.ContainsKey(idQuestion) && questionsDictionary.ContainsKey(idSuivant))
                         {
@@ -226,18 +226,6 @@ namespace Serveur.Data
             {
                 await _connector.Connection.CloseAsync();
             }
-
-            /*
-            // Initialiser les questions initiales et actuelles pour les scénarios sans questions initiales explicites
-            foreach (var scenario in scenarios)
-            {
-                if (scenario.questionInitiale == null && scenario.questions.Any())
-                {
-                    var firstQuestion = scenario.questions.First();
-                    scenario.questionInitiale = firstQuestion;
-                    
-                }
-            }*/
 
             return scenarios;
         }

@@ -39,6 +39,7 @@ namespace Client.ChatBotProj.Vue
             this.scenariosVM.PropertyChanged += scenariosVM_PropertyChanged;
             this.scenariosVM.SetScenarios();
             this.prospectsVM = prospectsVM;
+           
         }
 
 

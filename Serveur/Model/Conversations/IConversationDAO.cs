@@ -14,7 +14,6 @@ namespace Serveur.Model.Conversations
         /// <param name="idProspect">L'ID du prospect pour lequel récupérer la conversation.</param>
         /// <returns>
         /// Une instance de <see cref="Conversation"/> si une conversation active est trouvée pour le prospect ;
-        /// sinon, retourne <c>null</c>.
         /// </returns>
         Task<Conversation?> RecupererConversationProspect(int idProspect);
 

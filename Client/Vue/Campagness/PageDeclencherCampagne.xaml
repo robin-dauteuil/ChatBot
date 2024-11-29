@@ -161,7 +161,7 @@
                 Width="200"
                 Height="40"
                 HorizontalAlignment="Center"
-                        Grid.Row="2" Click="DemarcheButton_Click"/>
+                        Grid.Row="2" Click="DemarcheButton_Click" IsEnabled="False"/>
             </Grid>
             <!-- Campaign Name and Start Button -->
             <StackPanel Grid.Column="1" Margin="20" VerticalAlignment="Center" >
