@@ -6,8 +6,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Question = Serveur.ChatBotProj.Question;
-using Scenario = Serveur.ChatBotProj.Scenario;
+using Question = Serveur.ChatBotProj.QuestionChatbot;
+using Scenario = Serveur.ChatBotProj.ScenarioChatbot;
 
 namespace Serveur.Data
 {

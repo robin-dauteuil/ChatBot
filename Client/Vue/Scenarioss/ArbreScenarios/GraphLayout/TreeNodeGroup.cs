@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Collections.ObjectModel;
 
-namespace Client.Vue.Scenarios.ArbreScenarios.GraphLayout
+namespace Client.Vue.Scenarioss.ArbreScenarios.GraphLayout
 {
     public class TreeNodeGroup : IEnumerable<ITreeNode>
     {

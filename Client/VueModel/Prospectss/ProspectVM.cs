@@ -1,19 +1,14 @@
 ﻿using Client.Model.Prospectss;
+
 using System;
 using System.Collections.Generic;
+
 using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Documents;
-using System.Windows.Media;
 
 namespace Client.VueModel.Prospectss
 {
-    public class ProspectVM : INotifyPropertyChanged
+    public class ProspectVM : Notificateur
     {
-        public event PropertyChangedEventHandler? PropertyChanged;
-
         private Prospect _model;
 
         private bool estSelectionne;
@@ -193,7 +188,6 @@ namespace Client.VueModel.Prospectss
         }
 
         public void copy(ProspectVM copy) { }
-
 
 
         protected void Notifier(string name)

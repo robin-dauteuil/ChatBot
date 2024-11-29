@@ -1,4 +1,5 @@
 ﻿using Client.Model.Conversationss;
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -6,15 +7,15 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+
+
 namespace Client.VueModel.Conversationss
 {
-    public class ConversationsVM : INotifyPropertyChanged
+    public class ConversationsVM : Notificateur
     {
-        public event PropertyChangedEventHandler? PropertyChanged;
-
         private Conversations model;
 
-        private List<ConversationVM> listeConversations = new List<ConversationVM>();
+        private ObservableCollection<ConversationVM> listeConversations;
 
         public IEnumerable<ConversationVM> ListeConversations
         {
@@ -27,22 +28,33 @@ namespace Client.VueModel.Conversationss
         public ConversationsVM(Conversations model)
         {
             this.model = model;
+
             listeConversations = new List<ConversationVM>();
+
+            listeConversations = new ObservableCollection<ConversationVM>();
+            foreach (Conversation conversation in model.listConversations)
+            {
+                listeConversations.Add(new ConversationVM(conversation));
+            }
+
             this.model.PropertyChanged += Model_PropertyChanged;
         }
 
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
+
             if (e.PropertyName == "conversations")
             {
                 UpdateListeConversations();
             }
         }
 
+
         protected void Notifier(string name)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
+
 
         private void UpdateListeConversations()
         {
@@ -51,7 +63,9 @@ namespace Client.VueModel.Conversationss
             {
                 listeConversations.Add(new ConversationVM(conversation));
             }
+
             Notifier("listeConversations");
+
         }
     }
 }

@@ -5,9 +5,262 @@ namespace Serveur.Data
 {
     public class ScenarioDAO : IScenarioDAO
     {
-        private IBDDConnector _connector = new BDDConnectorSQLite();
+        private IBDDConnector _connector;
+
         public ScenarioDAO()
         {
+            _connector = new BDDConnectorSQLite();
+        }
+
+        /// <summary>
+        /// Récupère tous les scénarios avec leurs questions et transitions.
+        /// </summary>
+        /// <returns>Liste de scénarios.</returns>
+        public async Task<List<Scenario>> RecupererTousScenarios()
+        {
+            var scenarios = new List<Scenario>();
+            var questionsDictionary = new Dictionary<int, Question>();
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+
+                // Étape 1 : Charger tous les scénarios avec leurs questions initiales
+                string queryScenarios = @"
+                SELECT s.idScenario, s.nom, s.idQuestionInitiale, q.intitule AS intituleInitiale
+                FROM Scenarios_Chatbot s
+                LEFT JOIN Questions q ON s.idQuestionInitiale = q.idQuestion";
+
+                using (var command = await _connector.CreateCommandAsync(queryScenarios))
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        int idScenario = reader.GetInt32(reader.GetOrdinal("idScenario"));
+                        string nom = reader.GetString(reader.GetOrdinal("nom"));
+
+                        // Créer un nouveau scénario
+                        var scenario = new Scenario { id = idScenario, nom = nom };
+                        scenarios.Add(scenario);
+
+                        // Gérer la question initiale
+                        if (!reader.IsDBNull(reader.GetOrdinal("idQuestionInitiale")) &&
+                            !reader.IsDBNull(reader.GetOrdinal("intituleInitiale")))
+                        {
+                            int idQuestionInitiale = reader.GetInt32(reader.GetOrdinal("idQuestionInitiale"));
+                            string intituleInitiale = reader.GetString(reader.GetOrdinal("intituleInitiale"));
+
+                            var initialQuestion = new Question { id = idQuestionInitiale, message = intituleInitiale };
+                            questionsDictionary[idQuestionInitiale] = initialQuestion;
+
+                            scenario.questionInitiale = initialQuestion;
+                        }
+                    }
+                }
+
+                // Étape 2 : Charger toutes les questions
+                string queryQuestions = @"
+                SELECT q.idQuestion, q.intitule, q.idScenario
+                FROM Questions q";
+
+                using (var command = await _connector.CreateCommandAsync(queryQuestions))
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        int idQuestion = reader.GetInt32(reader.GetOrdinal("idQuestion"));
+                        string intitule = reader.GetString(reader.GetOrdinal("intitule"));
+                        int idScenario = reader.GetInt32(reader.GetOrdinal("idScenario"));
+
+                        // Éviter d'écraser les questions initiales déjà chargées
+                        if (!questionsDictionary.ContainsKey(idQuestion))
+                        {
+                            questionsDictionary[idQuestion] = new Question { id = idQuestion, message = intitule };
+                        }
+                    }
+                }
+
+                // Étape 3 : Charger toutes les transitions
+                string queryTransitions = @"
+                        SELECT s.idQuestion, s.reponse, s.idSuivant
+                        FROM Suivre s";
+
+                using (var command = await _connector.CreateCommandAsync(queryTransitions))
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        int idQuestion = reader.GetInt32(reader.GetOrdinal("idQuestion"));
+                        string response = reader.GetString(reader.GetOrdinal("reponse"));
+
+                        // Vérifier si idSuivant est null
+                        int? idSuivant = reader.IsDBNull(reader.GetOrdinal("idSuivant"))
+                            ? (int?)null
+                            : reader.GetInt32(reader.GetOrdinal("idSuivant"));
+
+                        // Ajouter la transition si la question d'origine existe
+                        if (questionsDictionary.ContainsKey(idQuestion))
+                        {
+                            var questionSuivante = idSuivant.HasValue && questionsDictionary.ContainsKey(idSuivant.Value)
+                                ? questionsDictionary[idSuivant.Value]
+                                : null;
+
+                            questionsDictionary[idQuestion].AjouterTransition(response, questionSuivante);
+                        }
+                    }
+                }
+
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+
+            return scenarios;
+        }
+
+        /// <summary>
+        /// Enregistre un scénario dans la base de données
+        /// </summary>
+        /// <param name="scenario"></param>
+        /// <returns></returns>
+        public async Task<bool> EnregistrerScenario(Scenario scenario)
+        {
+            bool result = false;
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+
+                // Enregistrement du scénario
+                string query = "INSERT INTO Scenarios_Chatbot (nom) VALUES (@nom); SELECT last_insert_rowid();";
+
+                using (var command = await _connector.CreateCommandAsync(query, ("@nom", scenario.nom)))
+                {
+                    // Récupération de l'id du scénario
+                    long idScenario = (long)await command.ExecuteScalarAsync();
+
+
+                    // Enregistrement de la question initiale
+                    long idQuestion = await EnregistrerQuestion(scenario.questionInitiale, idScenario);
+
+                    if (idQuestion != 0)
+                    {
+                        string query2 = "UPDATE Scenarios_Chatbot SET idQuestionInitiale = @idQuestion WHERE idScenario = @idScenario;";
+
+                        using (var command2 = await _connector.CreateCommandAsync(query2, ("@idQuestion", idQuestion), ("@idScenario", idScenario)))
+                        {
+                            await command2.ExecuteNonQueryAsync();
+                        }
+                    }
+                }
+
+                result = true;
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Erreur lors de l'enregistrement d'un scénario : " + e.Message);
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Enregistre récursivement l'arborecence des questions d'un scénario
+        /// </summary>
+        /// <param name="question">question à enregistrer</param>
+        /// <param name="idScenario">id du scénario associé à la question</param>
+        /// <returns>id de la question après insertion dans la bdd</returns>
+        public async Task<long> EnregistrerQuestion(Question question, long idScenario)
+        {
+            long idQuestion = 0;
+
+            try
+            {
+                // S'il y a une question associé à une réponse dans le dictionnaire
+                if (question != null)
+                {
+                    // Enregistrement de la question
+                    string query = "INSERT INTO Questions (intitule, idScenario) VALUES (@intitule, @idScenario); SELECT last_insert_rowid();";
+
+                    using (var command = await _connector.CreateCommandAsync(query, ("@intitule", question.message), ("@idScenario", idScenario)))
+                    {
+                        // Récupération de l'id de la question
+                        idQuestion = (long)await command.ExecuteScalarAsync();
+                    }
+
+                    // Enregistrement des transitions (réponses -> question suivante)
+                    foreach (var transition in question.transitions)
+                    {
+                        // Enregistrement de la question suivante et récupération de son id
+                        long idSuivant = await EnregistrerQuestion(transition.Value, idScenario);
+
+                        // S'il y a une question suivante on associe la question (avec la réponse) à la question suivante, sinon on laisse idSuivant à NULL
+                        if (idSuivant != 0)
+                        {
+                            string query2 = "INSERT INTO Suivre (idQuestion, idSuivant, reponse) VALUES (@idQuestion, @idSuivant, @reponse);";
+
+                            using (var command = await _connector.CreateCommandAsync(query2, ("@idQuestion", idQuestion), ("@idSuivant", idSuivant), ("@reponse", transition.Key)))
+                            {
+                                await command.ExecuteNonQueryAsync();
+                            }
+                        }
+                        else
+                        {
+                            string query2 = "INSERT INTO Suivre (idQuestion, reponse) VALUES (@idQuestion, @reponse);";
+
+                            using (var command = await _connector.CreateCommandAsync(query2, ("@idQuestion", idQuestion), ("@reponse", transition.Key)))
+                            {
+                                await command.ExecuteNonQueryAsync();
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Erreur lors de l'enregistrement d'une question d'un scénario : " + e.Message);
+            }
+
+            return idQuestion;
+        }
+
+        /// <summary>
+        /// Supprime un scénario de la base de données
+        /// </summary>
+        /// <param name="id">id du scénario à supprimer</param>
+        /// <returns></returns>
+        public async Task<bool> SupprimerScenario(int id)
+        {
+            bool result = false;
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+
+                string query = "DELETE FROM Scenarios_Chatbot WHERE idScenario = @id;";
+
+                using (var command = await _connector.CreateCommandAsync(query, ("@id", id)))
+                {
+                    await command.ExecuteNonQueryAsync();
+                }
+
+                result = true;
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Erreur lors de la suppression d'un scénario : " + e.Message);
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+
+            return result;
         }
     }
 }

@@ -14,9 +14,9 @@ namespace Serveur.ChatBotProj
         private ScenarioDAOChatbot scenarioDAO = new ScenarioDAOChatbot();
         private CampagneDAO campagneDAO = new CampagneDAO();    
 
-        private static Scenario scenario;
+        private static ScenarioChatbot scenario;
 
-        public static Scenario Scenario
+        public static ScenarioChatbot Scenario
         {
             get { return scenario; }
             set { scenario = value; }
@@ -46,7 +46,7 @@ namespace Serveur.ChatBotProj
         private ChatBot chatBot = new ChatBot();
         private IMessageAdapteur messageAdapteur = new MessageConsoleAdapteur();
 
-        public async void DeclencherCampagne(Scenario scenario, List<Prospect> prospects, string nomCampagne)
+        public async void DeclencherCampagne(ScenarioChatbot scenario, List<Prospect> prospects, string nomCampagne)
         {
 
             string question = scenario.questionInitiale.message;
@@ -81,18 +81,18 @@ namespace Serveur.ChatBotProj
         }
 
 
-        public async Task<Scenario> RecupererScenario(int idScenario)
+        public async Task<ScenarioChatbot> RecupererScenario(int idScenario)
         {
-            Scenario scenario = await scenarioDAO.LoadScenarioAsync(idScenario);
+            ScenarioChatbot scenario = await scenarioDAO.LoadScenarioAsync(idScenario);
 
             return scenario;
         }
 
 
 
-        public async Task<List<Scenario>> RecupererTousScenarios()
+        public async Task<List<ScenarioChatbot>> RecupererTousScenarios()
         {
-            List<Scenario> scenarios = await scenarioDAO.RecupererTousScenarios();
+            List<ScenarioChatbot> scenarios = await scenarioDAO.RecupererTousScenarios();
 
             return scenarios;
         }
@@ -101,27 +101,27 @@ namespace Serveur.ChatBotProj
 
         private void InitScenario()
         {
-            ChatBotManager.scenario = new Scenario();
+            ChatBotManager.scenario = new ScenarioChatbot();
 
             Prospect prospect1 = new Prospect { prenom = "Jean" };
 
             List<Prospect> prospects = new List<Prospect> { prospect1 };
 
-            scenario = new Scenario();
+            scenario = new ScenarioChatbot();
 
             // Création des questions
-            Question question1 = new Question { message = "Bonjour ! Quel est votre prénom ?" };
-            Question question2 = new Question { message = "{Prénom}, êtes-vous prêt(e) à commencer l'estimation de votre bien ? (répondez par \"OUI\" ou \"NON\")" };
-            Question questionService = new Question { message = "Souhaitez-vous en savoir plus sur nos services ? (répondez par \"OUI\" ou \"NON\")" };
-            Question question3 = new Question { message = "Parfait, quelle est l'adresse de votre bien ?" };
-            Question question4 = new Question { message = "Quelle est la superficie de votre bien en m2 ? (approximatif)" };
-            Question question5 = new Question { message = "Envisagez-vous de vendre votre bien dans les prochains mois ? (\"OUI\" ou \"NON\")" };
-            Question questionDateVente = new Question { message = "Avez-vous une date en tête pour la mise en vente ?" };
-            Question question6 = new Question { message = "Souhaitez-vous être recontacté pour finaliser votre estimation ? (\"OUI\" ou \"NON\")" };
-            Question questionFinaleOui = new Question { message = "Merci pour toutes ces informations ! Nous vous contacterons bientôt pour finaliser votre estimation." };
-            Question questionFinaleNon = new Question { message = "Merci ! N'hésitez pas à revenir vers nous si vous souhaitez des informations complémentaires." };
-            Question questionFinEstimation = new Question { message = "Merci pour votre temps ! Bonne journée." };
-            Question questionFinService = new Question { message = "Merci d'avoir appris plus sur nos services ! Bonne journée." };
+            QuestionChatbot question1 = new QuestionChatbot { message = "Bonjour ! Quel est votre prénom ?" };
+            QuestionChatbot question2 = new QuestionChatbot { message = "{Prénom}, êtes-vous prêt(e) à commencer l'estimation de votre bien ? (répondez par \"OUI\" ou \"NON\")" };
+            QuestionChatbot questionService = new QuestionChatbot { message = "Souhaitez-vous en savoir plus sur nos services ? (répondez par \"OUI\" ou \"NON\")" };
+            QuestionChatbot question3 = new QuestionChatbot { message = "Parfait, quelle est l'adresse de votre bien ?" };
+            QuestionChatbot question4 = new QuestionChatbot { message = "Quelle est la superficie de votre bien en m2 ? (approximatif)" };
+            QuestionChatbot question5 = new QuestionChatbot { message = "Envisagez-vous de vendre votre bien dans les prochains mois ? (\"OUI\" ou \"NON\")" };
+            QuestionChatbot questionDateVente = new QuestionChatbot { message = "Avez-vous une date en tête pour la mise en vente ?" };
+            QuestionChatbot question6 = new QuestionChatbot { message = "Souhaitez-vous être recontacté pour finaliser votre estimation ? (\"OUI\" ou \"NON\")" };
+            QuestionChatbot questionFinaleOui = new QuestionChatbot { message = "Merci pour toutes ces informations ! Nous vous contacterons bientôt pour finaliser votre estimation." };
+            QuestionChatbot questionFinaleNon = new QuestionChatbot { message = "Merci ! N'hésitez pas à revenir vers nous si vous souhaitez des informations complémentaires." };
+            QuestionChatbot questionFinEstimation = new QuestionChatbot { message = "Merci pour votre temps ! Bonne journée." };
+            QuestionChatbot questionFinService = new QuestionChatbot { message = "Merci d'avoir appris plus sur nos services ! Bonne journée." };
 
             // Ajouter les transitions pour chaque question
             question1.AjouterTransition(ENUM_REPONSES.TOUTES, question2); // Passe à la confirmation après le prénom

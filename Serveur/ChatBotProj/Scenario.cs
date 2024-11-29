@@ -6,32 +6,32 @@ using System.Threading.Tasks;
 
 namespace Serveur.ChatBotProj
 {
-    public class Scenario
+    public class ScenarioChatbot
     {
         private int _id;
         private string _nom;
-        private List<Question> _questions;
+        private List<QuestionChatbot> _questions;
 
         
 
-        private Question _questionInitiale;
-        private Question _questionActuelle;
+        private QuestionChatbot _questionInitiale;
+        private QuestionChatbot _questionActuelle;
         
 
-        public Scenario()
+        public ScenarioChatbot()
         {
-            this._questions = new List<Question>();
+            this._questions = new List<QuestionChatbot>();
 
            
         }
 
-        public Question questionActuelle { get => _questionActuelle; set => _questionActuelle = value; }
-        public Question questionInitiale { get => _questionInitiale; set => _questionInitiale = value; }
-        public List<Question> questions { get => _questions; set => _questions = value; }
+        public QuestionChatbot questionActuelle { get => _questionActuelle; set => _questionActuelle = value; }
+        public QuestionChatbot questionInitiale { get => _questionInitiale; set => _questionInitiale = value; }
+        public List<QuestionChatbot> questions { get => _questions; set => _questions = value; }
         public string nom { get => _nom; set => _nom = value; }
         public int id { get => _id; set => _id = value; }
 
-        public Question PasserQuestionSuivante(ENUM_REPONSES reponse)
+        public QuestionChatbot PasserQuestionSuivante(ENUM_REPONSES reponse)
         {
             if (this.questionActuelle == null)
             {

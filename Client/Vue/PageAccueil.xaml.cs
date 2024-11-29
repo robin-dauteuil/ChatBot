@@ -16,6 +16,8 @@ using Client.Exceptions;
 using Client.Model.Prospectss;
 using Client.VueModel;
 using Client.VueModel.Prospectss;
+using HandyControl.Data;
+using MessageBox = HandyControl.Controls.MessageBox;
 
 namespace Client.Vue
 {
@@ -34,7 +36,7 @@ namespace Client.Vue
             this.parent = frame;
             // Récupération des prospects depuis le serveur
             this.prospectsVM = new ProspectsVM(new Prospects());
-            this.prospectsVM.PropertyChanged += prospectsVM_PropertyChanged;
+            this.prospectsVM.PropertyChanged += ProspectsVM_PropertyChanged;
             this.prospectsVM.SetProspects();
             DataContext = this;
         }
@@ -43,16 +45,25 @@ namespace Client.Vue
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void prospectsVM_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        private void ProspectsVM_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
             if (e.PropertyName == "listeProspects")
             {
                 this.MAJProspects();
+                UpdateNoConversationTextVisibility();
+            }
+        }
+
+        private void UpdateNoConversationTextVisibility()
+        {
+            if (prospectsVM.listeProspects.Any() == false)
+            {
+                TextePasDeConversation.Visibility = Visibility.Visible;
             }
         }
 
         /// <summary>
-        /// Met à jour l'affichage de la liste des prospects dans le datagrid
+        /// Met à jour l'affichage de la liste des prospects dans le listbox
         /// </summary>
         private void MAJProspects()
         {
@@ -65,7 +76,15 @@ namespace Client.Vue
             }
             catch (ExceptionReseau ex)
             {
-                MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = ex.Message,
+                    Caption = "Erreur réseau",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.ErrorGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
             }
 
             foreach (ProspectVM prospect in listProspects)

@@ -11,6 +11,14 @@ namespace Client.Model.Scenarioss
     {
         public Task<IEnumerable<Scenario>> RecupererTousScenarios();
 
+        /// <summary>
+        /// Enregistre un scénario sur le serveur.
+        /// </summary>
+        /// <param name="scenario">Le scénario à ajouter.</param>
+        /// <returns>Retourne true si l'enregistrement est réussi, false sinon.</returns>
+        /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de l'enregistrement du scénario.</exception>
+        public Task EnregistrerScenario(Scenario scenario);
+
         public Task<bool> DeclencherCampagne(CampagneDTO campagneDTO);
     }
 }

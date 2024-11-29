@@ -14,9 +14,19 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+
 using Client.Model;
 using Client.Vue.Prospectss;
 using Client.VueModel.Prospectss;
+
+using Client.Exceptions;
+using Client.Model;
+using Client.Model.Prospectss;
+using Client.Vue.Prospectss;
+using Client.VueModel.Prospectss;
+using HandyControl.Data;
+using MessageBox = HandyControl.Controls.MessageBox;
+
 
 namespace Client.Vue.Conversationss
 {
@@ -25,35 +35,42 @@ namespace Client.Vue.Conversationss
     /// </summary>
     public partial class PageListeConversations : Page
     {
-        public ProspectsVM ProspectsVM { get; }  // Propriété pour le DataContext
+        private ProspectsVM prospectsVM;
         private Frame parent;
-        public PageListeConversations(Frame frame, ProspectsVM prospectsVM)
+        public PageListeConversations(Frame frame)
         {
             InitializeComponent();
+
             this.parent = frame;
-            this.ProspectsVM = prospectsVM;
-
-            if (!ProspectsVM.listeProspects.Any())
-            {
-                ProspectsVM?.SetProspects();
-            }
+            this.prospectsVM = new ProspectsVM(new Prospects());
+            this.prospectsVM.PropertyChanged += ProspectsVM_PropertyChanged;
+            this.prospectsVM.SetProspects();
             DataContext = this;
+
             ListBoxProspects.SelectedItem = null;
-            ProspectsVM.PropertyChanged += ProspectsVM_PropertyChanged;
-            UpdateNoProspectTextVisibility();
         }
 
-        private void ProspectsVM_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        /// <summary>
+        /// Met à jour la liste des prospects à chaque modification de celle-ci
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void ProspectsVM_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(ProspectsVM.listeProspects))
+            if (e.PropertyName == "listeProspects")
             {
-                UpdateNoProspectTextVisibility();
+                this.MAJProspects();
+                UpdateNoProspectNoConversationTextVisibility();
             }
         }
 
-        private void UpdateNoProspectTextVisibility()
+        private void UpdateNoProspectNoConversationTextVisibility()
         {
-            TexteAucunProspect.Visibility = ProspectsVM.listeProspects.Any() ? Visibility.Collapsed : Visibility.Visible;
+            if(prospectsVM.listeProspects.Any() == false)
+            {
+                TexteAucunProspect.Visibility = Visibility.Visible;
+            }
+
             if (ListBoxProspects.SelectedItem == null)
             {
                 TextePasDeConversation.Visibility = Visibility.Visible;
@@ -70,11 +87,35 @@ namespace Client.Vue.Conversationss
             }
         }
 
-        // Cette méthode se déclenche lors de la navigation sur la page
-        public void OnPageNavigated()
+        /// <summary>
+        /// Met à jour l'affichage de la liste des prospects dans le listbox
+        /// </summary>
+        private void MAJProspects()
         {
-            ProspectsVM?.SetProspects();
-            UpdateNoProspectTextVisibility();
+            this.ListBoxProspects.Items.Clear();
+            IEnumerable<ProspectVM> listProspects = new List<ProspectVM>();
+
+            try
+            {
+                listProspects = this.prospectsVM.listeProspects;
+            }
+            catch (ExceptionReseau ex)
+            {
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = ex.Message,
+                    Caption = "Erreur réseau",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.ErrorGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
+            }
+
+            foreach (ProspectVM prospect in listProspects)
+            {
+                this.ListBoxProspects.Items.Add(prospect);
+            }
         }
     }
 }
