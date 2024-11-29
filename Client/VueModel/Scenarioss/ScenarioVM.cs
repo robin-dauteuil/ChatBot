@@ -9,22 +9,22 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Xml.Linq;
+using System.ComponentModel;
 
 namespace Client.VueModel.Scenarioss
 {
-    public class ScenarioVM : INotifyPropertyChanged
+    public class ScenarioVM : Notificateur
     {
-        public event PropertyChangedEventHandler? PropertyChanged;
 
         private Scenario model;
         private TreeContainer treeContainer;
 
         public Scenario Model { get { return model; } }
 
-        public TreeContainer TreeContainer 
-        { 
-            get { return treeContainer; } 
-            set { treeContainer = value; } 
+        public TreeContainer TreeContainer
+        {
+            get { return treeContainer; }
+            set { treeContainer = value; }
         }
 
         public int Id
@@ -33,13 +33,13 @@ namespace Client.VueModel.Scenarioss
             set { model.id = value; }
         }
 
-        public string Nom
+        public string nom
         {
             get { return model.nom; }
             set { model.nom = value; }
         }
 
-        public Question QuestionInitiale
+        public Question questionInitiale
         {
             get { return model.questionInitiale; }
         }
@@ -68,7 +68,7 @@ namespace Client.VueModel.Scenarioss
             treeContainer = new TreeContainer();
         }
 
-        
+
         /// <summary>
         /// Crée les questions du scénario à partir du treeContainer
         /// </summary>

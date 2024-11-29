@@ -130,12 +130,25 @@ namespace Serveur.Controllers
         [HttpPost("ImporterProspects")]
         public async Task<ActionResult> ImporterProspect(List<Prospect> prospects)
         {
-            ActionResult result = new BadRequestResult();
-            bool isSuccess = await prospectManager.ImporterProspects(prospects);
-
-            if (isSuccess)
+            ActionResult result;
+            try
             {
-                result = Ok();
+                bool isSuccess = await prospectManager.ImporterProspects(prospects);
+
+                if (isSuccess)
+                {
+                    result = Ok("Tous les prospects ont été importés avec succès.");
+                }
+                else
+                {
+                    // Succès partiel ou échec
+                    result = StatusCode(206, "Certains prospects n'ont pas pu être importés.");
+                }
+            }
+            catch (Exception ex)
+            {
+                // En cas d'erreur interne
+                result = StatusCode(500, $"Erreur interne : {ex.Message}");
             }
 
             return result;

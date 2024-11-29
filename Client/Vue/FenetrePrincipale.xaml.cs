@@ -48,7 +48,13 @@ namespace Client.Vue
         private void OnMainWindowLoaded(object sender, RoutedEventArgs e)
         {
             menuSelectedItem(accueilMenu);
+            ContentFrame.Navigate(new PageAccueil(ContentFrame));
         }
+
+        /// <summary>
+        /// Permet de changer les proportions/couleurs des différents items du menu lors de sa sélection.
+        /// </summary>
+        /// <param name="item"></param>
         private void menuSelectedItem(SideMenuItem item)
         {
             if (_previousSelectedItem != null)
@@ -74,7 +80,6 @@ namespace Client.Vue
                 selectedIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + "Bleu.png"));
             }
             _previousSelectedItem.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0070c0"));
-            ContentFrame.Navigate(new PageAccueil(ContentFrame));
         }
 
         private void SideMenuSelectionChanged(object sender, FunctionEventArgs<object> e)
@@ -88,7 +93,6 @@ namespace Client.Vue
                     case "Accueil":
                         ContentFrame.Navigate(new PageAccueil(ContentFrame));
                         break;
-
                     case "Prospects":
                         ContentFrame.Navigate(new PageListeProspects(ContentFrame, ProspectsVM));
                         break;
@@ -96,9 +100,7 @@ namespace Client.Vue
                         ContentFrame.Navigate(new PageListeScenarios(ContentFrame, ScenariosVM));
                         break;
                     case "Conversations":
-                        var pageListeConversations = new PageListeConversations(ContentFrame, ProspectsVM);
-                        ContentFrame.Navigate(pageListeConversations);
-                        pageListeConversations.OnPageNavigated();
+                        ContentFrame.Navigate(new PageListeConversations(ContentFrame));
                         break;
                     case "Paramètres":
                         ContentFrame.Navigate(new PageParametre(ContentFrame));
@@ -107,7 +109,6 @@ namespace Client.Vue
                         break;
                 }
             }
-
         }
     }
 }

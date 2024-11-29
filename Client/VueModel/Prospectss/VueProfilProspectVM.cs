@@ -7,7 +7,7 @@ namespace Client.VueModel.Prospectss
     /// <summary>
     /// Vue-modèle de la page profil prospect
     /// </summary>
-    internal class ProfilProspectVM
+    public class VueProfilProspectVM : Notificateur
     {
         private readonly ProspectVM prospect;
 
@@ -70,7 +70,7 @@ namespace Client.VueModel.Prospectss
         /// Crée une instance de la classe ProfilProspectVM
         /// </summary>
         /// <param name="prospect"> prospect </param>
-        public ProfilProspectVM(ProspectVM prospect)
+        public VueProfilProspectVM(ProspectVM prospect)
         {
             this.prospect = prospect;
 

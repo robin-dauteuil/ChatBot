@@ -1,20 +1,15 @@
-﻿using Client.Model;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Client.ChatBotProj.DTO;
-using System.ComponentModel;
-using Client.Reseau;
-using Client.Model.Scenarioss;
-using Client.VueModel.Prospectss;
+﻿using Client.ChatBotProj.DTO;
 using Client.Model.Prospectss;
+
 using Client.Vue.Scenarioss.ArbreScenarios.TreeContainer;
+using Client.Model.Scenarioss;
+using Client.Reseau;
+using Client.VueModel.Prospectss;
+using System.ComponentModel;
 
 namespace Client.VueModel.Scenarioss
 {
-    public class ScenariosVM
+    public class ScenariosVM : Notificateur
     {
 
         private IScenarioDAO _scenarioDAO;
@@ -51,7 +46,7 @@ namespace Client.VueModel.Scenarioss
 
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == "listeScenarios")
+            if (e.PropertyName == nameof(_model.listeScenarios))
             {
                 UpdateListeScenarios();
             }
@@ -62,7 +57,6 @@ namespace Client.VueModel.Scenarioss
         protected void Notifier(string name)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-
         }
 
         public async Task EnregistrerScenario(ScenarioVM scenarioVM)
@@ -81,7 +75,7 @@ namespace Client.VueModel.Scenarioss
             {
                 _listeScenarios.Add(new ScenarioVM(scenario));
             }
-            Notifier("listeScenarios");
+            Notifier(nameof(listeScenarios));
         }
 
         /// <summary>
@@ -105,7 +99,7 @@ namespace Client.VueModel.Scenarioss
             // Construire le DTO de la campagne
             CampagneDTO campagneDTO = new CampagneDTO
             {
-                Scenario = scenario.Model,
+                Scenario = scenario.model,
                 NomCampagne = nomCampagne,
                 Prospects = prospects
             };

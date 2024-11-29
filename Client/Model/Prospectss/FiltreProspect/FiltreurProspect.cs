@@ -40,15 +40,12 @@ namespace Client.Model.Prospectss.FiltreProspect
                 query = query.Where(p => p.dateImport <= filtres.dateFin.Value);
             }
 
-            // Filtrer par statut de liste noire
-            if (filtres.voirListeNoire && !filtres.voirSansListeNoire)
-            {
-                query = query.Where(p => p.model.statut == Statut.LISTE_NOIRE);
-            }
+           
 
-            if (filtres.voirSansListeNoire && !filtres.voirListeNoire)
+            // Filtrer par statut si au moins un statut est sélectionné
+            if (filtres.StatutsFiltrees != null && filtres.StatutsFiltrees.Count > 0)
             {
-                query = query.Where(p => p.model.statut != Statut.LISTE_NOIRE);
+                query = query.Where(p => filtres.StatutsFiltrees.Contains(p.model.statut));
             }
 
             // Retourner la liste filtrée sous forme asynchrone
