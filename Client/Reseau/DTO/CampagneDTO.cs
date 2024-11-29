@@ -1,4 +1,4 @@
-﻿using Client.Model.Prospectss;
+using Client.Model.Prospectss;
 using Client.Model.Scenarioss;
 using System;
 using System.Collections.Generic;
@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Client.ChatBotProj.DTO
+namespace Client.Reseau.DTO
 {
     public class CampagneDTO
     {

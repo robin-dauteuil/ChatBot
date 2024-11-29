@@ -7,7 +7,7 @@ using Client.VueModel.Prospectss;
 
 namespace Client.Model.ImportFichier
 {
-    internal class FichierCSVImporteur : FichierImporteur
+    public class FichierCSVImporteur : FichierImporteur
     {
         // Déclarez les en-têtes obligatoires et optionnels
         private readonly string[] enTetesObligatoires = { "Nom", "Prenom", "Telephone" };

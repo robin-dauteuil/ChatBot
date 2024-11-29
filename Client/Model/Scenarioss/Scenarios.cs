@@ -19,7 +19,7 @@ namespace Client.Model.Scenarioss
             _listeScenarios = new List<Scenario>();
         }
 
-        public void AjouterProspect(Scenario scenario)
+        public void AjouterScenario(Scenario scenario)
         {
             _listeScenarios.Add(scenario);
             Notifier(nameof(listeScenarios));

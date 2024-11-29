@@ -1,4 +1,4 @@
-﻿using Client.Exceptions;
+using Client.Exceptions;
 using Client.Model.Scenarioss;
 using Client.Vue.Scenarioss.ArbreScenarios.GraphLayout;
 using Client.Vue.Scenarioss.ArbreScenarios.TreeContainer;

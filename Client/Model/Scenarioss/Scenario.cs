@@ -31,5 +31,7 @@ namespace Client.Model.Scenarioss
         {
             this._id = 0;
         }
+           
+
     }
 }

@@ -1,4 +1,9 @@
-﻿using Serveur.Data;
+using Serveur.ChatBotProj;
+using Serveur.ChatBotProj.Data;
+using Serveur.ChatBotProj.ExceptionChatBot;
+using Serveur.Data;
+using Serveur.Model.Campagnes;
+using Serveur.Model.Conversations;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
 using System;
@@ -9,26 +14,34 @@ using System.Threading.Tasks;
 
 namespace Serveur.ChatBotProj
 {
+    /// <summary>
+    /// Classe principale de gestion du chatbot.
+    /// Responsable de la coordination entre les scénarios, les campagnes, les conversations, et le chatbot.
+    /// </summary>
     internal class ChatBotManager
     {
-        private ScenarioDAOChatbot scenarioDAO = new ScenarioDAOChatbot();
-        private CampagneDAO campagneDAO = new CampagneDAO();    
+        
+        private IScenarioDAO scenarioDAO = new ScenarioDAO();
 
-        private static ScenarioChatbot scenario;
+        
+        private ICampagneDAO campagneDAO = new CampagneDAO();
 
-        public static ScenarioChatbot Scenario
-        {
-            get { return scenario; }
-            set { scenario = value; }
-        }
+        
+        private IConversationDAO conversationDAO = new ConversationDAO();
 
+        /// <summary>
+        /// Constructeur par défaut.
+        /// </summary>
         public ChatBotManager()
         {
-            this.InitScenario();
         }
 
+        
         private static ChatBotManager instance;
 
+        /// <summary>
+        /// Propriété pour accéder à l'instance unique (singleton) du ChatBotManager.
+        /// </summary>
         public static ChatBotManager Instance
         {
             get
@@ -41,119 +54,109 @@ namespace Serveur.ChatBotProj
             }
         }
 
+        
         private IParser parser = new Parser();
 
+        
         private ChatBot chatBot = new ChatBot();
+
+        
         private IMessageAdapteur messageAdapteur = new MessageConsoleAdapteur();
 
-        public async void DeclencherCampagne(ScenarioChatbot scenario, List<Prospect> prospects, string nomCampagne)
+        /// <summary>
+        /// Déclenche une campagne en créant les conversations et en envoyant la première question.
+        /// </summary>
+        /// <param name="scenario">Le scénario utilisé pour la campagne.</param>
+        /// <param name="prospects">La liste des prospects ciblés.</param>
+        /// <param name="nomCampagne">Le nom de la campagne.</param>
+        public async void DeclencherCampagne(Scenario scenario, List<Prospect> prospects, string nomCampagne)
         {
-
-            string question = scenario.questionInitiale.message;
+            string question = scenario.questionInitiale.ObtenirMessageFormateAvecPossibilites();
             foreach (Prospect prospect in prospects)
             {
-                await this.campagneDAO.CreerCampagneAvecConversations(scenario, prospects, nomCampagne);
+                
+                await this.campagneDAO.CreerCampagneAvecConversations(scenario, prospect, nomCampagne);
+
+                // Récupérer la conversation en cours pour ce prospect
+                Conversation? conversation = await conversationDAO.RecupererConversationProspect(prospect.idProspect);
+
+                
+                await conversationDAO.InsererMessageChatBot(question, conversation);
+
+               
                 this.messageAdapteur.EnvoyerMessage(question, prospect);
             }
-            
         }
 
-
-
-        public void RecevoirReponse(Prospect prospect, string message)
+        /// <summary>
+        /// Traite la réponse d'un prospect à une question.
+        /// </summary>
+        /// <param name="prospect">Le prospect ayant répondu.</param>
+        /// <param name="message">Le message de réponse du prospect.</param>
+        public async void RecevoirReponse(Prospect prospect, string message)
         {
+            // Récupérer la conversation en cours pour le prospect
+            Conversation conversationEncours = await RecupererConversation(prospect.idProspect);
 
-            ENUM_REPONSES response = parser.ConvertMessageToResponse(message);
+            // Parser la réponse reçue
+            string reponse = parser.ParseReponse(message);
+            await conversationDAO.InsererMessageProspect(reponse, conversationEncours);
 
-            string questionSuivante;
+
+            Question actuelle = conversationEncours.questionActuelle;
+
+            
+            
+
+            // Déterminer la question suivante
+            Question questionSuivante = new Question();
+            string questionSuivanteMessage;
+
             try
             {
-                 questionSuivante = chatBot.RecupererQuestionSuivante(ChatBotManager.Scenario, response);
+                
+                
+                // Récupérer la question suivante en fonction de la réponse
+                questionSuivante = chatBot.RecupererQuestionSuivante(actuelle, reponse);
+                questionSuivanteMessage = questionSuivante.ObtenirMessageFormateAvecPossibilites();
+
+                // Mettre à jour la question actuelle de la conversation
+                await conversationDAO.MettreAJourQuestionActuelle(conversationEncours, questionSuivante);
             }
-            catch(ExceptionFinScenario)
+            catch (ExceptionFinScenario)
             {
-                questionSuivante = "Merci pour votre participation. A bientôt !";
+                // Si le scénario est terminé, envoyer un message de fin
+                questionSuivanteMessage = "Merci pour votre participation. À bientôt !";
             }
 
+            // Insérer le message de la prochaine question dans la conversation
+            await conversationDAO.InsererMessageChatBot(questionSuivanteMessage, conversationEncours);
 
-            messageAdapteur.EnvoyerMessage(questionSuivante, prospect);
-
+            // Envoyer la prochaine question au prospect
+            messageAdapteur.EnvoyerMessage(questionSuivanteMessage, prospect);
         }
 
-
-        public async Task<ScenarioChatbot> RecupererScenario(int idScenario)
+        /// <summary>
+        /// Récupère une conversation en cours pour un prospect donné.
+        /// </summary>
+        /// <param name="idProspect">L'ID du prospect.</param>
+        /// <returns>La conversation en cours.</returns>
+        private async Task<Conversation> RecupererConversation(int idProspect)
         {
-            ScenarioChatbot scenario = await scenarioDAO.LoadScenarioAsync(idScenario);
-
-            return scenario;
-        }
-
-
-
-        public async Task<List<ScenarioChatbot>> RecupererTousScenarios()
-        {
-            List<ScenarioChatbot> scenarios = await scenarioDAO.RecupererTousScenarios();
-
-            return scenarios;
-        }
-
-
-
-        private void InitScenario()
-        {
-            ChatBotManager.scenario = new ScenarioChatbot();
-
-            Prospect prospect1 = new Prospect { prenom = "Jean" };
-
-            List<Prospect> prospects = new List<Prospect> { prospect1 };
-
-            scenario = new ScenarioChatbot();
-
-            // Création des questions
-            QuestionChatbot question1 = new QuestionChatbot { message = "Bonjour ! Quel est votre prénom ?" };
-            QuestionChatbot question2 = new QuestionChatbot { message = "{Prénom}, êtes-vous prêt(e) à commencer l'estimation de votre bien ? (répondez par \"OUI\" ou \"NON\")" };
-            QuestionChatbot questionService = new QuestionChatbot { message = "Souhaitez-vous en savoir plus sur nos services ? (répondez par \"OUI\" ou \"NON\")" };
-            QuestionChatbot question3 = new QuestionChatbot { message = "Parfait, quelle est l'adresse de votre bien ?" };
-            QuestionChatbot question4 = new QuestionChatbot { message = "Quelle est la superficie de votre bien en m2 ? (approximatif)" };
-            QuestionChatbot question5 = new QuestionChatbot { message = "Envisagez-vous de vendre votre bien dans les prochains mois ? (\"OUI\" ou \"NON\")" };
-            QuestionChatbot questionDateVente = new QuestionChatbot { message = "Avez-vous une date en tête pour la mise en vente ?" };
-            QuestionChatbot question6 = new QuestionChatbot { message = "Souhaitez-vous être recontacté pour finaliser votre estimation ? (\"OUI\" ou \"NON\")" };
-            QuestionChatbot questionFinaleOui = new QuestionChatbot { message = "Merci pour toutes ces informations ! Nous vous contacterons bientôt pour finaliser votre estimation." };
-            QuestionChatbot questionFinaleNon = new QuestionChatbot { message = "Merci ! N'hésitez pas à revenir vers nous si vous souhaitez des informations complémentaires." };
-            QuestionChatbot questionFinEstimation = new QuestionChatbot { message = "Merci pour votre temps ! Bonne journée." };
-            QuestionChatbot questionFinService = new QuestionChatbot { message = "Merci d'avoir appris plus sur nos services ! Bonne journée." };
-
-            // Ajouter les transitions pour chaque question
-            question1.AjouterTransition(ENUM_REPONSES.TOUTES, question2); // Passe à la confirmation après le prénom
-
-            // Confirmation de début d'estimation
-            question2.AjouterTransition(ENUM_REPONSES.OUI, question3);    // Si "OUI", passe à la question sur l'adresse
-            question2.AjouterTransition(ENUM_REPONSES.NON, questionService); // Si "NON", demande si l'utilisateur souhaite en savoir plus sur les services
-
-            // Information sur les services
-            questionService.AjouterTransition(ENUM_REPONSES.OUI, questionFinService); // Si "OUI", fin d'estimation avec informations sur les services
-            questionService.AjouterTransition(ENUM_REPONSES.NON, questionFinEstimation); // Si "NON", termine l'estimation
-
-            // Demande de l'adresse
-            question3.AjouterTransition(ENUM_REPONSES.TOUTES, question4); // Passe à la question sur la superficie après l'adresse
-
-            // Demande de la superficie
-            question4.AjouterTransition(ENUM_REPONSES.TOUTES, question5); // Si réponse textuelle, passe à l'intention de vente
-
-            // Questions sur la vente dans les prochains mois
-            question5.AjouterTransition(ENUM_REPONSES.OUI, questionDateVente);    // Si "OUI", demande une date de mise en vente
-            question5.AjouterTransition(ENUM_REPONSES.NON, questionFinaleNon); // Si "NON", termine sans contact
-
-            // Demande de date de vente, puis contact final
-            questionDateVente.AjouterTransition(ENUM_REPONSES.TOUTES, question6); // Passe à la demande de contact après la date
-
-            // Question de contact pour finalisation
-            question6.AjouterTransition(ENUM_REPONSES.OUI, questionFinaleOui); // Si "OUI", message final avec contact
-            question6.AjouterTransition(ENUM_REPONSES.NON, questionFinaleNon); // Si "NON", message final sans contact
-
-            // Initialiser le scénario avec la première question
-            scenario.questionInitiale = question1;
             
+            Conversation conversation = await conversationDAO.RecupererConversationProspect(idProspect);
+            return conversation;
+        }
+
+        
+        /// <summary>
+        /// Récupère tous les scénarios disponibles.
+        /// </summary>
+        /// <returns>Une liste de tous les scénarios.</returns>
+        public async Task<List<Scenario>> RecupererTousScenarios()
+        {
+            List<Scenario> scenarios = await scenarioDAO.RecupererTousScenarios();
+            return scenarios;
         }
     }
 }

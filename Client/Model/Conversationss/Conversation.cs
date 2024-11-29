@@ -1,5 +1,8 @@
 ﻿using Client.Model.Campagness;
 using Client.Model.Scenarioss;
+using System;
+using System.Collections.Generic;
+
 using System.ComponentModel;
 
 namespace Client.Model.Conversationss
@@ -23,6 +26,7 @@ namespace Client.Model.Conversationss
             {
                 return _id;
             }
+
         }
 
         /// <summary>

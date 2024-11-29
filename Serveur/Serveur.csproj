@@ -14,7 +14,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Remove="ChatBotProj\Data\database.sqlite" />
     <None Remove="Data\chatbotrcs.db" />
     <None Remove="Data\database.sqlite" />
   </ItemGroup>
@@ -27,9 +26,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="ChatBotProj\Data\database.sqlite">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Resource>
     <Resource Include="Data\database.sqlite">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Resource>

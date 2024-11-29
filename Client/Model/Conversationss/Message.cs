@@ -1,4 +1,4 @@
-﻿namespace Client.Model.Conversationss
+namespace Client.Model.Conversationss
 {
     public class Message
     {

@@ -14,6 +14,9 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Client.Model;
+using Client.Vue.Prospectss;
+using Client.VueModel.Prospectss;
 using Client.Exceptions;
 using Client.Model;
 using Client.Model.Prospectss;
@@ -21,6 +24,7 @@ using Client.Vue.Prospectss;
 using Client.VueModel.Prospectss;
 using HandyControl.Data;
 using MessageBox = HandyControl.Controls.MessageBox;
+
 
 namespace Client.Vue.Conversationss
 {

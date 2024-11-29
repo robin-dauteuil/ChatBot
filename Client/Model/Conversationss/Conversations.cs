@@ -1,4 +1,4 @@
-﻿using Client.VueModel;
+using Client.VueModel;
 
 namespace Client.Model.Conversationss
 {
