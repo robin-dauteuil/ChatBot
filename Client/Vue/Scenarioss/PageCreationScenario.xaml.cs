@@ -293,7 +293,10 @@ namespace Client.Vue.Scenarioss
         {
             Button boutonPrincipal = (Button)sender;
 
-            FenetreModifierTexte fenetreModificationTexte = new FenetreModifierTexte(boutonPrincipal);
+            Grid grilleParent = (Grid)boutonPrincipal.Parent;
+            bool estQuestion = grilleParent.Tag.ToString() == "Question";
+
+            FenetreModifierTexte fenetreModificationTexte = new FenetreModifierTexte(boutonPrincipal, estQuestion);
             fenetreModificationTexte.ShowDialog();
         }
 
@@ -569,7 +572,7 @@ namespace Client.Vue.Scenarioss
         {
             MessageBoxResult? result = MessageBox.Show(new MessageBoxInfo
             {
-                Message = "Voulez-vous enregistrer ce scénario ?",
+                Message = "Êtes-vous sûr de vouloir enregistrer ce scénario ?",
                 Caption = "Confirmation",
                 Button = MessageBoxButton.YesNo,
                 IconBrushKey = ResourceToken.AccentBrush,
@@ -592,6 +595,7 @@ namespace Client.Vue.Scenarioss
                         IconKey = ResourceToken.InfoGeometry,
                         StyleKey = "MessageBoxCustom"
                     });
+                    this.parent.Navigate(new PageListeScenarios(parent, scenariosVM));
                 }
                 catch (ExceptionReseau ex)
                 {
@@ -608,6 +612,11 @@ namespace Client.Vue.Scenarioss
             }
         }
 
+        /// <summary>
+        /// Clic sur le bouton pour retourner à la liste des scénarios
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void BtnRetour_Click(object sender, RoutedEventArgs e)
         {
             this.parent.GoBack();
