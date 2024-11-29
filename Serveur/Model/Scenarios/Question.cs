@@ -98,6 +98,8 @@ namespace Serveur.Model.Scenarios
         /// <param name="message">Le message associé à la question.</param>
         public Question(string message)
         {
+            this.message = message;
+        }
 
         public Question(string message, int id = 0)
         {
@@ -107,15 +109,6 @@ namespace Serveur.Model.Scenarios
             this._transitions = new Dictionary<string, Question>();
         }
 
-
-        /// <summary>
-        /// Initialise une nouvelle instance vide de la classe <see cref="Question"/>.
-        /// </summary>
-        public Question()
-        {
-            this._message = "";
-            this._transitions = new Dictionary<string, Question>();
-        }
 
 
         /// <summary>

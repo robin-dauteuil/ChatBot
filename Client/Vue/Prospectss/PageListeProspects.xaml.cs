@@ -813,5 +813,11 @@ namespace Client.Vue.Prospectss
             MettreaJourStyleBtnConversation();
             SupprimerButton.Style = (Style)Resources["BoutonSupprimer"];
         }
+
+        private void DemarcherProspect_Button(object sender, RoutedEventArgs e)
+        {
+            PageDeclencherCampagne page = new PageDeclencherCampagne(parent, prospectsVM);
+            parent.Navigate(page);
+        }
     }
 }

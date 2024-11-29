@@ -31,13 +31,7 @@ namespace Client.Model.Scenarioss
         {
             this._id = 0;
         }
-
-        public Question questionInitiale { get => _questionInitiale; set => _questionInitiale = value; }
-        public string nom { get => _nom; set => _nom = value; }
-        public int id { get => _id; set => _id = value; }
-
-
-            
+           
 
     }
 }

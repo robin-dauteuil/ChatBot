@@ -1,20 +1,15 @@
-<<<<<<<< HEAD:Serveur/Model/Prospects/Prospect.cs
-﻿using Serveur.Model.Conversations;
+using Serveur.Model.Conversations;
 using System;
 using System.Collections.Generic;
-========
-﻿using Client.Model.Conversationss;
-using Client.VueModel;
->>>>>>>> S4:Client/Model/Prospectss/Prospect.cs
 using System.ComponentModel;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
 
-<<<<<<<< HEAD:Serveur/Model/Prospects/Prospect.cs
 namespace Serveur.Model.Prospects
-========
-namespace Client.Model.Prospectss
->>>>>>>> S4:Client/Model/Prospectss/Prospect.cs
 {
-    public class Prospect : Notificateur
+    public class Prospect : INotifyPropertyChanged
     {
         private int _idProspect;
         private string? _nom;
@@ -64,15 +59,12 @@ namespace Client.Model.Prospectss
         {
             sources = new List<string>();
             conversations = new List<Conversation>();
-<<<<<<<< HEAD:Serveur/Model/Prospects/Prospect.cs
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void Notifier(string name)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-========
->>>>>>>> S4:Client/Model/Prospectss/Prospect.cs
         }
     }
 }

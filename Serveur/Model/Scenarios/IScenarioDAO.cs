@@ -7,12 +7,7 @@
     /// </summary>
     public interface IScenarioDAO
     {
-        /// <summary>
-        /// Charge un scénario spécifique à partir de son ID, y compris ses questions et transitions.
-        /// </summary>
-        /// <param name="scenarioId">L'ID du scénario à charger.</param>
-        /// <returns>Le scénario chargé, y compris ses questions et transitions.</returns>
-        Task<Scenario> RecupererScenario(int scenarioId);
+
 
         /// <summary>
         /// Récupère tous les scénarios disponibles, avec leurs questions et transitions.

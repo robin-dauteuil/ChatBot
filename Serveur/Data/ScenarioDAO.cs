@@ -262,5 +262,105 @@ namespace Serveur.Data
 
             return result;
         }
+
+        /// <summary>
+        /// Charge un scénario spécifique par son ID, y compris ses questions et transitions.
+        /// </summary>
+        /// <param name="scenarioId">L'ID du scénario à charger.</param>
+        /// <returns>Un objet <see cref="Scenario"/> contenant toutes les informations.</returns>
+        public async Task<Scenario> RecupererScenario(int scenarioId)
+        {
+            await _connector.Connection.OpenAsync();
+
+            var scenario = new Scenario();
+            var questions = new Dictionary<int, Question>();
+
+            // Step 1: Load Scenario and Initial Question
+            string queryScenario = @"
+                SELECT s.idQuestionInitiale, q.intitule 
+                FROM Scenarios_Chatbot s
+                LEFT JOIN Questions q ON s.idQuestionInitiale = q.idQuestion
+                WHERE s.idScenario = @ScenarioId";
+
+            using (var command = await _connector.CreateCommandAsync(queryScenario, ("@ScenarioId", scenarioId)))
+            using (var reader = await command.ExecuteReaderAsync())
+            {
+                if (await reader.ReadAsync())
+                {
+                    // Get the ID and message of the initial question
+                    int? idQuestionInitiale = reader.IsDBNull(reader.GetOrdinal("idQuestionInitiale"))
+                        ? null
+                        : reader.GetInt32(reader.GetOrdinal("idQuestionInitiale"));
+
+                    string? intituleInitiale = reader.IsDBNull(reader.GetOrdinal("intitule"))
+                        ? null
+                        : reader.GetString(reader.GetOrdinal("intitule"));
+
+                    if (idQuestionInitiale.HasValue && !string.IsNullOrEmpty(intituleInitiale))
+                    {
+                        var initialQuestion = new Question { message = intituleInitiale };
+                        questions[idQuestionInitiale.Value] = initialQuestion;
+
+                        // Set the initial question in the scenario
+                        scenario.questionInitiale = initialQuestion;
+
+                    }
+                }
+            }
+
+            // Step 2: Load All Questions for the Scenario
+            string queryQuestions = @"
+                SELECT q.idQuestion, q.intitule 
+                FROM Questions q
+                WHERE q.idScenario = @ScenarioId";
+
+            using (var command = await _connector.CreateCommandAsync(queryQuestions, ("@ScenarioId", scenarioId)))
+            using (var reader = await command.ExecuteReaderAsync())
+            {
+                while (await reader.ReadAsync())
+                {
+                    int idQuestion = reader.GetInt32(reader.GetOrdinal("idQuestion"));
+                    string intitule = reader.GetString(reader.GetOrdinal("intitule"));
+
+                    // Avoid overwriting the initial question if already loaded
+                    if (!questions.ContainsKey(idQuestion))
+                    {
+                        questions[idQuestion] = new Question { message = intitule };
+                    }
+                }
+            }
+
+            // Step 3: Load Transitions for Questions
+            string queryTransitions = @"
+                SELECT s.idQuestion, s.reponse, s.idSuivant 
+                FROM Suivre s
+                JOIN Questions q ON s.idQuestion = q.idQuestion
+                WHERE q.idScenario = @ScenarioId";
+
+            using (var command = await _connector.CreateCommandAsync(queryTransitions, ("@ScenarioId", scenarioId)))
+            using (var reader = await command.ExecuteReaderAsync())
+            {
+                while (await reader.ReadAsync())
+                {
+                    int idQuestion = reader.GetInt32(reader.GetOrdinal("idQuestion"));
+                    string responseText = reader.GetString(reader.GetOrdinal("reponse"));
+                    int idSuivant = reader.GetInt32(reader.GetOrdinal("idSuivant"));
+
+                    if (questions.ContainsKey(idQuestion) && questions.ContainsKey(idSuivant))
+                    {
+                        questions[idQuestion].AjouterTransition(responseText, questions[idSuivant]);
+                    }
+                }
+            }
+
+            // Add all questions to the scenario
+            //scenario.questions = questions.Values.ToList();
+
+            await _connector.Connection.CloseAsync();
+
+            return scenario;
+        }
+
+
     }
 }

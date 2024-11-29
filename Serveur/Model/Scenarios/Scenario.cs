@@ -48,32 +48,7 @@ namespace Serveur.Model.Scenarios
         {
         }
 
-        /// <summary>
-        /// Obtient ou définit la question initiale du scénario.
-        /// </summary>
-        public Question questionInitiale
-        {
-            get => _questionInitiale;
-            set => _questionInitiale = value;
-        }
 
-        /// <summary>
-        /// Obtient ou définit le nom du scénario.
-        /// </summary>
-        public string nom
-        {
-            get => _nom;
-            set => _nom = value;
-        }
-
-        /// <summary>
-        /// Obtient ou définit l'identifiant unique du scénario.
-        /// </summary>
-        public int id
-        {
-            get => _id;
-            set => _id = value;
-        }
 
         /// <summary>
         /// Passe à la question suivante en fonction de la réponse donnée.

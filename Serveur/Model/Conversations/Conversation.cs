@@ -24,10 +24,6 @@ namespace Serveur.Model.Conversations
         private Campagne _campagne;
 
 
-        private Question _questionActuelle;
-        private Campagne _campagne;
-
-
         /// <summary>
         /// id de la conversation
         /// </summary>
@@ -75,37 +71,10 @@ namespace Serveur.Model.Conversations
             }
         }
 
-        /// <summary>
-        /// Question actuelle de la conversation dans le scénario
-        /// </summary>
-        public Question questionActuelle
-        {
-            get
-            {
-                return _questionActuelle;
-            }
+        public Campagne campagne { get => _campagne; set => _campagne = value; }
+        public Question questionActuelle { get => _questionActuelle; set => _questionActuelle = value; }
 
-            set
-            {
-                _questionActuelle = value;
-            }
-        }
 
-        /// <summary>
-        /// Campagne de la conversation
-        /// </summary>
-        public Campagne campagne
-        {
-            get
-            {
-                return _campagne;
-            }
-
-            set
-            {
-                _campagne = value;
-            }
-        }
 
         /// <summary>
         /// Constructeur
@@ -127,10 +96,5 @@ namespace Serveur.Model.Conversations
         {
         }
 
-
-        public Conversation()
-        {
-
-        }
     }
 }

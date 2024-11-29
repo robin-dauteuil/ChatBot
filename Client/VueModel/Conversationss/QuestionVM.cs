@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Client.VueModel.Conversationss
 {
-    internal class QuestionVM
+    public class QuestionVM
     {
         private Question model;
 

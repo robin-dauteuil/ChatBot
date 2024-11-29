@@ -201,23 +201,10 @@ namespace Client.VueModel.Prospectss
             // Implémentez cette méthode si nécessaire.
         }
 
-        /// <summary>
-        /// Notifie les observateurs d'un changement de propriété.
-        /// </summary>
-        /// <param name="name">Nom de la propriété modifiée.</param>
-        protected void Notifier(string name)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-        }
-
-        /// <summary>
-        /// Gestionnaire d'événement pour propager les modifications du modèle sous-jacent.
-        /// </summary>
-        /// <param name="sender">Objet source de l'événement.</param>
-        /// <param name="e">Données de l'événement.</param>
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName != null) Notifier(e.PropertyName);
         }
+
     }
 }

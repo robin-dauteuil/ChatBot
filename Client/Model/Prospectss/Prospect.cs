@@ -1,5 +1,5 @@
 using Client.Model.Conversationss;
-
+using Client.VueModel;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;

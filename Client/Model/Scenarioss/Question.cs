@@ -18,9 +18,7 @@ namespace Client.Model.Scenarioss
         public int id { get => _id; set => _id = value; }
         public string message { get => _message; set => _message = value; }
         public Dictionary<string, Question> transitions { get => _transitions; set => _transitions = value; }
-        public int id { get => _id; set => _id = value; }
-
-        
+                
 
         public Question PasserSuivante(string reponse)
         {

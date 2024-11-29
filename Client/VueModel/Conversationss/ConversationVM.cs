@@ -1,5 +1,4 @@
 ﻿using Client.Model.Conversationss;
-using Client.VueModel.Scenarioss;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 
@@ -37,7 +36,7 @@ namespace Client.VueModel.Conversationss
         /// <summary>
         /// Question actuelle de la conversation dans le scénario
         /// </summary>
-        public QuestionVM questionActuelle { get => _questionActuelle; }
+        public QuestionVM questionActuelle { get => _questionActuelle; set => _questionActuelle = value; }
 
         /// <summary>
         /// Crée une istance de la classe ConversationVM

@@ -19,7 +19,7 @@ namespace Client.VueModel.Scenarioss
     public class ScenariosVM
     {
         // DAO pour interagir avec la source de données des scénarios.
-        private IScenarioDAO scenarioDAO = new ScenarioDAO();
+        private IScenarioDAO _scenarioDAO = new ScenarioDAO();
 
         // Modèle sous-jacent représentant les scénarios.
         private Scenarios _model;
@@ -58,7 +58,7 @@ namespace Client.VueModel.Scenarioss
    
             _model = new Scenarios();
             _scenarioDAO = new ScenarioDAO();
->            _listeScenarios = new List<ScenarioVM>();
+            _listeScenarios = new List<ScenarioVM>();
             _model.PropertyChanged += Model_PropertyChanged;
         }
 
@@ -67,14 +67,7 @@ namespace Client.VueModel.Scenarioss
         /// </summary>
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        /// <summary>
-        /// Notifie les observateurs qu'une propriété a changé.
-        /// </summary>
-        /// <param name="name">Nom de la propriété modifiée.</param>
-        protected void Notifier(string name)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-        }
+       
 
         /// <summary>
         /// Gestionnaire pour propager les modifications du modèle sous-jacent vers le VueModèle.
@@ -89,8 +82,7 @@ namespace Client.VueModel.Scenarioss
             }
         }
 
-        public event PropertyChangedEventHandler? PropertyChanged;
-
+      
         protected void Notifier(string name)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
@@ -121,7 +113,7 @@ namespace Client.VueModel.Scenarioss
         /// <returns>Tâche asynchrone pour la mise à jour des scénarios.</returns>
         public async Task SetScenarios()
         {
-            _model.SetScenarios(await scenarioDAO.RecupererTousScenarios());
+            _model.SetScenarios(await _scenarioDAO.RecupererTousScenarios());
         }
 
         /// <summary>
@@ -145,7 +137,7 @@ namespace Client.VueModel.Scenarioss
             };
 
             // Déclencher la campagne via le DAO.
-            bool result = await scenarioDAO.DeclencherCampagne(campagneDTO);
+            bool result = await _scenarioDAO.DeclencherCampagne(campagneDTO);
 
             // Optionnel : Gérer le résultat pour notifier l'utilisateur ou prendre des actions supplémentaires.
             if (!result)

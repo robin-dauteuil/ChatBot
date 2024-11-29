@@ -1,9 +1,6 @@
 using Client.Exceptions;
 using Client.Model.Scenarioss;
 using Client.Reseau.DTO;
-using Client.ChatBotProj.Model;
-using Client.Exceptions;
-using Client.Model.Scenarioss;
 using Client.Services;
 using System;
 using System.Collections.Generic;
