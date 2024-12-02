@@ -1,12 +1,13 @@
 ﻿using Client.Model;
 using Client.Model.Prospectss;
+using Client.Model.Scenarioss;
 using Client.Vue;
 using Client.Vue.Conversationss;
 using Client.Vue.Paramètres;
 using Client.Vue.Prospectss;
-using Client.Vue.Scenarios;
 using Client.Vue.Scenarioss;
 using Client.VueModel.Prospectss;
+using Client.VueModel.Scenarioss;
 using HandyControl.Controls;
 using HandyControl.Data;
 using System.DirectoryServices;
@@ -30,7 +31,8 @@ namespace Client.Vue
     public partial class FenetrePrincipale : System.Windows.Window
     {
         private SideMenuItem _previousSelectedItem;
-        public ProspectsVM ProspectsVM { get; } 
+        public ProspectsVM ProspectsVM { get; }
+        public ScenariosVM ScenariosVM { get; }
 
         public FenetrePrincipale()
         {
@@ -38,14 +40,21 @@ namespace Client.Vue
             Loaded += OnMainWindowLoaded;
 
             ProspectsVM = new ProspectsVM(new Prospects());
+            ScenariosVM = new ScenariosVM(new Scenarios());
             ProspectsVM?.SetProspects();
+            ScenariosVM?.SetScenarios();
         }
 
         private void OnMainWindowLoaded(object sender, RoutedEventArgs e)
         {
             menuSelectedItem(accueilMenu);
-            ContentFrame.Navigate(new PageListeProspects(ContentFrame));
+            ContentFrame.Navigate(new PageAccueil(ContentFrame));
         }
+
+        /// <summary>
+        /// Permet de changer les proportions/couleurs des différents items du menu lors de sa sélection.
+        /// </summary>
+        /// <param name="item"></param>
         private void menuSelectedItem(SideMenuItem item)
         {
             if (_previousSelectedItem != null)
@@ -76,34 +85,30 @@ namespace Client.Vue
         private void SideMenuSelectionChanged(object sender, FunctionEventArgs<object> e)
         {
             if (e.Info is SideMenuItem selectedItem)
-            {               
+            {
                 menuSelectedItem(selectedItem);
 
                 switch (selectedItem.Header.ToString())
                 {
-                    /*case "Accueil":
-                        ContentFrame.Navigate();
-                        break;*/
-
+                    case "Accueil":
+                        ContentFrame.Navigate(new PageAccueil(ContentFrame));
+                        break;
                     case "Prospects":
-                        ContentFrame.Navigate(new PageListeProspects(ContentFrame));
+                        ContentFrame.Navigate(new PageListeProspects(ContentFrame, ProspectsVM));
                         break;
                     case "Scénarios":
-                        ContentFrame.Navigate(new PageCreationScenario(ContentFrame));
+                        ContentFrame.Navigate(new PageListeScenarios(ContentFrame, ScenariosVM));
                         break;
                     case "Conversations":
-                        var pageListeConversations = new PageListeConversations(ContentFrame, ProspectsVM);
-                        ContentFrame.Navigate(pageListeConversations);
-                        pageListeConversations.OnPageNavigated();
+                        ContentFrame.Navigate(new PageListeConversations(ContentFrame));
                         break;
                     case "Paramètres":
                         ContentFrame.Navigate(new PageParametre(ContentFrame));
-                        break;  
+                        break;
                     default:
                         break;
                 }
             }
-            
-        } 
+        }
     }
 }

@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Serveur.Data;
+using Serveur.Model;
 using Serveur.Model.Prospects;
 using System.ComponentModel;
 
@@ -50,15 +52,14 @@ namespace Serveur.Controllers
         public async Task<IActionResult> AjouterListeNoireProspect(int? id)
         {
             IActionResult response = BadRequest("No id specified");
+            ApiReponse apiReponse;
             if (id.HasValue)
             {
                 response = NotFound();
-                if (await ProspectManager.Instance.AjouterListeNoireProspect(id.Value))
-                {
-                    response = Ok("Utilisateur ajoute a la liste noire");
-                }
+                apiReponse = await ProspectManager.Instance.AjouterListeNoireProspect(id.Value);
+                return Ok(apiReponse);
             }
-            return response;
+            return Ok(response);
         }
 
         /// <summary>
@@ -91,7 +92,7 @@ namespace Serveur.Controllers
 
             if (prospect != null && prospect.idProspect > 0)
             {
-                
+
                 if (ProspectManager.Instance.ModifierProspect(prospect).Result)
                 {
                     response = Ok("Utilisateur Modifié");
@@ -129,12 +130,25 @@ namespace Serveur.Controllers
         [HttpPost("ImporterProspects")]
         public async Task<ActionResult> ImporterProspect(List<Prospect> prospects)
         {
-            ActionResult result = new BadRequestResult();
-            bool isSuccess = await prospectManager.ImporterProspects(prospects);
-
-            if (isSuccess)
+            ActionResult result;
+            try
             {
-                result = Ok();
+                bool isSuccess = await prospectManager.ImporterProspects(prospects);
+
+                if (isSuccess)
+                {
+                    result = Ok("Tous les prospects ont été importés avec succès.");
+                }
+                else
+                {
+                    // Succès partiel ou échec
+                    result = StatusCode(206, "Certains prospects n'ont pas pu être importés.");
+                }
+            }
+            catch (Exception ex)
+            {
+                // En cas d'erreur interne
+                result = StatusCode(500, $"Erreur interne : {ex.Message}");
             }
 
             return result;
@@ -186,16 +200,8 @@ namespace Serveur.Controllers
             IActionResult response = BadRequest("No numTel specified");
             if (!string.IsNullOrEmpty(numTel))
             {
-                bool prospectRetire = await ProspectManager.Instance.RetirerListeNoireProspect(numTel);
-
-                if (prospectRetire)
-                {
-                    return Ok(new { Success = 0, Message = "Prospect retiré de la liste noire." });
-                }
-                else
-                {
-                    return Ok(new { Success = 1, Message = "Aucun prospect correspondant trouvé dans la liste noire." });
-                }
+                ApiReponse apiReponse = await ProspectManager.Instance.RetirerListeNoireProspect(numTel);
+                return Ok(apiReponse);
             }
             return response;
         }
@@ -215,7 +221,7 @@ namespace Serveur.Controllers
             {
                 response = Ok(sources);
             }
-            
+
             return response;
         }
 
@@ -223,7 +229,7 @@ namespace Serveur.Controllers
         public async Task<ActionResult> AjouterSourceProspectExistant(Prospect prospect)
         {
             ActionResult result = BadRequest();
-            if(await ProspectManager.Instance.AjouterSourceProspect(prospect)) result = Ok(prospect);
+            if (await ProspectManager.Instance.AjouterSourceProspect(prospect)) result = Ok(prospect);
             return result;
         }
     }

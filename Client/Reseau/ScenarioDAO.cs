@@ -1,7 +1,6 @@
-﻿using Client.ChatBotProj.DTO;
-using Client.ChatBotProj.Model;
 using Client.Exceptions;
 using Client.Model.Scenarioss;
+using Client.Reseau.DTO;
 using Client.Services;
 using System;
 using System.Collections.Generic;
@@ -51,7 +50,7 @@ namespace Client.Reseau
             try
             {
                 // Construire l'URL de l'API
-                string adresse = $"{Constants.API_URL}/ChatBot/RecupererTousScenarios";
+                string adresse = $"{Constants.API_URL}/ScenarioControlleur/RecupererTousScenarios";
 
                 // Envoyer une requête GET à l'API
                 HttpResponseMessage responseHttp = await client.GetAsync(adresse);
@@ -69,6 +68,31 @@ namespace Client.Reseau
             }
 
             return scenarios;
+        }
+
+        /// <summary>
+        /// Enregistre un scénario
+        /// </summary>
+        /// <param name="scenario">scénario à enregistrer</param>
+        /// <returns></returns>
+        public async Task EnregistrerScenario(Scenario scenario)
+        {
+            try
+            {
+                // URL de l'API
+                string adresse = $"{Constants.API_URL}/ScenarioControlleur/EnregistrerScenario";
+
+                // Effectuer la requête POST
+                HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresse, scenario);
+
+                // Vérifier le statut de la réponse
+                reponseHttp.EnsureSuccessStatusCode();
+
+            }
+            catch (Exception ex)
+            {
+                throw new ExceptionReseau($"Erreur lors de l'enregistrement du scénario : {ex.Message}");
+            }
         }
 
         /// <summary>

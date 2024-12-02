@@ -1,4 +1,4 @@
-﻿using Serveur.Model.Conversations;
+using Serveur.Model.Conversations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,6 +21,10 @@ namespace Serveur.Model.Campagnes
             get
             {
                 return _id;
+            }
+            set
+            {
+                _id = value;
             }
         }
 

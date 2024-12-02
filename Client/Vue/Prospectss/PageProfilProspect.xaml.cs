@@ -25,7 +25,7 @@ namespace Client.Vue.Prospectss
 
         private void ReturnButton_Click(object sender, RoutedEventArgs e)
         {
-            PageListeProspects page = new PageListeProspects(mainFrame);
+            PageListeProspects page = new PageListeProspects(mainFrame, prospectsVM);
             mainFrame.Navigate(page);
         }
 

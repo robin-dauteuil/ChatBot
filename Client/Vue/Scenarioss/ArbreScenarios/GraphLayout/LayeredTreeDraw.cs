@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Client.Vue.Scenarios.ArbreScenarios.GraphLayout
+namespace Client.Vue.Scenarioss.ArbreScenarios.GraphLayout
 {
     #region Enums
     public enum VerticalJustification

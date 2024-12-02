@@ -107,7 +107,7 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="15,0">
                 <Label Content="Source" FontSize="12" BorderThickness="0" ToolTip="Champ obligatoire" ToolTipService.InitialShowDelay="500" Cursor="Help"/>
                 <Label Content="*" FontSize="15" Foreground="Red" BorderThickness="0" Margin="-15,0,0,0" Background="Transparent"/>
-                <Button x:Name="ButtonAddSource" Width="20" Height="20" Background="#0070c0" BorderBrush="Gray" BorderThickness="0" FontFamily="Segoe MDL2 Assets" Content="&#xE948;" Foreground="white" FontSize="10" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Margin="0,0,0,0" Click="AddSourceButton">
+                <Button x:Name="ButtonAddSource" Width="20" Height="20" Background="#0070c0" BorderBrush="Gray" BorderThickness="0" Cursor="Hand" FontFamily="Segoe MDL2 Assets" Content="&#xE948;" Foreground="white" FontSize="10" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Margin="0,0,0,0" Click="AddSourceButton">
                     <Button.Style>
                         <Style>
                             <Style.Resources>

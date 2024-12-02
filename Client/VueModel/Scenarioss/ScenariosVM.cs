@@ -1,29 +1,35 @@
-﻿using Client.Model;
+using Client.Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Client.ChatBotProj.DTO;
 using System.ComponentModel;
 using Client.Reseau;
 using Client.Model.Scenarioss;
 using Client.VueModel.Prospectss;
 using Client.Model.Prospectss;
+using Client.Reseau.DTO;
 
 namespace Client.VueModel.Scenarioss
 {
+    /// <summary>
+    /// VueModèle pour la gestion des scénarios, fournissant une interface entre le modèle et l'interface utilisateur.
+    /// </summary>
     public class ScenariosVM
     {
+        // DAO pour interagir avec la source de données des scénarios.
+        private IScenarioDAO _scenarioDAO = new ScenarioDAO();
 
-        private IScenarioDAO scenarioDAO = new ScenarioDAO();
-
+        // Modèle sous-jacent représentant les scénarios.
         private Scenarios _model;
 
+        // Liste des scénarios sous forme de VueModèle.
         private List<ScenarioVM> _listeScenarios = new List<ScenarioVM>();
 
-
-
+        /// <summary>
+        /// Liste des scénarios exposée sous forme de VueModèle.
+        /// </summary>
         public IEnumerable<ScenarioVM> listeScenarios
         {
             get
@@ -32,22 +38,42 @@ namespace Client.VueModel.Scenarioss
             }
         }
 
-
+        /// <summary>
+        /// Constructeur avec un modèle de scénarios.
+        /// </summary>
+        /// <param name="model">Modèle de scénarios à associer.</param>
         public ScenariosVM(Scenarios model)
         {
             _model = model;
             _listeScenarios = new List<ScenarioVM>();
             _model.PropertyChanged += Model_PropertyChanged;
-
         }
+
+
+        /// <summary>
+        /// Constructeur par défaut, initialise un modèle vide.
+        /// </summary>
         public ScenariosVM()
         {
+   
             _model = new Scenarios();
+            _scenarioDAO = new ScenarioDAO();
             _listeScenarios = new List<ScenarioVM>();
             _model.PropertyChanged += Model_PropertyChanged;
-
         }
 
+        /// <summary>
+        /// Événement déclenché lorsque les propriétés de l'objet changent.
+        /// </summary>
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+       
+
+        /// <summary>
+        /// Gestionnaire pour propager les modifications du modèle sous-jacent vers le VueModèle.
+        /// </summary>
+        /// <param name="sender">Objet source.</param>
+        /// <param name="e">Données de l'événement.</param>
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == "listeScenarios")
@@ -56,14 +82,17 @@ namespace Client.VueModel.Scenarioss
             }
         }
 
-        public event PropertyChangedEventHandler? PropertyChanged;
-
+      
         protected void Notifier(string name)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-
         }
 
+        public async Task EnregistrerScenario(ScenarioVM scenarioVM)
+        {
+            await _scenarioDAO.EnregistrerScenario(scenarioVM.Model);
+            await SetScenarios();
+        }
 
         /// <summary>
         /// Met à jour la liste visuelle des prospects
@@ -79,24 +108,27 @@ namespace Client.VueModel.Scenarioss
         }
 
         /// <summary>
-        /// Modifie la liste des Scenarios à l'aide du DAO
+        /// Met à jour le modèle des scénarios en récupérant les données depuis le DAO.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>Tâche asynchrone pour la mise à jour des scénarios.</returns>
         public async Task SetScenarios()
         {
-            _model.SetScenarios(await scenarioDAO.RecupererTousScenarios());
-
+            _model.SetScenarios(await _scenarioDAO.RecupererTousScenarios());
         }
 
-
-        public async void DeclencherCampagne(ScenarioVM scenario, ProspectsVM prospectsVM, string nomCampagne)
+        /// <summary>
+        /// Déclenche une campagne en utilisant un scénario et une liste de prospects.
+        /// </summary>
+        /// <param name="scenario">Scénario sélectionné pour la campagne.</param>
+        /// <param name="prospectsVM">VueModèle des prospects pour récupérer les prospects sélectionnés.</param>
+        /// <param name="nomCampagne">Nom de la campagne à créer.</param>
+        public async Task<bool> DeclencherCampagne(ScenarioVM scenario, ProspectsVM prospectsVM, string nomCampagne)
         {
-
-
+            // Récupérer les prospects sélectionnés depuis le VueModèle des prospects.
             List<ProspectVM> listeProspectVM = prospectsVM.ListeProspectsSelectionnes();
             List<Prospect> prospects = prospectsVM.ConvertirListeEnProspects(listeProspectVM);
 
-            // Construire le DTO de la campagne
+            // Construire le DTO pour représenter les données de la campagne.
             CampagneDTO campagneDTO = new CampagneDTO
             {
                 Scenario = scenario.Model,
@@ -104,11 +136,16 @@ namespace Client.VueModel.Scenarioss
                 Prospects = prospects
             };
 
-            // Déclencher la campagne via le DAO
-            bool result = await scenarioDAO.DeclencherCampagne(campagneDTO);
+            // Déclencher la campagne via le DAO.
+            bool result = await _scenarioDAO.DeclencherCampagne(campagneDTO);
 
+            // Optionnel : Gérer le résultat pour notifier l'utilisateur ou prendre des actions supplémentaires.
+            if (!result)
+            {
+                Console.WriteLine("Erreur lors du déclenchement de la campagne.");
+            }
 
+            return result;
         }
     }
 }
-

@@ -1,5 +1,9 @@
-﻿using Client.Vue.Scenarios.ArbreScenarios.GraphLayout;
-using Client.Vue.Scenarios.ArbreScenarios.TreeContainer;
+using Client.Exceptions;
+using Client.Model.Scenarioss;
+using Client.Vue.Scenarioss.ArbreScenarios.GraphLayout;
+using Client.Vue.Scenarioss.ArbreScenarios.TreeContainer;
+using Client.VueModel.Prospectss;
+using Client.VueModel.Scenarioss;
 using HandyControl.Data;
 using System;
 using System.Collections.Generic;
@@ -15,6 +19,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using MessageBox = HandyControl.Controls.MessageBox;
 
 namespace Client.Vue.Scenarioss
@@ -25,22 +30,118 @@ namespace Client.Vue.Scenarioss
     public partial class PageCreationScenario : Page
     {
         private Frame parent;
+        private ScenariosVM scenariosVM;
+        private ScenarioVM scenarioVM;
+        private bool modeCreation;
 
         /// <summary>
         /// Constructeur par initialisation
         /// </summary>
         /// <param name="parent">frame parent</param>
-        public PageCreationScenario(Frame parent)
+        public PageCreationScenario(Frame parent, ScenariosVM scenariosVM, ScenarioVM scenarioVM)
         {
             InitializeComponent();
             this.parent = parent;
+            this.scenariosVM = scenariosVM;
+            this.scenarioVM = scenarioVM;
 
-            // Créer le bouton racine
-            Grid contenuRacine = CreerContenuNoeudQR(true, true);
-            TreeNode noeudRacine = tcMain.AddRoot(contenuRacine, "noeudRacine");
-            tcMain.Root = "noeudRacine";
+            // Initialiser le TreeContainer
+            if (this.scenarioVM.Id == 0)
+            {
+                this.modeCreation = true;
+
+                // Si nouveau scénario
+                this.scenarioVM.TreeContainer = tcMain;
+
+                // Créer le bouton racine
+                Grid contenuRacine = CreerContenuNoeudQR(true, true);
+                TreeNode noeudRacine = tcMain.AddRoot(contenuRacine, "noeudRacine");
+                tcMain.Root = "noeudRacine";
+            }
+            else
+            {
+                this.modeCreation = false;
+                BtnEnregistrer.Visibility = Visibility.Hidden;
+                TxtNomScenario.PreviewMouseLeftButtonDown -= NomScenario_Click;
+                TxtNomScenario.Cursor = Cursors.Arrow;
+
+                // Si scénario existant
+                DessinerArbreExistant();
+                this.scenarioVM.TreeContainer = tcMain;
+            }
+
+            DataContext = scenarioVM;
 
             RedessinerTousLesFonds();
+        }
+
+        /// <summary>
+        /// Dessiner l'arbre d'un scénario existant
+        /// </summary>
+        private void DessinerArbreExistant()
+        {
+            QuestionVersNoeud(scenarioVM.questionInitiale, null);
+        }
+
+        /// <summary>
+        /// Permet de convertir une arborescence de Questions en une arborescence de TreeNodes
+        /// </summary>
+        /// <param name="question">question initiale</param>
+        /// <param name="estRacine">vrai si c'est la racine</param>
+        /// <returns></returns>
+        /// <exception cref="Exception">se lève si le bouton principal n'est pas trouvé dans le contenu d'un noeud</exception>
+        private void QuestionVersNoeud(Question question, TreeNode parent)
+        {
+            // Créer le nœud
+            TreeNode noeudQuestion = new TreeNode();
+
+            // Vérifier si le parent est nul pour savoir si c'est la racine
+            bool estRacine = parent == null;
+
+            // Créer le contenu du nœud
+            Grid contenuNoeudQuestion = CreerContenuNoeudQR(true, estRacine);
+
+            // Chercher le bouton principal avec son Tag
+            Button boutonPrincipal = contenuNoeudQuestion.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
+            if (boutonPrincipal == null)
+            {
+                throw new Exception("Le bouton principal n'a pas été trouvé");
+            }
+            boutonPrincipal.Content = question.message;
+
+            if (estRacine)
+            {
+                noeudQuestion = tcMain.AddRoot(contenuNoeudQuestion, "noeudRacine");
+                tcMain.Root = "noeudRacine";
+            }
+            else
+            {
+                noeudQuestion = tcMain.AddNode(contenuNoeudQuestion, parent);
+            }
+
+            // Créer les nœuds enfants qui sont des réponses
+            foreach (var transition in question.transitions)
+            {
+                // Créer le contenu du nœud
+                Grid contenuNoeudReponse = CreerContenuNoeudQR(false);
+
+                // Chercher le bouton principal avec son Tag
+                Button boutonPrincipalReponse = contenuNoeudReponse.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
+                if (boutonPrincipalReponse == null)
+                {
+                    throw new Exception("Le bouton principal n'a pas été trouvé");
+                }
+                boutonPrincipalReponse.Content = transition.Key;
+
+                TreeNode noeudReponse = tcMain.AddNode(contenuNoeudReponse, noeudQuestion);
+
+                // Créer le nœud
+                // Si la réponse n'est pas une transition vers une question nulle (fin du scénario)
+                if (transition.Value != null)
+                {
+                    QuestionVersNoeud(transition.Value, noeudReponse);
+                }
+            }
         }
 
         /// <summary>
@@ -52,17 +153,18 @@ namespace Client.Vue.Scenarioss
         {
             TextBox textBox = (TextBox)sender;
 
-            // Si le texte est "Nom✎", le remplacer par une chaîne vide et changer la couleur du texte en noir
-            if (textBox.Text == "Nom✎")
+            if (textBox.IsReadOnly)
             {
-                textBox.Text = "";
-                textBox.Foreground = new SolidColorBrush(Colors.Black);
-            }
+                // Rendre la TextBox éditable et changer le curseur
+                textBox.IsReadOnly = false;
+                textBox.Cursor = Cursors.IBeam;
+                textBox.Focus();
 
-            // Rendre la TextBox éditable et changer le curseur
-            textBox.IsReadOnly = false;
-            textBox.Cursor = Cursors.IBeam;
-            textBox.Focus();
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    textBox.Select(textBox.Text.Length, 0);
+                }), DispatcherPriority.Input);
+            }
         }
 
         /// <summary>
@@ -73,13 +175,6 @@ namespace Client.Vue.Scenarioss
         private void TxtNomScenario_LostFocus(object sender, RoutedEventArgs e)
         {
             TextBox textBox = (TextBox)sender;
-
-            // Si le texte est vide ou contient uniquement des espaces blancs, le remplacer par "Nom✎" et changer la couleur du texte en gris
-            if (string.IsNullOrWhiteSpace(textBox.Text))
-            {
-                textBox.Text = "Nom✎";
-                textBox.Foreground = new SolidColorBrush(Colors.Gray);
-            }
 
             // Réinitialiser la sélection, rendre la TextBox non éditable et changer le curseur
             textBox.SelectionStart = 0;
@@ -98,21 +193,6 @@ namespace Client.Vue.Scenarioss
             if (e.Key == Key.Enter)
             {
                 FocusManager.SetFocusedElement(FocusManager.GetFocusScope((TextBox)sender), null);
-                Keyboard.ClearFocus();
-            }
-        }
-
-        /// <summary>
-        /// Gère le clic sur la grille pour retirer le focus de la TextBox du nom du scénario
-        /// </summary>
-        /// <param name="sender">L'objet qui a déclenché l'événement</param>
-        /// <param name="e">Les données de l'événement</param>
-        private void Grid_PreviewMouseDown(object sender, MouseButtonEventArgs e)
-        {
-            // Si le clic n'est pas sur la TextBox, retirer le focus de la TextBox du nom du scénario
-            if (e.OriginalSource is not TextBox)
-            {
-                FocusManager.SetFocusedElement(FocusManager.GetFocusScope(TxtNomScenario), null);
                 Keyboard.ClearFocus();
             }
         }
@@ -169,26 +249,34 @@ namespace Client.Vue.Scenarioss
 
             // Création du bouton principal qui occupe tout l'espace
             Button boutonPrincipal = new Button();
+            boutonPrincipal.Tag = "boutonPrincipal";
             boutonPrincipal.Content = contenu;
             boutonPrincipal.Style = (Style)FindResource(nomStyle);
-            boutonPrincipal.Click += ModifierBouton_Click;
+            if (this.modeCreation) boutonPrincipal.Click += ModifierBouton_Click;
+
+            if (!this.modeCreation)
+            {
+                boutonPrincipal.Style = (Style)FindResource(nomStyle + "Desactive");
+            }
 
             // Création du bouton de suppression
             Button boutonSupprimer = new Button();
+            boutonSupprimer.Tag = "boutonSupprimer";
             boutonSupprimer.Style = (Style)FindResource("BoutonSupprimer");
             boutonSupprimer.Click += SupprimerBouton_Click;
 
             // Création du bouton d'ajout
             Button boutonAjouter = new Button();
+            boutonAjouter.Tag = "boutonAjouter";
             boutonAjouter.Style = (Style)FindResource("BoutonAjouter");
             boutonAjouter.Click += AjouterBouton_Click;
 
             // Ajout des éléments à la grille
             grillePrincipale.Children.Add(boutonPrincipal);
-            grillePrincipale.Children.Add(boutonAjouter);
+            if (this.modeCreation) grillePrincipale.Children.Add(boutonAjouter);
 
             // Ajouter le bouton de suppression si ce n'est pas le nœud racine
-            if (!estRacine)
+            if (!estRacine && this.modeCreation)
             {
                 grillePrincipale.Children.Add(boutonSupprimer);
             }
@@ -205,7 +293,10 @@ namespace Client.Vue.Scenarioss
         {
             Button boutonPrincipal = (Button)sender;
 
-            FenetreModifierTexte fenetreModificationTexte = new FenetreModifierTexte(boutonPrincipal);
+            Grid grilleParent = (Grid)boutonPrincipal.Parent;
+            bool estQuestion = grilleParent.Tag.ToString() == "Question";
+
+            FenetreModifierTexte fenetreModificationTexte = new FenetreModifierTexte(boutonPrincipal, estQuestion);
             fenetreModificationTexte.ShowDialog();
         }
 
@@ -456,7 +547,7 @@ namespace Client.Vue.Scenarioss
         /// Récupère récursivement tous les descendants d'un nœud et les ajoute à la liste spécifiée
         /// </summary>
         /// <param name="noeud">noeud de départ</param>
-        /// <param name="noeudsASupprimer">liste des neouds enfants (vide au départ)</param>
+        /// <param name="noeudsASupprimer">liste des noeuds enfants (vide au départ)</param>
         private void CollecterNoeudsASupprimer(ITreeNode noeud, List<ITreeNode> noeudsASupprimer)
         {
             // Récupérer tous les enfants directs
@@ -470,6 +561,65 @@ namespace Client.Vue.Scenarioss
 
             // Ajouter le nœud actuel
             noeudsASupprimer.Add(noeud);
+        }
+
+        /// <summary>
+        /// Bouton pour enregistrer le scénario
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private async void BtnEnregistrer_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBoxResult? result = MessageBox.Show(new MessageBoxInfo
+            {
+                Message = "Êtes-vous sûr de vouloir enregistrer ce scénario ?",
+                Caption = "Confirmation",
+                Button = MessageBoxButton.YesNo,
+                IconBrushKey = ResourceToken.AccentBrush,
+                IconKey = ResourceToken.AskGeometry,
+                StyleKey = "MessageBoxCustom"
+            });
+
+            if (result == MessageBoxResult.Yes)
+            {
+                try
+                {
+                    scenarioVM.CreerQuestionsScenario();
+                    await scenariosVM.EnregistrerScenario(scenarioVM);
+                    MessageBox.Show(new MessageBoxInfo
+                    {
+                        Message = "Le scénario \"" + TxtNomScenario.Text + "\" a été ajouté avec succès.",
+                        Caption = "Succès",
+                        Button = MessageBoxButton.OK,
+                        IconBrushKey = ResourceToken.AccentBrush,
+                        IconKey = ResourceToken.InfoGeometry,
+                        StyleKey = "MessageBoxCustom"
+                    });
+                    this.parent.Navigate(new PageListeScenarios(parent, scenariosVM));
+                }
+                catch (ExceptionReseau ex)
+                {
+                    MessageBox.Show(new MessageBoxInfo
+                    {
+                        Message = ex.Message,
+                        Caption = "Erreur réseau",
+                        Button = MessageBoxButton.OK,
+                        IconBrushKey = ResourceToken.AccentBrush,
+                        IconKey = ResourceToken.ErrorGeometry,
+                        StyleKey = "MessageBoxCustom"
+                    });
+                }
+            }
+        }
+
+        /// <summary>
+        /// Clic sur le bouton pour retourner à la liste des scénarios
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void BtnRetour_Click(object sender, RoutedEventArgs e)
+        {
+            this.parent.GoBack();
         }
     }
 }

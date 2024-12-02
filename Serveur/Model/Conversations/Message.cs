@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,6 +9,7 @@ namespace Serveur.Model.Conversations
 {
     public class Message
     {
+
         private int _id;
         private string _contenu;
         private DateTime _date;
@@ -101,8 +103,10 @@ namespace Serveur.Model.Conversations
             this._estImage = estImage;
         }
 
+
         public Message()
         {
         }
+
     }
 }
