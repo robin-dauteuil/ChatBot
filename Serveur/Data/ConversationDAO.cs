@@ -190,7 +190,8 @@ namespace Serveur.Data
                                             message = readerTransitions.GetString(readerTransitions.GetOrdinal("QuestionSuivanteIntitule"))
                                         };
 
-                                        question.transitions[reponse] = questionSuivante;
+                                        //question.transitions[reponse] = questionSuivante;
+                                        question.AjouterTransition(reponse, questionSuivante);
                                     }
                                 }
                             }
@@ -231,7 +232,8 @@ namespace Serveur.Data
                     };
 
                     // Ajouter la transition à la question actuelle
-                    question.transitions[reponse] = questionSuivante;
+                    //question.transitions[reponse] = questionSuivante;
+                    question.AjouterTransition(reponse, questionSuivante);
 
                     // Récursivement charger les transitions pour la question suivante
                     await ChargerTransitionsRecursives(questionSuivante, queryTransitions);

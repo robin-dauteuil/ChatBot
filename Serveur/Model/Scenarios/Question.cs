@@ -14,7 +14,7 @@ namespace Serveur.Model.Scenarios
     public class Question
     {
         private int _id;
-        private Dictionary<string, Question> _transitions;
+        private Dictionary<string, Question> _transitions ;
         private string _message;
 
         /// <summary>
@@ -88,7 +88,9 @@ namespace Serveur.Model.Scenarios
         /// <param name="question">La question vers laquelle la transition conduit.</param>
         public void AjouterTransition(string reponse, Question question)
         {
-            _transitions.Add(reponse, question);
+            // Ajouter la réponse en majuscules
+            string reponseEnMajuscules = reponse.ToUpper();
+            _transitions.Add(reponseEnMajuscules, question);
         }
 
 
