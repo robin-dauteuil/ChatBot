@@ -15,6 +15,7 @@ namespace Serveur.Model.Conversations
         private DateTime _date;
         private bool _envoyeParProspect;
         private bool _estImage;
+        private string _adresseExpediteur;
 
         /// <summary>
         /// id du message
@@ -25,7 +26,13 @@ namespace Serveur.Model.Conversations
             {
                 return _id;
             }
+            set
+            {
+                _id = value;
+            }
         }
+
+
 
         /// <summary>
         /// Contenu du message
@@ -35,6 +42,10 @@ namespace Serveur.Model.Conversations
             get
             {
                 return _contenu;
+            }
+            set
+            {
+                _contenu = value;
             }
         }
 
@@ -85,6 +96,8 @@ namespace Serveur.Model.Conversations
                 _estImage = value;
             }
         }
+
+        public string adresseExpediteur { get => _adresseExpediteur; set => _adresseExpediteur = value; }
 
         /// <summary>
         /// Constructeur

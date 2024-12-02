@@ -17,34 +17,34 @@ namespace Serveur.Data
 
             // Requête pour récupérer les détails de la conversation en cours
             string queryConversation = @"
-        SELECT 
-            c.idConversation AS ConversationId,
-            c.idEtat AS EtatConversation,
-            q.idQuestion AS QuestionId,
-            q.intitule AS QuestionIntitule,
-            ca.idCampagne AS CampagneId,
-            ca.nom AS CampagneNom
-        FROM 
-            Conversations c
-        JOIN 
-            Questions q ON c.idQuestion = q.idQuestion
-        JOIN 
-            Campagnes ca ON c.idCampagne = ca.idCampagne
-        WHERE 
-            c.idProspect = @idProspect
-        AND c.idEtat = @etatEnCours;";
+            SELECT 
+                c.idConversation AS ConversationId,
+                c.idEtat AS EtatConversation,
+                q.idQuestion AS QuestionId,
+                q.intitule AS QuestionIntitule,
+                ca.idCampagne AS CampagneId,
+                ca.nom AS CampagneNom
+            FROM 
+                Conversations c
+            JOIN 
+                Questions q ON c.idQuestion = q.idQuestion
+            JOIN 
+                Campagnes ca ON c.idCampagne = ca.idCampagne
+            WHERE 
+                c.idProspect = @idProspect
+            AND c.idEtat = @etatEnCours;";
 
-            // Requête pour récupérer les transitions d'une question donnée
-            string queryTransitions = @"
-        SELECT 
-            t.reponse AS Reponse,
-            t.idSuivant AS QuestionSuivanteId,
-            q.intitule AS QuestionSuivanteIntitule
-        FROM 
-            Suivre t
-        JOIN 
-            Questions q ON t.idSuivant = q.idQuestion
-        WHERE 
+                // Requête pour récupérer les transitions d'une question donnée
+                string queryTransitions = @"
+            SELECT 
+                t.reponse AS Reponse,
+                t.idSuivant AS QuestionSuivanteId,
+                q.intitule AS QuestionSuivanteIntitule
+            FROM 
+                Suivre t
+            JOIN 
+                Questions q ON t.idSuivant = q.idQuestion
+            WHERE 
             t.idQuestion = @idQuestionActuelle;";
 
             try
@@ -98,12 +98,119 @@ namespace Serveur.Data
             finally
             {
                 // Fermer la connexion à la base de données
-                await _connector.Connection.CloseAsync();
+                //await _connector.Connection.CloseAsync();
             }
 
             // Retourner la conversation ou null si aucune conversation n'a été trouvée
             return conversation;
         }
+
+
+        public async Task<Conversation?> RecupererConversationParEmail(string email)
+        {
+            Conversation? conversation = null;
+
+            string queryConversation = @"
+            SELECT 
+                c.idConversation AS ConversationId,
+                c.idEtat AS EtatConversation,
+                q.idQuestion AS QuestionId,
+                q.intitule AS QuestionIntitule,
+                ca.idCampagne AS CampagneId,
+                ca.nom AS CampagneNom
+            FROM 
+                Conversations c
+            JOIN 
+                Prospects p ON c.idProspect = p.idProspect
+            JOIN 
+                Questions q ON c.idQuestion = q.idQuestion
+            JOIN 
+                Campagnes ca ON c.idCampagne = ca.idCampagne
+            WHERE 
+                p.mail = @Email
+            AND c.idEtat = @EtatEnCours;";
+
+                string queryTransitions = @"
+            SELECT 
+                t.reponse AS Reponse,
+                t.idSuivant AS QuestionSuivanteId,
+                qs.intitule AS QuestionSuivanteIntitule
+            FROM 
+                Suivre t
+            JOIN 
+                Questions qs ON t.idSuivant = qs.idQuestion
+            WHERE 
+                t.idQuestion = @idQuestionActuelle;";
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+
+                using (var commandConversation = await _connector.CreateCommandAsync(queryConversation,
+                    ("@Email", email),
+                    ("@EtatEnCours", (int)EtatConversation.EnCours)))
+                {
+                    using (var reader = await commandConversation.ExecuteReaderAsync())
+                    {
+                        if (await reader.ReadAsync())
+                        {
+                            var question = new Question
+                            {
+                                id = reader.GetInt32(reader.GetOrdinal("QuestionId")),
+                                message = reader.GetString(reader.GetOrdinal("QuestionIntitule")),
+                                transitions = new Dictionary<string, Question>() // Initialiser les transitions
+                            };
+
+                            var campagne = new Campagne
+                            {
+                                id = reader.GetInt32(reader.GetOrdinal("CampagneId")),
+                                nom = reader.GetString(reader.GetOrdinal("CampagneNom"))
+                            };
+
+                            conversation = new Conversation
+                            {
+                                id = reader.GetInt32(reader.GetOrdinal("ConversationId")),
+                                etat = (EtatConversation)reader.GetInt32(reader.GetOrdinal("EtatConversation")),
+                                questionActuelle = question,
+                                campagne = campagne
+                            };
+
+                            // Récupérer les transitions pour la question actuelle
+                            using (var commandTransitions = await _connector.CreateCommandAsync(queryTransitions,
+                                ("@idQuestionActuelle", question.id)))
+                            {
+                                using (var readerTransitions = await commandTransitions.ExecuteReaderAsync())
+                                {
+                                    while (await readerTransitions.ReadAsync())
+                                    {
+                                        string reponse = readerTransitions.GetString(readerTransitions.GetOrdinal("Reponse"));
+                                        var questionSuivante = new Question
+                                        {
+                                            id = readerTransitions.GetInt32(readerTransitions.GetOrdinal("QuestionSuivanteId")),
+                                            message = readerTransitions.GetString(readerTransitions.GetOrdinal("QuestionSuivanteIntitule"))
+                                        };
+
+                                        question.transitions[reponse] = questionSuivante;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de la récupération de la conversation par email : {ex.Message}");
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+
+            return conversation;
+        }
+
+
 
         private async Task ChargerTransitionsRecursives(Question question, string queryTransitions)
         {

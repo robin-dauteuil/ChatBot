@@ -731,6 +731,68 @@ namespace Serveur.Data
             }
         }
 
+
+        public async Task<Prospect?> RecupererProspectParEmail(string email)
+        {
+            Prospect? prospect = null;
+
+            string query = @"
+        SELECT 
+            idProspect, 
+            nom, 
+            prenom, 
+            telephone, 
+            dateImport, 
+            adresse, 
+            codePostal, 
+            mail, 
+            idStatus
+        FROM 
+            Prospects
+        WHERE 
+            mail = @Email;";
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+
+                using (var command = await _connector.CreateCommandAsync(query, ("@Email", email)))
+                {
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        if (await reader.ReadAsync())
+                        {
+                            prospect = new Prospect
+                            {
+                                idProspect = reader.GetInt32(reader.GetOrdinal("idProspect")),
+                                nom = reader.GetString(reader.GetOrdinal("nom")),
+                                prenom = reader.GetString(reader.GetOrdinal("prenom")),
+                                telephone = reader.GetString(reader.GetOrdinal("telephone")),
+                                dateImport = reader.IsDBNull(reader.GetOrdinal("dateImport"))
+                                    ? null
+                                    : reader.GetDateTime(reader.GetOrdinal("dateImport")),
+                                adresse = reader.GetString(reader.GetOrdinal("adresse")),
+                                codePostal = reader.GetString(reader.GetOrdinal("codePostal")),
+                                mail = reader.GetString(reader.GetOrdinal("mail")),
+                                statut = (Statut)reader.GetInt32(reader.GetOrdinal("idStatus"))
+                            };
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de la récupération du prospect par email : {ex.Message}");
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+
+            return prospect;
+        }
+
+
     }
 }
 

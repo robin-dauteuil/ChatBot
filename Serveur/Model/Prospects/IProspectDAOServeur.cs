@@ -53,5 +53,8 @@ namespace Serveur.Model.Prospects
         public Task<bool> SupprimerListProspects(List<int> ids);
 
         public Task<bool> AjouterSourceProspect(Prospect prospect);
+
+
+        Task<Prospect> RecupererProspectParEmail(string email);
     }
 }

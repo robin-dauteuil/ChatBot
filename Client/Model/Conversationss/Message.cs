@@ -17,6 +17,11 @@ namespace Client.Model.Conversationss
             {
                 return _id;
             }
+
+            set
+            {
+                _id = value;
+            }
         }
 
         /// <summary>

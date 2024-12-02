@@ -45,7 +45,11 @@ namespace Serveur.Model.Conversations
         /// <param name="conversation">La conversation associée au message.</param>
         /// <returns>True si l'insertion est réussie, false sinon.</returns>
         public Task<bool> InsererMessageChatBot(string contenuMessage, Conversation conversation);
-       
+
+
+        Task<Conversation?> RecupererConversationParEmail(string email);
+
+
     }
 
 }

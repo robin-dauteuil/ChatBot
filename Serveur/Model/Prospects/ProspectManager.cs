@@ -113,5 +113,13 @@ namespace Serveur.Model.Prospects
             return await prospectDAO.AjouterSourceProspect(prospect);
         }
 
+
+
+
+        public async Task<Prospect> RecupererProspectParEmail(string email)
+        {
+            return await prospectDAO.RecupererProspectParEmail(email);
+        }
+
     }
 }
