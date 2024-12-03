@@ -650,6 +650,11 @@ namespace Serveur.Data
                         Console.WriteLine(ex.Message);
                     }
                 }
+                else
+                {
+                    apiReponse.Success = 3;
+                    apiReponse.Message = "Le prospect n'a pas été trouvé dans la liste noire.";
+                }
             }
             catch (Exception ex)
             {
