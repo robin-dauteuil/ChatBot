@@ -39,7 +39,7 @@ namespace Client.VueModel.Scenarioss
             set { model.nom = value; }
         }
 
-        public Question questionInitiale
+        public Question QuestionInitiale
         {
             get { return model.questionInitiale; }
         }
@@ -48,6 +48,42 @@ namespace Client.VueModel.Scenarioss
         {
             get { return model.dateModification; }
             set { model.dateModification = value; }
+        }
+
+        public string PremiereQuestion
+        {
+            get { return model.questionInitiale.message; }
+        }
+
+        public int NbNoeuds
+        {
+            get
+            {
+                int res = 0;
+
+                if (model.questionInitiale != null)
+                {
+                    res = CompterNoeuds(model.questionInitiale);
+                }
+
+                return res;
+            }
+        }
+
+        private int CompterNoeuds(Question question)
+        {
+            int nbNoeuds = 1;
+
+            foreach (Question questionEnfant in question.transitions.Values)
+            {
+                nbNoeuds++;
+                if (questionEnfant != null)
+                {
+                    nbNoeuds += CompterNoeuds(questionEnfant);
+                }
+            }
+
+            return nbNoeuds;
         }
 
         public ScenarioVM(Scenario model, TreeContainer treeContainer)
@@ -94,7 +130,7 @@ namespace Client.VueModel.Scenarioss
         }
 
         /// <summary>
-        /// Permet de convertir une arborescence de TreeNodes en une arborescence de Questions
+        /// Permet de convertir une arborescence de TreeNodes en une arborescence de Questions (récursivement)
         /// </summary>
         /// <param name="noeud">neoud racine</param>
         /// <returns>question initiale</returns>
