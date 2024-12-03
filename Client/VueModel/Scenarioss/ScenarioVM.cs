@@ -44,7 +44,7 @@ namespace Client.VueModel.Scenarioss
             get { return model.questionInitiale; }
         }
 
-        public DateTime DateModification
+        public DateTime? DateModification
         {
             get { return model.dateModification; }
             set { model.dateModification = value; }

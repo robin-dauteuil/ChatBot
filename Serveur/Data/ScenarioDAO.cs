@@ -27,7 +27,7 @@ namespace Serveur.Data
 
                 // Étape 1 : Charger tous les scénarios avec leurs questions initiales
                 string queryScenarios = @"
-                SELECT s.idScenario, s.nom, s.idQuestionInitiale, q.intitule AS intituleInitiale
+                SELECT s.idScenario, s.nom, s.idQuestionInitiale, s.dateModification, q.intitule AS intituleInitiale
                 FROM Scenarios_Chatbot s
                 LEFT JOIN Questions q ON s.idQuestionInitiale = q.idQuestion";
 
@@ -39,8 +39,14 @@ namespace Serveur.Data
                         int idScenario = reader.GetInt32(reader.GetOrdinal("idScenario"));
                         string nom = reader.GetString(reader.GetOrdinal("nom"));
 
+                        DateTime? dateModification = null;
+                        if (!reader.IsDBNull(reader.GetOrdinal("dateModification")))
+                        {
+                            dateModification = reader.GetDateTime(reader.GetOrdinal("dateModification"));
+                        }
+
                         // Créer un nouveau scénario
-                        var scenario = new Scenario { id = idScenario, nom = nom };
+                        var scenario = new Scenario { id = idScenario, nom = nom, dateModification = dateModification };
                         scenarios.Add(scenario);
 
                         // Gérer la question initiale
@@ -133,9 +139,9 @@ namespace Serveur.Data
                 await _connector.Connection.OpenAsync();
 
                 // Enregistrement du scénario
-                string query = "INSERT INTO Scenarios_Chatbot (nom) VALUES (@nom); SELECT last_insert_rowid();";
+                string query = "INSERT INTO Scenarios_Chatbot (nom, dateModification) VALUES (@nom, @dateModification); SELECT last_insert_rowid();";
 
-                using (var command = await _connector.CreateCommandAsync(query, ("@nom", scenario.nom)))
+                using (var command = await _connector.CreateCommandAsync(query, ("@nom", scenario.nom), ("@dateModification", DateTime.Now)))
                 {
                     // Récupération de l'id du scénario
                     long idScenario = (long)await command.ExecuteScalarAsync();
@@ -277,7 +283,7 @@ namespace Serveur.Data
 
             // Step 1: Load Scenario and Initial Question
             string queryScenario = @"
-                SELECT s.idQuestionInitiale, q.intitule 
+                SELECT s.nom, s.dateModification, s.idQuestionInitiale, q.intitule 
                 FROM Scenarios_Chatbot s
                 LEFT JOIN Questions q ON s.idQuestionInitiale = q.idQuestion
                 WHERE s.idScenario = @ScenarioId";
@@ -287,6 +293,14 @@ namespace Serveur.Data
             {
                 if (await reader.ReadAsync())
                 {
+                    // Récupérer le nom du scénario
+                    scenario.nom = reader.GetString(reader.GetOrdinal("nom"));
+
+                    // Récupérer la date de modification, nullable
+                    scenario.dateModification = reader.IsDBNull(reader.GetOrdinal("dateModification"))
+                        ? null
+                        : reader.GetDateTime(reader.GetOrdinal("dateModification"));
+
                     // Get the ID and message of the initial question
                     int? idQuestionInitiale = reader.IsDBNull(reader.GetOrdinal("idQuestionInitiale"))
                         ? null

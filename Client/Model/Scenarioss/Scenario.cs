@@ -11,7 +11,7 @@ namespace Client.Model.Scenarioss
         private int _id;
         private string _nom;
         private Question _questionInitiale;
-        private DateTime _dateModification;
+        private DateTime? _dateModification;
 
         public Question questionInitiale
         {
@@ -20,7 +20,7 @@ namespace Client.Model.Scenarioss
         }
         public string nom { get => _nom; set => _nom = value; }
         public int id { get => _id; set => _id = value; }
-        public DateTime dateModification { get => _dateModification; set => _dateModification = value; }
+        public DateTime? dateModification { get => _dateModification; set => _dateModification = value; }
 
         public Scenario(int id, string nom, Question questionInitiale, DateTime dateModification)
         {

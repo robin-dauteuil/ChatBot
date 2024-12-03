@@ -15,7 +15,7 @@ namespace Serveur.Model.Scenarios
         private int _id;
         private string _nom;
         private Question _questionInitiale;
-        private DateTime _dateModification;
+        private DateTime? _dateModification;
 
         public Question questionInitiale
         {
@@ -24,7 +24,7 @@ namespace Serveur.Model.Scenarios
         }
         public string nom { get => _nom; set => _nom = value; }
         public int id { get => _id; set => _id = value; }
-        public DateTime dateModification { get => _dateModification; set => _dateModification = value; }
+        public DateTime? dateModification { get => _dateModification; set => _dateModification = value; }
 
 
         /// <summary>
