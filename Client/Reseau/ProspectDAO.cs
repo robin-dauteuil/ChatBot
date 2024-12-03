@@ -173,21 +173,16 @@ namespace Client.Reseau
         /// <exception cref="ExceptionReseau">
         /// Lancée si une erreur réseau ou une autre exception survient lors de la communication avec le serveur.
         /// </exception>
-        public async Task<bool> ImporterProspects(List<Prospect> prospects)
+        public async Task<ApiReponse> ImporterProspects(List<Prospect> prospects)
         {
-            bool resultat = false;
+            ApiReponse apiReponse = new ApiReponse();
 
             try
             {
                 string adresseEnvoie = $"{Constants.API_URL}/ProspectControlleur/ImporterProspects";
                 HttpResponseMessage reponse = await client.PostAsJsonAsync(adresseEnvoie, prospects);
 
-                // Gérer le code de statut HTTP
-                if (reponse.StatusCode == System.Net.HttpStatusCode.OK)
-                {
-                    resultat = true;
-                }
-               
+                apiReponse = await reponse.Content.ReadFromJsonAsync<ApiReponse>();
                 
             }
             catch (Exception ex)
@@ -195,9 +190,7 @@ namespace Client.Reseau
                 throw new ExceptionReseau("Erreur lors de l'importation des prospects : " + ex.Message);
             }
 
-            return resultat;
-        
-
+            return apiReponse;
         }
 
         public async Task<ApiReponse> AjouterListeNoireProspect(int id)
