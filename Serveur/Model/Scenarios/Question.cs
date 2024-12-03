@@ -1,4 +1,4 @@
-using Serveur.ChatBotProj.ExceptionChatBot;
+using Serveur.Model.Conversations.ExceptionConversation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -75,9 +75,13 @@ namespace Serveur.Model.Scenarios
         /// <exception cref="ExceptionFinScenario">Lancée si aucune transition n'est disponible ou si la réponse est "STOP".</exception>
         private void VerifierFinConversation(string reponse)
         {
-            if (!this._transitions.Any() || reponse == "STOP")
+            if (!this._transitions.Any() )
             {
                 throw new ExceptionFinScenario();
+            }
+            else if(reponse == "STOP")
+            {
+                throw new ExceptionReponseStop();
             }
         }
 

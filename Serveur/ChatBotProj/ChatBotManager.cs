@@ -1,9 +1,9 @@
 using Serveur.ChatBotProj;
 using Serveur.ChatBotProj.Data;
-using Serveur.ChatBotProj.ExceptionChatBot;
 using Serveur.Data;
 using Serveur.Model.Campagnes;
 using Serveur.Model.Conversations;
+using Serveur.Model.Conversations.ExceptionConversation;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
 using System;
@@ -91,6 +91,7 @@ namespace Serveur.ChatBotProj
             }
         }
 
+
         /// <summary>
         /// Traite la réponse d'un prospect à une question.
         /// </summary>
@@ -101,32 +102,52 @@ namespace Serveur.ChatBotProj
             // Récupérer la conversation en cours
             var conversation = await RecupererConversation(prospect.idProspect);
 
-            
             // Enregistrer le message du prospect
             string reponse = parser.ParseReponse(message);
             await conversationDAO.InsererMessageProspect(reponse, conversation);
 
-            // Déterminer la question suivante
+            string messageSuivant;
+            string sujet;
+
             try
             {
-                var questionSuivante = chatBot.RecupererQuestionSuivante(conversation.questionActuelle, reponse);
-                string questionSuivanteMessage = questionSuivante.ObtenirMessageFormateAvecPossibilites();
+                // Déterminer la question suivante
+                Question questionSuivante = chatBot.RecupererQuestionSuivante(conversation.questionActuelle, reponse);
+                messageSuivant = questionSuivante.ObtenirMessageFormateAvecPossibilites();
 
                 // Mettre à jour la question actuelle de la conversation
                 await conversationDAO.MettreAJourQuestionActuelle(conversation, questionSuivante);
 
+                sujet = "Campagne en cours";
+
                 // Insérer et envoyer la question suivante
-                await conversationDAO.InsererMessageChatBot(questionSuivanteMessage, conversation);
-                messageAdapteur.EnvoyerMessage("Campagne en cours", questionSuivanteMessage, prospect);
+                await conversationDAO.InsererMessageChatBot(messageSuivant, conversation);
             }
             catch (ExceptionFinScenario)
             {
                 // Gérer la fin du scénario
-                string messageFin = "Merci pour votre participation. À bientôt !";
-                await conversationDAO.InsererMessageChatBot(messageFin, conversation);
-                messageAdapteur.EnvoyerMessage("Fin de campagne", messageFin, prospect);
+                messageSuivant = "Merci pour votre participation. À bientôt !";
+                sujet = "Fin de campagne";
+
+                // Terminer la conversation et mettre à jour le statut du prospect
+                await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.ACCEPTE);
+                
             }
+            catch (ExceptionReponseStop)
+            {
+                // Gérer la réponse "STOP"
+                messageSuivant = "Vous avez choisi de ne plus recevoir de messages. À bientôt !";
+                sujet = "Désinscription";
+                
+                await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.REFUSE);
+                
+            }
+
+            await conversationDAO.InsererMessageChatBot(messageSuivant, conversation);
+            // Envoyer le message au prospect
+            messageAdapteur.EnvoyerMessage(sujet, messageSuivant, prospect);
         }
+
 
         /// <summary>
         /// Récupère une conversation en cours pour un prospect donné.

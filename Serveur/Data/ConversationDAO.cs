@@ -2,6 +2,9 @@
 using Serveur.Model.Campagnes;
 using Serveur.Model.Conversations;
 using Serveur.Model.Scenarios;
+using System.Threading.Tasks;
+using System;
+using Serveur.Model.Prospects;
 
 namespace Serveur.Data
 {
@@ -104,6 +107,56 @@ namespace Serveur.Data
             // Retourner la conversation ou null si aucune conversation n'a été trouvée
             return conversation;
         }
+
+
+        public async Task<bool> TerminerConversationEtRefuserProspect(int idConversation, int idProspect)
+        {
+            bool success = false;
+
+            string queryTerminerConversation = @"
+                UPDATE Conversations
+                SET idEtat = @idEtatTerminee
+                WHERE idConversation = @idConversation";
+
+                    string queryMettreAJourStatutProspect = @"
+                UPDATE Prospects
+                SET idStatus = @idStatusRefuse
+                WHERE idProspect = @idProspect";
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+
+                // Marquer la conversation comme terminée
+                using (var commandTerminerConversation = await _connector.CreateCommandAsync(queryTerminerConversation,
+                    ("@idEtatTerminee", (int)EtatConversation.Terminee),
+                    ("@idConversation", idConversation)))
+                {
+                    await commandTerminerConversation.ExecuteNonQueryAsync();
+                }
+
+                // Mettre à jour le statut du prospect
+                using (var commandMettreAJourStatut = await _connector.CreateCommandAsync(queryMettreAJourStatutProspect,
+                    ("@idStatusRefuse", (int)Statut.REFUSE),
+                    ("@idProspect", idProspect)))
+                {
+                    await commandMettreAJourStatut.ExecuteNonQueryAsync();
+                }
+
+                success = true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de la mise à jour de la conversation et du statut du prospect : {ex.Message}");
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+
+            return success;
+        }
+
 
 
         public async Task<Conversation?> RecupererConversationParEmail(string email)
@@ -345,6 +398,99 @@ namespace Serveur.Data
 
             return succes;
         }
+
+
+        public async Task<bool> VerifierAucuneConversationEnCours(int idProspect)
+        {
+            string query = @"
+                SELECT COUNT(*)
+                FROM Conversations
+                WHERE idProspect = @idProspect AND idEtat = @etatEnCours";
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+
+                using (var command = await _connector.CreateCommandAsync(query,
+                    ("@idProspect", idProspect),
+                    ("@etatEnCours", (int)EtatConversation.EnCours)))
+                {
+                    int count = Convert.ToInt32(await command.ExecuteScalarAsync());
+                    return count == 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de la vérification des conversations en cours : {ex.Message}");
+                return false;
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+        }
+
+
+        public async Task<bool> TerminerConversationEtMettreAJourStatut(int idProspect, Statut nouveauStatut)
+        {
+            string queryTerminerConversation = @"
+                UPDATE Conversations
+                SET idEtat = @etatTerminee
+                WHERE idProspect = @idProspect AND idEtat = @etatEnCours";
+
+            string queryMettreAJourStatut = @"
+                UPDATE Prospects
+                SET idStatus = @nouveauStatut
+                WHERE idProspect = @idProspect";
+
+            bool success = false;
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+
+                using (var transaction = await _connector.Connection.BeginTransactionAsync())
+                {
+                    // Mettre à jour l'état de la conversation
+                    using (var command = await _connector.CreateCommandAsync(queryTerminerConversation,
+                        ("@etatTerminee", (int)EtatConversation.Terminee),
+                        ("@idProspect", idProspect),
+                        ("@etatEnCours", (int)EtatConversation.EnCours)))
+                    {
+                        int rowsAffected = await command.ExecuteNonQueryAsync();
+                        if (rowsAffected == 0)
+                        {
+                            throw new InvalidOperationException("Aucune conversation en cours trouvée pour ce prospect.");
+                        }
+                    }
+
+                    // Mettre à jour le statut du prospect
+                    using (var command = await _connector.CreateCommandAsync(queryMettreAJourStatut,
+                        ("@nouveauStatut", (int)nouveauStatut),
+                        ("@idProspect", idProspect)))
+                    {
+                        await command.ExecuteNonQueryAsync();
+                    }
+
+                    // Commit transaction
+                    await transaction.CommitAsync();
+                    success = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de la mise à jour : {ex.Message}");
+                success = false;
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+
+            return success;
+        }
+
+
 
 
 

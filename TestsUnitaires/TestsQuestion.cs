@@ -1,5 +1,4 @@
-﻿
-using Serveur.ChatBotProj.ExceptionChatBot;
+﻿using Serveur.Model.Conversations.ExceptionConversation;
 using Serveur.Model.Scenarios;
 using System;
 using Xunit;

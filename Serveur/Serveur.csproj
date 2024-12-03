@@ -36,4 +36,8 @@
     <None Include="ChatBotProj\appsettings.json" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="ChatBotProj\ExceptionChatBot\" />
+  </ItemGroup>
+
 </Project>

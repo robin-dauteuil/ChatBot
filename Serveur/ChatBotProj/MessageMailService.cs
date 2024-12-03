@@ -26,6 +26,7 @@ namespace Serveur.ChatBotProj
             this.client.DeliveryMethod = SmtpDeliveryMethod.Network;
             this.client.UseDefaultCredentials = false;
             this.client.Credentials = new NetworkCredential("undinerplusqueparfaitdijon@gmail.com", "cvaz vtur xcwm cmhd");
+            this.client.Timeout = 20000;    
         }
 
 
@@ -43,7 +44,7 @@ namespace Serveur.ChatBotProj
             bool emailSent = false;
 
             
-            if (IsValidEmail(prospect.mail))
+            if (MailEstValide(prospect.mail))
             {
                 try
                 {
@@ -97,14 +98,14 @@ namespace Serveur.ChatBotProj
                         var mailMessage = inbox.GetMessage(uid);
 
                         // Créer un objet Message à partir du mail récupéré
-                        var message = new Message
+                        var message = new MessageMail
                         {
                             id = (int)uid.Id,
                             contenu = RecupererPremiereLigne( mailMessage.TextBody),
                             date = mailMessage.Date.DateTime,
                             envoyeParProspect = true,
                             estImage = false,
-                            adresseExpediteur = mailMessage.From.Mailboxes.FirstOrDefault()?.Address ?? string.Empty
+                            Expediteur = mailMessage.From.Mailboxes.FirstOrDefault()?.Address ?? string.Empty
                         };
 
                         messages.Add(message);
@@ -143,7 +144,7 @@ namespace Serveur.ChatBotProj
         /// </summary>
         /// <param name="email">email à vérifier</param>
         /// <returns>vrai si le mail est valide</returns>
-        static bool IsValidEmail(string email)
+        static bool MailEstValide(string email)
         {
             // Expression régulière pour valider une adresse e-mail
             string pattern = @"^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$";

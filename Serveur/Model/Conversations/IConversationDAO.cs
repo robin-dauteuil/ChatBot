@@ -1,3 +1,4 @@
+using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
 
 namespace Serveur.Model.Conversations
@@ -48,6 +49,10 @@ namespace Serveur.Model.Conversations
 
 
         Task<Conversation?> RecupererConversationParEmail(string email);
+
+
+
+        Task<bool> TerminerConversationEtMettreAJourStatut(int idProspect, Statut nouveauStatut);
 
 
     }
