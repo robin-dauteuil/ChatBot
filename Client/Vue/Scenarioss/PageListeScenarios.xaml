@@ -15,7 +15,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}" 
-                        CornerRadius="17" 
+                        CornerRadius="25" 
                         BorderBrush="Transparent" 
                         BorderThickness="0">
                             <ContentPresenter HorizontalAlignment="Center" 
@@ -70,11 +70,12 @@
                 Style="{StaticResource BoutonAjouter}"
                 Content="+ Ajouter" 
                 FontWeight="Bold"
+                FontSize="18"
                 HorizontalAlignment="Right" 
                 VerticalAlignment="Center" 
                 Margin="0,0,30,0" 
-                Width="100" 
-                Height="40"
+                Width="120" 
+                Height="50"
                 Click="btnAjouterScenario_Click"
                 Cursor="Hand"/>
 
