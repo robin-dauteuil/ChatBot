@@ -44,6 +44,12 @@ namespace Client.VueModel.Scenarioss
             get { return model.questionInitiale; }
         }
 
+        public DateTime DateModification
+        {
+            get { return model.dateModification; }
+            set { model.dateModification = value; }
+        }
+
         public ScenarioVM(Scenario model, TreeContainer treeContainer)
         {
             this.model = model;
