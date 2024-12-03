@@ -14,7 +14,7 @@ namespace Serveur.Model.Scenarios
     public class Question
     {
         private int _id;
-        private Dictionary<string, Question> _transitions ;
+        private Dictionary<string, Question> _transitions = new Dictionary<string, Question>();
         private string _message;
 
         /// <summary>
