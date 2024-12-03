@@ -61,11 +61,13 @@ namespace Serveur.ChatBotProj
 
             foreach (Prospect prospect in prospects)
             {
+
+                await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.EN_COURS);
                 // Création des conversations associées à la campagne
                 await campagneDAO.CreerCampagneAvecConversations(scenario, prospect, nomCampagne);
 
                 // Récupérer la conversation en cours
-                var conversation = await conversationDAO.RecupererConversationProspect(prospect.idProspect);
+                var conversation = await conversationDAO.RecupererConversationProspectEnCours(prospect.idProspect);
 
                 if (conversation != null)
                 {
@@ -156,7 +158,7 @@ namespace Serveur.ChatBotProj
         /// <returns>La conversation en cours.</returns>
         private async Task<Conversation> RecupererConversation(int idProspect)
         {
-            return await conversationDAO.RecupererConversationProspect(idProspect);
+            return await conversationDAO.RecupererConversationProspectEnCours(idProspect);
         }
 
         /// <summary>

@@ -16,7 +16,7 @@ namespace Serveur.Model.Conversations
         /// <returns>
         /// Une instance de <see cref="Conversation"/> si une conversation active est trouvée pour le prospect ;
         /// </returns>
-        Task<Conversation?> RecupererConversationProspect(int idProspect);
+        Task<Conversation?> RecupererConversationProspectEnCours(int idProspect);
 
         /// <summary>
         /// Met à jour la question actuelle d'une conversation donnée dans la base de données.

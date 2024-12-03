@@ -14,7 +14,7 @@ namespace Serveur.Data
         public ConversationDAO()
         { }
 
-        public async Task<Conversation?> RecupererConversationProspect(int idProspect)
+        public async Task<Conversation?> RecupererConversationProspectEnCours(int idProspect)
         {
             Conversation? conversation = null;
 
@@ -491,6 +491,8 @@ namespace Serveur.Data
         }
 
 
+
+        
 
 
 

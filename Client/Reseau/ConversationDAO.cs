@@ -1,8 +1,10 @@
 ﻿using Client.Model.Conversationss;
+using Client.Model.Prospectss;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -33,6 +35,32 @@ namespace Client.Reseau
             //this.client = new HttpClient(handler);
 
             this.client = new HttpClient();
+        }
+
+
+
+        /// <summary>
+        /// Récupère les prospects ayant une conversation en cours via l'API.
+        /// </summary>
+        /// <param name="prospects">Liste des prospects à vérifier.</param>
+        /// <returns>Liste des prospects avec une conversation en cours.</returns>
+        public async Task<List<Prospect>> RecupererProspectsAvecConversationEnCours(List<Prospect> prospects)
+        {
+
+            try
+            {
+                // Appel à l'API avec les prospects en tant que corps de requête
+                var response = await client.PostAsJsonAsync(Constants.API_URL+ "/ConversationControlleur/RecupererProspectsAvecConversationEnCours", prospects);
+
+
+                // Désérialisation de la réponse en une liste de prospects
+                return await response.Content.ReadFromJsonAsync<List<Prospect>>() ?? new List<Prospect>();
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"Erreur lors de la récupération des prospects : {ex.Message}");
+                throw new Exception("Erreur lors de la communication avec le serveur.");
+            }
         }
     }
 }
