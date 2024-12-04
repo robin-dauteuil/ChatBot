@@ -105,7 +105,7 @@ namespace Client.Vue.Scenarioss
             Button boutonPrincipal = contenuNoeudQuestion.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
             if (boutonPrincipal == null)
             {
-                throw new Exception("Le bouton principal n'a pas été trouvé");
+                throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
             }
             boutonPrincipal.Content = question.message;
 
@@ -129,7 +129,7 @@ namespace Client.Vue.Scenarioss
                 Button boutonPrincipalReponse = contenuNoeudReponse.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
                 if (boutonPrincipalReponse == null)
                 {
-                    throw new Exception("Le bouton principal n'a pas été trouvé");
+                    throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
                 }
                 boutonPrincipalReponse.Content = transition.Key;
 
@@ -580,7 +580,7 @@ namespace Client.Vue.Scenarioss
                 StyleKey = "MessageBoxCustom"
             });
 
-            if (result == MessageBoxResult.Yes)
+            if (result == MessageBoxResult.Yes && VerifierSiScenarioValide())
             {
                 try
                 {
@@ -609,7 +609,220 @@ namespace Client.Vue.Scenarioss
                         StyleKey = "MessageBoxCustom"
                     });
                 }
+                catch (ExceptionArbre ex)
+                {
+                    MessageBox.Show(new MessageBoxInfo
+                    {
+                        Message = ex.Message,
+                        Caption = "Erreur",
+                        Button = MessageBoxButton.OK,
+                        IconBrushKey = ResourceToken.AccentBrush,
+                        IconKey = ResourceToken.ErrorGeometry,
+                        StyleKey = "MessageBoxCustom"
+                    });
+                }
             }
+        }
+
+        /// <summary>
+        /// Vérifie si le scénario est valide
+        /// </summary>
+        /// <returns></returns>
+        private bool VerifierSiScenarioValide()
+        {
+            bool res = false;
+            string message = VerifierScenario();
+
+            if (message != "")
+            {
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = "Le scénario n'est pas valide :\n\n" + message,
+                    Caption = "Erreur",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.ErrorGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
+            }
+            else
+            {
+                res = true;
+            }
+
+            return res;
+        }
+
+        /// <summary>
+        /// Vérifie si le scénario est valide
+        /// </summary>
+        /// <returns>Vide si valide, sinon contient le message d'erreur</returns>
+        private string VerifierScenario()
+        {
+            string res = "";
+
+            string nomScenarioValide = VerifierNomScenario();
+            string questionsValides = VerifierQuestions();
+            string reponsesValides = VerifierReponses();
+
+            if (nomScenarioValide != "")
+            {
+                res += "  • " + nomScenarioValide + "\n";
+            }
+            if (questionsValides != "")
+            {
+                res += "  • " + questionsValides + "\n";
+            }
+            if (reponsesValides != "")
+            {
+                res += "  • " + reponsesValides + "\n";
+            }
+
+            return res;
+        }
+
+        /// <summary>
+        /// Vérifie si le nom du scénario n'est pas vide
+        /// </summary>
+        /// <returns></returns>
+        private string VerifierNomScenario()
+        {
+            string res = "";
+
+            if (string.IsNullOrWhiteSpace(TxtNomScenario.Text))
+            {
+                res = "Le nom du scénario ne peut pas être vide.";
+            }
+
+            return res;
+        }
+
+        /// <summary>
+        /// Vérifie si les questions sont valides
+        /// </summary>
+        /// <returns></returns>
+        private string VerifierQuestions()
+        {
+            string res = "";
+
+            if (!VerifierQuestionsPasVides(ObtenirNoeudRacine()))
+            {
+                res = "Les questions ne peuvent pas être vides.";
+            }
+
+            return res;
+        }
+
+        /// <summary>
+        /// Vérifie si aucune question n'est vide
+        /// </summary>
+        /// <returns></returns>
+        private bool VerifierQuestionsPasVides(TreeNode question)
+        {
+            bool res = true;
+
+            if (RecupererTexteNoeud(question) == "- Question -") res = false;
+
+            foreach (var noeudReponse in question.TreeChildren)
+            {
+                if (noeudReponse.TreeChildren.Count > 0)
+                {
+                    if (!VerifierQuestionsPasVides((TreeNode)noeudReponse.TreeChildren.First()))
+                    {
+                        res = false;
+                    }
+                }
+            }
+
+            return res;
+        }
+
+        /// <summary>
+        /// Vérifie si les réponses sont valides
+        /// </summary>
+        /// <returns></returns>
+        private string VerifierReponses()
+        {
+            string res = "";
+
+            if (!VerifierReponsesPasIdentiques(ObtenirNoeudRacine(), new List<string>()))
+            {
+                res = "Une question ne peut pas avoir 2 réponses identiques.";
+            }
+
+            return res;
+        }
+
+        /// <summary>
+        /// Vérifie que 2 réponses à une question ne sont pas identiques
+        /// </summary>
+        /// <param name="question"></param>
+        /// <returns></returns>
+        private bool VerifierReponsesPasIdentiques(TreeNode question, List<string> reponses)
+        {
+            bool res = true;
+
+            foreach (var noeudReponse in question.TreeChildren)
+            {
+                string texteReponse = RecupererTexteNoeud((TreeNode)noeudReponse);
+                if (reponses.Contains(texteReponse))
+                {
+                    res = false;
+                }
+                reponses.Add(texteReponse);
+
+                if (noeudReponse.TreeChildren.Count > 0)
+                {
+                    if (!VerifierReponsesPasIdentiques((TreeNode)noeudReponse.TreeChildren.First(), reponses))
+                    {
+                        res = false;
+                    }
+                }
+            }
+
+            return res;
+        }
+
+        /// <summary>
+        /// Récupère le texte du noeud
+        /// </summary>
+        /// <param name="noeud"></param>
+        /// <returns></returns>
+        /// <exception cref="Exception">si le contenu du noeud n'est pas trouvé</exception>
+        private string RecupererTexteNoeud(TreeNode noeud)
+        {
+            // Récupérer le contenu du noeud
+            Grid grid = noeud.Content as Grid;
+            if (grid == null)
+            {
+                throw new ExceptionArbre("Le contenu du noeud n'est pas un Grid");
+            }
+
+            // Chercher le bouton principal avec son Tag
+            Button boutonPrincipal = grid.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
+            if (boutonPrincipal == null)
+            {
+                throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
+            }
+
+            return boutonPrincipal.Content.ToString();
+        }
+
+        /// <summary>
+        /// Permet d'obtenir le noeud racine de l'arbre
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="ExceptionArbre"></exception>
+        private TreeNode ObtenirNoeudRacine()
+        {
+            TreeNode noeudRacine = tcMain.FindName(tcMain.Root) as TreeNode;
+
+            if (noeudRacine == null)
+            {
+                throw new ExceptionArbre("Le noeud racine n'a pas été trouvé");
+            }
+
+            return noeudRacine;
         }
 
         /// <summary>

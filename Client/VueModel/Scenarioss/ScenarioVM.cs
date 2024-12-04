@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Xml.Linq;
 using System.ComponentModel;
+using Client.Exceptions;
 
 namespace Client.VueModel.Scenarioss
 {
@@ -79,7 +80,7 @@ namespace Client.VueModel.Scenarioss
 
             if (noeudRacine == null)
             {
-                throw new Exception("Le noeud racine n'a pas été trouvé");
+                throw new ExceptionArbre("Le noeud racine n'a pas été trouvé");
             }
 
             Question questionInitiale = NoeudVersQuestion(noeudRacine);
@@ -133,14 +134,14 @@ namespace Client.VueModel.Scenarioss
             Grid grid = noeud.Content as Grid;
             if (grid == null)
             {
-                throw new Exception("Le contenu du noeud n'est pas un Grid");
+                throw new ExceptionArbre("Le contenu du noeud n'est pas un Grid");
             }
 
             // Chercher le bouton principal avec son Tag
             Button boutonPrincipal = grid.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
             if (boutonPrincipal == null)
             {
-                throw new Exception("Le bouton principal n'a pas été trouvé");
+                throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
             }
 
             return boutonPrincipal.Content.ToString();
