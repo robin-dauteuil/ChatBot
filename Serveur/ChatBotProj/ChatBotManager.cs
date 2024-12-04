@@ -138,11 +138,12 @@ namespace Serveur.ChatBotProj
                 }
                 catch (ExceptionReponseStop)
                 {
-                    // Gérer la réponse "STOP"
-                    messageSuivant = "Vous avez choisi de ne plus recevoir de messages. À bientôt !";
+                    // Gérer la réponse "STOP";
+                    messageSuivant = "Vous avez choisi de ne plus recevoir de messages";
                     sujet = "Désinscription";
 
                     await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.REFUSE);
+                    await ProspectManager.Instance.AjouterListeNoireProspect(prospect.idProspect);
 
                 }
 

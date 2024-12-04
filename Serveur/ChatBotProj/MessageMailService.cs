@@ -61,16 +61,27 @@ namespace Serveur.ChatBotProj
             bool envoi = false;
             if (MailEstValide(prospect.mail))
             {
-                var message = new MailMessage
+                using (var smtpClient = ConfigurerSmtpClient()) // Crée une instance locale
                 {
-                    From = new MailAddress(EmailExpediteur),
-                    Subject = objectMail,
-                    Body = $"{prospect.prenom} {contenu}"
-                };
-                message.To.Add(prospect.mail);
+                    try
+                    {
+                        var message = new MailMessage
+                        {
+                            From = new MailAddress(EmailExpediteur),
+                            Subject = objectMail,
+                            Body = $"{prospect.prenom} {contenu}"
+                        };
+                        message.To.Add(prospect.mail);
 
-                smtpClient.Send(message);
-                envoi =  true;
+                        smtpClient.Send(message);
+                        envoi = true;
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Erreur lors de l'envoi de l'email : {ex.Message}");
+                        envoi = false;
+                    }
+                }
             }
             
             return envoi;
