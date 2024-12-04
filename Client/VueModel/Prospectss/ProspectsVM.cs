@@ -11,7 +11,8 @@ namespace Client.VueModel.Prospectss
 
         private Prospects _model;
 
-        private List<ProspectVM> _listeProspects = new List<ProspectVM>();
+        private List<ProspectVM> _listeProspects;
+        private List<ProspectVM> _listeProspectComplete;
 
         //private List<ProspectVM> _prospectsSelectionnes;
 
@@ -31,8 +32,18 @@ namespace Client.VueModel.Prospectss
         {
             _model = model;
             _listeProspects = new List<ProspectVM>();
+            _listeProspectComplete = new List<ProspectVM>();
+            ListTotal();
             _model.PropertyChanged += Model_PropertyChanged;
+        }
 
+        private async void ListTotal()
+        {
+            var prospects = await _prospectDAO.RecupererTousProspects();
+            if (prospects != null)
+            {
+                _listeProspectComplete = prospects.Select(p => new ProspectVM(p)).ToList();
+            }
         }
 
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -234,7 +245,7 @@ namespace Client.VueModel.Prospectss
         public async void FiltrerProspect(FiltresProspects filtres)
         {
             IFiltreurProspect filtreur = new FiltreurProspect();
-            List<ProspectVM> listeFilter = await filtreur.Filtrer(_listeProspects, filtres);
+            List<ProspectVM> listeFilter = await filtreur.Filtrer(_listeProspectComplete, filtres);
             List<Prospect> prospectsFiltres = listeFilter.Select(vm => vm.model).ToList();
             _model.SetProspects(prospectsFiltres);
         }
@@ -243,7 +254,7 @@ namespace Client.VueModel.Prospectss
         public async Task RechercherProspect(string recherche)
         {
             IFiltreurProspect filtreur = new FiltreurProspect();
-            List<ProspectVM> listeFilter = await filtreur.Rechercher(_listeProspects, recherche);
+            List<ProspectVM> listeFilter = await filtreur.Rechercher(_listeProspectComplete, recherche);
             List<Prospect> prospectsFiltres = listeFilter.Select(vm => vm.model).ToList();
             _model.SetProspects(prospectsFiltres);
         }

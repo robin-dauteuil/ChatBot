@@ -6,7 +6,9 @@ using Client.VueModel.Prospectss;
 using HandyControl.Data;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -43,8 +45,10 @@ namespace Client.Vue.Prospectss
             InitializeComponent();
             this.vueModel = vueModel;
             this.filtre = filtre;
-            this.InitialiserSources();
-            this.InitialiserAvecValeursDuFiltre();
+            this.filtre.sourcesFiltrees = new List<string>(filtre.sourcesFiltrees);
+            this.Loaded += async (sender, e) => await InitialiserSources();
+            this.Loaded += async (sender, e) => await InitialiserAvecValeursDuFiltre();
+
             GenerateStatusCheckboxes();
         }
 
@@ -54,7 +58,7 @@ namespace Client.Vue.Prospectss
             TransfererSource(listeboxSources, listeSourcesSelectionnees, "sources disponibles");
         }
 
-        private async void InitialiserSources()
+        private async Task InitialiserSources()
         {
             List<string> sources = new List<string>();
 
@@ -194,7 +198,7 @@ namespace Client.Vue.Prospectss
         /// <summary>
         /// Initialise les éléments de la page avec les valeurs actuelles du filtre.
         /// </summary>
-        private void InitialiserAvecValeursDuFiltre()
+        private async Task InitialiserAvecValeursDuFiltre()
         {
             // Initialiser les dates de début et de fin
             dateDebut.SelectedDate = filtre.dateDebut;
@@ -209,13 +213,13 @@ namespace Client.Vue.Prospectss
             }
 
             // Réinitialiser la liste des sources disponibles en excluant les sources déjà sélectionnées
-            InitialiserSourcesDisponibles();
+            await InitialiserSourcesDisponibles();
         }
 
         /// <summary>
         /// Initialise la liste des sources disponibles en excluant les sources déjà sélectionnées.
         /// </summary>
-        private async void InitialiserSourcesDisponibles()
+        private async Task InitialiserSourcesDisponibles()
         {
             // Récupère toutes les sources
             List<string> toutesLesSources = await vueModel.RecupererToutesSources();
@@ -250,9 +254,15 @@ namespace Client.Vue.Prospectss
             {
                 if (status != Statut.LISTE_NOIRE)
                 {
+                    string statusText = status.GetType()
+                    .GetMember(status.ToString())
+                    .First()
+                    .GetCustomAttribute<DescriptionAttribute>()?
+                    .Description ?? status.ToString();
+
                     var checkBox = new CheckBox
                     {
-                        Content = status.ToString(),
+                        Content = statusText,
                         Margin = new Thickness(0, 5, 0, 5),
                         IsChecked = filtre.StatutsFiltrees.Contains(status) // Cocher la case si le statut est présent dans la liste
                     };

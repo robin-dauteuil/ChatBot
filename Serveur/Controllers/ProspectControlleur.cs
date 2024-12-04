@@ -20,7 +20,7 @@ namespace Serveur.Controllers
 
         public ProspectControlleur()
         {
-            prospectManager = ProspectManager.Instance;
+            prospectManager = new ProspectManager();
         }
 
 
@@ -56,7 +56,7 @@ namespace Serveur.Controllers
             if (id.HasValue)
             {
                 response = NotFound();
-                apiReponse = await ProspectManager.Instance.AjouterListeNoireProspect(id.Value);
+                apiReponse = await prospectManager.AjouterListeNoireProspect(id.Value);
                 return Ok(apiReponse);
             }
             return Ok(response);
@@ -73,7 +73,7 @@ namespace Serveur.Controllers
             IActionResult response = BadRequest("No id specified");
 
 
-            bool success = await ProspectManager.Instance.SupprimerListProspects(ids);
+            bool success = await prospectManager.SupprimerListProspects(ids);
 
 
             if (success) response = Ok();
@@ -93,7 +93,7 @@ namespace Serveur.Controllers
             if (prospect != null && prospect.idProspect > 0)
             {
 
-                if (ProspectManager.Instance.ModifierProspect(prospect).Result)
+                if (prospectManager.ModifierProspect(prospect).Result)
                 {
                     response = Ok("Utilisateur Modifié");
                 }
@@ -114,7 +114,7 @@ namespace Serveur.Controllers
             if (id.HasValue)
             {
                 response = NotFound();
-                List<string> sources = ProspectManager.Instance.RecupererSourcesDeProspect(id.Value).Result;
+                List<string> sources = prospectManager.RecupererSourcesDeProspect(id.Value).Result;
                 if (sources != null)
                 {
                     response = Ok(sources);
@@ -156,7 +156,7 @@ namespace Serveur.Controllers
         {
             ActionResult result = BadRequest();
 
-            if (await ProspectManager.Instance.AjouterProspect(prospect)) result = Ok(prospect);
+            if (await prospectManager.AjouterProspect(prospect)) result = Ok(prospect);
 
             return result;
         }
@@ -173,7 +173,7 @@ namespace Serveur.Controllers
             if (id.HasValue)
             {
                 response = NotFound();
-                if (await ProspectManager.Instance.SupprimerProspect(id.Value))
+                if (await prospectManager.SupprimerProspect(id.Value))
                 {
                     response = Ok("Utilisateur supprime");
                 }
@@ -192,7 +192,7 @@ namespace Serveur.Controllers
             IActionResult response = BadRequest("No numTel specified");
             if (!string.IsNullOrEmpty(numTel))
             {
-                ApiReponse apiReponse = await ProspectManager.Instance.RetirerListeNoireProspect(numTel);
+                ApiReponse apiReponse = await prospectManager.RetirerListeNoireProspect(numTel);
                 return Ok(apiReponse);
             }
             return response;
@@ -204,24 +204,40 @@ namespace Serveur.Controllers
         /// <param name="id">L'ID du prospect.</param>
         /// <returns>Un IActionResult contenant la liste des sources ou un message d'erreur.</returns>
         [HttpGet("RecupererToutesSources")]
-        public IActionResult RecupererToutesSources()
+        public async Task<IActionResult> RecupererToutesSources()
         {
-            IActionResult response = NotFound();
-
-            List<string> sources = ProspectManager.Instance.RécupererToutesSources().Result;
-            if (sources != null)
+            try
             {
-                response = Ok(sources);
-            }
+                ApiReponse apiReponse = await prospectManager.RécupererToutesSources();
 
-            return response;
+                // Sources trouvées
+                if (apiReponse.Success == 0)
+                {
+                    return Ok(apiReponse);
+                }
+                else
+                {
+                    switch (apiReponse.Success)
+                    {
+                        case 1: // Aucune source trouvée
+                            return NotFound(apiReponse);
+                        default:
+                            return StatusCode(500, apiReponse);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex + "Erreur lors de la récupération des sources");
+                return StatusCode(500, $"Erreur interne du serveur : {ex.Message}");
+            }
         }
 
         [HttpPost("AjouterSourceProspect")]
         public async Task<ActionResult> AjouterSourceProspectExistant(Prospect prospect)
         {
             ActionResult result = BadRequest();
-            if (await ProspectManager.Instance.AjouterSourceProspect(prospect)) result = Ok(prospect);
+            if (await prospectManager.AjouterSourceProspect(prospect)) result = Ok(prospect);
             return result;
         }
     }
