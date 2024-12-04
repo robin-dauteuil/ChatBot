@@ -33,6 +33,7 @@ namespace Client.Vue.Scenarioss
         private ScenariosVM scenariosVM;
         private ScenarioVM scenarioVM;
         private bool modeCreation;
+        private bool estEnregistre;
 
         /// <summary>
         /// Constructeur par initialisation
@@ -44,6 +45,7 @@ namespace Client.Vue.Scenarioss
             this.parent = parent;
             this.scenariosVM = scenariosVM;
             this.scenarioVM = scenarioVM;
+            this.estEnregistre = false;
 
             // Initialiser le TreeContainer
             if (this.scenarioVM.Id == 0)
@@ -68,6 +70,21 @@ namespace Client.Vue.Scenarioss
                 // Si scénario existant
                 DessinerArbreExistant();
                 this.scenarioVM.TreeContainer = tcMain;
+            }
+
+            if (modeCreation)
+            {
+                // S'abonner à l'événement Navigating du Frame parent pour demander confirmation avant de quitter si le scénario n'est pas enregistré
+                this.Loaded += (s, e) =>
+                {
+                    parent.Navigating += DemanderConfirmationAvantQuitterSiPasEnregistre;
+                };
+
+                // Se désabonner quand la page est déchargée
+                this.Unloaded += (s, e) =>
+                {
+                    parent.Navigating -= DemanderConfirmationAvantQuitterSiPasEnregistre;
+                };
             }
 
             DataContext = scenarioVM;
@@ -595,6 +612,7 @@ namespace Client.Vue.Scenarioss
                         IconKey = ResourceToken.InfoGeometry,
                         StyleKey = "MessageBoxCustom"
                     });
+                    this.estEnregistre = true;
                     this.parent.Navigate(new PageListeScenarios(parent, scenariosVM));
                 }
                 catch (ExceptionReseau ex)
@@ -833,6 +851,33 @@ namespace Client.Vue.Scenarioss
         private void BtnRetour_Click(object sender, RoutedEventArgs e)
         {
             this.parent.GoBack();
+        }
+
+        /// <summary>
+        /// Afficher un message de confirmation avant de quitter la page si le scénario n'est pas enregistré
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void DemanderConfirmationAvantQuitterSiPasEnregistre(object sender, NavigatingCancelEventArgs e)
+        {
+            if (!estEnregistre)
+            {
+                MessageBoxResult? result = MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = "Le scénario n'a pas été enregistré. Voulez-vous vraiment quitter ?",
+                    Caption = "Confirmation",
+                    Button = MessageBoxButton.YesNo,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.WarningGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
+
+                if (result == MessageBoxResult.No)
+                {
+                    // Annuler la navigation
+                    e.Cancel = true;
+                }
+            }
         }
     }
 }
