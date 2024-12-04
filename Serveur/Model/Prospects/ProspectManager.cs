@@ -64,10 +64,10 @@ namespace Serveur.Model.Prospects
         /// </summary>
         /// <param name="prospect">Le prospect avec les informations modifiées.</param>
         /// <returns>True si la modification a réussi, False sinon.</returns>
-        public async Task<bool> ModifierProspect(Prospect prospect)
+        public async Task<ApiReponse> ModifierProspect(Prospect prospect)
         {
-            bool res = await Task.Run(() => prospectDAO.ModifierProspect(prospect));
-            return res;
+            ApiReponse apiReponse = await Task.Run(() => prospectDAO.ModifierProspect(prospect));
+            return apiReponse;
         }
 
         /// <summary>

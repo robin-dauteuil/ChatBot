@@ -86,16 +86,16 @@ namespace Serveur.Controllers
         /// <param name="prospect">Le prospect avec les informations modifiées.</param>
         /// <returns>Un IActionResult indiquant le résultat de la modification.</returns>
         [HttpPut("ModifierProspect")]
-        public IActionResult ModifierProspect([FromBody] Prospect prospect)
+        public async Task<IActionResult> ModifierProspect([FromBody] Prospect prospect)
         {
             IActionResult response = BadRequest("Prospect invalide");
 
             if (prospect != null && prospect.idProspect > 0)
             {
-
-                if (prospectManager.ModifierProspect(prospect).Result)
+                ApiReponse apiReponse = await prospectManager.ModifierProspect(prospect);
+                if (apiReponse != null)
                 {
-                    response = Ok("Utilisateur Modifié");
+                    response = Ok(apiReponse);
                 }
             }
 

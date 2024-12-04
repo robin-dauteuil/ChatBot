@@ -70,35 +70,28 @@ namespace Client.Reseau
 
             return result;
         }
-        
-        public async Task<bool> ModifierProspect(Prospect prospect)
+
+        public async Task<ApiReponse> ModifierProspect(Prospect prospect)
         {
-            bool result = false;
+            ApiReponse apiReponse = new ApiReponse();
 
             try
             {
-                string url = string.Format(Constants.API_URL + "/ProspectControlleur/ModifierProspect");
+                string adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/ModifierProspect");
+                HttpResponseMessage reponseHttp = await client.PutAsJsonAsync(adresseEnvoie, prospect);
+                reponseHttp.EnsureSuccessStatusCode();
 
-                var options = new JsonSerializerOptions
-                {
-                    Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping 
-                };
-
-                StringContent content = new StringContent(JsonSerializer.Serialize(prospect, options), Encoding.UTF8, "application/json");
-                string contentstring = await content.ReadAsStringAsync();
-                HttpResponseMessage reponse = await client.PutAsync(url, content);
-                reponse.EnsureSuccessStatusCode();
-
-                result = reponse.IsSuccessStatusCode;
+                apiReponse = await reponseHttp.Content.ReadFromJsonAsync<ApiReponse>();
             }
             catch (Exception ex)
             {
-                throw new ExceptionReseau("Erreur lors de la modification du prospect : " + ex.Message);
+                apiReponse.Success = 1;
+                apiReponse.Message = "Erreur lors de la modification du prospect : " + ex.Message;
             }
 
-            return result;
+            return apiReponse;
         }
-        
+
         public async Task<List<string>> RecupererSourcesDeProspect(int id)
         {
             List<string> sources = new List<string>();

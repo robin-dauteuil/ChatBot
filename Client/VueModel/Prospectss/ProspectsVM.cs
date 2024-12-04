@@ -72,9 +72,9 @@ namespace Client.VueModel.Prospectss
         /// Modifie un prospect existant en utilisant le DAO.
         /// </summary>
         /// <param name="prospectVM">Le ViewModel du prospect à modifier.</param>
-        public async Task<bool> ModifierProspect(ProspectVM prospectVM)
+        public async Task<ApiReponse> ModifierProspect(ProspectVM prospectVM)
         {
-            bool res = await _prospectDAO.ModifierProspect(prospectVM.model);
+            ApiReponse res = await _prospectDAO.ModifierProspect(prospectVM.model);
             await SetProspects();
             return res;
         }
