@@ -8,9 +8,9 @@ using System.ComponentModel;
 using Client.Reseau;
 using Client.Model.Scenarioss;
 using Client.VueModel.Prospectss;
-using Client.Model.Prospectss;
-using Client.Reseau.DTO;
 using Client.VueModel.Conversationss;
+using Client.Model.Prospectss;
+using Client.Model.Campagness;
 
 namespace Client.VueModel.Scenarioss
 {

@@ -421,6 +421,8 @@ namespace Client.Vue.Prospectss
 
         private async void SuppressionProspect_Button(object sender, RoutedEventArgs e)
         {
+
+            MettreaJourStyleBtnConversation();
             if (DataGridProspects.Items.Cast<ProspectVM>().Any(p => p.EstSelectionne))
             {
                 MessageBoxResult result = MessageBox.Show(new MessageBoxInfo
@@ -472,6 +474,8 @@ namespace Client.Vue.Prospectss
                     }
                 }
             }
+
+            
         }
 
         private void DataGridProspects_SelectionChanged(object sender, SelectionChangedEventArgs e)

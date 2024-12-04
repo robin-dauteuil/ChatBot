@@ -7,6 +7,10 @@ using System.Threading.Tasks;
 
 namespace Client.Model.Campagness
 {
+
+    /// <summary>
+    /// Représente une campagne de démarchage, incluant son identifiant, son nom et sa date de début.
+    /// </summary>
     public class Campagne
     {
         private int _id;
@@ -57,11 +61,11 @@ namespace Client.Model.Campagness
         }
 
         /// <summary>
-        /// Constructeur
+        /// Initialise une nouvelle instance de la classe <see cref="Campagne"/> avec les valeurs spécifiées.
         /// </summary>
-        /// <param name="id"></param>
-        /// <param name="nom"></param>
-        /// <param name="dateDebut"></param>
+        /// <param name="id">Identifiant unique de la campagne.</param>
+        /// <param name="nom">Nom de la campagne.</param>
+        /// <param name="dateDebut">Date de début de la campagne.</param>
         public Campagne(int id, string nom, DateTime dateDebut)
         {
             _id = id;
