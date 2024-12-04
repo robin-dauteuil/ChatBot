@@ -48,6 +48,7 @@ namespace Client.Vue.Conversationss
             ListBoxProspects.SelectedItem = null;
         }
 
+
         /// <summary>
         /// Met à jour la liste des prospects à chaque modification de celle-ci
         /// </summary>
