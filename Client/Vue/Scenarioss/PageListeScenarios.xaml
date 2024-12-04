@@ -46,7 +46,7 @@
                  ItemsSource="{Binding listeScenarios}"
                  FontSize="30"
                  FontWeight="SemiBold"
-                 Background="#def2ff"
+                 Background="#f4fbff"
                  MouseDoubleClick="ScenariosListBox_DoubleClick"/>
 
     </Grid>

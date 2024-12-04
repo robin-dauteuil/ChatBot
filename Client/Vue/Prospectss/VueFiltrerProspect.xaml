@@ -6,7 +6,7 @@
         xmlns:h="https://handyorg.github.io/handycontrol"
         xmlns:local="clr-namespace:Client.Vue.Prospectss"
         mc:Ignorable="d"
-        Height="900" Width="800" Background="#def2ff">
+        Height="900" Width="800" Background="#f4fbff">
 
     <UserControl.Resources>
         <!-- Réutilisation des styles de PagePrincipale.xaml -->

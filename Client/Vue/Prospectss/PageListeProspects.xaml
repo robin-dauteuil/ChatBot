@@ -435,7 +435,7 @@
         </Style>
     </Page.Resources>
 
-    <Grid Background="#def2ff">
+    <Grid Background="#f4fbff">
 
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="1.5*"/>

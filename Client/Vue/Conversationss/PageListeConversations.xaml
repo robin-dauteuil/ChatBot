@@ -251,7 +251,7 @@
 
         <TextBlock Grid.Column="1" Grid.Row="1" Text="{Binding SelectedItem.nomComplet, ElementName=ListBoxProspects}" VerticalAlignment="Center" FontSize="17" Margin="10,0" ></TextBlock>
 
-        <Frame Name="ContentFrame"  Grid.Column="1" Grid.Row="2" Grid.RowSpan="2"  NavigationUIVisibility="Hidden" Background="#def2ff"/>
+        <Frame Name="ContentFrame"  Grid.Column="1" Grid.Row="2" Grid.RowSpan="2"  NavigationUIVisibility="Hidden" Background="#f4fbff"/>
         <TextBlock x:Name="TextePasDeConversation" Margin="0,0,0,0" Visibility="Collapsed" FontSize="25" Grid.Row="2" Grid.RowSpan="2" Grid.Column="1" Text="Aucune conversation sélectionnée." HorizontalAlignment="Center" VerticalAlignment="Center"/>
     </Grid>
 </Page>

@@ -81,7 +81,7 @@
         </Style>
     </Page.Resources>
 
-    <Grid Background="#def2ff">
+    <Grid Background="#f4fbff">
         <Grid.RowDefinitions>
             <RowDefinition Height="60"/>
             <RowDefinition Height="24*"/>

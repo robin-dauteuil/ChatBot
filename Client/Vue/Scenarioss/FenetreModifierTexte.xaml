@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         SizeToContent="WidthAndHeight"
         Title="Modifier le texte"
-        Background="#def2ff" WindowStartupLocation="CenterScreen">
+        Background="#f4fbff" WindowStartupLocation="CenterScreen">
     <Window.Resources>
         <!-- Style de base pour les boutons arrondis -->
         <Style x:Key="BoutonArrondi" TargetType="Button">
