@@ -80,7 +80,7 @@ namespace Client.Vue.Scenarioss
         /// </summary>
         private void DessinerArbreExistant()
         {
-            QuestionVersNoeud(scenarioVM.questionInitiale, null);
+            QuestionVersNoeud(scenarioVM.QuestionInitiale, null);
         }
 
         /// <summary>

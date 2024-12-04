@@ -17,7 +17,7 @@ namespace TestsUnitaires
             var questionSuivante = new Question("Pourquoi cette saison ?");
             questionInitiale.AjouterTransition("Hiver", questionSuivante);
 
-            var scenario = new Scenario(1, "Saison Préférée", questionInitiale);
+            var scenario = new Scenario(1, "Saison Préférée", questionInitiale, DateTime.Now);
 
             // Act
             var resultat = scenario.PasserQuestionSuivante("Hiver");
@@ -34,7 +34,7 @@ namespace TestsUnitaires
             var questionSuivante = new Question("Pourquoi cette destination ?");
             questionInitiale.AjouterTransition("Plage", questionSuivante);
 
-            var scenario = new Scenario(2, "Vacances", questionInitiale);
+            var scenario = new Scenario(2, "Vacances", questionInitiale, DateTime.Now);
 
             // Act
             var resultat = scenario.PasserQuestionSuivante("Montagne");
