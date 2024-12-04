@@ -84,31 +84,24 @@ namespace Client.Model.ImportFichier
                     ProspectVM prospectVM = new ProspectVM(prospect);
 
                     // Ajouter la source au prospect
-                    if (numTelFormat.Length == 10)
-                    {
-                        prospectVM.sources.Add(source);
+                    prospectVM.sources.Add(source);
 
-                        // Ajout des champs optionnels, s'ils existent
-                        if (indexMail != -1 && !string.IsNullOrWhiteSpace(values[indexMail]))
-                        {
-                            prospectVM.mail = values[indexMail];
-                        }
-                        if (indexAdresse != -1 && !string.IsNullOrWhiteSpace(values[indexAdresse]))
-                        {
-                            prospectVM.adresse = values[indexAdresse];
-                        }
-                        if (indexCodePostal != -1 && !string.IsNullOrWhiteSpace(values[indexCodePostal]))
-                        {
-                            prospectVM.codePostal = values[indexCodePostal];
-                        }
-
-                        // Ajouter le prospect à la liste
-                        listeProspects.Add(prospectVM);
-                    }
-                    else
+                    // Ajout des champs optionnels, s'ils existent
+                    if (indexMail != -1 && !string.IsNullOrWhiteSpace(values[indexMail]))
                     {
-                        throw new ExceptionNumTel($"Le prospect {prospectVM.nom} {prospectVM.prenom} n'a pas été importé car le numéro de téléphone n'est pas valide.");
+                        prospectVM.mail = values[indexMail];
                     }
+                    if (indexAdresse != -1 && !string.IsNullOrWhiteSpace(values[indexAdresse]))
+                    {
+                        prospectVM.adresse = values[indexAdresse];
+                    }
+                    if (indexCodePostal != -1 && !string.IsNullOrWhiteSpace(values[indexCodePostal]))
+                    {
+                        prospectVM.codePostal = values[indexCodePostal];
+                    }
+
+                    // Ajouter le prospect à la liste
+                    listeProspects.Add(prospectVM);
                 }
             }
 

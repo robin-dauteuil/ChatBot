@@ -34,7 +34,7 @@ namespace Serveur.Model.Prospects
         public Task<bool> AjouterProspect(Prospect? prospect);
 
 
-        public Task<bool> ImporterProspects(List<Prospect> prospects);
+        public Task<ApiReponse> ImporterProspectsCSV(List<Prospect> prospects);
 
         /// <summary>
         /// Ajoute de la liste noire (données hashé et chiffrer) un prospect
