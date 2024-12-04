@@ -1,107 +1,108 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Net;
 using System.Net.Mail;
-using Org.BouncyCastle.Crypto.Macs;
 using System.Text.RegularExpressions;
-using Microsoft.Extensions.Logging;
 using MailKit;
 using MailKit.Net.Imap;
-using Serveur.Model.Prospects;
-using Serveur.Model.Conversations;
 using MailKit.Search;
+using Serveur.Model.Conversations;
+using Serveur.Model.Prospects;
+
 namespace Serveur.ChatBotProj
 {
     public class MessageMailService
     {
-        private SmtpClient client = new SmtpClient("smtp.gmail.com", 587);
+        private const string EmailExpediteur = "undinerplusqueparfaitdijon@gmail.com";
+        private const string MotDePasse = "rgwu fuph yjgw ncde";
+        private const string SmtpServeur = "smtp.gmail.com";
+        private const int SmtpPort = 587;
+        private const string ImapServeur = "imap.gmail.com";
+        private const int ImapPort = 993;
 
-
-        public MessageMailService()
-        {
-            this.client.EnableSsl = true;
-            this.client.DeliveryMethod = SmtpDeliveryMethod.Network;
-            this.client.UseDefaultCredentials = false;
-            this.client.Credentials = new NetworkCredential("undinerplusqueparfaitdijon@gmail.com", "cvaz vtur xcwm cmhd");
-            this.client.Timeout = 20000;    
-        }
-
-
-
+        private readonly SmtpClient smtpClient;
 
         /// <summary>
-        /// envoie un mail
+        /// Initialise les configurations pour le service de messagerie.
         /// </summary>
-        /// <param name="subject">objet</param>
-        /// <param name="contenu">contenu</param>
-        /// <param name="listAdress">destinataires</param>
-        /// <returns></returns>
-        public bool EnvoyerMail(string objectMail, string contenu, Prospect prospect)
+        public MessageMailService()
         {
-            bool emailSent = false;
-
-            
-            if (MailEstValide(prospect.mail))
-            {
-                try
-                {
-                    MailMessage msgObject = new MailMessage();
-                    msgObject.To.Add(prospect.mail);
-                    msgObject.From = new MailAddress("undinerplusqueparfaitdijon@gmail.com");
-                    msgObject.Subject = objectMail;
-                    msgObject.Body = prospect.prenom + " " + contenu;
-                    client.Send(msgObject);
-
-                    emailSent = true; // Au moins un email a été envoyé avec succès
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("Erreur lors de l'envoi de l'email : " + ex.Message);
-                }
-                
-            }
-            
-
-            return emailSent;
+            smtpClient = ConfigurerSmtpClient();
         }
 
+        /// <summary>
+        /// Configure et retourne un client SMTP.
+        /// </summary>
+        /// <returns>Une instance configurée de <see cref="SmtpClient"/>.</returns>
+        private SmtpClient ConfigurerSmtpClient()
+        {
+            var client = new SmtpClient(SmtpServeur, SmtpPort)
+            {
+                EnableSsl = true,
+                DeliveryMethod = SmtpDeliveryMethod.Network,
+                UseDefaultCredentials = false,
+                Credentials = new NetworkCredential(EmailExpediteur, MotDePasse),
+                Timeout = 30000 // Timeout en millisecondes
+            };
+            return client;
+        }
 
+        /// <summary>
+        /// Envoie un mail au prospect.
+        /// </summary>
+        /// <param name="objectMail">Sujet de l'email.</param>
+        /// <param name="contenu">Corps de l'email.</param>
+        /// <param name="prospect">Destinataire de l'email.</param>
+        /// <returns>True si l'email a été envoyé avec succès, false sinon.</returns>
+        public bool EnvoyerMail(string objectMail, string contenu, Prospect prospect)
+        {
+
+            bool envoi = false;
+            if (MailEstValide(prospect.mail))
+            {
+                var message = new MailMessage
+                {
+                    From = new MailAddress(EmailExpediteur),
+                    Subject = objectMail,
+                    Body = $"{prospect.prenom} {contenu}"
+                };
+                message.To.Add(prospect.mail);
+
+                smtpClient.Send(message);
+                envoi =  true;
+            }
+            
+            return envoi;
+        }
+
+        /// <summary>
+        /// Récupère les emails non lus depuis la boîte de réception.
+        /// </summary>
+        /// <returns>Liste des messages non lus.</returns>
         public List<Message> RecupererMailsNonLus()
         {
             var messages = new List<Message>();
 
             try
             {
-                // Connexion au serveur IMAP
                 using (var client = new ImapClient())
                 {
-                    client.Connect("imap.gmail.com", 993, true);
-                    client.Authenticate("undinerplusqueparfaitdijon@gmail.com", "cvaz vtur xcwm cmhd");
+                    client.Connect(ImapServeur, ImapPort, true);
+                    client.Authenticate(EmailExpediteur, MotDePasse);
 
-                    // Accéder à la boîte de réception en mode lecture/écriture
                     var inbox = client.Inbox;
-                    inbox.Open(FolderAccess.ReadWrite); // Mode ReadWrite pour marquer les mails comme lus
+                    inbox.Open(FolderAccess.ReadWrite);
 
-                    Console.WriteLine("Total messages: {0}", inbox.Count);
-
-                    // Rechercher uniquement les mails non lus
                     var uidsNonLus = inbox.Search(SearchQuery.NotSeen);
-
-                    Console.WriteLine($"Nombre de mails non lus : {uidsNonLus.Count}");
-
-                    // Parcourir les mails non lus
                     foreach (var uid in uidsNonLus)
                     {
                         var mailMessage = inbox.GetMessage(uid);
 
-                        // Créer un objet Message à partir du mail récupéré
                         var message = new MessageMail
                         {
                             id = (int)uid.Id,
-                            contenu = RecupererPremiereLigne( mailMessage.TextBody),
+                            contenu = RecupererPremiereLigne(mailMessage.TextBody),
                             date = mailMessage.Date.DateTime,
                             envoyeParProspect = true,
                             estImage = false,
@@ -109,9 +110,7 @@ namespace Serveur.ChatBotProj
                         };
 
                         messages.Add(message);
-
-                        // Marquer le mail comme lu
-                        inbox.SetFlags(uid, MessageFlags.Seen, true);
+                        inbox.SetFlags(uid, MessageFlags.Seen, true); // Marquer comme lu
                     }
 
                     client.Disconnect(true);
@@ -125,35 +124,27 @@ namespace Serveur.ChatBotProj
             return messages;
         }
 
+        /// <summary>
+        /// Extrait la première ligne d'un texte.
+        /// </summary>
+        /// <param name="texte">Texte à analyser.</param>
+        /// <returns>Première ligne du texte.</returns>
         private string RecupererPremiereLigne(string texte)
         {
-            if (string.IsNullOrEmpty(texte))
-                return string.Empty;
-
-            // Diviser le texte en lignes
-            string[] lignes = texte.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-
-            // Retourner la première ligne si elle existe
-            return lignes.Length > 0 ? lignes[0] : string.Empty;
+            if (string.IsNullOrEmpty(texte)) return string.Empty;
+            var lignes = texte.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            return lignes.FirstOrDefault() ?? string.Empty;
         }
-
-
 
         /// <summary>
-        /// verifie si un mail est valide
+        /// Valide le format d'une adresse email.
         /// </summary>
-        /// <param name="email">email à vérifier</param>
-        /// <returns>vrai si le mail est valide</returns>
-        static bool MailEstValide(string email)
+        /// <param name="email">Adresse email à valider.</param>
+        /// <returns>True si l'adresse est valide, false sinon.</returns>
+        private static bool MailEstValide(string email)
         {
-            // Expression régulière pour valider une adresse e-mail
-            string pattern = @"^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$";
-
-            // Vérifier si l'adresse e-mail correspond au format
+            const string pattern = @"^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$";
             return Regex.IsMatch(email, pattern);
         }
-
-
-       
     }
 }

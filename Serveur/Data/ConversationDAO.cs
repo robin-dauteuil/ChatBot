@@ -490,9 +490,38 @@ namespace Serveur.Data
             return success;
         }
 
+        public async Task<bool> VerifierSiReponseAttendue(Conversation conversation)
+        {
+            string query = @"
+                SELECT COUNT(*) 
+                FROM Suivre
+                WHERE idQuestion = @idQuestion";
+
+            int count = -1;
+            try
+            {
+                await _connector.Connection.OpenAsync();
+                using (var command = await _connector.CreateCommandAsync(query,
+                    ("@idQuestion", conversation.questionActuelle.id)))
+                {
+                    var result = await command.ExecuteScalarAsync();
+                    count = Convert.ToInt32(result);
+
+                    // Si le compte est supérieur à zéro, des transitions existent, donc une réponse est attendue
+                    
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de la vérification des transitions pour la question {conversation.questionActuelle.id} : {ex.Message}");
+                throw;
+            }
+
+            return count > 0;
+        }
 
 
-        
+
 
 
 

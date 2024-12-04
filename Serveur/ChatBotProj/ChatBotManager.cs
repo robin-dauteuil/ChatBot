@@ -102,52 +102,64 @@ namespace Serveur.ChatBotProj
         public async Task GererReponses(Prospect prospect, string message)
         {
             // Récupérer la conversation en cours
-            var conversation = await RecupererConversation(prospect.idProspect);
+            Conversation conversation = await RecupererConversation(prospect.idProspect);
 
-            // Enregistrer le message du prospect
-            string reponse = parser.ParseReponse(message);
-            await conversationDAO.InsererMessageProspect(reponse, conversation);
-
-            string messageSuivant;
-            string sujet;
-
-            try
+            if(conversation != null)
             {
-                // Déterminer la question suivante
-                Question questionSuivante = chatBot.RecupererQuestionSuivante(conversation.questionActuelle, reponse);
-                messageSuivant = questionSuivante.ObtenirMessageFormateAvecPossibilites();
+                // Enregistrer le message du prospect
+                string reponse = parser.ParseReponse(message);
+                await conversationDAO.InsererMessageProspect(reponse, conversation);
 
-                // Mettre à jour la question actuelle de la conversation
-                await conversationDAO.MettreAJourQuestionActuelle(conversation, questionSuivante);
+                string messageSuivant;
+                string sujet = "Campagne en cours";
 
-                sujet = "Campagne en cours";
+                try
+                {
+                    // Déterminer la question suivante
+                    Question questionSuivante = chatBot.RecupererQuestionSuivante(conversation.questionActuelle, reponse);
+                    messageSuivant = questionSuivante.ObtenirMessageFormateAvecPossibilites();
 
-                // Insérer et envoyer la question suivante
+
+                    MettreAJourQuestionActuelle(conversation, questionSuivante);
+
+                    sujet = await campagneDAO.RecupererNomCampagneDepuisConversation(conversation.id);
+                   
+
+                }
+                catch (ExceptionFinScenario)
+                {
+                    // Gérer la fin du scénario
+                    messageSuivant = "Merci pour votre participation. À bientôt !";
+                    sujet = "Fin de campagne";
+
+                    // Terminer la conversation et mettre à jour le statut du prospect
+                    await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.ACCEPTE);
+
+                }
+                catch (ExceptionReponseStop)
+                {
+                    // Gérer la réponse "STOP"
+                    messageSuivant = "Vous avez choisi de ne plus recevoir de messages. À bientôt !";
+                    sujet = "Désinscription";
+
+                    await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.REFUSE);
+
+                }
+
                 await conversationDAO.InsererMessageChatBot(messageSuivant, conversation);
-            }
-            catch (ExceptionFinScenario)
-            {
-                // Gérer la fin du scénario
-                messageSuivant = "Merci pour votre participation. À bientôt !";
-                sujet = "Fin de campagne";
+                // Envoyer le message au prospect
+                messageAdapteur.EnvoyerMessage(sujet, messageSuivant, prospect);
 
-                // Terminer la conversation et mettre à jour le statut du prospect
-                await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.ACCEPTE);
-                
+                await VerifierSiReponseAttendue(conversation, prospect);
             }
-            catch (ExceptionReponseStop)
-            {
-                // Gérer la réponse "STOP"
-                messageSuivant = "Vous avez choisi de ne plus recevoir de messages. À bientôt !";
-                sujet = "Désinscription";
-                
-                await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.REFUSE);
-                
-            }
+            
+        }
 
-            await conversationDAO.InsererMessageChatBot(messageSuivant, conversation);
-            // Envoyer le message au prospect
-            messageAdapteur.EnvoyerMessage(sujet, messageSuivant, prospect);
+        private async void MettreAJourQuestionActuelle(Conversation conversation, Question questionSuivante)
+        {
+            // Mettre à jour la question actuelle de la conversation
+            await conversationDAO.MettreAJourQuestionActuelle(conversation, questionSuivante);
+            conversation.questionActuelle = questionSuivante;
         }
 
 
@@ -187,6 +199,15 @@ namespace Serveur.ChatBotProj
                 }
 
                 await Task.Delay(TimeSpan.FromMinutes(1)); // Attendre 15 minutes
+            }
+        }
+
+
+        private async Task VerifierSiReponseAttendue(Conversation conversation, Prospect prospect)
+        {
+            if(!await this.conversationDAO.VerifierSiReponseAttendue(conversation))
+            {
+                await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.ACCEPTE);
             }
         }
     }

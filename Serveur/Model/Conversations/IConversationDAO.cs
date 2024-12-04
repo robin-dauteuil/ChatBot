@@ -54,6 +54,8 @@ namespace Serveur.Model.Conversations
 
         Task<bool> TerminerConversationEtMettreAJourStatut(int idProspect, Statut nouveauStatut);
 
+        Task<bool> VerifierSiReponseAttendue(Conversation conversation);
+
 
     }
 
