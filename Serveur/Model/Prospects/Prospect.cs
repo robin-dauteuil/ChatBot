@@ -9,19 +9,19 @@ using System.Threading.Tasks;
 
 namespace Serveur.Model.Prospects
 {
-    public class Prospect : INotifyPropertyChanged
+    public class Prospect 
     {
-        private int _idProspect;
+        private int _idProspect = 0;
         private string? _nom;
         private string? _prenom;
         private string _telephone;
         private DateTime? _dateImport;
-        private Statut _statut;
-        private string _adresse;
-        private string _codePostal;
-        private string _mail;
+        private Statut _statut = Statut.NON_CONTACTE;
+        private string _adresse = "";
+        private string _codePostal = "";
+        private string _mail ="";
         private List<string> _sources;
-        private List<Conversation> _conversations;
+        private List<Conversation> _conversations = new List<Conversation>();
 
         public int idProspect { get => _idProspect; set => _idProspect = value; }
         public string? nom { get => _nom; set => _nom = value; }
@@ -61,10 +61,6 @@ namespace Serveur.Model.Prospects
             conversations = new List<Conversation>();
         }
 
-        public event PropertyChangedEventHandler? PropertyChanged;
-        protected void Notifier(string name)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-        }
+        
     }
 }

@@ -737,46 +737,29 @@ namespace Serveur.Data
             Prospect? prospect = null;
 
             string query = @"
-        SELECT 
-            idProspect, 
-            nom, 
-            prenom, 
-            telephone, 
-            dateImport, 
-            adresse, 
-            codePostal, 
-            mail, 
-            idStatus
-        FROM 
-            Prospects
-        WHERE 
-            mail = @Email;";
+        SELECT idProspect, nom, prenom, telephone, adresse, codePostal, mail, idStatus
+        FROM Prospects
+        WHERE mail = @mail";
 
             try
             {
                 await _connector.Connection.OpenAsync();
-
-                using (var command = await _connector.CreateCommandAsync(query, ("@Email", email)))
+                using (var command = await _connector.CreateCommandAsync(query, ("@mail", email)))
+                using (var reader = await command.ExecuteReaderAsync())
                 {
-                    using (var reader = await command.ExecuteReaderAsync())
+                    if (await reader.ReadAsync())
                     {
-                        if (await reader.ReadAsync())
+                        prospect = new Prospect
                         {
-                            prospect = new Prospect
-                            {
-                                idProspect = reader.GetInt32(reader.GetOrdinal("idProspect")),
-                                nom = reader.GetString(reader.GetOrdinal("nom")),
-                                prenom = reader.GetString(reader.GetOrdinal("prenom")),
-                                telephone = reader.GetString(reader.GetOrdinal("telephone")),
-                                dateImport = reader.IsDBNull(reader.GetOrdinal("dateImport"))
-                                    ? null
-                                    : reader.GetDateTime(reader.GetOrdinal("dateImport")),
-                                adresse = reader.GetString(reader.GetOrdinal("adresse")),
-                                codePostal = reader.GetString(reader.GetOrdinal("codePostal")),
-                                mail = reader.GetString(reader.GetOrdinal("mail")),
-                                statut = (Statut)reader.GetInt32(reader.GetOrdinal("idStatus"))
-                            };
-                        }
+                            idProspect = reader.GetInt32(reader.GetOrdinal("idProspect")),
+                            nom = reader.GetString(reader.GetOrdinal("nom")),
+                            prenom = reader.GetString(reader.GetOrdinal("prenom")),
+                            telephone = reader.IsDBNull(reader.GetOrdinal("telephone")) ? null : reader.GetString(reader.GetOrdinal("telephone")),
+                            adresse = reader.IsDBNull(reader.GetOrdinal("adresse")) ? null : reader.GetString(reader.GetOrdinal("adresse")),
+                            codePostal = reader.IsDBNull(reader.GetOrdinal("codePostal")) ? null : reader.GetString(reader.GetOrdinal("codePostal")),
+                            mail = reader.IsDBNull(reader.GetOrdinal("mail")) ? null : reader.GetString(reader.GetOrdinal("mail")),
+                            statut = (Statut)reader.GetInt32(reader.GetOrdinal("idStatus"))
+                        };
                     }
                 }
             }
@@ -791,6 +774,7 @@ namespace Serveur.Data
 
             return prospect;
         }
+
 
 
     }
