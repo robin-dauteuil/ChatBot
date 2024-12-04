@@ -34,18 +34,6 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Background" Value="#0070c0"/>
             <Setter Property="Foreground" Value="White"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#005A9E"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <Style x:Key="BoutonQuestionDesactive" BasedOn="{StaticResource BoutonArrondi}" TargetType="Button">
-            <Setter Property="BorderBrush" Value="#004F89"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Background" Value="#0070c0"/>
-            <Setter Property="Foreground" Value="White"/>
             <Setter Property="Cursor" Value="Arrow"/>
         </Style>
 
@@ -54,103 +42,7 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Background" Value="#d8d8d8"/>
             <Setter Property="Foreground" Value="Black"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#CCCCCC"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <Style x:Key="BoutonReponseDesactive" BasedOn="{StaticResource BoutonArrondi}" TargetType="Button">
-            <Setter Property="BorderBrush" Value="#BABABA"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Background" Value="#d8d8d8"/>
-            <Setter Property="Foreground" Value="Black"/>
             <Setter Property="Cursor" Value="Arrow"/>
-        </Style>
-
-        <Style x:Key="BoutonSupprimer" TargetType="Button">
-            <Setter Property="Width" Value="20" />
-            <Setter Property="Height" Value="20" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="FontSize" Value="8" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="Background" Value="#a5a5a5" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="HorizontalAlignment" Value="Right" />
-            <Setter Property="VerticalAlignment" Value="Top" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" 
-                    Background="{TemplateBinding Background}"
-                    BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="10">
-                            <TextBlock Text="✖"
-                         Foreground="{TemplateBinding Foreground}"
-                         FontSize="{TemplateBinding FontSize}"
-                         FontWeight="{TemplateBinding FontWeight}"
-                         VerticalAlignment="Center"
-                         HorizontalAlignment="Center"
-                         Margin="0,0,0.7,1.3"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#8F8F8F" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="BoutonAjouter" TargetType="Button">
-            <Setter Property="Width" Value="30" />
-            <Setter Property="Height" Value="20" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Background" Value="White" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="FontSize" Value="10" />
-            <Setter Property="Foreground" Value="#0070C0" />
-            <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="VerticalAlignment" Value="Bottom"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-            BorderBrush="{TemplateBinding BorderBrush}"
-            BorderThickness="{TemplateBinding BorderThickness}"
-            CornerRadius="3">
-                            <Border.Effect>
-                                <DropShadowEffect Color="Black" 
-                      Opacity="0.25" 
-                      BlurRadius="10" 
-                      ShadowDepth="0"
-                      Direction="270"/>
-                            </Border.Effect>
-                            <!-- Texte de l'icône Plus -->
-                            <TextBlock Text="➕" 
-                   FontSize="{TemplateBinding FontSize}"
-                   FontWeight="{TemplateBinding FontWeight}"
-                   Foreground="{TemplateBinding Foreground}"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"
-                           Margin="0,0,0,1"/>
-                        </Border>
-
-                        <!-- Effets visuels -->
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#F0F0F0" />
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter Property="Background" Value="#E0E0E0" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
         </Style>
 
         <Style x:Key="BoutonRetour" TargetType="Button">
@@ -186,7 +78,7 @@
         </Style>
 
         <Style x:Key="BoutonModifier" TargetType="Button">
-            <Setter Property="Content" Value="Enregistrer"/>
+            <Setter Property="Content" Value="Modifier ✎"/>
             <Setter Property="Margin" Value="20,20,35,20"/>
             <Setter Property="Background" Value="#0070c0"/>
             <Setter Property="Foreground" Value="White"/>
@@ -225,6 +117,7 @@
             </Style.Triggers>
         </Style>
     </Page.Resources>
+    
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="75"/>
@@ -254,17 +147,14 @@
 
 
             <!-- Nom du scénario -->
-            <TextBox x:Name="TxtNomScenario"
+            <TextBlock x:Name="TxtNomScenario"
                     Text="{Binding Nom, UpdateSourceTrigger=PropertyChanged}"
-             FontSize="25" 
-             FontWeight="Bold" 
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center"
-             Grid.Column="1"
-             Cursor="Hand"
-             IsReadOnly="True"
-             BorderThickness="0"
-             Background="Transparent"/>
+                     FontSize="25" 
+                     FontWeight="Bold" 
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center"
+                     Grid.Column="1"
+                     Background="Transparent"/>
 
 
             <!-- Bouton Modifier -->

@@ -15,7 +15,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}" 
-                        CornerRadius="25" 
+                        CornerRadius="20" 
                         BorderBrush="Transparent" 
                         BorderThickness="0">
                             <ContentPresenter HorizontalAlignment="Center" 
@@ -70,12 +70,12 @@
                 Style="{StaticResource BoutonAjouter}"
                 Content="+ Ajouter" 
                 FontWeight="Bold"
-                FontSize="18"
+                FontSize="15"
                 HorizontalAlignment="Right" 
                 VerticalAlignment="Center" 
                 Margin="0,0,30,0" 
-                Width="120" 
-                Height="50"
+                Width="110" 
+                Height="40"
                 Click="btnAjouterScenario_Click"
                 Cursor="Hand"/>
 
@@ -116,5 +116,7 @@
             </ListBox.ItemTemplate>
         </ListBox>
 
+        <!-- Texte "Aucun scénario" qui apparait si la listbox est vide -->
+        <TextBlock x:Name="TexteAucunScenario" Visibility="Collapsed" FontSize="30" Grid.Row="1" Text="Aucun scénario" HorizontalAlignment="Center" VerticalAlignment="Center"/>
     </Grid>
 </Page>

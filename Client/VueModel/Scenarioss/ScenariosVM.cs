@@ -16,7 +16,7 @@ namespace Client.VueModel.Scenarioss
     /// <summary>
     /// VueModèle pour la gestion des scénarios, fournissant une interface entre le modèle et l'interface utilisateur.
     /// </summary>
-    public class ScenariosVM
+    public class ScenariosVM : Notificateur
     {
         // DAO pour interagir avec la source de données des scénarios.
         private IScenarioDAO _scenarioDAO = new ScenarioDAO();
@@ -63,29 +63,16 @@ namespace Client.VueModel.Scenarioss
         }
 
         /// <summary>
-        /// Événement déclenché lorsque les propriétés de l'objet changent.
-        /// </summary>
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-       
-
-        /// <summary>
         /// Gestionnaire pour propager les modifications du modèle sous-jacent vers le VueModèle.
         /// </summary>
         /// <param name="sender">Objet source.</param>
         /// <param name="e">Données de l'événement.</param>
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == "listeScenarios")
+            if (e.PropertyName == nameof(_model.listeScenarios))
             {
                 UpdateListeScenarios();
             }
-        }
-
-      
-        protected void Notifier(string name)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
 
         public async Task EnregistrerScenario(ScenarioVM scenarioVM)
@@ -104,7 +91,7 @@ namespace Client.VueModel.Scenarioss
             {
                 _listeScenarios.Add(new ScenarioVM(scenario));
             }
-            Notifier("listeScenarios");
+            Notifier(nameof(listeScenarios));
         }
 
         /// <summary>

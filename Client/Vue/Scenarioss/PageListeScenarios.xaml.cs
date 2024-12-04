@@ -24,6 +24,11 @@ namespace Client.Vue.Scenarioss
         private Frame parent;
         private ScenariosVM scenariosVM;
 
+        /// <summary>
+        /// Constructeur par initialisation
+        /// </summary>
+        /// <param name="parent">frame parent</param>
+        /// <param name="scenariosVM">scenariosVM contenant tous les scénarios</param>
         public PageListeScenarios(Frame parent, ScenariosVM scenariosVM)
         {
             InitializeComponent();
@@ -31,6 +36,36 @@ namespace Client.Vue.Scenarioss
             this.parent = parent;
             this.scenariosVM = scenariosVM;
             DataContext = this.scenariosVM;
+
+
+            this.scenariosVM.PropertyChanged += scenariosVM_PropertyChanged;
+
+            this.scenariosVM.SetScenarios();
+        }
+
+        /// <summary>
+        /// Met à jour la liste des scénarios à chaque modification de celle-ci
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void scenariosVM_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(scenariosVM.listeScenarios))
+            {
+                this.MAJScenarios();
+            }
+        }
+
+        /// <summary>
+        /// Met à jour la liste des scénarios
+        /// </summary>
+        private void MAJScenarios()
+        {
+            ScenariosListBox.Items.Refresh();
+
+            // Affichage d'un texte "Aucun scénario" la listbox est vide (pas de scénario)
+            if (ScenariosListBox.Items.Count == 0) TexteAucunScenario.Visibility = Visibility.Visible;
+            else TexteAucunScenario.Visibility = Visibility.Hidden;
         }
 
         /// <summary>
@@ -43,7 +78,7 @@ namespace Client.Vue.Scenarioss
             if (ScenariosListBox.SelectedItem is ScenarioVM)
             {
                 //
-                parent.Navigate(new PageCreationScenario(parent, scenariosVM, (ScenarioVM)ScenariosListBox.SelectedItem));
+                parent.Navigate(new PageAfficherScenario(parent, (ScenarioVM)ScenariosListBox.SelectedItem));
             }
         }
 

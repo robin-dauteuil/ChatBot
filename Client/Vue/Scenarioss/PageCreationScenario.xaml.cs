@@ -32,7 +32,6 @@ namespace Client.Vue.Scenarioss
         private Frame parent;
         private ScenariosVM scenariosVM;
         private ScenarioVM scenarioVM;
-        private bool modeCreation;
         private bool estEnregistre;
 
         /// <summary>
@@ -47,118 +46,29 @@ namespace Client.Vue.Scenarioss
             this.scenarioVM = scenarioVM;
             this.estEnregistre = false;
 
-            // Initialiser le TreeContainer
-            if (this.scenarioVM.Id == 0)
+            // Si nouveau scénario
+            this.scenarioVM.TreeContainer = tcMain;
+
+            // Créer le bouton racine
+            Grid contenuRacine = CreerContenuNoeudQR(true, true);
+            TreeNode noeudRacine = tcMain.AddRoot(contenuRacine, "noeudRacine");
+            tcMain.Root = "noeudRacine";
+            
+            // S'abonner à l'événement Navigating du Frame parent pour demander confirmation avant de quitter si le scénario n'est pas enregistré
+            this.Loaded += (s, e) =>
             {
-                this.modeCreation = true;
+                parent.Navigating += DemanderConfirmationAvantQuitterSiPasEnregistre;
+            };
 
-                // Si nouveau scénario
-                this.scenarioVM.TreeContainer = tcMain;
-
-                // Créer le bouton racine
-                Grid contenuRacine = CreerContenuNoeudQR(true, true);
-                TreeNode noeudRacine = tcMain.AddRoot(contenuRacine, "noeudRacine");
-                tcMain.Root = "noeudRacine";
-            }
-            else
+            // Se désabonner quand la page est déchargée
+            this.Unloaded += (s, e) =>
             {
-                this.modeCreation = false;
-                BtnEnregistrer.Visibility = Visibility.Hidden;
-                TxtNomScenario.PreviewMouseLeftButtonDown -= NomScenario_Click;
-                TxtNomScenario.Cursor = Cursors.Arrow;
-
-                // Si scénario existant
-                DessinerArbreExistant();
-                this.scenarioVM.TreeContainer = tcMain;
-            }
-
-            if (modeCreation)
-            {
-                // S'abonner à l'événement Navigating du Frame parent pour demander confirmation avant de quitter si le scénario n'est pas enregistré
-                this.Loaded += (s, e) =>
-                {
-                    parent.Navigating += DemanderConfirmationAvantQuitterSiPasEnregistre;
-                };
-
-                // Se désabonner quand la page est déchargée
-                this.Unloaded += (s, e) =>
-                {
-                    parent.Navigating -= DemanderConfirmationAvantQuitterSiPasEnregistre;
-                };
-            }
+                parent.Navigating -= DemanderConfirmationAvantQuitterSiPasEnregistre;
+            };
 
             DataContext = scenarioVM;
 
             RedessinerTousLesFonds();
-        }
-
-        /// <summary>
-        /// Dessiner l'arbre d'un scénario existant
-        /// </summary>
-        private void DessinerArbreExistant()
-        {
-            QuestionVersNoeud(scenarioVM.QuestionInitiale, null);
-        }
-
-        /// <summary>
-        /// Permet de convertir une arborescence de Questions en une arborescence de TreeNodes
-        /// </summary>
-        /// <param name="question">question initiale</param>
-        /// <param name="estRacine">vrai si c'est la racine</param>
-        /// <returns></returns>
-        /// <exception cref="Exception">se lève si le bouton principal n'est pas trouvé dans le contenu d'un noeud</exception>
-        private void QuestionVersNoeud(Question question, TreeNode parent)
-        {
-            // Créer le nœud
-            TreeNode noeudQuestion = new TreeNode();
-
-            // Vérifier si le parent est nul pour savoir si c'est la racine
-            bool estRacine = parent == null;
-
-            // Créer le contenu du nœud
-            Grid contenuNoeudQuestion = CreerContenuNoeudQR(true, estRacine);
-
-            // Chercher le bouton principal avec son Tag
-            Button boutonPrincipal = contenuNoeudQuestion.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
-            if (boutonPrincipal == null)
-            {
-                throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
-            }
-            boutonPrincipal.Content = question.message;
-
-            if (estRacine)
-            {
-                noeudQuestion = tcMain.AddRoot(contenuNoeudQuestion, "noeudRacine");
-                tcMain.Root = "noeudRacine";
-            }
-            else
-            {
-                noeudQuestion = tcMain.AddNode(contenuNoeudQuestion, parent);
-            }
-
-            // Créer les nœuds enfants qui sont des réponses
-            foreach (var transition in question.transitions)
-            {
-                // Créer le contenu du nœud
-                Grid contenuNoeudReponse = CreerContenuNoeudQR(false);
-
-                // Chercher le bouton principal avec son Tag
-                Button boutonPrincipalReponse = contenuNoeudReponse.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
-                if (boutonPrincipalReponse == null)
-                {
-                    throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
-                }
-                boutonPrincipalReponse.Content = transition.Key;
-
-                TreeNode noeudReponse = tcMain.AddNode(contenuNoeudReponse, noeudQuestion);
-
-                // Créer le nœud
-                // Si la réponse n'est pas une transition vers une question nulle (fin du scénario)
-                if (transition.Value != null)
-                {
-                    QuestionVersNoeud(transition.Value, noeudReponse);
-                }
-            }
         }
 
         /// <summary>
@@ -269,12 +179,7 @@ namespace Client.Vue.Scenarioss
             boutonPrincipal.Tag = "boutonPrincipal";
             boutonPrincipal.Content = contenu;
             boutonPrincipal.Style = (Style)FindResource(nomStyle);
-            if (this.modeCreation) boutonPrincipal.Click += ModifierBouton_Click;
-
-            if (!this.modeCreation)
-            {
-                boutonPrincipal.Style = (Style)FindResource(nomStyle + "Desactive");
-            }
+            boutonPrincipal.Click += ModifierBouton_Click;
 
             // Création du bouton de suppression
             Button boutonSupprimer = new Button();
@@ -290,10 +195,10 @@ namespace Client.Vue.Scenarioss
 
             // Ajout des éléments à la grille
             grillePrincipale.Children.Add(boutonPrincipal);
-            if (this.modeCreation) grillePrincipale.Children.Add(boutonAjouter);
+            grillePrincipale.Children.Add(boutonAjouter);
 
             // Ajouter le bouton de suppression si ce n'est pas le nœud racine
-            if (!estRacine && this.modeCreation)
+            if (!estRacine)
             {
                 grillePrincipale.Children.Add(boutonSupprimer);
             }
@@ -608,8 +513,8 @@ namespace Client.Vue.Scenarioss
                         Message = "Le scénario \"" + TxtNomScenario.Text + "\" a été ajouté avec succès.",
                         Caption = "Succès",
                         Button = MessageBoxButton.OK,
-                        IconBrushKey = ResourceToken.AccentBrush,
-                        IconKey = ResourceToken.InfoGeometry,
+                        IconBrushKey = ResourceToken.SuccessBrush,
+                        IconKey = ResourceToken.SuccessGeometry,
                         StyleKey = "MessageBoxCustom"
                     });
                     this.estEnregistre = true;

@@ -237,8 +237,8 @@ namespace Client.Vue.Prospectss
                         Message = "Prospect modifié avec succès.",
                         Caption = "Succès",
                         Button = MessageBoxButton.OK,
-                        IconBrushKey = ResourceToken.AccentBrush,
-                        IconKey = ResourceToken.InfoGeometry,
+                        IconBrushKey = ResourceToken.SuccessBrush,
+                        IconKey = ResourceToken.SuccessGeometry,
                         StyleKey = "MessageBoxCustom"
                     });
                     modificationEffectue = true;
