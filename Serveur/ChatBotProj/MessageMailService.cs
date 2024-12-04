@@ -69,7 +69,7 @@ namespace Serveur.ChatBotProj
                         {
                             From = new MailAddress(EmailExpediteur),
                             Subject = objectMail,
-                            Body = $"{prospect.prenom} {contenu}"
+                            Body = FormaterMessage(prospect, contenu),
                         };
                         message.To.Add(prospect.mail);
 
@@ -157,5 +157,18 @@ namespace Serveur.ChatBotProj
             const string pattern = @"^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$";
             return Regex.IsMatch(email, pattern);
         }
+
+
+        private string FormaterMessage(Prospect prospect, string messageTemplate)
+        {
+            if (prospect == null || string.IsNullOrWhiteSpace(messageTemplate))
+                return messageTemplate;
+
+            // Remplacer les placeholders par les valeurs correspondantes
+            return messageTemplate
+                .Replace("{prenom}", prospect.prenom ?? string.Empty)
+                .Replace("{nom}", prospect.nom ?? string.Empty);
+        }
+
     }
 }
