@@ -40,6 +40,11 @@ namespace Client.VueModel.Conversationss
             get => model.date;
         }
 
+        public String DateFormatee
+        {
+            get => model.date.ToString("dd/MM/yyyy HH:mm");
+        }
+
         /// <summary>
         /// Indique si le message est reçu (vrai) ou envoyé (faux)
         /// </summary>
