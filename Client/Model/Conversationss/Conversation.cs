@@ -1,4 +1,5 @@
 ﻿using Client.Model.Campagness;
+using Client.Model.Prospectss;
 using Client.Model.Scenarioss;
 using System;
 using System.Collections.Generic;
@@ -18,6 +19,7 @@ namespace Client.Model.Conversationss
         private List<Message> _messages;
         private Question _questionActuelle;
         private Campagne _campagne;
+        private int _idProspect;
 
 
         /// <summary>
@@ -99,6 +101,18 @@ namespace Client.Model.Conversationss
             set
             {
                 _campagne = value;
+            }
+        }
+
+
+        /// <summary>
+        /// Prospect de la conversation
+        /// </summary>
+        public int idProspect
+        {
+            get
+            {
+                return _idProspect;
             }
         }
 

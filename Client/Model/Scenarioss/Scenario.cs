@@ -10,6 +10,7 @@ namespace Client.Model.Scenarioss
         private int _id;
         private string _nom;
         private Question _questionInitiale;
+        private DateTime? _dateModification;
 
         /// <summary>
         /// Obtient ou définit la question initiale du scénario.
@@ -37,6 +38,10 @@ namespace Client.Model.Scenarioss
             get => _id;
             set => _id = value;
         }
+        /// <summary>
+        /// Obtient ou définit la date de modification du scénario.
+        /// </summary>
+        public DateTime? dateModification { get => _dateModification; set => _dateModification = value; }
 
         /// <summary>
         /// Initialise une nouvelle instance de la classe <see cref="Scenario"/> avec les valeurs spécifiées.
@@ -44,11 +49,13 @@ namespace Client.Model.Scenarioss
         /// <param name="id">L'identifiant unique du scénario.</param>
         /// <param name="nom">Le nom du scénario.</param>
         /// <param name="questionInitiale">La question initiale du scénario.</param>
-        public Scenario(int id, string nom, Question questionInitiale)
+        /// <param name="dateModification">La date de modification du scénario.</param>
+        public Scenario(int id, string nom, Question questionInitiale, DateTime dateModification)
         {
             this._id = id;
             this._nom = nom;
             this._questionInitiale = questionInitiale;
+            this.dateModification = dateModification;
         }
 
         /// <summary>

@@ -23,7 +23,7 @@ namespace Client.Model.Prospectss
         /// <param name="prospect">Le prospect avec les informations modifiées.</param>
         /// <returns>Retourne true si la modification est réussie, false sinon.</returns>
         /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de la modification du prospect.</exception>
-        Task<bool> ModifierProspect(Prospect prospect);
+        Task<ApiReponse> ModifierProspect(Prospect prospect);
 
         /// <summary>
         /// Récupère tous les prospects du serveur.
@@ -54,7 +54,7 @@ namespace Client.Model.Prospectss
         /// <param name="prospects">Liste des prospects à importer.</param>
         /// <returns>Retourne true si l'importation est réussie, false sinon.</returns>
         /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de l'importation des prospects.</exception>
-        Task<bool> ImporterProspects(List<Prospect> prospects);
+        Task<ApiReponse> ImporterProspects(List<Prospect> prospects);
 
         /// <summary>
         /// Ajoute un prospect à la liste noire sur le serveur.

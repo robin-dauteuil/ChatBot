@@ -19,6 +19,7 @@ using HandyControl.Data;
 using MessageBox = HandyControl.Controls.MessageBox;
 using Client.Model.ImportFichier;
 using Client.VueModel.Prospectss;
+using Client.Reseau;
 
 namespace Client.Vue.Prospectss
 {
@@ -105,32 +106,46 @@ namespace Client.Vue.Prospectss
                 if (result == MessageBoxResult.Yes)
                 {
                     // L'utilisateur a choisi de continuer l'importation
-                    bool importationReussie = await this.viewModel.ImporterCSV(listeVm);
+                    ApiReponse apiReponse = await this.viewModel.ImporterCSV(listeVm);
 
-                    if (importationReussie)
+                    switch (apiReponse.Success)
                     {
-                        MessageBox.Show(new MessageBoxInfo
-                        {
-                            Message = "L'importation des prospects a réussi !",
-                            Caption = "Succès",
-                            Button = MessageBoxButton.OK,
-                            IconBrushKey = ResourceToken.AccentBrush,
-                            IconKey = ResourceToken.InfoGeometry,
-                            StyleKey = "MessageBoxCustom"
-                        });
-                        this.Close();
-                    }
-                    else
-                    {
-                        MessageBox.Show(new MessageBoxInfo
-                        {
-                            Message = "Une erreur est survenue. Veuillez vérifier les données.",
-                            Caption = "Échec",
-                            Button = MessageBoxButton.OK,
-                            IconBrushKey = ResourceToken.AccentBrush,
-                            IconKey = ResourceToken.WarningGeometry,
-                            StyleKey = "MessageBoxCustom"
-                        });
+                        case 0: // cas : aucun problème
+                            MessageBox.Show(new MessageBoxInfo
+                            {
+                                Message = apiReponse.Message,
+                                Caption = "Succès",
+                                Button = MessageBoxButton.OK,
+                                IconBrushKey = ResourceToken.SuccessBrush,
+                                IconKey = ResourceToken.SuccessGeometry,
+                                StyleKey = "MessageBoxCustom"
+                            });
+                            this.Close();
+                            break;
+                        case 1: // cas : au moins 1 prospect ignoré
+                            MessageBox.Show(new MessageBoxInfo
+                            {
+                                Message = apiReponse.Message,
+                                Caption = "Succès",
+                                Button = MessageBoxButton.OK,
+                                IconBrushKey = ResourceToken.SuccessBrush,
+                                IconKey = ResourceToken.SuccessGeometry,
+                                StyleKey = "MessageBoxCustom"
+                            });
+                            this.Close();
+                            break;
+                        default: // cas : Aucun prospect valide, erreur ajout bdd, erreur générale
+                            MessageBox.Show(new MessageBoxInfo
+                            {
+                                Message = apiReponse.Message,
+                                Caption = "Échec",
+                                Button = MessageBoxButton.OK,
+                                IconBrushKey = ResourceToken.AccentBrush,
+                                IconKey = ResourceToken.WarningGeometry,
+                                StyleKey = "MessageBoxCustom"
+                            });
+                            break;
+                        
                     }
                 }
             }

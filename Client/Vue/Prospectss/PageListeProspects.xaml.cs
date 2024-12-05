@@ -451,8 +451,8 @@ namespace Client.Vue.Prospectss
                             Message = "Tous les prospects ont été supprimés avec succès.",
                             Caption = "Succès",
                             Button = MessageBoxButton.OK,
-                            IconBrushKey = ResourceToken.AccentBrush,
-                            IconKey = ResourceToken.InfoGeometry,
+                            IconBrushKey = ResourceToken.SuccessBrush,
+                            IconKey = ResourceToken.SuccessGeometry,
                             StyleKey = "MessageBoxCustom"
                         });
                         if (TousCocheButton.IsChecked.HasValue && TousCocheButton.IsChecked.Value)
@@ -563,8 +563,8 @@ namespace Client.Vue.Prospectss
                                     Message = apiReponse.Message,
                                     Caption = "Succès",
                                     Button = MessageBoxButton.OK,
-                                    IconBrushKey = ResourceToken.AccentBrush,
-                                    IconKey = ResourceToken.InfoGeometry,
+                                    IconBrushKey = ResourceToken.SuccessBrush,
+                                    IconKey = ResourceToken.SuccessGeometry,
                                     StyleKey = "MessageBoxCustom"
                                 }); break;
                             default:
@@ -624,8 +624,8 @@ namespace Client.Vue.Prospectss
                             Message = "Prospect supprimé avec succès.",
                             Caption = "Succès",
                             Button = MessageBoxButton.OK,
-                            IconBrushKey = ResourceToken.AccentBrush,
-                            IconKey = ResourceToken.InfoGeometry,
+                            IconBrushKey = ResourceToken.SuccessBrush,
+                            IconKey = ResourceToken.SuccessGeometry,
                             StyleKey = "MessageBoxCustom"
                         });
                     }

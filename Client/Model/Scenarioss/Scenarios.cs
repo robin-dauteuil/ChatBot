@@ -30,7 +30,7 @@ namespace Client.Model.Scenarioss
         public void AjouterScenario(Scenario scenario)
         {
             _listeScenarios.Add(scenario);
-            Notifier(nameof(listeScenarios)); 
+            Notifier(nameof(listeScenarios));
         }
 
         /// <summary>
@@ -40,8 +40,8 @@ namespace Client.Model.Scenarioss
         public void SetScenarios(IEnumerable<Scenario> list)
         {
             _listeScenarios.Clear();
-            _listeScenarios.AddRange(list); 
-            Notifier(nameof(listeScenarios)); 
+            _listeScenarios.AddRange(list);
+            Notifier(nameof(listeScenarios));
         }
     }
 }

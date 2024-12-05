@@ -17,7 +17,7 @@ namespace Client.VueModel.Scenarioss
     /// <summary>
     /// VueModèle pour la gestion des scénarios, fournissant une interface entre le modèle et l'interface utilisateur.
     /// </summary>
-    public class ScenariosVM
+    public class ScenariosVM : Notificateur
     {
         // DAO pour interagir avec la source de données des scénarios.
         private IScenarioDAO _scenarioDAO = new ScenarioDAO();
@@ -35,7 +35,7 @@ namespace Client.VueModel.Scenarioss
         {
             get
             {
-                return _listeScenarios;
+                return _listeScenarios.OrderByDescending(s => s.DateModification);
             }
         }
 
@@ -64,35 +64,50 @@ namespace Client.VueModel.Scenarioss
         }
 
         /// <summary>
-        /// Événement déclenché lorsque les propriétés de l'objet changent.
-        /// </summary>
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-       
-
-        /// <summary>
         /// Gestionnaire pour propager les modifications du modèle sous-jacent vers le VueModèle.
         /// </summary>
         /// <param name="sender">Objet source.</param>
         /// <param name="e">Données de l'événement.</param>
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == "listeScenarios")
+            if (e.PropertyName == nameof(_model.listeScenarios))
             {
                 UpdateListeScenarios();
             }
         }
 
-      
-        protected void Notifier(string name)
+        /// <summary>
+        /// Enregistre un scénario dans la source de données.
+        /// </summary>
+        /// <param name="scenarioVM"></param>
+        /// <returns></returns>
+        public async Task<ApiReponse> EnregistrerScenario(ScenarioVM scenarioVM)
         {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+            ApiReponse apiReponse = await _scenarioDAO.EnregistrerScenario(scenarioVM.Model);
+            await SetScenarios();
+            return apiReponse;
         }
 
-        public async Task EnregistrerScenario(ScenarioVM scenarioVM)
+        /// <summary>
+        /// Supprime un scénario de la source de données.
+        /// </summary>
+        /// <param name="scenarioVM"></param>
+        /// <returns></returns>
+        public async Task<ApiReponse> SupprimerScenario(ScenarioVM scenarioVM)
         {
-            await _scenarioDAO.EnregistrerScenario(scenarioVM.Model);
+            ApiReponse apiReponse = await _scenarioDAO.SupprimerScenario(scenarioVM.Id);
             await SetScenarios();
+            return apiReponse;
+        }
+
+        /// <summary>
+        /// Vérifie si un scénario est référencé dans Conversations
+        /// </summary>
+        /// <param name="idScenario"></param>
+        /// <returns></returns>
+        public async Task<ApiReponse> VerifierQuestionsScenario(int idScenario)
+        {
+            return await _scenarioDAO.VerifierQuestionsScenario(idScenario);
         }
 
         /// <summary>
@@ -105,7 +120,7 @@ namespace Client.VueModel.Scenarioss
             {
                 _listeScenarios.Add(new ScenarioVM(scenario));
             }
-            Notifier("listeScenarios");
+            Notifier(nameof(listeScenarios));
         }
 
         /// <summary>

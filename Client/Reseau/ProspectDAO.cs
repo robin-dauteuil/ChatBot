@@ -70,35 +70,28 @@ namespace Client.Reseau
 
             return result;
         }
-        
-        public async Task<bool> ModifierProspect(Prospect prospect)
+
+        public async Task<ApiReponse> ModifierProspect(Prospect prospect)
         {
-            bool result = false;
+            ApiReponse apiReponse = new ApiReponse();
 
             try
             {
-                string url = string.Format(Constants.API_URL + "/ProspectControlleur/ModifierProspect");
+                string adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/ModifierProspect");
+                HttpResponseMessage reponseHttp = await client.PutAsJsonAsync(adresseEnvoie, prospect);
+                reponseHttp.EnsureSuccessStatusCode();
 
-                var options = new JsonSerializerOptions
-                {
-                    Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping 
-                };
-
-                StringContent content = new StringContent(JsonSerializer.Serialize(prospect, options), Encoding.UTF8, "application/json");
-                string contentstring = await content.ReadAsStringAsync();
-                HttpResponseMessage reponse = await client.PutAsync(url, content);
-                reponse.EnsureSuccessStatusCode();
-
-                result = reponse.IsSuccessStatusCode;
+                apiReponse = await reponseHttp.Content.ReadFromJsonAsync<ApiReponse>();
             }
             catch (Exception ex)
             {
-                throw new ExceptionReseau("Erreur lors de la modification du prospect : " + ex.Message);
+                apiReponse.Success = 1;
+                apiReponse.Message = "Erreur lors de la modification du prospect : " + ex.Message;
             }
 
-            return result;
+            return apiReponse;
         }
-        
+
         public async Task<List<string>> RecupererSourcesDeProspect(int id)
         {
             List<string> sources = new List<string>();
@@ -135,7 +128,7 @@ namespace Client.Reseau
 
                 string response = await responseHttp.Content.ReadAsStringAsync();
 
-                prospects = System.Text.Json.JsonSerializer.Deserialize<List<Prospect>>(response);
+                prospects = JsonSerializer.Deserialize<List<Prospect>>(response);
             }
             catch (Exception ex)
             {
@@ -173,21 +166,16 @@ namespace Client.Reseau
         /// <exception cref="ExceptionReseau">
         /// Lancée si une erreur réseau ou une autre exception survient lors de la communication avec le serveur.
         /// </exception>
-        public async Task<bool> ImporterProspects(List<Prospect> prospects)
+        public async Task<ApiReponse> ImporterProspects(List<Prospect> prospects)
         {
-            bool resultat = false;
+            ApiReponse apiReponse = new ApiReponse();
 
             try
             {
                 string adresseEnvoie = $"{Constants.API_URL}/ProspectControlleur/ImporterProspects";
                 HttpResponseMessage reponse = await client.PostAsJsonAsync(adresseEnvoie, prospects);
 
-                // Gérer le code de statut HTTP
-                if (reponse.StatusCode == System.Net.HttpStatusCode.OK)
-                {
-                    resultat = true;
-                }
-               
+                apiReponse = await reponse.Content.ReadFromJsonAsync<ApiReponse>();
                 
             }
             catch (Exception ex)
@@ -195,9 +183,7 @@ namespace Client.Reseau
                 throw new ExceptionReseau("Erreur lors de l'importation des prospects : " + ex.Message);
             }
 
-            return resultat;
-        
-
+            return apiReponse;
         }
 
         public async Task<ApiReponse> AjouterListeNoireProspect(int id)
@@ -241,7 +227,7 @@ namespace Client.Reseau
                 throw new ExceptionReseau("Erreur lors du retrait du prospect de la liste noire : " + ex.Message);
             }
         }
-        
+
         public async Task<List<string>> RecupererToutesSources()
         {
             List<string> sources = new List<string>();
@@ -250,17 +236,50 @@ namespace Client.Reseau
             {
                 string apiUrl = Constants.API_URL + $"/ProspectControlleur/RecupererToutesSources";
                 HttpResponseMessage response = await this.client.GetAsync(apiUrl);
-                response.EnsureSuccessStatusCode();
-                sources = await response.Content.ReadFromJsonAsync<List<string>>();
+
+                // Vérifier le code de statut de la réponse
+                if (response.IsSuccessStatusCode)
+                {
+                    // Désérialiser la réponse en ApiReponse
+                    var apiReponse = await response.Content.ReadFromJsonAsync<ApiReponse>();
+
+                    // Vérifier si la conversion est possible
+                    if (apiReponse.Data is JsonElement jsonElement && jsonElement.ValueKind == JsonValueKind.Array)
+                    {
+                        sources = jsonElement.EnumerateArray().Select(element => element.GetString()).ToList();
+                    }
+                    else
+                    {
+                        // Gérer le cas où la donnée n'est pas un tableau
+                        throw new ExceptionReseau("Erreur : Format de données invalide.");
+                    }
+                }
+                else
+                {
+                    // Les erreurs HTTP (4xx et 5xx)
+                    string errorMessage = $"Erreur HTTP : {response.StatusCode} - {response.ReasonPhrase}";
+
+                    try
+                    {
+                        var errorResponse = await response.Content.ReadFromJsonAsync<ApiReponse>();
+                        if (errorResponse != null && errorResponse.Message != null)
+                        {
+                            errorMessage = errorResponse.Message;
+                        }
+                    }
+                    catch (Exception) { } // Ignorer les erreurs de désérialisation du message d'erreur
+
+                    throw new ExceptionReseau(errorMessage);
+                }
             }
             catch (Exception ex)
             {
-                throw new ExceptionReseau("Erreur lors de la récupération de toutes les sources : " + ex.Message);
+                throw new ExceptionReseau("Erreur lors de la récupération des sources : " + ex.Message);
             }
 
             return sources;
         }
-        
+
         public async Task<bool> SupprimerListProspects(List<Prospect> prospects)
         {
             bool result = false;

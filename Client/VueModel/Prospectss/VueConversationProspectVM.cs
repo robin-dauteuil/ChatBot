@@ -1,23 +1,77 @@
-﻿using Microsoft.Xaml.Behaviors.Core;
+﻿using Client.Model.Conversationss;
+using Client.Reseau;
+using Client.VueModel.Conversationss;
+using Microsoft.Xaml.Behaviors.Core;
+using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace Client.VueModel.Prospectss
 {
     public class VueConversationProspectVM : Notificateur
     {
+        private readonly ConversationDAO conversationDAO;
+        private ConversationVM conversation;
+        private readonly ProspectVM prospect;
+
         public string MessageTexte { get; set; }
 
-        public ICommand Envoi_Commande { get => new ActionCommand(() => EnvoyerMessage()); }
+        public ICommand Envoi_Commande { get => new ActionCommand(async () => await EnvoyerMessage()); }
+        public ResourceDictionary Styles { get; internal set; }
+
+        public VueConversationProspectVM(ProspectVM prospect)
+        {
+            this.conversationDAO = new ConversationDAO();
+            this.prospect = prospect;
+        }
 
         /// <summary>
         /// Envoie le message à l'API
         /// </summary>
-        private void EnvoyerMessage()
+        private async Task EnvoyerMessage()
         {
             if (!string.IsNullOrWhiteSpace(MessageTexte))
             {
-                //wip
+                await conversationDAO.InsererMessageChatBot(MessageTexte, conversation.model);
             }
+        }
+
+        /// <summary>
+        /// Génère les controles de la conversation et les ajoute à la vue
+        /// </summary>
+        /// <param name="parent">Panel d'affichage de la conversation</param>
+        private void GenererMessages(Panel parent)
+        {
+            foreach(var message in conversation.messages)
+            {
+                Border border = new Border();
+                StackPanel panel = new StackPanel();
+                TextBlock messageTextBlock = new TextBlock();
+                TextBlock dateTextBlock = new TextBlock();
+
+
+                messageTextBlock.Text = message.Texte ?? "";
+                dateTextBlock.Text = message.DateFormatee;
+                dateTextBlock.Style = message.EstRecu ? (Style)Styles["ReceivedMessageDate"] : (Style)Styles["SentMessageDate"];
+                border.Style = message.EstRecu ? (Style)Styles["ReceivedMessage"] : (Style)Styles["SentMessage"];
+                border.Child = messageTextBlock;
+                panel.Children.Add(border);
+                panel.Children.Add(dateTextBlock);
+
+                parent.Children.Add(panel);
+            }
+        }
+
+        /// <summary>
+        /// Charge la conversation du prospect
+        /// </summary>
+        /// <param name="idProspect">id du prospect</param>
+        /// <param name="parent">panel d'affichage de la conversation</param>
+        /// <returns>Une VM de la conversation</returns>
+        public async Task ChargerConversation(int idProspect, Panel parent)
+        {
+            this.conversation = new ConversationVM(await conversationDAO.RecupererConversationProspect(idProspect));
+            GenererMessages(parent);
         }
     }
 }

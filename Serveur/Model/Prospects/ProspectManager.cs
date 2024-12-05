@@ -8,31 +8,14 @@ namespace Serveur.Model.Prospects
     /// </summary>
     public class ProspectManager
     {
-        /// <summary>
-        /// Instance unique du gestionnaire (Singleton).
-        /// </summary>
-        private static ProspectManager instance;
+        private IProspectDAOServeur prospectDAO;
+        private ISourceDAO sourceDAO;
 
-        /// <summary>
-        /// DAO pour accéder aux données des prospects.
-        /// </summary>
-        private IProspectDAOServeur prospectDAO = new ProspectDAO();
 
-        /// <summary>
-        /// DAO pour accéder aux données des sources.
-        /// </summary>
-        private ISourceDAO sourceDAO = new SourceDAO();
-
-        /// <summary>
-        /// Obtient l'instance unique du gestionnaire de prospects.
-        /// </summary>
-        public static ProspectManager Instance
+        public ProspectManager()
         {
-            get
-            {
-                if (instance == null) instance = new ProspectManager();
-                return instance;
-            }
+            prospectDAO = new ProspectDAO();
+            sourceDAO = new SourceDAO();
         }
 
         /// <summary>
@@ -88,10 +71,10 @@ namespace Serveur.Model.Prospects
         /// </summary>
         /// <param name="prospect">Objet <see cref="Prospect"/> contenant les nouvelles informations.</param>
         /// <returns>True si la modification a réussi, False sinon.</returns>
-        public async Task<bool> ModifierProspect(Prospect prospect)
+        public async Task<ApiReponse> ModifierProspect(Prospect prospect)
         {
-            bool res = await Task.Run(() => prospectDAO.ModifierProspect(prospect));
-            return res;
+            ApiReponse apiReponse = await Task.Run(() => prospectDAO.ModifierProspect(prospect));
+            return apiReponse;
         }
 
         /// <summary>
@@ -105,14 +88,15 @@ namespace Serveur.Model.Prospects
             return res;
         }
 
+
         /// <summary>
         /// Importe une liste de prospects dans la base de données.
         /// </summary>
         /// <param name="prospects">Liste de prospects à importer.</param>
         /// <returns>True si l'importation a réussi, False sinon.</returns>
-        public async Task<bool> ImporterProspects(List<Prospect> prospects)
+        public async Task<ApiReponse> ImporterProspectsCSV(List<Prospect> prospects)
         {
-            return await prospectDAO.ImporterProspects(prospects);
+            return await prospectDAO.ImporterProspectsCSV(prospects);
         }
 
         /// <summary>
@@ -139,7 +123,7 @@ namespace Serveur.Model.Prospects
         /// Récupère la liste de toutes les sources disponibles.
         /// </summary>
         /// <returns>Une liste de chaînes représentant toutes les sources.</returns>
-        public async Task<List<string>> RécupererToutesSources()
+        public async Task<ApiReponse> RécupererToutesSources()
         {
             return await sourceDAO.RécupererToutesSources();
         }

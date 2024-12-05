@@ -1,4 +1,5 @@
-﻿using Serveur.Data.ConnexionBDD;
+﻿using Microsoft.Data.Sqlite;
+using Serveur.Data.ConnexionBDD;
 using Serveur.Model.Scenarios;
 
 namespace Serveur.Data
@@ -31,7 +32,7 @@ namespace Serveur.Data
 
                 // Étape 1 : Charger tous les scénarios avec leurs questions initiales
                 string queryScenarios = @"
-                SELECT s.idScenario, s.nom, s.idQuestionInitiale, q.intitule AS intituleInitiale
+                SELECT s.idScenario, s.nom, s.idQuestionInitiale, s.dateModification, q.intitule AS intituleInitiale
                 FROM Scenarios_Chatbot s
                 LEFT JOIN Questions q ON s.idQuestionInitiale = q.idQuestion";
 
@@ -43,8 +44,14 @@ namespace Serveur.Data
                         int idScenario = reader.GetInt32(reader.GetOrdinal("idScenario"));
                         string nom = reader.GetString(reader.GetOrdinal("nom"));
 
+                        DateTime? dateModification = null;
+                        if (!reader.IsDBNull(reader.GetOrdinal("dateModification")))
+                        {
+                            dateModification = reader.GetDateTime(reader.GetOrdinal("dateModification"));
+                        }
+
                         // Créer un nouveau scénario
-                        var scenario = new Scenario { id = idScenario, nom = nom };
+                        var scenario = new Scenario { id = idScenario, nom = nom, dateModification = dateModification };
                         scenarios.Add(scenario);
 
                         // Gérer la question initiale
@@ -128,49 +135,66 @@ namespace Serveur.Data
         /// </summary>
         /// <param name="scenario"></param>
         /// <returns></returns>
-        public async Task<bool> EnregistrerScenario(Scenario scenario)
+        public async Task<ApiReponse> EnregistrerScenario(Scenario scenario)
         {
-            bool result = false;
+            ApiReponse apiReponse = new ApiReponse();
 
             try
             {
-                await _connector.Connection.OpenAsync();
-
-                // Enregistrement du scénario
-                string query = "INSERT INTO Scenarios_Chatbot (nom) VALUES (@nom); SELECT last_insert_rowid();";
-
-                using (var command = await _connector.CreateCommandAsync(query, ("@nom", scenario.nom)))
+                if (scenario.id != 0)
                 {
-                    // Récupération de l'id du scénario
-                    long idScenario = (long)await command.ExecuteScalarAsync();
+                    ApiReponse reponse = await SupprimerScenario(scenario.id);
 
-
-                    // Enregistrement de la question initiale
-                    long idQuestion = await EnregistrerQuestion(scenario.questionInitiale, idScenario);
-
-                    if (idQuestion != 0)
+                    if (reponse.Success != 0)
                     {
-                        string query2 = "UPDATE Scenarios_Chatbot SET idQuestionInitiale = @idQuestion WHERE idScenario = @idScenario;";
-
-                        using (var command2 = await _connector.CreateCommandAsync(query2, ("@idQuestion", idQuestion), ("@idScenario", idScenario)))
-                        {
-                            await command2.ExecuteNonQueryAsync();
-                        }
+                        apiReponse.Success = 1; // Erreur lors de la suppression
+                        apiReponse.Message = reponse.Message;
                     }
                 }
 
-                result = true;
+                if (apiReponse.Success != 1)
+                {
+                    await _connector.Connection.OpenAsync();
+
+                    // Enregistrement du scénario
+                    string query = "INSERT INTO Scenarios_Chatbot (nom, dateModification) VALUES (@nom, @dateModification); SELECT last_insert_rowid();";
+
+                    using (var command = await _connector.CreateCommandAsync(query, ("@nom", scenario.nom), ("@dateModification", DateTime.Now)))
+                    {
+                        // Récupération de l'id du scénario
+                        long idScenario = (long)await command.ExecuteScalarAsync();
+
+
+                        // Enregistrement de la question initiale
+                        long idQuestion = await EnregistrerQuestion(scenario.questionInitiale, idScenario);
+
+                        if (idQuestion != 0)
+                        {
+                            string query2 = "UPDATE Scenarios_Chatbot SET idQuestionInitiale = @idQuestion WHERE idScenario = @idScenario;";
+
+                            using (var command2 = await _connector.CreateCommandAsync(query2, ("@idQuestion", idQuestion), ("@idScenario", idScenario)))
+                            {
+                                await command2.ExecuteNonQueryAsync();
+                            }
+                        }
+                    }
+
+                    apiReponse.Success = 0; // Succès
+                    apiReponse.Message = "Le scénario a été enregistré avec succès.";
+                }
             }
             catch (Exception e)
             {
                 Console.WriteLine("Erreur lors de l'enregistrement d'un scénario : " + e.Message);
+                apiReponse.Success = 2; // Erreur
+                apiReponse.Message = "Erreur lors de l'enregistrement du scénario.";
             }
             finally
             {
                 await _connector.Connection.CloseAsync();
             }
 
-            return result;
+            return apiReponse;
         }
 
         /// <summary>
@@ -236,35 +260,123 @@ namespace Serveur.Data
         /// <summary>
         /// Supprime un scénario de la base de données
         /// </summary>
-        /// <param name="id">id du scénario à supprimer</param>
+        /// <param name="idScenario">id du scénario à supprimer</param>
         /// <returns></returns>
-        public async Task<bool> SupprimerScenario(int id)
+        public async Task<ApiReponse> SupprimerScenario(int idScenario)
         {
-            bool result = false;
+            ApiReponse apiReponse = new ApiReponse();
 
             try
             {
-                await _connector.Connection.OpenAsync();
-
-                string query = "DELETE FROM Scenarios_Chatbot WHERE idScenario = @id;";
-
-                using (var command = await _connector.CreateCommandAsync(query, ("@id", id)))
+                ApiReponse reponseVerif = await VerifierQuestionsScenario(idScenario);
+                if (reponseVerif.Success == 0)
                 {
-                    await command.ExecuteNonQueryAsync();
-                }
+                    await _connector.Connection.OpenAsync();
+                    string query = "DELETE FROM Scenarios_Chatbot WHERE idScenario = @id;";
 
-                result = true;
+                    using (var command = await _connector.CreateCommandAsync(query, ("@id", idScenario)))
+                    {
+                        await command.ExecuteNonQueryAsync();
+                    }
+
+                    apiReponse.Success = 0; // Succès
+                    apiReponse.Message = "Le scénario a été supprimé avec succès.";
+                }
+                else if (reponseVerif.Success == 1)
+                {
+                    apiReponse.Success = 1; // Contrainte de clé étrangère avec Conversations
+                    apiReponse.Message = "Suppression impossible : le scénario est utilisé dans une ou plusieurs conversation(s) en cours.";
+                }
+                else
+                {
+                    apiReponse.Success = 2; // Erreur vérification
+                    apiReponse.Message = $"Erreur lors de la vérification du scénario.";
+                }
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                Console.WriteLine("Erreur lors de la suppression d'un scénario : " + e.Message);
+                apiReponse.Success = 3; // Erreur générale
+                apiReponse.Message = $"Erreur lors de la suppression du scénario : {ex.Message}";
+                Console.WriteLine("Erreur lors de la suppression du scénario : " + ex.Message);
             }
             finally
             {
                 await _connector.Connection.CloseAsync();
             }
 
-            return result;
+            return apiReponse;
+        }
+
+        /// <summary>
+        /// Vérifie si un scénario est référencé dans Conversations
+        /// </summary>
+        /// <param name="idScenario"></param>
+        /// <returns>Vrai s'il n'y a pas de référence dans Conversations</returns>
+        public async Task<ApiReponse> VerifierQuestionsScenario(int idScenario)
+        {
+            ApiReponse reponse = new ApiReponse();
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+
+                // Requête pour récupérer les IDs des questions du scénario
+                string queryQuestions = @"
+                    SELECT idQuestion
+                    FROM Questions
+                    WHERE idScenario = @idScenario";
+
+                using (var command = await _connector.CreateCommandAsync(queryQuestions, ("@idScenario", idScenario)))
+                {
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        bool questionReferenced = false;
+
+                        while (await reader.ReadAsync())
+                        {
+                            int idQuestion = reader.GetInt32(0);
+
+                            // Vérification si la question est référencée dans Conversations
+                            string queryCheck = @"
+                                SELECT COUNT(*)
+                                FROM Conversations
+                                WHERE idQuestion = @idQuestion";
+
+                            using (var commandCheck = await _connector.CreateCommandAsync(queryCheck, ("@idQuestion", idQuestion)))
+                            {
+                                int count = Convert.ToInt32(commandCheck.ExecuteScalar());
+                                if (count > 0)
+                                {
+                                    questionReferenced = true;
+                                }
+                            }
+                        }
+
+                        if (!questionReferenced)
+                        {
+                            reponse.Success = 0; // Pas de référence
+                            reponse.Message = "Le scénario n'est pas référencé dans Conversations.";
+                        }
+                        else
+                        {
+                            reponse.Success = 1; // Référencé
+                            reponse.Message = "Le scénario est référencé dans une ou plusieurs conversation(s).";
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Erreur lors de la vérification des questions d'un scénario : " + ex.Message);
+                reponse.Success = 2; // Erreur
+                reponse.Message = "Erreur lors de la vérification des questions du scénario.";
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+
+            return reponse;
         }
 
         /// <summary>
@@ -281,7 +393,7 @@ namespace Serveur.Data
 
             // Step 1: Load Scenario and Initial Question
             string queryScenario = @"
-                SELECT s.idQuestionInitiale, q.intitule 
+                SELECT s.nom, s.dateModification, s.idQuestionInitiale, q.intitule 
                 FROM Scenarios_Chatbot s
                 LEFT JOIN Questions q ON s.idQuestionInitiale = q.idQuestion
                 WHERE s.idScenario = @ScenarioId";
@@ -291,6 +403,14 @@ namespace Serveur.Data
             {
                 if (await reader.ReadAsync())
                 {
+                    // Récupérer le nom du scénario
+                    scenario.nom = reader.GetString(reader.GetOrdinal("nom"));
+
+                    // Récupérer la date de modification, nullable
+                    scenario.dateModification = reader.IsDBNull(reader.GetOrdinal("dateModification"))
+                        ? null
+                        : reader.GetDateTime(reader.GetOrdinal("dateModification"));
+
                     // Get the ID and message of the initial question
                     int? idQuestionInitiale = reader.IsDBNull(reader.GetOrdinal("idQuestionInitiale"))
                         ? null

@@ -64,11 +64,5 @@ namespace Client.Model.Prospectss
 
         }
 
-        public event PropertyChangedEventHandler? PropertyChanged;
-        protected void Notifier(string name)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-
-        }
     }
 }

@@ -1,34 +1,29 @@
 using Serveur.Model.Campagnes;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Serveur.Model.Conversations
 {
 
     /// <summary>
-    /// Représente une conversation entre un prospect et le chatbot.
+    /// Represente une conversation entre un prospect et le chatbot.
     /// </summary>
     /// <remarks>
-    /// La classe contient des informations sur l'état de la conversation, 
-    /// les messages échangés, la question actuelle, et la campagne associée.
+    /// La classe contient des informations sur l'ï¿½tat de la conversation, 
+    /// les messages ï¿½changï¿½s, la question actuelle, et la campagne associï¿½e.
     /// </remarks>
-    public class Conversation
+    public class Conversation : INotifyPropertyChanged
     {
         private int _id;
         private EtatConversation _etat;
         private List<Message> _messages;
-
-
         private Prospect _prospect;
-
+        private int _idProspect;
         private Question _questionActuelle;
         private Campagne _campagne;
+
+        public event PropertyChangedEventHandler? PropertyChanged;
 
 
         /// <summary>
@@ -40,8 +35,8 @@ namespace Serveur.Model.Conversations
             {
                 return _id;
             }
-            set 
-            { 
+            set
+            {
                 _id = value;
             }
         }
@@ -80,17 +75,19 @@ namespace Serveur.Model.Conversations
 
 
         /// <summary>
-        /// Obtient ou définit la campagne associée à cette conversation.
+        /// Obtient ou dï¿½finit la campagne associï¿½e ï¿½ cette conversation.
         /// </summary>
         public Campagne campagne { get => _campagne; set => _campagne = value; }
 
         /// <summary>
-        /// Obtient ou définit la question actuelle de la conversation.
+        /// Obtient ou dï¿½finit la question actuelle de la conversation.
         /// </summary>
         /// <remarks>
-        /// La question actuelle représente la dernière question posée par le chatbot ou à laquelle le prospect doit répondre.
+        /// La question actuelle reprï¿½sente la derniï¿½re question posï¿½e par le chatbot ou ï¿½ laquelle le prospect doit rï¿½pondre.
         /// </remarks>
         public Question questionActuelle { get => _questionActuelle; set => _questionActuelle = value; }
+
+        public int idProspect { get => _idProspect; set => _idProspect = value; }
 
 
 

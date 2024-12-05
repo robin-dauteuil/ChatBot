@@ -19,7 +19,7 @@ namespace Client.VueModel.Prospectss
         public int idProspect
         {
             get { return _model.idProspect; }
-            set { _model.idProspect = value; }
+            set { _model.idProspect = value; Notifier(); }
         }
 
         /// <summary>
@@ -28,7 +28,7 @@ namespace Client.VueModel.Prospectss
         public string nom
         {
             get { return _model.nom; }
-            set { _model.nom = value; }
+            set { _model.nom = value; Notifier(); }
         }
 
         /// <summary>
@@ -37,7 +37,7 @@ namespace Client.VueModel.Prospectss
         public string prenom
         {
             get { return _model.prenom; }
-            set { _model.prenom = value; }
+            set { _model.prenom = value; Notifier(); }
         }
 
         /// <summary>
@@ -54,7 +54,7 @@ namespace Client.VueModel.Prospectss
         public string telephone
         {
             get { return _model.telephone; }
-            set { _model.telephone = value; }
+            set { _model.telephone = value; Notifier(); }
         }
 
         /// <summary>
@@ -93,7 +93,7 @@ namespace Client.VueModel.Prospectss
         public DateTime? dateImport
         {
             get { return _model.dateImport; }
-            set { _model.dateImport = value; }
+            set { _model.dateImport = value; Notifier(); }
         }
 
         /// <summary>
@@ -110,7 +110,7 @@ namespace Client.VueModel.Prospectss
         public string adresse
         {
             get { return _model.adresse; }
-            set { _model.adresse = value; }
+            set { _model.adresse = value; Notifier(); }
         }
 
         /// <summary>
@@ -119,7 +119,7 @@ namespace Client.VueModel.Prospectss
         public string codePostal
         {
             get { return _model.codePostal; }
-            set { _model.codePostal = value; }
+            set { _model.codePostal = value; Notifier(); }
         }
 
         /// <summary>
@@ -128,7 +128,7 @@ namespace Client.VueModel.Prospectss
         public string mail
         {
             get { return _model.mail; }
-            set { _model.mail = value; }
+            set { _model.mail = value; Notifier(); }
         }
 
         /// <summary>
@@ -137,7 +137,7 @@ namespace Client.VueModel.Prospectss
         public Statut statut
         {
             get { return _model.statut; }
-            set { _model.statut = value; }
+            set { _model.statut = value; Notifier(); }
         }
 
         /// <summary>
@@ -146,7 +146,7 @@ namespace Client.VueModel.Prospectss
         public List<string> sources
         {
             get { return _model.sources; }
-            set { _model.sources = value; }
+            set { _model.sources = value; Notifier(); }
         }
 
         /// <summary>
@@ -169,7 +169,7 @@ namespace Client.VueModel.Prospectss
             set
             {
                 estSelectionne = value;
-                Notifier("EstSelectionne");
+                Notifier();
             }
         }
 

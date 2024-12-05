@@ -1,5 +1,7 @@
 ﻿using Serveur.Data;
 using Serveur.Model.Prospects;
+using Serveur.Data.MockDaos;
+
 using Serveur.Model.Scenarios;
 
 namespace Serveur.Model.Conversations
@@ -11,7 +13,7 @@ namespace Serveur.Model.Conversations
         /// </summary>
         private static ConversationManager instance;
 
-        private IConversationDAO conversationDAO = new ConversationDAO();
+        private IConversationDAO conversationDAO = new MockConversationDao();
 
         public static ConversationManager Instance
         {
@@ -21,7 +23,6 @@ namespace Serveur.Model.Conversations
                 return instance;
             }
         }
-
 
         /// <summary>
         /// Filtre une liste de prospects pour récupérer ceux qui ont une conversation en cours.
@@ -42,6 +43,25 @@ namespace Serveur.Model.Conversations
             }
 
             return prospectsAvecConversation;
+        }
+        public Task<bool> InsererMessageChatBot(string contenuMessage, Conversation conversation)
+        {
+            return conversationDAO.InsererMessageChatBot(contenuMessage, conversation);
+        }
+
+        public Task<bool> InsererMessageProspect(string contenuMessage, Conversation conversation)
+        {
+            return conversationDAO.InsererMessageProspect(contenuMessage, conversation);
+        }
+
+        public Task<bool> MettreAJourQuestionActuelle(Conversation conversation, Question question)
+        {
+            return conversationDAO.MettreAJourQuestionActuelle(conversation, question);
+        }
+
+        public Task<Conversation?> RecupererConversationProspect(int idProspect)
+        {
+            return conversationDAO.RecupererConversationProspect(idProspect);
         }
     }
 }

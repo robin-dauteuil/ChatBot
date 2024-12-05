@@ -1,5 +1,7 @@
+
 using Client.Model.Campagness;
 using Client.Reseau;
+using Client.Reseau.DTO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,7 +28,7 @@ namespace Client.Model.Scenarioss
         /// <param name="scenario">Le scénario à enregistrer.</param>
         /// <returns>Une tâche représentant l'opération asynchrone.</returns>
         /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de l'enregistrement du scénario.</exception>
-        public Task EnregistrerScenario(Scenario scenario);
+        public Task<ApiReponse> EnregistrerScenario(Scenario scenario);
 
         /// <summary>
         /// Déclenche une campagne en utilisant un scénario existant et des prospects ciblés.
@@ -35,6 +37,20 @@ namespace Client.Model.Scenarioss
         /// <returns>Retourne <c>true</c> si la campagne a été déclenchée avec succès, <c>false</c> sinon.</returns>
         /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors du déclenchement de la campagne.</exception>
         public Task<bool> DeclencherCampagne(CampagneDTO campagneDTO);
+
+        /// <summary>
+        /// Supprime un scénario du serveur.
+        /// </summary>
+        /// <param name="idScenario"></param>
+        /// <returns></returns>
+        public Task<ApiReponse> SupprimerScenario(int idScenario);
+
+        /// <summary>
+        /// Vérifie si un scénario est référencé dans Conversations
+        /// </summary>
+        /// <param name="idScenario"></param>
+        /// <returns></returns>
+        public Task<ApiReponse> VerifierQuestionsScenario(int idScenario);
     }
 
 }
