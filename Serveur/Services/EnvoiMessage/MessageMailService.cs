@@ -9,10 +9,15 @@ using MailKit.Net.Imap;
 using MailKit.Search;
 using Serveur.Model.Conversations;
 using Serveur.Model.Prospects;
+using Serveur.Services.EnvoiMessage;
 
 namespace Serveur.ChatBotProj
 {
-    public class MessageMailService
+    /// <summary>
+    /// Service permettant l'envoi et la réception de messages par e-mail.
+    /// Implémente les méthodes définies dans la classe abstraite <see cref="MailServiceBase"/>.
+    /// </summary>
+    public class MessageMailService : MailServiceBase
     {
         private const string EmailExpediteur = "undinerplusqueparfaitdijon@gmail.com";
         private const string MotDePasse = "rgwu fuph yjgw ncde";
@@ -55,7 +60,7 @@ namespace Serveur.ChatBotProj
         /// <param name="contenu">Corps de l'email.</param>
         /// <param name="prospect">Destinataire de l'email.</param>
         /// <returns>True si l'email a été envoyé avec succès, false sinon.</returns>
-        public bool EnvoyerMail(string objectMail, string contenu, Prospect prospect)
+        public override bool EnvoyerMail(string objectMail, string contenu, Prospect prospect)
         {
 
             bool envoi = false;
@@ -91,9 +96,9 @@ namespace Serveur.ChatBotProj
         /// Récupère les emails non lus depuis la boîte de réception.
         /// </summary>
         /// <returns>Liste des messages non lus.</returns>
-        public List<Message> RecupererMailsNonLus()
+        public override List<MessageMail> RecupererMailsNonLus()
         {
-            var messages = new List<Message>();
+            var messages = new List<MessageMail>();
 
             try
             {
@@ -135,40 +140,9 @@ namespace Serveur.ChatBotProj
             return messages;
         }
 
-        /// <summary>
-        /// Extrait la première ligne d'un texte.
-        /// </summary>
-        /// <param name="texte">Texte à analyser.</param>
-        /// <returns>Première ligne du texte.</returns>
-        private string RecupererPremiereLigne(string texte)
-        {
-            if (string.IsNullOrEmpty(texte)) return string.Empty;
-            var lignes = texte.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-            return lignes.FirstOrDefault() ?? string.Empty;
-        }
+        
 
-        /// <summary>
-        /// Valide le format d'une adresse email.
-        /// </summary>
-        /// <param name="email">Adresse email à valider.</param>
-        /// <returns>True si l'adresse est valide, false sinon.</returns>
-        private static bool MailEstValide(string email)
-        {
-            const string pattern = @"^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$";
-            return Regex.IsMatch(email, pattern);
-        }
-
-
-        private string FormaterMessage(Prospect prospect, string messageTemplate)
-        {
-            if (prospect == null || string.IsNullOrWhiteSpace(messageTemplate))
-                return messageTemplate;
-
-            // Remplacer les placeholders par les valeurs correspondantes
-            return messageTemplate
-                .Replace("{prenom}", prospect.prenom ?? string.Empty)
-                .Replace("{nom}", prospect.nom ?? string.Empty);
-        }
+        
 
     }
 }

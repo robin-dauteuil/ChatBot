@@ -85,11 +85,16 @@ namespace Serveur.ChatBotProj
         /// </summary>
         private async void RecupererReponses()
         {
+
             List<(Prospect, Message)> coupleMessageProspect = messageAdapteur.RecupererMessage();
 
             foreach (var (prospect, message) in coupleMessageProspect)
             {
-                await GererReponses(prospect, message.contenu);
+                if(prospect != null && message != null)
+                {
+                    await GererReponses(prospect, message.contenu);
+                }
+               
             }
         }
 
@@ -99,61 +104,66 @@ namespace Serveur.ChatBotProj
         /// </summary>
         /// <param name="prospect">Le prospect ayant répondu.</param>
         /// <param name="message">Le message de réponse du prospect.</param>
+        /// /// <remarks>
+        /// Cette méthode gère plusieurs cas : 
+        /// - Transition normale vers la prochaine question.
+        /// - Fin du scénario si aucune transition n'est disponible.
+        /// - Désinscription si le prospect envoie "STOP".
+        /// </remarks>
         public async Task GererReponses(Prospect prospect, string message)
         {
-            // Récupérer la conversation en cours
-            Conversation conversation = await RecupererConversation(prospect.idProspect);
 
-            if(conversation != null)
+
+
+            string messageSuivant;
+            string sujet = "Campagne en cours";
+            Conversation conversation = new Conversation();
+
+            try
             {
-                // Enregistrer le message du prospect
+                // Récupérer la conversation en cours
+                conversation = await RecupererConversation(prospect.idProspect);
+
+                await conversationDAO.InsererMessageProspect(message, conversation);
                 string reponse = parser.ParseReponse(message);
-                await conversationDAO.InsererMessageProspect(reponse, conversation);
-
-                string messageSuivant;
-                string sujet = "Campagne en cours";
-
-                try
-                {
-                    // Déterminer la question suivante
-                    Question questionSuivante = chatBot.RecupererQuestionSuivante(conversation.questionActuelle, reponse);
-                    messageSuivant = questionSuivante.ObtenirMessageFormateAvecPossibilites();
+                // Déterminer la question suivante
+                Question questionSuivante = chatBot.RecupererQuestionSuivante(conversation.questionActuelle, reponse);
+                messageSuivant = questionSuivante.ObtenirMessageFormateAvecPossibilites();
 
 
-                    MettreAJourQuestionActuelle(conversation, questionSuivante);
+                MettreAJourQuestionActuelle(conversation, questionSuivante);
 
-                    sujet = await campagneDAO.RecupererNomCampagneDepuisConversation(conversation.id);
+                sujet = await campagneDAO.RecupererNomCampagneDepuisConversation(conversation.id);
                    
 
-                }
-                catch (ExceptionFinScenario)
-                {
-                    // Gérer la fin du scénario
-                    messageSuivant = "Merci pour votre participation. À bientôt !";
-                    sujet = "Fin de campagne";
-
-                    // Terminer la conversation et mettre à jour le statut du prospect
-                    await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.ACCEPTE);
-
-                }
-                catch (ExceptionReponseStop)
-                {
-                    // Gérer la réponse "STOP";
-                    messageSuivant = "Vous avez choisi de ne plus recevoir de messages";
-                    sujet = "Désinscription";
-
-                    await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.REFUSE);
-                    await ProspectManager.Instance.AjouterListeNoireProspect(prospect.idProspect);
-
-                }
-
-                await conversationDAO.InsererMessageChatBot(messageSuivant, conversation);
-                // Envoyer le message au prospect
-                messageAdapteur.EnvoyerMessage(sujet, messageSuivant, prospect);
-
-                await VerifierSiReponseAttendue(conversation, prospect);
             }
-            
+            catch (ExceptionFinScenario)
+            {
+                // Gérer la fin du scénario
+                messageSuivant = "Merci pour votre participation. À bientôt !";
+                sujet = "Fin de campagne";
+
+                // Terminer la conversation et mettre à jour le statut du prospect
+                await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.ACCEPTE);
+
+            }
+            catch (ExceptionReponseStop)
+            {
+                // Gérer la réponse "STOP";
+                messageSuivant = "Vous avez choisi de ne plus recevoir de messages";
+                sujet = "Désinscription";
+
+                await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.REFUSE);
+                await ProspectManager.Instance.AjouterListeNoireProspect(prospect.idProspect);
+
+            }
+
+            await conversationDAO.InsererMessageChatBot(messageSuivant, conversation);
+            // Envoyer le message au prospect
+            messageAdapteur.EnvoyerMessage(sujet, messageSuivant, prospect);
+
+            await VerifierSiReponseAttendue(conversation, prospect);
+                        
         }
 
         private async void MettreAJourQuestionActuelle(Conversation conversation, Question questionSuivante)
@@ -183,8 +193,9 @@ namespace Serveur.ChatBotProj
             return await scenarioDAO.RecupererTousScenarios();
         }
 
+
         /// <summary>
-        /// Tâche périodique pour récupérer automatiquement les réponses toutes les 15 minutes.
+        /// Tâche périodique pour récupérer automatiquement les réponses toutes les X minutes.
         /// </summary>
         private async Task StartPeriodicTask()
         {

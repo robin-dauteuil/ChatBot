@@ -3,6 +3,11 @@ using System.ComponentModel;
 
 namespace Serveur.Model.Prospects
 {
+    /// <summary>
+    /// Interface pour la gestion des prospects dans la base de données côté serveur.
+    /// Fournit des méthodes pour récupérer, modifier, supprimer, ajouter, et gérer les prospects,
+    /// ainsi que pour gérer la liste noire et les sources associées.
+    /// </summary>
     public interface IProspectDAOServeur
     {
         /// <summary>
@@ -30,10 +35,14 @@ namespace Serveur.Model.Prospects
         /// </summary>
         /// <param name="invite">invité à ajouter</param>
         /// <returns></returns>
-
         public Task<bool> AjouterProspect(Prospect? prospect);
 
 
+        /// <summary>
+        /// Importe une liste de prospects dans la base de données.
+        /// </summary>
+        /// <param name="prospects">La liste des prospects à importer.</param>
+        /// <returns>True si l'importation a réussi, False sinon.</returns>
         public Task<bool> ImporterProspects(List<Prospect> prospects);
 
         /// <summary>
@@ -50,11 +59,25 @@ namespace Serveur.Model.Prospects
         /// <returns>Si cela à fonctionner ou pas en bool</returns>
         public Task<ApiReponse> RetirerListeNoireProspect(string numTel);
 
+        /// <summary>
+        /// Supprime une liste de prospects en fonction de leurs IDs.
+        /// </summary>
+        /// <param name="ids">Liste des IDs des prospects à supprimer.</param>
+        /// <returns>True si la suppression a réussi, False sinon.</returns>
         public Task<bool> SupprimerListProspects(List<int> ids);
 
+        /// <summary>
+        /// Ajoute une source à un prospect.
+        /// </summary>
+        /// <param name="prospect">Le prospect auquel ajouter la source.</param>
+        /// <returns>True si l'ajout a réussi, False sinon.</returns>
         public Task<bool> AjouterSourceProspect(Prospect prospect);
 
-
+        /// <summary>
+        /// Récupère un prospect en fonction de son adresse email.
+        /// </summary>
+        /// <param name="email">L'adresse email du prospect à rechercher.</param>
+        /// <returns>Le prospect correspondant.</returns>
         Task<Prospect> RecupererProspectParEmail(string email);
     }
 }

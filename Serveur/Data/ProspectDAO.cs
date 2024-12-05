@@ -732,6 +732,11 @@ namespace Serveur.Data
         }
 
 
+        /// <summary>
+        /// Récupère un prospect à partir de son adresse email.
+        /// </summary>
+        /// <param name="email">Adresse email du prospect.</param>
+        /// <returns>Le prospect correspondant ou null s'il n'est pas trouvé.</returns>
         public async Task<Prospect?> RecupererProspectParEmail(string email)
         {
             Prospect? prospect = null;

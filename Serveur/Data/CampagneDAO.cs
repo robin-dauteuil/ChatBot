@@ -93,6 +93,11 @@ namespace Serveur.ChatBotProj.Data
 
 
 
+        /// <summary>
+        /// Récupère le nom de la campagne associée à une conversation.
+        /// </summary>
+        /// <param name="idConversation">ID de la conversation.</param>
+        /// <returns>Le nom de la campagne ou null si aucun résultat n'est trouvé.</returns>
         public async Task<string?> RecupererNomCampagneDepuisConversation(int idConversation)
         {
             string query = @"

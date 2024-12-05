@@ -48,12 +48,30 @@ namespace Serveur.Model.Conversations
         public Task<bool> InsererMessageChatBot(string contenuMessage, Conversation conversation);
 
 
-        Task<Conversation?> RecupererConversationParEmail(string email);
+        //Task<Conversation?> RecupererConversationParEmail(string email);
 
 
-
+        /// <summary>
+        /// Met fin à une conversation en cours pour un prospect donné et met à jour son statut.
+        /// </summary>
+        /// <param name="idProspect">L'ID du prospect dont la conversation doit être terminée.</param>
+        /// <param name="nouveauStatut">Le nouveau statut à attribuer au prospect (par exemple, REFUSE ou ACCEPTE).</param>
+        /// <returns>
+        /// Un booléen indiquant si l'opération a réussi :
+        /// - true : La conversation a été terminée et le statut mis à jour.
+        /// - false : Aucun changement n'a été effectué (par exemple, si aucune conversation en cours n'a été trouvée).
+        /// </returns>
         Task<bool> TerminerConversationEtMettreAJourStatut(int idProspect, Statut nouveauStatut);
 
+        /// <summary>
+        /// Vérifie si une réponse est attendue pour une question spécifique dans une conversation.
+        /// </summary>
+        /// <param name="conversation">La conversation à analyser pour déterminer si une réponse est attendue.</param>
+        /// <returns>
+        /// Un booléen indiquant si une réponse est attendue :
+        /// - true : Une ou plusieurs transitions valides (avec idSuivant) sont définies pour la question actuelle.
+        /// - false : Aucune transition valide n'est définie pour la question actuelle.
+        /// </returns>
         Task<bool> VerifierSiReponseAttendue(Conversation conversation);
 
 

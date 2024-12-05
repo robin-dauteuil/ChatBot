@@ -14,6 +14,11 @@ namespace Serveur.Data
         public ConversationDAO()
         { }
 
+        /// <summary>
+        /// Récupère la conversation en cours d'un prospect donné.
+        /// </summary>
+        /// <param name="idProspect">Identifiant du prospect.</param>
+        /// <returns>La conversation en cours, ou null si aucune conversation n'est trouvée.</return
         public async Task<Conversation?> RecupererConversationProspectEnCours(int idProspect)
         {
             Conversation? conversation = null;
@@ -98,174 +103,15 @@ namespace Serveur.Data
                 // Gérer les exceptions et afficher un message d'erreur
                 Console.WriteLine($"Erreur lors de la récupération de la conversation : {ex.Message}");
             }
-            finally
-            {
-                // Fermer la connexion à la base de données
-                //await _connector.Connection.CloseAsync();
-            }
-
+            
             // Retourner la conversation ou null si aucune conversation n'a été trouvée
             return conversation;
         }
 
 
-        public async Task<bool> TerminerConversationEtRefuserProspect(int idConversation, int idProspect)
-        {
-            bool success = false;
+        
 
-            string queryTerminerConversation = @"
-                UPDATE Conversations
-                SET idEtat = @idEtatTerminee
-                WHERE idConversation = @idConversation";
-
-                    string queryMettreAJourStatutProspect = @"
-                UPDATE Prospects
-                SET idStatus = @idStatusRefuse
-                WHERE idProspect = @idProspect";
-
-            try
-            {
-                await _connector.Connection.OpenAsync();
-
-                // Marquer la conversation comme terminée
-                using (var commandTerminerConversation = await _connector.CreateCommandAsync(queryTerminerConversation,
-                    ("@idEtatTerminee", (int)EtatConversation.Terminee),
-                    ("@idConversation", idConversation)))
-                {
-                    await commandTerminerConversation.ExecuteNonQueryAsync();
-                }
-
-                // Mettre à jour le statut du prospect
-                using (var commandMettreAJourStatut = await _connector.CreateCommandAsync(queryMettreAJourStatutProspect,
-                    ("@idStatusRefuse", (int)Statut.REFUSE),
-                    ("@idProspect", idProspect)))
-                {
-                    await commandMettreAJourStatut.ExecuteNonQueryAsync();
-                }
-
-                success = true;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de la mise à jour de la conversation et du statut du prospect : {ex.Message}");
-            }
-            finally
-            {
-                await _connector.Connection.CloseAsync();
-            }
-
-            return success;
-        }
-
-
-
-        public async Task<Conversation?> RecupererConversationParEmail(string email)
-        {
-            Conversation? conversation = null;
-
-            string queryConversation = @"
-            SELECT 
-                c.idConversation AS ConversationId,
-                c.idEtat AS EtatConversation,
-                q.idQuestion AS QuestionId,
-                q.intitule AS QuestionIntitule,
-                ca.idCampagne AS CampagneId,
-                ca.nom AS CampagneNom
-            FROM 
-                Conversations c
-            JOIN 
-                Prospects p ON c.idProspect = p.idProspect
-            JOIN 
-                Questions q ON c.idQuestion = q.idQuestion
-            JOIN 
-                Campagnes ca ON c.idCampagne = ca.idCampagne
-            WHERE 
-                p.mail = @Email
-            AND c.idEtat = @EtatEnCours;";
-
-                string queryTransitions = @"
-            SELECT 
-                t.reponse AS Reponse,
-                t.idSuivant AS QuestionSuivanteId,
-                qs.intitule AS QuestionSuivanteIntitule
-            FROM 
-                Suivre t
-            JOIN 
-                Questions qs ON t.idSuivant = qs.idQuestion
-            WHERE 
-                t.idQuestion = @idQuestionActuelle;";
-
-            try
-            {
-                await _connector.Connection.OpenAsync();
-
-                using (var commandConversation = await _connector.CreateCommandAsync(queryConversation,
-                    ("@Email", email),
-                    ("@EtatEnCours", (int)EtatConversation.EnCours)))
-                {
-                    using (var reader = await commandConversation.ExecuteReaderAsync())
-                    {
-                        if (await reader.ReadAsync())
-                        {
-                            var question = new Question
-                            {
-                                id = reader.GetInt32(reader.GetOrdinal("QuestionId")),
-                                message = reader.GetString(reader.GetOrdinal("QuestionIntitule")),
-                                transitions = new Dictionary<string, Question>() // Initialiser les transitions
-                            };
-
-                            var campagne = new Campagne
-                            {
-                                id = reader.GetInt32(reader.GetOrdinal("CampagneId")),
-                                nom = reader.GetString(reader.GetOrdinal("CampagneNom"))
-                            };
-
-                            conversation = new Conversation
-                            {
-                                id = reader.GetInt32(reader.GetOrdinal("ConversationId")),
-                                etat = (EtatConversation)reader.GetInt32(reader.GetOrdinal("EtatConversation")),
-                                questionActuelle = question,
-                                campagne = campagne
-                            };
-
-                            // Récupérer les transitions pour la question actuelle
-                            using (var commandTransitions = await _connector.CreateCommandAsync(queryTransitions,
-                                ("@idQuestionActuelle", question.id)))
-                            {
-                                using (var readerTransitions = await commandTransitions.ExecuteReaderAsync())
-                                {
-                                    while (await readerTransitions.ReadAsync())
-                                    {
-                                        string reponse = readerTransitions.GetString(readerTransitions.GetOrdinal("Reponse"));
-                                        var questionSuivante = new Question
-                                        {
-                                            id = readerTransitions.GetInt32(readerTransitions.GetOrdinal("QuestionSuivanteId")),
-                                            message = readerTransitions.GetString(readerTransitions.GetOrdinal("QuestionSuivanteIntitule"))
-                                        };
-
-                                        //question.transitions[reponse] = questionSuivante;
-                                        question.AjouterTransition(reponse, questionSuivante);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de la récupération de la conversation par email : {ex.Message}");
-            }
-            finally
-            {
-                await _connector.Connection.CloseAsync();
-            }
-
-            return conversation;
-        }
-
-
-
+        
         private async Task ChargerTransitionsRecursives(Question question, string queryTransitions)
         {
             // Charger les transitions pour une question donnée
@@ -296,7 +142,12 @@ namespace Serveur.Data
 
 
 
-
+        /// <summary>
+        /// Met à jour la question actuelle d'une conversation donnée.
+        /// </summary>
+        /// <param name="conversation">La conversation à mettre à jour.</param>
+        /// <param name="question">La nouvelle question actuelle.</param>
+        /// <returns>True si la mise à jour a été effectuée avec succès, sinon false.</returns>
         public async Task<bool> MettreAJourQuestionActuelle(Conversation conversation, Question question)
         {
             string query = @"
@@ -400,42 +251,19 @@ namespace Serveur.Data
         }
 
 
-        public async Task<bool> VerifierAucuneConversationEnCours(int idProspect)
-        {
-            string query = @"
-                SELECT COUNT(*)
-                FROM Conversations
-                WHERE idProspect = @idProspect AND idEtat = @etatEnCours";
+        
 
-            try
-            {
-                await _connector.Connection.OpenAsync();
-
-                using (var command = await _connector.CreateCommandAsync(query,
-                    ("@idProspect", idProspect),
-                    ("@etatEnCours", (int)EtatConversation.EnCours)))
-                {
-                    int count = Convert.ToInt32(await command.ExecuteScalarAsync());
-                    return count == 0;
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de la vérification des conversations en cours : {ex.Message}");
-                return false;
-            }
-            finally
-            {
-                await _connector.Connection.CloseAsync();
-            }
-        }
-
-
+        /// <summary>
+        /// Termine une conversation en cours et met à jour le statut du prospect.
+        /// </summary>
+        /// <param name="idProspect">L'identifiant du prospect.</param>
+        /// <param name="nouveauStatut">Le nouveau statut à appliquer au prospect.</param>
+        /// <returns>True si l'opération réussit, sinon False.</returns>
         public async Task<bool> TerminerConversationEtMettreAJourStatut(int idProspect, Statut nouveauStatut)
         {
             string queryTerminerConversation = @"
                 UPDATE Conversations
-                SET idEtat = @etatTerminee
+                SET idEtat = @etatTerminee, idQuestion = NULL
                 WHERE idProspect = @idProspect AND idEtat = @etatEnCours";
 
             string queryMettreAJourStatut = @"
@@ -490,6 +318,13 @@ namespace Serveur.Data
             return success;
         }
 
+
+        /// <summary>
+        /// Vérifie si une réponse est attendue pour une question donnée dans une conversation.
+        /// Une réponse est considérée attendue si la question possède des transitions valides.
+        /// </summary>
+        /// <param name="conversation">La conversation contenant la question actuelle.</param>
+        /// <returns>True si une réponse est attendue, sinon False.</returns>
         public async Task<bool> VerifierSiReponseAttendue(Conversation conversation)
         {
             string query = @"

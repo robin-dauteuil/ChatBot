@@ -10,6 +10,14 @@ using System.Threading.Tasks;
 
 namespace Serveur.Model.Conversations
 {
+
+    /// <summary>
+    /// Représente une conversation entre un prospect et le chatbot.
+    /// </summary>
+    /// <remarks>
+    /// La classe contient des informations sur l'état de la conversation, 
+    /// les messages échangés, la question actuelle, et la campagne associée.
+    /// </remarks>
     public class Conversation
     {
         private int _id;
@@ -19,7 +27,6 @@ namespace Serveur.Model.Conversations
 
         private Prospect _prospect;
 
-        public event PropertyChangedEventHandler? PropertyChanged;
         private Question _questionActuelle;
         private Campagne _campagne;
 
@@ -71,7 +78,18 @@ namespace Serveur.Model.Conversations
             }
         }
 
+
+        /// <summary>
+        /// Obtient ou définit la campagne associée à cette conversation.
+        /// </summary>
         public Campagne campagne { get => _campagne; set => _campagne = value; }
+
+        /// <summary>
+        /// Obtient ou définit la question actuelle de la conversation.
+        /// </summary>
+        /// <remarks>
+        /// La question actuelle représente la dernière question posée par le chatbot ou à laquelle le prospect doit répondre.
+        /// </remarks>
         public Question questionActuelle { get => _questionActuelle; set => _questionActuelle = value; }
 
 

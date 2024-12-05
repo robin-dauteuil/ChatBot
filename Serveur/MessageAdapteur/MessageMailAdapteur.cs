@@ -2,6 +2,8 @@
 using Serveur.Model.Campagnes;
 using Serveur.Model.Conversations;
 using Serveur.Model.Prospects;
+using Serveur.Model.Prospects.ExceptionProspect;
+using Serveur.Services.EnvoiMessage;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -13,7 +15,7 @@ namespace Serveur.ChatBotProj
     /// </summary>
     public class MessageMailAdapteur : IMessageAdapteur
     {
-        private readonly MessageMailService mailService = new MessageMailService();
+        private readonly MailServiceBase mailService = new MessageMailService();
 
         /// <summary>
         /// Envoie un message par email à un prospect dans le cadre d'une campagne.
@@ -34,9 +36,15 @@ namespace Serveur.ChatBotProj
         }
 
         /// <summary>
-        /// Récupère les messages non lus associés à des prospects.
+        /// Récupère les messages non lus associés à des prospects, en liant chaque message à un prospect correspondant.
         /// </summary>
-        /// <returns>Une liste de tuples contenant un prospect et un message.</returns>
+        /// <remarks>
+        /// Cette méthode utilise les emails non lus récupérés par le service de messagerie.
+        /// Si un prospect correspondant à un email ne peut pas être trouvé, un email d'erreur est envoyé à l'expéditeur.
+        /// </remarks>
+        /// <returns>
+        /// Une liste de tuples contenant un <see cref="Prospect"/> et un <see cref="Message"/>.
+        /// </returns>
         public List<(Prospect, Message)> RecupererMessage()
         {
             var coupleMessageProspect = new List<(Prospect, Message)>();
@@ -51,10 +59,10 @@ namespace Serveur.ChatBotProj
                     // Ajouter le tuple prospect-message à la liste
                     coupleMessageProspect.Add((prospect, mail));
                 }
-                catch (Exception ex)
+                catch (ExceptionProspectNonTrouve)
                 {
-                    // Ignorer les erreurs et les journaliser
-                    Console.WriteLine($"Erreur lors du traitement du mail de {mail.Expediteur} : {ex.Message}");
+                    mailService.EnvoyerMail("Erreur", "Impossible de traité le message", new Prospect { mail = mail.Expediteur });
+
                 }
             }
 
@@ -66,17 +74,16 @@ namespace Serveur.ChatBotProj
         /// </summary>
         /// <param name="mail">Adresse email du prospect.</param>
         /// <returns>Le prospect correspondant.</returns>
+        /// /// <exception cref="ExceptionProspectNonTrouve">
+        /// Levée si aucun prospect correspondant à l'adresse email n'est trouvé.
+        /// </exception>
         private async Task<Prospect> RecupererProspect(string mail)
         {
-            try
-            {
-                return await ProspectManager.Instance.RecupererProspectParEmail(mail);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de la récupération du prospect avec l'email {mail} : {ex.Message}");
-                throw; // Relance l'exception pour être capturée dans le contexte appelant
-            }
+            
+             Prospect p = await ProspectManager.Instance.RecupererProspectParEmail(mail);
+            if(p == null)throw new ExceptionProspectNonTrouve();
+            return p;
+            
         }
     }
 }

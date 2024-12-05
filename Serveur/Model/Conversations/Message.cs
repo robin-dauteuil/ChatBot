@@ -7,6 +7,14 @@ using System.Threading.Tasks;
 
 namespace Serveur.Model.Conversations
 {
+    /// <summary>
+    /// Représente un message dans le contexte des conversations avec les prospects.
+    /// </summary>
+    /// <remarks>
+    /// Cette classe est utilisée pour stocker les informations liées à un message, 
+    /// qu'il s'agisse d'un message envoyé par le chatbot ou d'un message reçu d'un prospect.
+    /// </remarks>
+
     public class Message
     {
 
