@@ -98,7 +98,7 @@
                  FontSize="30"
                  ItemsSource="{Binding listeScenarios}"
                  FontWeight="SemiBold"
-                 Background="#f4fbff"
+                 Background="#D0E8FC"
                  MouseDoubleClick="ScenariosListBox_DoubleClick">
             <ListBox.ContextMenu>
                 <ContextMenu x:Name="contextMenuClicDroit">
