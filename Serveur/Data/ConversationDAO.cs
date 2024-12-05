@@ -5,6 +5,7 @@ using Serveur.Model.Scenarios;
 using System.Threading.Tasks;
 using System;
 using Serveur.Model.Prospects;
+using System.Collections.Generic;
 
 namespace Serveur.Data
 {
@@ -59,7 +60,8 @@ namespace Serveur.Data
 
             try
             {
-                await _connector.Connection.OpenAsync();
+                if(_connector.Connection.State != System.Data.ConnectionState.Open)
+                    await _connector.Connection.OpenAsync();
 
                 // Étape 1 : Récupérer les détails de la conversation
                 using (var commandConversation = await _connector.CreateCommandAsync(queryConversation,
@@ -93,6 +95,14 @@ namespace Serveur.Data
                                 questionActuelle = question,
                                 campagne = campagne
                             };
+
+                            List<Message> messages = new List<Message>();
+                            if (conversation.id != null)
+                            {
+                                messages = await RecupererMessagesParIdConversation(conversation.id);
+                                conversation.messages = messages;
+                            }
+                            
 
                             // Étape 2 : Charger les transitions pour la question actuelle (et récursivement pour leurs questions suivantes)
                             await ChargerTransitionsRecursives(question, queryTransitions);
@@ -368,6 +378,44 @@ namespace Serveur.Data
 
             return count > 0;
         }
+        private async Task<List<Message>> RecupererMessagesParIdConversation(int idConversation)
+        {
+            List<Message> messages = new List<Message>();
+
+            try
+            {
+
+                string query = @"
+                    SELECT idMessage, message, dateMessage, estProspect, estImage, idConversation 
+                    FROM messages
+                    WHERE idConversation = @idConversation";
+
+                // Création de la commande SQL
+                using (var command = await _connector.CreateCommandAsync(query, ("@idConversation", idConversation)))
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        Message message = new Message
+                        {
+                            id = reader.GetInt32(0),
+                            contenu = reader.GetString(1),
+                            date = reader.GetDateTime(2),
+                            envoyeParProspect = reader.GetBoolean(3),
+                            estImage = reader.IsDBNull(4) ? false : reader.GetBoolean(4)
+                        };
+                        messages.Add(message);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de la récupération des messages : {ex.Message}");
+            }
+
+            return messages;
+        }
     }
 }
+
 

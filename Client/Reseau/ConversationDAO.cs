@@ -11,6 +11,7 @@ using Client.Exceptions;
 using Client.Model.Scenarioss;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Text.Json;
 
 
 namespace Client.Reseau
@@ -123,8 +124,8 @@ namespace Client.Reseau
                 string url = $"{Constants.API_URL}/ConversationControlleur/RecupererConversationProspectEnCours?idProspect={idProspect}";
                 HttpResponseMessage response = await client.GetAsync(url);
                 ApiReponse apiReponse = await response.Content.ReadFromJsonAsync<ApiReponse>();
-               
-                return apiReponse.Data as Conversation;
+                Conversation? conversation  = JsonSerializer.Deserialize<Conversation>((JsonElement)apiReponse.Data);
+                return conversation;
                 
                 
             }

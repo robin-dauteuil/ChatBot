@@ -100,7 +100,7 @@ namespace Client.Vue
                         ContentFrame.Navigate(new PageListeScenarios(ContentFrame, ScenariosVM));
                         break;
                     case "Conversations":
-                        ContentFrame.Navigate(new PageListeConversations(ContentFrame));
+                        ContentFrame.Navigate(new PageListeConversations(ContentFrame, ProspectsVM));
                         break;
                     case "Paramètres":
                         ContentFrame.Navigate(new PageParametre(ContentFrame));
