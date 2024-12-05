@@ -14,31 +14,50 @@ namespace Serveur.Data
     {
 
 
-        private IBDDConnector _connector = new BDDConnectorSQLite();
+        private IBDDConnector _connector;
+
+        public SourceDAO()
+        {
+            _connector = new BDDConnectorSQLite();
+        }
+
         /// <summary>
         /// Récupère toutes les sources disponibles dans la base de données.
         /// </summary>
         /// <returns>Une liste de chaînes contenant les noms des sources.</returns>
-        public async Task<List<string>> RécupererToutesSources()
+        public async Task<ApiReponse> RécupererToutesSources()
         {
             List<string> sources = new List<string>();
-
+            ApiReponse apiReponse = new ApiReponse();
             try
             {
-                await _connector.Connection.OpenAsync();
+                if(_connector.Connection.State != ConnectionState.Open)
+                    await _connector.Connection.OpenAsync();
                 // SQL query to retrieve all source names
                 string query = "SELECT Nom FROM sources";
 
                 // Execute the query using a command created by CreateCommandAsync
-                var command = await _connector.CreateCommandAsync(query) ;
+                using (var command = await _connector.CreateCommandAsync(query))
+                {
                     var reader = await command.ExecuteReaderAsync();
-                
+
                     while (await reader.ReadAsync())
                     {
                         // Add each source name to the list
                         sources.Add(reader.GetString(0));
                     }
-                
+                    if (sources.Count == 0)
+                    {
+                        apiReponse.Message = "Aucune source trouvée";
+                        apiReponse.Success = 1;
+                    }
+                    else
+                    {
+                        apiReponse.Message = "Sources trouvées";
+                        apiReponse.Success = 0;
+                        apiReponse.Data = sources;
+                    }
+                }
             }
             catch (Exception ex) 
             {
@@ -46,11 +65,11 @@ namespace Serveur.Data
             }
             finally
             {
-                await _connector.Connection.CloseAsync();
+                if(_connector.Connection.State == ConnectionState.Open)
+                    await _connector.Connection.CloseAsync();
             }
 
-
-            return sources;
+            return apiReponse;
         }
 
         /// <summary>

@@ -8,18 +8,16 @@ namespace Serveur.Model.Prospects
         /// <summary>
         /// Design pattern du Singleton
         /// </summary>
-        private static ProspectManager instance;
+        private ProspectManager instance;
 
-        private IProspectDAOServeur prospectDAO = new ProspectDAO();
-        private ISourceDAO sourceDAO = new SourceDAO();
+        private IProspectDAOServeur prospectDAO;
+        private ISourceDAO sourceDAO;
 
-        public static ProspectManager Instance
+
+        public ProspectManager()
         {
-            get
-            {
-                if (instance == null) instance = new ProspectManager();
-                return instance;
-            }
+            prospectDAO = new ProspectDAO();
+            sourceDAO = new SourceDAO();
         }
 
         /// <summary>
@@ -66,10 +64,10 @@ namespace Serveur.Model.Prospects
         /// </summary>
         /// <param name="prospect">Le prospect avec les informations modifiées.</param>
         /// <returns>True si la modification a réussi, False sinon.</returns>
-        public async Task<bool> ModifierProspect(Prospect prospect)
+        public async Task<ApiReponse> ModifierProspect(Prospect prospect)
         {
-            bool res = await Task.Run(() => prospectDAO.ModifierProspect(prospect));
-            return res;
+            ApiReponse apiReponse = await Task.Run(() => prospectDAO.ModifierProspect(prospect));
+            return apiReponse;
         }
 
         /// <summary>
@@ -103,7 +101,7 @@ namespace Serveur.Model.Prospects
             return await prospectDAO.RetirerListeNoireProspect(numTel);
         }
 
-        public async Task<List<string>> RécupererToutesSources()
+        public async Task<ApiReponse> RécupererToutesSources()
         {
             return await sourceDAO.RécupererToutesSources();
         }

@@ -6,7 +6,9 @@ using Client.VueModel.Prospectss;
 using HandyControl.Data;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -30,7 +32,8 @@ namespace Client.Vue.Prospectss
     {
         private ProspectsVM vueModel;
         private FiltresProspects filtre;
-
+        private List<Statut> statutList;
+        private Dictionary<Statut, CheckBox> statutDictionary;
         public FiltresProspects Filtre { get => filtre; }
 
         /// <summary>
@@ -43,9 +46,12 @@ namespace Client.Vue.Prospectss
             InitializeComponent();
             this.vueModel = vueModel;
             this.filtre = filtre;
-            this.InitialiserSources();
-            this.InitialiserAvecValeursDuFiltre();
+            this.filtre.sourcesFiltrees = new List<string>(filtre.sourcesFiltrees);
+            this.Loaded += async (sender, e) => await InitialiserSources();
+            this.Loaded += async (sender, e) => await InitialiserAvecValeursDuFiltre();
+
             GenerateStatusCheckboxes();
+
         }
 
 
@@ -54,7 +60,7 @@ namespace Client.Vue.Prospectss
             TransfererSource(listeboxSources, listeSourcesSelectionnees, "sources disponibles");
         }
 
-        private async void InitialiserSources()
+        private async Task InitialiserSources()
         {
             List<string> sources = new List<string>();
 
@@ -175,26 +181,24 @@ namespace Client.Vue.Prospectss
             // Initialiser la liste des statuts cochés
             var statutsSelectionnes = new List<Statut>();
 
-            // Parcourir tous les enfants du conteneur
-            foreach (var child in checkboxContainer.Children)
+            foreach (Statut statutCheckbox in statutList)
             {
-                if (child is CheckBox checkBox && checkBox.IsChecked == true)
+                if(statutCheckbox != Statut.LISTE_NOIRE)
                 {
-                    // Récupérer le statut à partir du contenu de la CheckBox
-                    if (Enum.TryParse(typeof(Statut), checkBox.Content.ToString(), out var statut))
+                    if (statutDictionary[statutCheckbox].IsChecked == true)
                     {
-                        statutsSelectionnes.Add((Statut)statut);
+                        statutsSelectionnes.Add(statutCheckbox);
                     }
                 }
+                
             }
-
             return statutsSelectionnes;
         }
 
         /// <summary>
         /// Initialise les éléments de la page avec les valeurs actuelles du filtre.
         /// </summary>
-        private void InitialiserAvecValeursDuFiltre()
+        private async Task InitialiserAvecValeursDuFiltre()
         {
             // Initialiser les dates de début et de fin
             dateDebut.SelectedDate = filtre.dateDebut;
@@ -209,13 +213,13 @@ namespace Client.Vue.Prospectss
             }
 
             // Réinitialiser la liste des sources disponibles en excluant les sources déjà sélectionnées
-            InitialiserSourcesDisponibles();
+            await InitialiserSourcesDisponibles();
         }
 
         /// <summary>
         /// Initialise la liste des sources disponibles en excluant les sources déjà sélectionnées.
         /// </summary>
-        private async void InitialiserSourcesDisponibles()
+        private async Task InitialiserSourcesDisponibles()
         {
             // Récupère toutes les sources
             List<string> toutesLesSources = await vueModel.RecupererToutesSources();
@@ -235,7 +239,7 @@ namespace Client.Vue.Prospectss
         private void GenerateStatusCheckboxes()
         {
             // Get all values from the enum
-            var statuses = Enum.GetValues(typeof(Statut)).Cast<Statut>();
+            statutList = Enum.GetValues(typeof(Statut)).Cast<Statut>().ToList();
 
             // Find the container where checkboxes will be added
             var checkboxContainer = this.FindName("StatusCheckboxContainer") as StackPanel;
@@ -246,16 +250,29 @@ namespace Client.Vue.Prospectss
             checkboxContainer.Children.Clear();
 
             // Add a checkbox for each status
-            foreach (var status in statuses)
+            foreach (var status in statutList)
             {
                 if (status != Statut.LISTE_NOIRE)
                 {
+                    string statusText = status.GetType()
+                    .GetMember(status.ToString())
+                    .First()
+                    .GetCustomAttribute<DescriptionAttribute>()?
+                    .Description ?? status.ToString();
+
                     var checkBox = new CheckBox
                     {
-                        Content = status.ToString(),
+                        Content = statusText,
                         Margin = new Thickness(0, 5, 0, 5),
                         IsChecked = filtre.StatutsFiltrees.Contains(status) // Cocher la case si le statut est présent dans la liste
                     };
+
+                    if(statutDictionary == null)
+                    {
+                        statutDictionary = new Dictionary<Statut, CheckBox>();
+                    }
+                    statutDictionary.Add(status, checkBox);
+
 
 
                     /*

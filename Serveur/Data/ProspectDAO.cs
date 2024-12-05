@@ -31,8 +31,9 @@ namespace Serveur.Data
         /// </summary>
         /// <param name="prospect">Le prospect avec les informations modifiées.</param>
         /// <returns>True si la modification a réussi, False sinon.</returns>
-        public async Task<bool> ModifierProspect(Prospect prospect)
+        public async Task<ApiReponse> ModifierProspect(Prospect prospect)
         {
+            ApiReponse apiReponse = new ApiReponse();
             try
             {
                 await _connector.Connection.OpenAsync();
@@ -45,20 +46,31 @@ namespace Serveur.Data
             WHERE idProspect = @idProspect";
 
                 using (var updateCommand = await _connector.CreateCommandAsync(
-                           updateQuery,
-                           ("@nom", prospect.nom ?? (object)DBNull.Value),
-                           ("@prenom", prospect.prenom ?? (object)DBNull.Value),
-                           ("@telephone", prospect.telephone ?? (object)DBNull.Value),
-                           ("@adresse", prospect.adresse ?? (object)DBNull.Value),
-                           ("@codePostal", prospect.codePostal ?? (object)DBNull.Value),
-                           ("@mail", prospect.mail ?? (object)DBNull.Value),
-                           ("@idProspect", prospect.idProspect)))
+                    updateQuery,
+                    ("@nom", prospect.nom ?? (object)DBNull.Value),
+                    ("@prenom", prospect.prenom ?? (object)DBNull.Value),
+                    ("@telephone", prospect.telephone ?? (object)DBNull.Value),
+                    ("@adresse", prospect.adresse ?? (object)DBNull.Value),
+                    ("@codePostal", prospect.codePostal ?? (object)DBNull.Value),
+                    ("@mail", prospect.mail ?? (object)DBNull.Value),
+                    ("@idProspect", prospect.idProspect)))
                 {
                     bool resProspect = await updateCommand.ExecuteNonQueryAsync() > 0;
 
                     if (!resProspect)
-                        return false; // Si la mise à jour du prospect échoue, retourner false
+                    {
+                        apiReponse.Success = 1;
+                        apiReponse.Message = "Erreur lors de la mise à jour du prospect.";
+                        return apiReponse;
+                    }
                 }
+
+                // Stocker les anciennes sources
+                List<string> anciennesSources = await RecupererSourcesDeProspect(prospect.idProspect);
+
+                if (_connector.Connection.State != ConnectionState.Open) // RecupererSourcesDeProspect ferme à la fin la connexion
+                    await _connector.Connection.OpenAsync();
+
 
                 // Supprimer les anciennes associations de sources
                 string deleteQuery = "DELETE FROM provenir WHERE idProspect = @idProspect";
@@ -105,15 +117,58 @@ namespace Serveur.Data
                     // Insérer l'association dans la table provenir
                     string insertProvenirQuery = "INSERT INTO provenir (idProspect, idSource) VALUES (@idProspect, @idSource)";
                     using (var insertProvenirCommand = await _connector.CreateCommandAsync(
-                               insertProvenirQuery,
-                               ("@idProspect", prospect.idProspect),
-                               ("@idSource", idSource)))
+                        insertProvenirQuery,
+                        ("@idProspect", prospect.idProspect),
+                        ("@idSource", idSource)))
                     {
                         await insertProvenirCommand.ExecuteNonQueryAsync();
                     }
                 }
 
-                return true;
+                // Vérifier et supprimer les sources qui ne sont plus associées
+                foreach (string ancienneSource in anciennesSources)
+                {
+                    if (!prospect.sources.Contains(ancienneSource))
+                    {
+                        // La source a été supprimée du prospect, vérifier si elle est encore utilisée
+                        string selectSourceQuery = "SELECT idSource FROM sources WHERE Nom = @Nom LIMIT 1";
+                        int idSource = 0;
+
+                        using (var selectCommand = await _connector.CreateCommandAsync(selectSourceQuery, ("@Nom", ancienneSource)))
+                        using (var reader = await selectCommand.ExecuteReaderAsync())
+                        {
+                            if (await reader.ReadAsync())
+                            {
+                                idSource = reader.GetInt32(0);
+                            }
+                        }
+
+                        string requeteVerifierAutresProspects = "SELECT COUNT(*) FROM provenir WHERE idSource = @idSource";
+                        using (var command = await _connector.CreateCommandAsync(requeteVerifierAutresProspects, ("@idSource", idSource)))
+                        {
+                            int count = Convert.ToInt32(await command.ExecuteScalarAsync());
+                            if (count == 0)
+                            {
+                                // La source n'est plus utilisée, la supprimer
+                                string requeteSupprimerSource = "DELETE FROM sources WHERE idSource = @idSource";
+                                using (var deleteCommand = await _connector.CreateCommandAsync(requeteSupprimerSource, ("@idSource", idSource)))
+                                {
+                                    await deleteCommand.ExecuteNonQueryAsync();
+                                }
+                            }
+                        }
+                    }
+                }
+
+                apiReponse.Success = 0;
+                apiReponse.Message = $"Le prospect {prospect.nom} {prospect.prenom} a bien été modifié.";
+                return apiReponse;
+            }
+            catch (Exception ex)
+            {
+                apiReponse.Success = 2;
+                apiReponse.Message = $"Erreur lors de la modification du prospect: {ex.Message}";
+                return apiReponse;
             }
             finally
             {
@@ -133,7 +188,8 @@ namespace Serveur.Data
 
             try
             {
-                await _connector.Connection.OpenAsync();
+                if(_connector.Connection.State != ConnectionState.Open)
+                    await _connector.Connection.OpenAsync();
 
                 string requete = @"
             SELECT s.Nom 
@@ -154,7 +210,8 @@ namespace Serveur.Data
             }
             finally
             {
-                await _connector.Connection.CloseAsync();
+                if(_connector.Connection.State == ConnectionState.Open)
+                    await _connector.Connection.CloseAsync();
             }
 
             return sources;

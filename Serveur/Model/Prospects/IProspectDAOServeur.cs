@@ -16,7 +16,7 @@ namespace Serveur.Model.Prospects
         /// </summary>
         /// <param name="invite">invité modifié</param>
         /// <returns></returns>
-        public Task<bool> ModifierProspect(Prospect? prospect);
+        public Task<ApiReponse> ModifierProspect(Prospect? prospect);
 
         /// <summary>
         /// Supprime un invité
