@@ -32,7 +32,7 @@ namespace Client.VueModel.Prospectss
         {
             if (!string.IsNullOrWhiteSpace(MessageTexte))
             {
-                await conversationDAO.InsererMessageChatBot(MessageTexte, conversation.model);
+                //await conversationDAO.InsererMessageChatBot(MessageTexte, conversation.model);
             }
         }
 
