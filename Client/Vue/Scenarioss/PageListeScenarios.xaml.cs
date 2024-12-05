@@ -86,15 +86,28 @@ namespace Client.Vue.Scenarioss
             }
         }
 
+        /// <summary>
+        /// Clic sur l'option "Ajouter" pour ajouter un scénario
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void btnAjouterScenario_Click(object sender, RoutedEventArgs e)
         {
             ScenarioVM scenario = new ScenarioVM();
             parent.Navigate(new PageCreationScenario(parent, scenariosVM, scenario));
         }
 
+        /// <summary>
+        /// Clic sur l'option "Modifier" pour modifier un scénario
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void ModifierScenario_Click(object sender, RoutedEventArgs e)
         {
-
+            if (ScenariosListBox.SelectedItem is ScenarioVM scenarioVM)
+            {
+                parent.Navigate(new PageModifierScenario(parent, scenariosVM, scenarioVM));
+            }
         }
 
         /// <summary>
