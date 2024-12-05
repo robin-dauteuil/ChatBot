@@ -42,10 +42,22 @@ namespace Client.Vue.Conversationss
             this.parent = frame;
             this.prospectsVM = new ProspectsVM(new Prospects());
             this.prospectsVM.PropertyChanged += ProspectsVM_PropertyChanged;
-            this.Loaded += async (sender, e) => await this.prospectsVM.SetProspects();
-            List<Prospect> prospectList = prospectsVM.listProspectComplete.Select(p => p.model).ToList();
-            this.Loaded += async(sender, e) => await this.prospectsVM.RecupererProspectsAvecConversationEnCours(prospectList);
-            DataContext = this;
+
+            this.Loaded += async (sender, e) =>
+            {
+                // Charger tous les prospects
+                await this.prospectsVM.SetProspects();
+
+                // Récupérer la liste des modèles des prospects
+                List<Prospect> prospectList = this.prospectsVM.listProspectComplete.Select(p => p.model).ToList();
+
+                // Charger les conversations en cours pour chaque prospect
+                await this.prospectsVM.RecupererProspectsAvecConversationEnCours(prospectList);
+                await this.prospectsVM.ChargerConversationsPourTousProspects();
+
+                // Définir le contexte de données après le chargement complet
+                DataContext = this;
+            };
 
             ListBoxProspects.SelectedItem = null;
         }

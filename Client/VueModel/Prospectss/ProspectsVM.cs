@@ -2,6 +2,7 @@
 using Client.Model.Prospectss;
 using Client.Model.Prospectss.FiltreProspect;
 using Client.Reseau;
+using Client.VueModel.Conversationss;
 using System.ComponentModel;
 using System.Text;
 
@@ -14,7 +15,6 @@ namespace Client.VueModel.Prospectss
 
         private List<ProspectVM> _listeProspects;
         private List<ProspectVM> _listeProspectComplete;
-
         public List<ProspectVM> listProspectComplete
         {
             get => _listeProspectComplete;
@@ -103,7 +103,6 @@ namespace Client.VueModel.Prospectss
         public async Task SetProspects()
         {
             _model.SetProspects(await _prospectDAO.RecupererTousProspects());
-
         }
 
         public async Task RecupererProspectsAvecConversationEnCours(List<Prospect> prospects)
@@ -288,6 +287,19 @@ namespace Client.VueModel.Prospectss
         {
             await _prospectDAO.AjouterSourceProspect(vueModel.model);
             await SetProspects();
+        }
+
+        public async Task ChargerConversationsPourTousProspects()
+        {
+            foreach (var prospectVM in listeProspects)
+            {
+                // Récupérer la conversation pour le prospect donné
+                var conversation = await conversationDAO.RecupererConversationProspectEnCours(prospectVM.model.idProspect);
+                prospectVM.Conversation = new ConversationVM(conversation);
+            }
+
+            // Notifie que la liste complète a changé
+            Notifier(nameof(listProspectComplete));
         }
         #endregion
     }

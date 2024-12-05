@@ -1,12 +1,18 @@
-﻿using Client.Model.Prospectss;
+﻿using Client.Model.Conversationss;
+using Client.Model.Prospectss;
+using Client.Reseau;
+using Client.VueModel.Conversationss;
 using System.ComponentModel;
+using System.Windows.Controls;
 
 namespace Client.VueModel.Prospectss
 {
     public class ProspectVM : Notificateur
     {
         private Prospect _model;
+        private ConversationVM conversation;
         private bool estSelectionne;
+
 
         /// <summary>
         /// Modèle sous-jacent du prospect.
@@ -172,6 +178,24 @@ namespace Client.VueModel.Prospectss
                 Notifier();
             }
         }
+        public ConversationVM Conversation
+        {
+            get => conversation;
+            set
+            {
+                conversation = value;
+                Notifier(nameof(Conversation));
+            }
+        }
+
+        public QuestionVM dernierMessage
+        {
+            get
+            {
+                return Conversation.questionActuelle;
+            }
+        }
+        
 
         /// <summary>
         /// Constructeur prenant un modèle de prospect.

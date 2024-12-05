@@ -216,7 +216,7 @@
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"></ColumnDefinition>
-                                <ColumnDefinition Width="0.5*"></ColumnDefinition>
+                                <ColumnDefinition Width="0.5*" MaxWidth="150"></ColumnDefinition>
                                 <ColumnDefinition Width="Auto"></ColumnDefinition>
                                 <ColumnDefinition Width="Auto"></ColumnDefinition>
                             </Grid.ColumnDefinitions>
@@ -227,7 +227,7 @@
 
                             <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center" Margin="0,0,10,0">
                                 <TextBlock Text="{Binding nomComplet}" Margin="0,0,5,0"/>
-                                <TextBlock Text="Dernier message.." Foreground="LightGray"></TextBlock>
+                                <TextBlock x:Name="dernierMessageTextBlock" Text="Binding dernierMessage" Foreground="LightGray"></TextBlock>
                             </StackPanel>
 
                             <Border Grid.Column="2" Background="#cce2f2" BorderBrush="Transparent" Height="20" BorderThickness="1" CornerRadius="5" HorizontalAlignment="Right" Margin="0,0,10,0">
