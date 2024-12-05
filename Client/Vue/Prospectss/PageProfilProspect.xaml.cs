@@ -47,7 +47,7 @@ namespace Client.Vue.Prospectss
                 this.ProfilTabButton.Style = this.Resources["UnactiveTabButtonStyle"] as Style;
                 this.ConversationTabButton.Style = this.Resources["ActiveTabButtonStyle"] as Style;
                 Grid.SetColumn(this.TabUnderline, 3);
-                this.Body.Navigate(new VueConversationProspect());
+                this.Body.Navigate(new VueConversationProspect(prospectVM));
             }
         }
     }
