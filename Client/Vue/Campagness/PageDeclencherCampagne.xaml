@@ -156,7 +156,7 @@
                 Grid.Row="2" Height="40" TextChanged="nomCampagne_TextChanged"/>
 
                 <Button x:Name="DemarcheButton" 
-                Content="Démarrer le Démarchage"
+                Content="Lancer Campagne"
                 Style="{StaticResource ValidateButtonStyle}"
                 Width="200"
                 Height="40"

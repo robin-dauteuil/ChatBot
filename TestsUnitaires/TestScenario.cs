@@ -15,12 +15,12 @@ namespace TestsUnitaires
             // Arrange
             var questionInitiale = new Question("Quelle est votre saison préférée ?");
             var questionSuivante = new Question("Pourquoi cette saison ?");
-            questionInitiale.AjouterTransition("Hiver", questionSuivante);
+            questionInitiale.AjouterTransition("HIVER", questionSuivante);
 
             var scenario = new Scenario(1, "Saison Préférée", questionInitiale, DateTime.Now);
 
             // Act
-            var resultat = scenario.PasserQuestionSuivante("Hiver");
+            var resultat = scenario.PasserQuestionSuivante("HIVER");
 
             // Assert
             Assert.Equal(questionSuivante, resultat);

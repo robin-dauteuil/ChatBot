@@ -1,4 +1,5 @@
-﻿using Client.Model.Scenarioss;
+using Client.Model.Prospectss;
+using Client.Model.Scenarioss;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,12 +9,23 @@ using System.Threading.Tasks;
 
 namespace Client.Model.Conversationss
 {
+
     /// <summary>
     /// Interface pour les opérations de données associées aux conversations.
     /// Définit les méthodes pour interagir avec les conversations dans la base de données.
     /// </summary>
     public interface IConversationDAO
     {
+        // <summary>
+        /// Récupère la liste des prospects qui ont une conversation en cours.
+        /// </summary>
+        /// <param name="prospects">La liste des prospects à vérifier.</param>
+        /// <returns>
+        /// Une tâche asynchrone qui renvoie une liste de prospects ayant une conversation en cours.
+        /// Si aucun prospect n'a de conversation en cours, la liste renvoyée sera vide.
+        /// </returns>
+        Task<List<Prospect>> RecupererProspectsAvecConversationEnCours(List<Prospect> prospects);
+
         /// <summary>
         /// Récupère la conversation en cours pour un prospect donné.
         /// </summary>
@@ -21,7 +33,7 @@ namespace Client.Model.Conversationss
         /// <returns>
         /// Une instance de <see cref="Conversation"/> si une conversation active est trouvée pour le prospect ;
         /// </returns>
-        Task<Conversation?> RecupererConversationProspect(int idProspect);
+        Task<Conversation?> RecupererConversationProspectEnCours(int idProspect);
 
         /// <summary>
         /// Met à jour la question actuelle d'une conversation donnée dans la base de données.
@@ -51,6 +63,5 @@ namespace Client.Model.Conversationss
         /// <param name="conversation">La conversation associée au message.</param>
         /// <returns>True si l'insertion est réussie, false sinon.</returns>
         public Task<bool> InsererMessageChatBot(string contenuMessage, Conversation conversation);
-
     }
 }

@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace Client.Model.Scenarioss
 {
+    /// <summary>
+    /// Représente une question dans un scénario, avec son message et ses transitions possibles.
+    /// </summary>
     public class Question
     {
 
@@ -15,28 +18,40 @@ namespace Client.Model.Scenarioss
 
         private string _message;
 
+        /// <summary>
+        /// Identifiant unique de la question.
+        /// </summary>
         public int id { get => _id; set => _id = value; }
+
+        /// <summary>
+        /// Message associé à la question.
+        /// </summary>
         public string message { get => _message; set => _message = value; }
+
+        /// <summary>
+        /// Dictionnaire contenant les transitions possibles, où la clé est la réponse
+        /// et la valeur est la question suivante.
+        /// </summary>
         public Dictionary<string, Question> transitions { get => _transitions; set => _transitions = value; }
-                
 
-        public Question PasserSuivante(string reponse)
-        {
-            Question question = this;
-            if (this._transitions.ContainsKey(reponse))
-            {
-                question = this._transitions[reponse];
-            }
-            else if (!this._transitions.Any() || reponse == "STOP") throw new Exception();
 
-            return question;
-        }
-
+        /// <summary>
+        /// Ajoute une transition vers une autre question en fonction d'une réponse donnée.
+        /// </summary>
+        /// <param name="reponse">La réponse qui déclenche la transition.</param>
+        /// <param name="question">La question vers laquelle la transition conduit.</param>
+        /// <exception cref="ArgumentException">Levée si une transition avec la même réponse existe déjà.</exception>
         public void AjouterTransition(string reponse, Question question)
         {
             _transitions.Add(reponse, question);
         }
 
+
+        /// <summary>
+        /// Constructeur qui initialise une question avec un message et un identifiant.
+        /// </summary>
+        /// <param name="message">Le message de la question.</param>
+        /// <param name="id">L'identifiant unique de la question. Par défaut, 0.</param>
         public Question(string message, int id = 0)
         {
             this._id = id;
@@ -44,6 +59,9 @@ namespace Client.Model.Scenarioss
             this._transitions = new Dictionary<string, Question>();
         }
 
+        /// <summary>
+        /// Constructeur par défaut qui initialise une question vide.
+        /// </summary>
         public Question()
         {
             this.id = 0;

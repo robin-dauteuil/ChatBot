@@ -1,24 +1,32 @@
 ﻿using Client.VueModel;
-using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Client.Model.Scenarioss
 {
+    /// <summary>
+    /// Gère une collection de scénarios et fournit des notifications en cas de modification de la liste.
+    /// </summary>
     public class Scenarios : Notificateur
     {
-        private List<Scenario> _listeScenarios = new List<Scenario>();
+        private List<Scenario> _listeScenarios;
 
-        public List<Scenario> listeScenarios { get => _listeScenarios; }
+        /// <summary>
+        /// Obtient la liste des scénarios.
+        /// </summary>
+        public List<Scenario> listeScenarios => _listeScenarios;
 
+        /// <summary>
+        /// Initialise une nouvelle instance de la classe <see cref="Scenarios"/>.
+        /// </summary>
         public Scenarios()
         {
             _listeScenarios = new List<Scenario>();
         }
 
+        /// <summary>
+        /// Ajoute un nouveau scénario à la liste.
+        /// </summary>
+        /// <param name="scenario">Le scénario à ajouter.</param>
         public void AjouterScenario(Scenario scenario)
         {
             _listeScenarios.Add(scenario);
@@ -26,18 +34,14 @@ namespace Client.Model.Scenarioss
         }
 
         /// <summary>
-        /// Change la liste des scénarios
+        /// Remplace la liste actuelle de scénarios par une nouvelle liste.
         /// </summary>
-        /// <param name="list">Nouvelle liste des scénarios</param>
+        /// <param name="list">La nouvelle liste de scénarios.</param>
         public void SetScenarios(IEnumerable<Scenario> list)
         {
             _listeScenarios.Clear();
-            foreach (Scenario scenario in list)
-            {
-                _listeScenarios.Add(scenario);
-            }
+            _listeScenarios.AddRange(list);
             Notifier(nameof(listeScenarios));
         }
-
     }
 }

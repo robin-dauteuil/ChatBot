@@ -2,6 +2,10 @@
 
 namespace Serveur.Model.Scenarios
 {
+    /// <summary>
+    /// Classe responsable de la gestion des scénarios dans le système.
+    /// Fournit des fonctionnalités pour récupérer, enregistrer et gérer les scénarios.
+    /// </summary>
     public class ScenarioManager
     {
         /// <summary>

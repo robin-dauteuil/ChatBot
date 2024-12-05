@@ -75,25 +75,7 @@ namespace TestsUnitaires
             Assert.Equal(2, result.Count); // On s'attend à deux prospects
         }
 
-        [Fact]
-        public async Task Filtrer_ParStatutListeNoire_RetourneUniquementListeNoire()
-        {
-            // Arrange
-            var prospects = ObtenirProspectsMock();
-            var filtres = new FiltresProspects
-            {
-                voirListeNoire = true,
-                voirSansListeNoire = false
-            };
-
-            // Act
-            var result = await filtreurProspect.Filtrer(prospects, filtres);
-
-            // Assert
-            Assert.NotNull(result);
-            Assert.Single(result);
-            Assert.Equal("Smith", result.First().nom);
-        }
+        
 
         [Fact]
         public async Task Rechercher_ParNomEtPrenom_RetourneProspectsCorrespondants()

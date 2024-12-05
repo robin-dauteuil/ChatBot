@@ -1,60 +1,106 @@
-# ChatbotRCS - Gestionnaire de Prospects pour la Prospection Immobilière
+# ChatbotRCS - Gestionnaire de Prospection Immobilière et de Campagnes Automatisées
 
-Bienvenue dans ChatbotRCS, une application de gestion des prospects spécialisée dans la prospection immobilière. Cette application permet de gérer les prospects de manière efficace et organisée, en offrant des fonctionnalités avancées pour l'ajout, la modification, la suppression, et le filtrage des prospects.
+Bienvenue dans **ChatbotRCS**, une solution complète pour la gestion des prospects et la prospection immobilière. Avec une interface intuitive et des outils puissants, ChatbotRCS facilite la gestion des prospects, la création de scénarios dynamiques, et le lancement de campagnes de démarchage automatisées. Vous pouvez également suivre les conversations en cours et gérer les réponses des prospects de manière centralisée.
 
-## Fonctionnalités
+---
 
-### 1. Ajouter un Prospect
+## **Fonctionnalités**
 
-- **Ajout manuel** : L'utilisateur peut ajouter un prospect en remplissant un formulaire avec les informations pertinentes (nom, prénom, numéro de téléphone, etc.).
-- **Importation via fichier CSV** : Les prospects peuvent être ajoutés en important un fichier CSV. Lors de l'importation, si un prospect avec le même numéro de téléphone existe déjà, la nouvelle source est ajoutée au prospect existant, sans créer de doublon.
+### **1. Gestion Avancée des Prospects**
+#### **Ajout d'un Prospect**
+- **Ajout manuel** : Ajoutez un prospect en remplissant un formulaire comprenant les informations essentielles (nom, prénom, numéro de téléphone, etc.).
+- **Importation via fichier CSV** : Importez des prospects à partir de fichiers CSV. Si un prospect avec le même numéro de téléphone existe déjà, la nouvelle source est ajoutée sans créer de doublons.
 
-### 2. Modifier un Prospect
+#### **Modification des Prospects**
+- **Mise à jour des informations** : Modifiez les informations d'un prospect existant, telles que son nom, prénom ou numéro de téléphone.
+- **Ajout de sources supplémentaires** : Enrichissez un prospect existant en lui associant de nouvelles sources.
 
-- **Modification des informations** : Vous pouvez mettre à jour les informations d'un prospect, telles que son nom, son prénom, et son numéro de téléphone.
-- **Ajouter une nouvelle source** : En cas de besoin, il est possible d'ajouter une nouvelle source à un prospect existant.
+#### **Suppression et Blacklist**
+- **Suppression définitive** : Supprimez complètement un prospect de la base de données.
+- **Mise en liste noire (blacklist)** : Conformément à la RGPD, placez un prospect sur liste noire. Seul son numéro de téléphone est conservé, et toutes les autres informations sont supprimées pour empêcher tout futur contact accidentel.
 
-### 3. Supprimer un Prospect
+#### **Filtrage des Prospects**
+- **Critères de filtrage disponibles** :
+  - Par nom ou prénom.
+  - Par source associée.
+  - Par date d'importation (intervalle de dates).
+  - **Par statut** : Filtrer les prospects par leur statut actuel, comme **Non Contacté**, **En Cours**, **Accepté**, **Refusé**, ou **Liste Noire**.
 
-- **Suppression définitive** : Un prospect peut être supprimé de la base de données de manière permanente.
-- **Mise en liste noire (blacklist)** : Au lieu de supprimer définitivement un prospect, il est possible de le mettre sur une "blacklist". Dans ce cas, seules les informations critiques (comme le numéro de téléphone) sont conservées, tandis que les autres informations sont supprimées. Cela permet d'empêcher de futurs contacts avec le prospect tout en évitant de le réenregistrer accidentellement.
+#### **Affichage et Impression de la Fiche d'un Prospect**
+- **Détails complets** : Consultez une fiche détaillée pour chaque prospect en double-cliquant sur son entrée dans la liste.
+- **Conversations associées** : Accédez directement aux conversations associées à un prospect depuis sa fiche.
+- **Impression** : Générez une version imprimable de la fiche pour une utilisation hors ligne.
 
-### 4. Filtrer les Prospects
+---
 
-- **Filtres disponibles** : Vous pouvez filtrer la liste des prospects selon plusieurs critères :
-  - **Nom** : Filtrer par le nom ou prénom du prospect.
-  - **Sources** : Filtrer en fonction de la ou des sources associées.
-  - **Date d'importation** : Filtrer les prospects en fonction de la période pendant laquelle ils ont été importés.
-  - **Blacklist** : Filtrer les prospects pour voir uniquement ceux qui sont blacklistés ou ceux qui ne le sont pas.
+### **2. Gestion des Conversations**
+- **Dernières réponses en page d'accueil** : Visualisez rapidement les réponses les plus récentes des prospects pour garder un œil sur les interactions en cours.
+- **Conversations des prospects** :
+  - Depuis la fiche d'un prospect : Consultez l'historique des échanges spécifiques à ce prospect.
+  - Dans une page dédiée : Affichez toutes les conversations regroupées dans une interface centralisée.
 
-### 5. Afficher et Imprimer la Fiche d'un Prospect
+---
 
-- **Détails du Prospect** : En double-cliquant sur un prospect dans le menu principal, vous pouvez accéder à la fiche détaillée de ce prospect, qui inclut toutes les informations le concernant.
-- **Impression** : Il est possible d'imprimer la fiche d'un prospect pour conserver une version papier des informations.
+### **3. Création de Scénarios Dynamiques**
+- Créez des scénarios de démarchage sous forme d'arbre dynamique.
+- Ajoutez des questions personnalisées avec plusieurs réponses possibles.
+- Définissez des transitions entre les questions pour guider automatiquement les prospects dans leur parcours.
 
-### 6. Menu Principal
+---
 
-- **Liste des prospects** : Le menu principal affiche une liste de tous les prospects disponibles. Chaque ligne présente les informations de base du prospect, et un double-clic permet d'ouvrir la fiche détaillée.
+### **4. Lancement de Campagnes de Démarchage**
+- **Sélection des prospects** : Choisissez les prospects à cibler dans votre liste.
+- **Choix du scénario** : Associez un scénario à votre campagne.
+- **Envoi automatisé d'emails** : Envoyez des emails personnalisés à chaque prospect en utilisant **MailKit**.
+- **Gestion des réponses** :
+  - Les réponses des prospects sont récupérées automatiquement via leur email.
+  - Le scénario est mis à jour en fonction des réponses pour offrir une expérience interactive et guidée.
 
-## Instructions d'Utilisation
+---
 
-1. **Ajouter un Prospect** : Pour ajouter un nouveau prospect, utilisez le bouton `Ajouter` sur le menu principal. Vous pouvez choisir d'ajouter manuellement ou d'importer un fichier CSV.
-2. **Modifier un Prospect** : Sélectionnez un prospect et cliquez sur `Modifier`. Vous pouvez alors mettre à jour les informations ou ajouter une nouvelle source.
-3. **Supprimer ou Blacklister un Prospect** : Sélectionnez un prospect dans la liste, puis choisissez de le supprimer ou de le mettre sur la liste noire.
-4. **Filtrer les Prospects** : Cliquez sur `Filtrer` dans le menu principal et définissez vos critères de filtrage (nom, source, date d'import, etc.).
-5. **Imprimer la Fiche** : Double-cliquez sur un prospect pour accéder à sa fiche, puis cliquez sur le bouton `Imprimer` pour générer une version imprimable.
+### **5. Conformité RGPD**
+- **Chiffrement des données sensibles** :
+  - Les données des prospects blacklistés sont chiffrées pour garantir leur confidentialité.
+  - Utilisation d'algorithmes de chiffrement avancés pour respecter les normes de la RGPD.
+- **Suppression des informations non essentielles** : Seules les informations critiques (comme le numéro de téléphone) sont conservées pour éviter les doublons accidentels.
 
-## Technologies Utilisées
+---
+
+## **Instructions d'Utilisation**
+
+### **1. Gestion des Prospects**
+- **Ajouter un prospect** : Cliquez sur le bouton "Ajouter" pour créer un prospect ou importer un fichier CSV.
+- **Modifier un prospect** : Sélectionnez un prospect dans la liste et cliquez sur "Modifier".
+- **Supprimer ou blacklister un prospect** : Sélectionnez un prospect, puis choisissez l'option appropriée.
+- **Filtrer les prospects** : Utilisez les filtres disponibles pour afficher uniquement les prospects pertinents.
+
+### **2. Gestion des Conversations**
+- **Accéder aux conversations récentes** : Consultez la page d'accueil pour visualiser les réponses les plus récentes.
+- **Consulter une conversation spécifique** :
+  - Depuis la fiche d'un prospect.
+  - Depuis la page dédiée aux conversations pour afficher toutes les interactions en cours.
+
+### **3. Création de Scénarios**
+- Accédez à l'interface de création de scénarios.
+- Ajoutez des questions et définissez des réponses avec leurs transitions associées.
+
+### **4. Lancer une Campagne**
+- Sélectionnez les prospects à cibler.
+- Associez un scénario et définissez un nom pour la campagne.
+- Lancez la campagne pour envoyer des emails automatisés.
+
+---
+
+## **Technologies Utilisées**
 
 - **C# / WPF** : Interface utilisateur et gestion des interactions.
-- **SQLite** : Base de données utilisée pour stocker les informations des prospects.
-- **LINQ** : Utilisé pour les requêtes et le filtrage des prospects.
-
-## Remarques Importantes
-
-- **Blacklist** : Le blacklisting permet de conserver uniquement le numéro de téléphone tout en supprimant les autres informations afin d'éviter les futurs contacts accidentels.
-
+- **ASP.NET** : API pour la communication client-serveur.
+- **MailKit** : Envoi et réception d'emails via SMTP et IMAP.
+- **SQLite** : Base de données pour le stockage des données des prospects et des campagnes.
+- **LINQ** : Pour les requêtes et le filtrage des prospects.
+- **Algorithmes de chiffrement** : SHA256, Implémentation conforme à la RGPD pour les données sensibles.
 
 
-Merci d'utiliser ChatbotRCS pour gérer vos prospects immobiliers de manière efficace !
+---
 
+Merci d'utiliser **ChatbotRCS** pour optimiser votre gestion de prospects et vos campagnes de démarchage immobilier ! 🎯

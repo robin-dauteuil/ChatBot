@@ -11,7 +11,7 @@ namespace TestsUnitaires
         public TestsProspectsServeur()
         {
             _prospectDAOMock = new Mock<IProspectDAOServeur>();
-            _prospectManager = ProspectManager.Instance;
+            _prospectManager = new ProspectManager();
 
             // Injecter le mock dans le singleton pour les tests
             _prospectManager.SetProspectDAO(_prospectDAOMock.Object);

@@ -4,6 +4,10 @@ using Serveur.Model.Scenarios;
 
 namespace Serveur.Data
 {
+    /// <summary>
+    /// Classe responsable des interactions avec la base de données pour la gestion des scénarios.
+    /// Permet de récupérer, enregistrer et associer des scénarios à des campagnes ou des prospects.
+    /// </summary>
     public class ScenarioDAO : IScenarioDAO
     {
         private IBDDConnector _connector;

@@ -2,6 +2,9 @@
 using Serveur.Model.Campagnes;
 using Serveur.Model.Conversations;
 using Serveur.Model.Scenarios;
+using System.Threading.Tasks;
+using System;
+using Serveur.Model.Prospects;
 
 namespace Serveur.Data
 {
@@ -11,40 +14,47 @@ namespace Serveur.Data
         public ConversationDAO()
         { }
 
-        public async Task<Conversation?> RecupererConversationProspect(int idProspect)
+        /// <summary>
+        /// Récupère la conversation en cours d'un prospect donné.
+        /// </summary>
+        /// <param name="idProspect">Identifiant du prospect.</param>
+        /// <returns>La conversation en cours, ou null si aucune conversation n'est trouvée.</return
+        public async Task<ApiReponse> RecupererConversationProspectEnCours(int idProspect)
         {
             Conversation? conversation = null;
+            ApiReponse apiReponse = new ApiReponse() { Success = 1 };
+
 
             // Requête pour récupérer les détails de la conversation en cours
             string queryConversation = @"
-        SELECT 
-            c.idConversation AS ConversationId,
-            c.idEtat AS EtatConversation,
-            q.idQuestion AS QuestionId,
-            q.intitule AS QuestionIntitule,
-            ca.idCampagne AS CampagneId,
-            ca.nom AS CampagneNom
-        FROM 
-            Conversations c
-        JOIN 
-            Questions q ON c.idQuestion = q.idQuestion
-        JOIN 
-            Campagnes ca ON c.idCampagne = ca.idCampagne
-        WHERE 
-            c.idProspect = @idProspect
-        AND c.idEtat = @etatEnCours;";
+            SELECT 
+                c.idConversation AS ConversationId,
+                c.idEtat AS EtatConversation,
+                q.idQuestion AS QuestionId,
+                q.intitule AS QuestionIntitule,
+                ca.idCampagne AS CampagneId,
+                ca.nom AS CampagneNom
+            FROM 
+                Conversations c
+            JOIN 
+                Questions q ON c.idQuestion = q.idQuestion
+            JOIN 
+                Campagnes ca ON c.idCampagne = ca.idCampagne
+            WHERE 
+                c.idProspect = @idProspect
+            AND c.idEtat = @etatEnCours;";
 
-            // Requête pour récupérer les transitions d'une question donnée
-            string queryTransitions = @"
-        SELECT 
-            t.reponse AS Reponse,
-            t.idSuivant AS QuestionSuivanteId,
-            q.intitule AS QuestionSuivanteIntitule
-        FROM 
-            Suivre t
-        JOIN 
-            Questions q ON t.idSuivant = q.idQuestion
-        WHERE 
+                // Requête pour récupérer les transitions d'une question donnée
+                string queryTransitions = @"
+            SELECT 
+                t.reponse AS Reponse,
+                t.idSuivant AS QuestionSuivanteId,
+                q.intitule AS QuestionSuivanteIntitule
+            FROM 
+                Suivre t
+            JOIN 
+                Questions q ON t.idSuivant = q.idQuestion
+            WHERE 
             t.idQuestion = @idQuestionActuelle;";
 
             try
@@ -86,6 +96,11 @@ namespace Serveur.Data
 
                             // Étape 2 : Charger les transitions pour la question actuelle (et récursivement pour leurs questions suivantes)
                             await ChargerTransitionsRecursives(question, queryTransitions);
+
+                            apiReponse.Success = 0;
+                            apiReponse.Message = "Conversation récupérée avec succès";
+                            apiReponse.Data = conversation;
+
                         }
                     }
                 }
@@ -94,17 +109,23 @@ namespace Serveur.Data
             {
                 // Gérer les exceptions et afficher un message d'erreur
                 Console.WriteLine($"Erreur lors de la récupération de la conversation : {ex.Message}");
+                apiReponse.Success = 2;
+                apiReponse.Message = "Erreur BDD lors de la récupération de la conversation";
             }
-            finally
+            if (apiReponse.Success != 0)
             {
-                // Fermer la connexion à la base de données
-                await _connector.Connection.CloseAsync();
+                apiReponse.Success = 1;
+                apiReponse.Message = "Aucune conversation en cours trouvée pour ce prospect.";
             }
-
+            
             // Retourner la conversation ou null si aucune conversation n'a été trouvée
-            return conversation;
+            return apiReponse;
         }
 
+
+        
+
+        
         private async Task ChargerTransitionsRecursives(Question question, string queryTransitions)
         {
             // Charger les transitions pour une question donnée
@@ -124,7 +145,8 @@ namespace Serveur.Data
                     };
 
                     // Ajouter la transition à la question actuelle
-                    question.transitions[reponse] = questionSuivante;
+                    //question.transitions[reponse] = questionSuivante;
+                    question.AjouterTransition(reponse, questionSuivante);
 
                     // Récursivement charger les transitions pour la question suivante
                     await ChargerTransitionsRecursives(questionSuivante, queryTransitions);
@@ -134,7 +156,12 @@ namespace Serveur.Data
 
 
 
-
+        /// <summary>
+        /// Met à jour la question actuelle d'une conversation donnée.
+        /// </summary>
+        /// <param name="conversation">La conversation à mettre à jour.</param>
+        /// <param name="question">La nouvelle question actuelle.</param>
+        /// <returns>True si la mise à jour a été effectuée avec succès, sinon false.</returns>
         public async Task<bool> MettreAJourQuestionActuelle(Conversation conversation, Question question)
         {
             string query = @"
@@ -238,10 +265,109 @@ namespace Serveur.Data
         }
 
 
+        
+
+        /// <summary>
+        /// Termine une conversation en cours et met à jour le statut du prospect.
+        /// </summary>
+        /// <param name="idProspect">L'identifiant du prospect.</param>
+        /// <param name="nouveauStatut">Le nouveau statut à appliquer au prospect.</param>
+        /// <returns>True si l'opération réussit, sinon False.</returns>
+        public async Task<bool> TerminerConversationEtMettreAJourStatut(int idProspect, Statut nouveauStatut)
+        {
+            string queryTerminerConversation = @"
+                UPDATE Conversations
+                SET idEtat = @etatTerminee, idQuestion = NULL
+                WHERE idProspect = @idProspect AND idEtat = @etatEnCours";
+
+            string queryMettreAJourStatut = @"
+                UPDATE Prospects
+                SET idStatus = @nouveauStatut
+                WHERE idProspect = @idProspect";
+
+            bool success = false;
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+
+                using (var transaction = await _connector.Connection.BeginTransactionAsync())
+                {
+                    // Mettre à jour l'état de la conversation
+                    using (var command = await _connector.CreateCommandAsync(queryTerminerConversation,
+                        ("@etatTerminee", (int)EtatConversation.Terminee),
+                        ("@idProspect", idProspect),
+                        ("@etatEnCours", (int)EtatConversation.EnCours)))
+                    {
+                        int rowsAffected = await command.ExecuteNonQueryAsync();
+                        if (rowsAffected == 0)
+                        {
+                            throw new InvalidOperationException("Aucune conversation en cours trouvée pour ce prospect.");
+                        }
+                    }
+
+                    // Mettre à jour le statut du prospect
+                    using (var command = await _connector.CreateCommandAsync(queryMettreAJourStatut,
+                        ("@nouveauStatut", (int)nouveauStatut),
+                        ("@idProspect", idProspect)))
+                    {
+                        await command.ExecuteNonQueryAsync();
+                    }
+
+                    // Commit transaction
+                    await transaction.CommitAsync();
+                    success = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de la mise à jour : {ex.Message}");
+                success = false;
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+
+            return success;
+        }
 
 
+        /// <summary>
+        /// Vérifie si une réponse est attendue pour une question donnée dans une conversation.
+        /// Une réponse est considérée attendue si la question possède des transitions valides.
+        /// </summary>
+        /// <param name="conversation">La conversation contenant la question actuelle.</param>
+        /// <returns>True si une réponse est attendue, sinon False.</returns>
+        public async Task<bool> VerifierSiReponseAttendue(Conversation conversation)
+        {
+            string query = @"
+                SELECT COUNT(*) 
+                FROM Suivre
+                WHERE idQuestion = @idQuestion";
 
+            int count = -1;
+            try
+            {
+                await _connector.Connection.OpenAsync();
+                using (var command = await _connector.CreateCommandAsync(query,
+                    ("@idQuestion", conversation.questionActuelle.id)))
+                {
+                    var result = await command.ExecuteScalarAsync();
+                    count = Convert.ToInt32(result);
 
+                    // Si le compte est supérieur à zéro, des transitions existent, donc une réponse est attendue
+                    
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de la vérification des transitions pour la question {conversation.questionActuelle.id} : {ex.Message}");
+                throw;
+            }
+
+            return count > 0;
+        }
     }
 }
 

@@ -5,11 +5,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.ComponentModel;
+using Client.Reseau.DTO;
 using Client.Reseau;
 using Client.Model.Scenarioss;
 using Client.VueModel.Prospectss;
+using Client.VueModel.Conversationss;
 using Client.Model.Prospectss;
-using Client.Reseau.DTO;
+using Client.Model.Campagness;
 
 namespace Client.VueModel.Scenarioss
 {
@@ -154,13 +156,31 @@ namespace Client.VueModel.Scenarioss
             // Déclencher la campagne via le DAO.
             bool result = await _scenarioDAO.DeclencherCampagne(campagneDTO);
 
-            // Optionnel : Gérer le résultat pour notifier l'utilisateur ou prendre des actions supplémentaires.
-            if (!result)
+            
+            return result;
+        }
+
+
+        public async Task<List<ProspectVM>> VerifierConversationsEnCours(ProspectsVM prospectsVM)
+        {
+            ConversationsVM conversationsVM = new ConversationsVM();
+
+            // Récupérer les prospects sélectionnés depuis le VueModèle des prospects.
+            List<ProspectVM> listeProspectVM = prospectsVM.ListeProspectsSelectionnes();
+            List<Prospect> prospects = prospectsVM.ConvertirListeEnProspects(listeProspectVM);
+
+            List<Prospect> prospectsAvecConvEncours =  await conversationsVM.RecupererProspectsAvecConversationEnCours(prospects);
+
+
+            List<ProspectVM> prospectVMConvEnCours = new List<ProspectVM>();
+            foreach (Prospect prospect in prospectsAvecConvEncours)
             {
-                Console.WriteLine("Erreur lors du déclenchement de la campagne.");
+                ProspectVM prospectVM = new ProspectVM(prospect);
+                prospectVMConvEnCours.Add(prospectVM);
             }
 
-            return result;
+            return prospectVMConvEnCours;
+
         }
     }
 }

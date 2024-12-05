@@ -7,6 +7,14 @@ using System.Threading.Tasks;
 
 namespace Serveur.Model.Conversations
 {
+    /// <summary>
+    /// Représente un message dans le contexte des conversations avec les prospects.
+    /// </summary>
+    /// <remarks>
+    /// Cette classe est utilisée pour stocker les informations liées à un message, 
+    /// qu'il s'agisse d'un message envoyé par le chatbot ou d'un message reçu d'un prospect.
+    /// </remarks>
+
     public class Message
     {
 
@@ -15,6 +23,7 @@ namespace Serveur.Model.Conversations
         private DateTime _date;
         private bool _envoyeParProspect;
         private bool _estImage;
+        //private string _adresseExpediteur;
 
         /// <summary>
         /// id du message
@@ -25,7 +34,13 @@ namespace Serveur.Model.Conversations
             {
                 return _id;
             }
+            set
+            {
+                _id = value;
+            }
         }
+
+
 
         /// <summary>
         /// Contenu du message
@@ -35,6 +50,10 @@ namespace Serveur.Model.Conversations
             get
             {
                 return _contenu;
+            }
+            set
+            {
+                _contenu = value;
             }
         }
 
@@ -85,6 +104,8 @@ namespace Serveur.Model.Conversations
                 _estImage = value;
             }
         }
+
+        //public string adresseExpediteur { get => _adresseExpediteur; set => _adresseExpediteur = value; }
 
         /// <summary>
         /// Constructeur

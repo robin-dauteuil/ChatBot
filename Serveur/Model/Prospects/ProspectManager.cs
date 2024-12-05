@@ -2,14 +2,12 @@ using Serveur.Data;
 
 namespace Serveur.Model.Prospects
 {
+    /// <summary>
+    /// Gestionnaire de prospects utilisant le pattern Singleton.
+    /// Cette classe centralise la logique métier associée aux prospects, y compris la gestion de leur récupération, modification, suppression, et leur association avec des sources ou une liste noire.
+    /// </summary>
     public class ProspectManager
     {
-
-        /// <summary>
-        /// Design pattern du Singleton
-        /// </summary>
-        private ProspectManager instance;
-
         private IProspectDAOServeur prospectDAO;
         private ISourceDAO sourceDAO;
 
@@ -21,48 +19,57 @@ namespace Serveur.Model.Prospects
         }
 
         /// <summary>
-        /// Permet de changer le DAO utilisé par le manager pour les tests unitaires
+        /// Permet de modifier le DAO utilisé par le gestionnaire, utile pour les tests unitaires.
         /// </summary>
-        /// <param name="mockDAO"></param>
+        /// <param name="mockDAO">Instance simulée du DAO pour les tests.</param>
         public void SetProspectDAO(IProspectDAOServeur mockDAO)
         {
             prospectDAO = mockDAO;
         }
 
         /// <summary>
-        /// Renvoie la liste de tous les prospects
+        /// Récupère la liste de tous les prospects.
         /// </summary>
-        /// <returns>Liste de tous les prospects</returns>
+        /// <returns>Une collection de tous les prospects.</returns>
         public async Task<IEnumerable<Prospect>> RecupererTousProspects()
         {
             return await prospectDAO.RécupererTousProspects();
         }
 
-
         /// <summary>
-        /// Retourne un booléen traduisant le succès ou l'échec de la suppression d'un invité
+        /// Ajoute un prospect à la liste noire.
         /// </summary>
-        /// <param name="id">id de l'invité à supprimer</param>
-        /// <returns></returns>
+        /// <param name="id">Identifiant du prospect à ajouter à la liste noire.</param>
+        /// <returns>Un objet <see cref="ApiReponse"/> contenant le résultat de l'opération.</returns>
         public async Task<ApiReponse> AjouterListeNoireProspect(int id)
         {
             return await prospectDAO.AjouterListeNoireProspect(id);
         }
 
-        public async Task<bool> SupprimerProspects(int id)
+        /// <summary>
+        /// Supprime un prospect par son identifiant.
+        /// </summary>
+        /// <param name="id">Identifiant du prospect à supprimer.</param>
+        /// <returns>True si la suppression a réussi, False sinon.</returns>
+        public async Task<bool> SupprimerProspect(int id)
         {
             return await prospectDAO.SupprimerProspect(id);
         }
 
+        /// <summary>
+        /// Supprime une liste de prospects par leurs identifiants.
+        /// </summary>
+        /// <param name="ids">Liste des identifiants des prospects à supprimer.</param>
+        /// <returns>True si la suppression a réussi, False sinon.</returns>
         public async Task<bool> SupprimerListProspects(List<int> ids)
         {
             return await prospectDAO.SupprimerListProspects(ids);
         }
 
         /// <summary>
-        /// Modifie un prospect existant.
+        /// Modifie les informations d'un prospect existant.
         /// </summary>
-        /// <param name="prospect">Le prospect avec les informations modifiées.</param>
+        /// <param name="prospect">Objet <see cref="Prospect"/> contenant les nouvelles informations.</param>
         /// <returns>True si la modification a réussi, False sinon.</returns>
         public async Task<ApiReponse> ModifierProspect(Prospect prospect)
         {
@@ -73,42 +80,72 @@ namespace Serveur.Model.Prospects
         /// <summary>
         /// Récupère la liste des sources associées à un prospect.
         /// </summary>
-        /// <param name="id">L'ID du prospect.</param>
-        /// <returns>Une liste de chaînes de caractères contenant les noms des sources.</returns>
+        /// <param name="id">Identifiant du prospect.</param>
+        /// <returns>Une liste de noms de sources associées au prospect.</returns>
         public async Task<List<string>> RecupererSourcesDeProspect(int id)
         {
             List<string> res = await Task.Run(() => sourceDAO.RecupererSourcesDeProspect(id));
             return res;
         }
 
+
+        /// <summary>
+        /// Importe une liste de prospects dans la base de données.
+        /// </summary>
+        /// <param name="prospects">Liste de prospects à importer.</param>
+        /// <returns>True si l'importation a réussi, False sinon.</returns>
         public async Task<ApiReponse> ImporterProspectsCSV(List<Prospect> prospects)
         {
             return await prospectDAO.ImporterProspectsCSV(prospects);
         }
 
+        /// <summary>
+        /// Ajoute un prospect dans la base de données.
+        /// </summary>
+        /// <param name="prospect">Le prospect à ajouter.</param>
+        /// <returns>True si l'ajout a réussi, False sinon.</returns>
         public async Task<bool> AjouterProspect(Prospect? prospect)
         {
             return await prospectDAO.AjouterProspect(prospect);
         }
 
-        public async Task<bool> SupprimerProspect(int id)
-        {
-            return await prospectDAO.SupprimerProspect(id);
-        }
-
+        /// <summary>
+        /// Retire un prospect de la liste noire en utilisant son numéro de téléphone.
+        /// </summary>
+        /// <param name="numTel">Numéro de téléphone du prospect.</param>
+        /// <returns>Un objet <see cref="ApiReponse"/> contenant le résultat de l'opération.</returns>
         public async Task<ApiReponse> RetirerListeNoireProspect(string numTel)
         {
             return await prospectDAO.RetirerListeNoireProspect(numTel);
         }
 
+        /// <summary>
+        /// Récupère la liste de toutes les sources disponibles.
+        /// </summary>
+        /// <returns>Une liste de chaînes représentant toutes les sources.</returns>
         public async Task<ApiReponse> RécupererToutesSources()
         {
             return await sourceDAO.RécupererToutesSources();
         }
+
+        /// <summary>
+        /// Ajoute une source associée à un prospect existant.
+        /// </summary>
+        /// <param name="prospect">Le prospect auquel ajouter une source.</param>
+        /// <returns>True si l'opération a réussi, False sinon.</returns>
         public async Task<bool> AjouterSourceProspect(Prospect prospect)
         {
             return await prospectDAO.AjouterSourceProspect(prospect);
         }
 
+        /// <summary>
+        /// Récupère un prospect en utilisant son adresse email.
+        /// </summary>
+        /// <param name="email">Adresse email du prospect.</param>
+        /// <returns>Le prospect correspondant.</returns>
+        public async Task<Prospect> RecupererProspectParEmail(string email)
+        {
+            return await prospectDAO.RecupererProspectParEmail(email);
+        }
     }
 }
