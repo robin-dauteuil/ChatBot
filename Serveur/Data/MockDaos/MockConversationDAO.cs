@@ -1,5 +1,6 @@
 ﻿using Serveur.Model.Campagnes;
 using Serveur.Model.Conversations;
+using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
 
 namespace Serveur.Data.MockDaos
@@ -14,8 +15,6 @@ namespace Serveur.Data.MockDaos
         public MockConversationDao()
         {
             _conversations = new List<Conversation>();
-
-
             Conversation conversation = new Conversation(1, EtatConversation.EnCours, new List<Message>
             {
                 new Message(1, "Bonjour, voulez vous faire estimer votre bien immobilier ?", DateTime.Now, false, false),
@@ -33,10 +32,14 @@ namespace Serveur.Data.MockDaos
         /// </summary>
         /// <param name="idProspect">L'ID du prospect pour lequel récupérer la conversation.</param>
         /// <returns>Une instance de Conversation si trouvée, sinon null.</returns>
-        public async Task<Conversation?> RecupererConversationProspect(int idProspect)
+        public async Task<ApiReponse> RecupererConversationProspectEnCours(int idProspect)
         {
             //return await Task.FromResult(_conversations.FirstOrDefault(c => c.prospect.idProspect == idProspect));
-            return await Task.FromResult(_conversations.FirstOrDefault());
+            ApiReponse apiReponse = new ApiReponse();
+            apiReponse.Success = 0;
+            apiReponse.Message = "Conversation récupérée avec succès";
+            apiReponse.Data = await Task.FromResult(_conversations.FirstOrDefault());
+            return apiReponse;
         }
 
         /// <summary>
@@ -89,6 +92,19 @@ namespace Serveur.Data.MockDaos
             }
             return await Task.FromResult(false);
         }
+
+        
+
+        public Task<bool> TerminerConversationEtMettreAJourStatut(int idProspect, Statut nouveauStatut)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<bool> VerifierSiReponseAttendue(Conversation conversation)
+        {
+            throw new NotImplementedException();
+        }
+        
     }
 }
 

@@ -2,6 +2,7 @@
 using Serveur.Model.Conversations;
 using Serveur.Model.Scenarios;
 using Serveur.Model.Prospects;
+using Serveur.Data;
 
 namespace Serveur.Controllers
 {
@@ -24,20 +25,14 @@ namespace Serveur.Controllers
         /// </summary>
         /// <param name="idProspect">L'ID du prospect pour lequel récupérer la conversation.</param>
         /// <returns>Une instance de Conversation ou un message d'erreur.</returns>
-        [HttpGet("RecupererConversationProspect")]
-        public async Task<ActionResult<Conversation>> RecupererConversationProspect(int idProspect)
+        [HttpGet("RecupererConversationProspectEnCours")]
+        public async Task<IActionResult> RecupererConversationProspectEnCours(int idProspect)
         {
-            ActionResult<Conversation> action;
+            ApiReponse apiReponse;
             try
             {
-                var conversation = await _manager.RecupererConversationProspect(idProspect);
-
-                if (conversation == null)
-                    action = NotFound($"Aucune conversation trouvée pour le prospect avec l'ID {idProspect}.");
-                else
-                    action = Ok(conversation);
-
-                return action;
+                apiReponse = await _manager.RecupererConversationProspectEnCours(idProspect);
+                return Ok(apiReponse);
             }
             catch (Exception ex)
             {

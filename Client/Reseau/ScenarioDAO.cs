@@ -1,6 +1,7 @@
 using Client.Exceptions;
 using Client.Model.Campagness;
 using Client.Model.Scenarioss;
+using Client.Reseau.DTO;
 using Client.Services;
 using System;
 using System.Collections.Generic;
@@ -205,5 +206,7 @@ namespace Client.Reseau
 
             return result;
         }
+
+        
     }
 }

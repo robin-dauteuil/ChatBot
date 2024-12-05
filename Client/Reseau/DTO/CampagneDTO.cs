@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Client.Model.Scenarioss;
 using Client.Model.Prospectss;
 
-namespace Client.Model.Campagness
+namespace Client.Reseau.DTO
 {
     /// <summary>
     /// Objet de transfert de données représentant une campagne avec un scénario, une liste de prospects, et un nom.

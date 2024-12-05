@@ -15,7 +15,13 @@ namespace Serveur.ChatBotProj
     /// </summary>
     public class MessageMailAdapteur : IMessageAdapteur
     {
+        private ProspectManager prospectManager;
         private readonly MailServiceBase mailService = new MessageMailService();
+
+        public MessageMailAdapteur()
+        {
+            prospectManager = new ProspectManager();
+        }
 
         /// <summary>
         /// Envoie un message par email à un prospect dans le cadre d'une campagne.
@@ -80,7 +86,7 @@ namespace Serveur.ChatBotProj
         private async Task<Prospect> RecupererProspect(string mail)
         {
             
-             Prospect p = await ProspectManager.Instance.RecupererProspectParEmail(mail);
+             Prospect p = await prospectManager.RecupererProspectParEmail(mail);
             if(p == null)throw new ExceptionProspectNonTrouve();
             return p;
             

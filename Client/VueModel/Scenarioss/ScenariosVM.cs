@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.ComponentModel;
+using Client.Reseau.DTO;
 using Client.Reseau;
 using Client.Model.Scenarioss;
 using Client.VueModel.Prospectss;

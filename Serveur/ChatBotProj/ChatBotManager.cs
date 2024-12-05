@@ -25,6 +25,8 @@ namespace Serveur.ChatBotProj
         private readonly IMessageAdapteur messageAdapteur = new MessageMailAdapteur();
         private readonly IParser parser = new Parser();
         private readonly ChatBot chatBot = new ChatBot();
+        private ProspectManager prospectManager;
+
 
         /// <summary>
         /// Constructeur privé pour empêcher l'instanciation directe (Singleton).
@@ -32,6 +34,7 @@ namespace Serveur.ChatBotProj
         private ChatBotManager()
         {
             _ = StartPeriodicTask(); // Démarre la tâche périodique
+            prospectManager = new ProspectManager();
         }
 
         /// <summary>
@@ -67,7 +70,8 @@ namespace Serveur.ChatBotProj
                 await campagneDAO.CreerCampagneAvecConversations(scenario, prospect, nomCampagne);
 
                 // Récupérer la conversation en cours
-                var conversation = await conversationDAO.RecupererConversationProspectEnCours(prospect.idProspect);
+                ApiReponse apiReponse = await conversationDAO.RecupererConversationProspectEnCours(prospect.idProspect);
+                var conversation = apiReponse.Data as Conversation;
 
                 if (conversation != null)
                 {
@@ -154,7 +158,7 @@ namespace Serveur.ChatBotProj
                 sujet = "Désinscription";
 
                 await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.REFUSE);
-                await ProspectManager.Instance.AjouterListeNoireProspect(prospect.idProspect);
+                await prospectManager.AjouterListeNoireProspect(prospect.idProspect);
 
             }
 
@@ -181,7 +185,8 @@ namespace Serveur.ChatBotProj
         /// <returns>La conversation en cours.</returns>
         private async Task<Conversation> RecupererConversation(int idProspect)
         {
-            return await conversationDAO.RecupererConversationProspectEnCours(idProspect);
+            ApiReponse apiReponse = await conversationDAO.RecupererConversationProspectEnCours(idProspect);
+            return apiReponse.Data as Conversation;
         }
 
         /// <summary>

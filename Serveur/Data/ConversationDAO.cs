@@ -19,9 +19,11 @@ namespace Serveur.Data
         /// </summary>
         /// <param name="idProspect">Identifiant du prospect.</param>
         /// <returns>La conversation en cours, ou null si aucune conversation n'est trouvée.</return
-        public async Task<Conversation?> RecupererConversationProspectEnCours(int idProspect)
+        public async Task<ApiReponse> RecupererConversationProspectEnCours(int idProspect)
         {
             Conversation? conversation = null;
+            ApiReponse apiReponse = new ApiReponse() { Success = 1 };
+
 
             // Requête pour récupérer les détails de la conversation en cours
             string queryConversation = @"
@@ -94,6 +96,11 @@ namespace Serveur.Data
 
                             // Étape 2 : Charger les transitions pour la question actuelle (et récursivement pour leurs questions suivantes)
                             await ChargerTransitionsRecursives(question, queryTransitions);
+
+                            apiReponse.Success = 0;
+                            apiReponse.Message = "Conversation récupérée avec succès";
+                            apiReponse.Data = conversation;
+
                         }
                     }
                 }
@@ -102,10 +109,17 @@ namespace Serveur.Data
             {
                 // Gérer les exceptions et afficher un message d'erreur
                 Console.WriteLine($"Erreur lors de la récupération de la conversation : {ex.Message}");
+                apiReponse.Success = 2;
+                apiReponse.Message = "Erreur BDD lors de la récupération de la conversation";
+            }
+            if (apiReponse.Success != 0)
+            {
+                apiReponse.Success = 1;
+                apiReponse.Message = "Aucune conversation en cours trouvée pour ce prospect.";
             }
             
             // Retourner la conversation ou null si aucune conversation n'a été trouvée
-            return conversation;
+            return apiReponse;
         }
 
 
@@ -354,15 +368,6 @@ namespace Serveur.Data
 
             return count > 0;
         }
-
-
-
-
-
-
-
-
-
     }
 }
 

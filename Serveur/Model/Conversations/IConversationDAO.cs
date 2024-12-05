@@ -1,3 +1,4 @@
+using Serveur.Data;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
 
@@ -16,7 +17,7 @@ namespace Serveur.Model.Conversations
         /// <returns>
         /// Une instance de <see cref="Conversation"/> si une conversation active est trouvée pour le prospect ;
         /// </returns>
-        Task<Conversation?> RecupererConversationProspectEnCours(int idProspect);
+        Task<ApiReponse> RecupererConversationProspectEnCours(int idProspect);
 
         /// <summary>
         /// Met à jour la question actuelle d'une conversation donnée dans la base de données.
@@ -73,8 +74,6 @@ namespace Serveur.Model.Conversations
         /// - false : Aucune transition valide n'est définie pour la question actuelle.
         /// </returns>
         Task<bool> VerifierSiReponseAttendue(Conversation conversation);
-
-
     }
 
 }
