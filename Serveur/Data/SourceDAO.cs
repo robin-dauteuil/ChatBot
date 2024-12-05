@@ -25,10 +25,10 @@ namespace Serveur.Data
         /// Récupère toutes les sources disponibles dans la base de données.
         /// </summary>
         /// <returns>Une liste de chaînes contenant les noms des sources.</returns>
-        public async Task<ApiReponse> RécupererToutesSources()
+        public async Task<ApiReponse<List<string>>> RécupererToutesSources()
         {
             List<string> sources = new List<string>();
-            ApiReponse apiReponse = new ApiReponse();
+            ApiReponse<List<string>> apiReponse = new ApiReponse<List<string>>();
             try
             {
                 if(_connector.Connection.State != ConnectionState.Open)

@@ -1,5 +1,6 @@
 using Client.Model.Prospectss;
 using Client.Model.Scenarioss;
+using Client.Reseau;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -33,7 +34,7 @@ namespace Client.Model.Conversationss
         /// <returns>
         /// Une instance de <see cref="Conversation"/> si une conversation active est trouvée pour le prospect ;
         /// </returns>
-        Task<Conversation?> RecupererConversationProspectEnCours(int idProspect);
+        Task<Conversation> RecupererConversationProspectEnCours(int idProspect);
 
         /// <summary>
         /// Met à jour la question actuelle d'une conversation donnée dans la base de données.

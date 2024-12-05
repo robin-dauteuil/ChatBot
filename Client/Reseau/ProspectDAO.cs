@@ -241,18 +241,9 @@ namespace Client.Reseau
                 if (response.IsSuccessStatusCode)
                 {
                     // Désérialiser la réponse en ApiReponse
-                    var apiReponse = await response.Content.ReadFromJsonAsync<ApiReponse>();
+                    var apiReponse = await response.Content.ReadFromJsonAsync<ApiReponse<List<string>>>();
 
-                    // Vérifier si la conversion est possible
-                    if (apiReponse.Data is JsonElement jsonElement && jsonElement.ValueKind == JsonValueKind.Array)
-                    {
-                        sources = jsonElement.EnumerateArray().Select(element => element.GetString()).ToList();
-                    }
-                    else
-                    {
-                        // Gérer le cas où la donnée n'est pas un tableau
-                        throw new ExceptionReseau("Erreur : Format de données invalide.");
-                    }
+                    sources = apiReponse.Data;
                 }
                 else
                 {

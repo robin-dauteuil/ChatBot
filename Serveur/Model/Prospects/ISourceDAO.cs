@@ -14,7 +14,7 @@ namespace Serveur.Model.Prospects
                 /// Récupère toutes les sources disponibles dans la base de données.
                 /// </summary>
                 /// <returns>Une ApiReponse contenant le nom de toutes les sources.</returns>
-                public Task<ApiReponse> RécupererToutesSources();
+                public Task<ApiReponse<List<string>>> RécupererToutesSources();
 
                 /// <summary>
                 /// Insère une nouvelle source dans la base de données si elle n'existe pas déjà.
