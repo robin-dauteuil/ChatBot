@@ -1,4 +1,6 @@
-﻿namespace Serveur.Model.Scenarios
+﻿using Serveur.Data;
+
+namespace Serveur.Model.Scenarios
 {
 
     /// <summary>
@@ -25,6 +27,11 @@
         public Task<bool> EnregistrerScenario(Scenario scenario);
 
 
-
+        /// <summary>
+        /// Supprime un scénario de la base de données
+        /// </summary>
+        /// <param name="id">id du scénario à supprimer</param>
+        /// <returns></returns>
+        public Task<ApiReponse> SupprimerScenario(int idScenario);
     }
 }

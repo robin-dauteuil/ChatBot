@@ -38,5 +38,15 @@ namespace Serveur.Model.Scenarios
         {
             return await scenarioDAO.RecupererTousScenarios();
         }
+
+        /// <summary>
+        /// Supprime un scénario
+        /// </summary>
+        /// <param name="idScenario"></param>
+        /// <returns></returns>
+        public async Task<ApiReponse> SupprimerScenario(int idScenario)
+        {
+            return await scenarioDAO.SupprimerScenario(idScenario);
+        }
     }
 }

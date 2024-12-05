@@ -1,3 +1,4 @@
+using Client.Reseau;
 using Client.Reseau.DTO;
 using System;
 using System.Collections.Generic;
@@ -20,5 +21,12 @@ namespace Client.Model.Scenarioss
         public Task EnregistrerScenario(Scenario scenario);
 
         public Task<bool> DeclencherCampagne(CampagneDTO campagneDTO);
+
+        /// <summary>
+        /// Supprime un scénario du serveur.
+        /// </summary>
+        /// <param name="idScenario"></param>
+        /// <returns></returns>
+        public Task<ApiReponse> SupprimerScenario(int idScenario);
     }
 }

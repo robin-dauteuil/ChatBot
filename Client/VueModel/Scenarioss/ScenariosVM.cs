@@ -75,10 +75,27 @@ namespace Client.VueModel.Scenarioss
             }
         }
 
+        /// <summary>
+        /// Enregistre un scénario dans la source de données.
+        /// </summary>
+        /// <param name="scenarioVM"></param>
+        /// <returns></returns>
         public async Task EnregistrerScenario(ScenarioVM scenarioVM)
         {
             await _scenarioDAO.EnregistrerScenario(scenarioVM.Model);
             await SetScenarios();
+        }
+
+        /// <summary>
+        /// Supprime un scénario de la source de données.
+        /// </summary>
+        /// <param name="scenarioVM"></param>
+        /// <returns></returns>
+        public async Task<ApiReponse> SupprimerScenario(ScenarioVM scenarioVM)
+        {
+            ApiReponse apiReponse = await _scenarioDAO.SupprimerScenario(scenarioVM.Id);
+            await SetScenarios();
+            return apiReponse;
         }
 
         /// <summary>

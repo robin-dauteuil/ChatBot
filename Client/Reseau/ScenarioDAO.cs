@@ -96,6 +96,38 @@ namespace Client.Reseau
         }
 
         /// <summary>
+        /// Supprime un scénario de la base de données.
+        /// </summary>
+        /// <param name="idScenario"></param>
+        /// <returns></returns>
+        /// <exception cref="ExceptionReseau"></exception>
+        public async Task<ApiReponse> SupprimerScenario(int idScenario)
+        {
+            ApiReponse reponse = new ApiReponse();
+
+            try
+            {
+                // URL de l'API
+                string adresse = $"{Constants.API_URL}/ScenarioControlleur/SupprimerScenario?id={idScenario}";
+
+                // Effectuer la requête DELETE
+                HttpResponseMessage reponseHttp = await client.GetAsync(adresse);
+
+                // Vérifier le statut de la réponse
+                reponseHttp.EnsureSuccessStatusCode();
+
+                // Lire la réponse en tant que chaîne JSON
+                reponse = await reponseHttp.Content.ReadFromJsonAsync<ApiReponse>();
+            }
+            catch (Exception ex)
+            {
+                throw new ExceptionReseau($"Erreur lors de la suppression du scénario : {ex.Message}");
+            }
+
+            return reponse;
+        }
+
+        /// <summary>
         /// Déclenche une campagne en utilisant un scénario et une liste de prospects.
         /// </summary>
         /// <param name="scenario">Le scénario utilisé pour la campagne.</param>

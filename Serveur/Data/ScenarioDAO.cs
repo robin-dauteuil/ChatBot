@@ -1,4 +1,5 @@
-﻿using Serveur.Data.ConnexionBDD;
+﻿using Microsoft.Data.Sqlite;
+using Serveur.Data.ConnexionBDD;
 using Serveur.Model.Scenarios;
 
 namespace Serveur.Data
@@ -238,9 +239,54 @@ namespace Serveur.Data
         /// <summary>
         /// Supprime un scénario de la base de données
         /// </summary>
-        /// <param name="id">id du scénario à supprimer</param>
+        /// <param name="idScenario">id du scénario à supprimer</param>
         /// <returns></returns>
-        public async Task<bool> SupprimerScenario(int id)
+        public async Task<ApiReponse> SupprimerScenario(int idScenario)
+        {
+            ApiReponse apiReponse = new ApiReponse();
+
+            try
+            {
+
+                if (await VerifierQuestionsScenario(idScenario))
+                {
+                    await _connector.Connection.OpenAsync();
+                    string query = "DELETE FROM Scenarios_Chatbot WHERE idScenario = @id;";
+
+                    using (var command = await _connector.CreateCommandAsync(query, ("@id", idScenario)))
+                    {
+                        await command.ExecuteNonQueryAsync();
+                    }
+
+                    apiReponse.Success = 0; // Succès
+                    apiReponse.Message = "Le scénario a été supprimé avec succès.";
+                }
+                else
+                {
+                    apiReponse.Success = 1; // Contrainte de clé étrangère avec Conversations
+                    apiReponse.Message = "Suppression impossible : le scénario est utilisé dans une ou plusieurs conversation(s).";
+                }
+            }
+            catch (Exception ex)
+            {
+                apiReponse.Success = 2; // Erreur générale
+                apiReponse.Message = $"Erreur lors de la suppression du scénario : {ex.Message}";
+                Console.WriteLine("Erreur lors de la suppression du scénario : " + ex.Message);
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+
+            return apiReponse;
+        }
+
+        /// <summary>
+        /// Vérifie si un scénario est référencé dans Conversations
+        /// </summary>
+        /// <param name="idScenario"></param>
+        /// <returns>Vrai s'il n'y a pas de référence dans Conversations</returns>
+        public async Task<bool> VerifierQuestionsScenario(int idScenario)
         {
             bool result = false;
 
@@ -248,18 +294,48 @@ namespace Serveur.Data
             {
                 await _connector.Connection.OpenAsync();
 
-                string query = "DELETE FROM Scenarios_Chatbot WHERE idScenario = @id;";
+                // Requête pour récupérer les IDs des questions du scénario
+                string queryQuestions = @"
+                    SELECT idQuestion
+                    FROM Questions
+                    WHERE idScenario = @idScenario";
 
-                using (var command = await _connector.CreateCommandAsync(query, ("@id", id)))
+                using (var command = await _connector.CreateCommandAsync(queryQuestions, ("@idScenario", idScenario)))
                 {
-                    await command.ExecuteNonQueryAsync();
-                }
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        bool questionReferenced = false;
 
-                result = true;
+                        while (await reader.ReadAsync())
+                        {
+                            int idQuestion = reader.GetInt32(0);
+
+                            // Vérification si la question est référencée dans Conversations
+                            string queryCheck = @"
+                                SELECT COUNT(*)
+                                FROM Conversations
+                                WHERE idQuestion = @idQuestion";
+
+                            using (var commandCheck = await _connector.CreateCommandAsync(queryCheck, ("@idQuestion", idQuestion)))
+                            {
+                                int count = Convert.ToInt32(commandCheck.ExecuteScalar());
+                                if (count > 0)
+                                {
+                                    questionReferenced = true;
+                                }
+                            }
+                        }
+
+                        if (!questionReferenced)
+                        {
+                            result = true;
+                        }
+                    }
+                }
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                Console.WriteLine("Erreur lors de la suppression d'un scénario : " + e.Message);
+                Console.WriteLine("Erreur lors de la vérification des questions d'un scénario : " + ex.Message);
             }
             finally
             {

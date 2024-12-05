@@ -1,4 +1,7 @@
-﻿using Client.VueModel.Scenarioss;
+﻿using Client.Exceptions;
+using Client.Reseau;
+using Client.VueModel.Scenarioss;
+using HandyControl.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,6 +16,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using MessageBox = HandyControl.Controls.MessageBox;
 
 namespace Client.Vue.Scenarioss
 {
@@ -86,6 +90,90 @@ namespace Client.Vue.Scenarioss
         {
             ScenarioVM scenario = new ScenarioVM();
             parent.Navigate(new PageCreationScenario(parent, scenariosVM, scenario));
+        }
+
+        private void ModifierScenario_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        /// <summary>
+        /// Clic sur l'option "Supprimer" pour supprimer un scénario
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private async void SupprimerScenario_Click(object sender, RoutedEventArgs e)
+        {
+            if (ScenariosListBox.SelectedItem is ScenarioVM scenarioVM)
+            {
+                MessageBoxResult? result = MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = "Êtes-vous sûr de vouloir supprimer ce scénario ?",
+                    Caption = "Confirmation",
+                    Button = MessageBoxButton.YesNo,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.AskGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
+
+                if (result == MessageBoxResult.Yes)
+                {
+
+                    try
+                    {
+                        ApiReponse apiReponse = await scenariosVM.SupprimerScenario(scenarioVM);
+
+                        switch (apiReponse.Success)
+                        {
+                            case 0: // cas : aucun problème
+                                MessageBox.Show(new MessageBoxInfo
+                                {
+                                    Message = apiReponse.Message,
+                                    Caption = "Succès",
+                                    Button = MessageBoxButton.OK,
+                                    IconBrushKey = ResourceToken.SuccessBrush,
+                                    IconKey = ResourceToken.SuccessGeometry,
+                                    StyleKey = "MessageBoxCustom"
+                                });
+                                break;
+                            case 1: // cas : référence dans Conversations
+                                MessageBox.Show(new MessageBoxInfo
+                                {
+                                    Message = apiReponse.Message,
+                                    Caption = "Échec",
+                                    Button = MessageBoxButton.OK,
+                                    IconBrushKey = ResourceToken.AccentBrush,
+                                    IconKey = ResourceToken.WarningGeometry,
+                                    StyleKey = "MessageBoxCustom"
+                                });
+                                break;
+                            default: // cas : erreur générale
+                                MessageBox.Show(new MessageBoxInfo
+                                {
+                                    Message = apiReponse.Message,
+                                    Caption = "Échec",
+                                    Button = MessageBoxButton.OK,
+                                    IconBrushKey = ResourceToken.AccentBrush,
+                                    IconKey = ResourceToken.WarningGeometry,
+                                    StyleKey = "MessageBoxCustom"
+                                });
+                                break;
+                        }
+                    }
+                    catch (ExceptionReseau ex)
+                    {
+                        MessageBox.Show(new MessageBoxInfo
+                        {
+                            Message = ex.Message,
+                            Caption = "Erreur réseau",
+                            Button = MessageBoxButton.OK,
+                            IconBrushKey = ResourceToken.AccentBrush,
+                            IconKey = ResourceToken.ErrorGeometry,
+                            StyleKey = "MessageBoxCustom"
+                        });
+                    }
+                }
+            }
         }
     }
 }

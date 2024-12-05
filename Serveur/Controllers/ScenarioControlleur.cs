@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Serveur.Data;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
 
@@ -53,6 +54,20 @@ namespace Serveur.Controllers
             }
 
             return result;
+        }
+
+        [HttpGet("SupprimerScenario")]
+        public async Task<IActionResult> SupprimerScenario(int? id)
+        {
+            IActionResult reponse = BadRequest("Pas d'id renseigné");
+
+            if (id.HasValue)
+            {
+                ApiReponse apiReponse = await scenarioManager.SupprimerScenario(id.Value);
+                reponse = Ok(apiReponse);
+            }
+
+            return reponse;
         }
     }
 }
