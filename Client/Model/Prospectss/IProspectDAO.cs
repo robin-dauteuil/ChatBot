@@ -23,7 +23,7 @@ namespace Client.Model.Prospectss
         /// <param name="prospect">Le prospect avec les informations modifiées.</param>
         /// <returns>Retourne true si la modification est réussie, false sinon.</returns>
         /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de la modification du prospect.</exception>
-        Task<bool> ModifierProspect(Prospect prospect);
+        Task<ApiReponse> ModifierProspect(Prospect prospect);
 
         /// <summary>
         /// Récupère tous les prospects du serveur.

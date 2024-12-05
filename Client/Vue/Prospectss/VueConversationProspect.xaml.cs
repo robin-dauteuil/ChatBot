@@ -1,4 +1,5 @@
 ﻿using Client.VueModel.Prospectss;
+using System.Windows;
 using System.Windows.Controls;
 
 namespace Client.Vue.Prospectss
@@ -8,10 +9,15 @@ namespace Client.Vue.Prospectss
     /// </summary>
     public partial class VueConversationProspect : UserControl
     {
-        public VueConversationProspect()
+        public VueConversationProspect(ProspectVM prospectVM)
         {
             InitializeComponent();
-            DataContext = new VueConversationProspectVM();
+            VueConversationProspectVM vm = new VueConversationProspectVM(prospectVM);
+            ResourceDictionary styles = this.Resources;
+            vm.Styles = styles;
+            this.Loaded += async (sender, e) => 
+                await vm.ChargerConversation(prospectVM.idProspect, this.ConversationPanel);
+            DataContext = vm;
         }
     }
 }

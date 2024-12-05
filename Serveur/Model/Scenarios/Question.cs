@@ -99,6 +99,7 @@ namespace Serveur.Model.Scenarios
         public Question(string message)
         {
             this.message = message;
+            this._transitions = new Dictionary<string, Question>();
         }
 
         public Question(string message, int id = 0)

@@ -53,6 +53,16 @@
             <Setter Property="BorderThickness" Value="1.5"/>
         </Style>
 
+        <Style x:Key="BorderlessTextBox" TargetType="TextBox">
+            <Style.Triggers>
+                <Trigger Property="IsSelectionActive" Value="True">
+                    <Setter Property="Cursor" Value="IBeam"/>
+                </Trigger>
+            </Style.Triggers>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
     </UserControl.Resources>
     
     <Grid>
@@ -97,44 +107,46 @@
                     <RowDefinition Height="*" MinHeight="20"/>
                 </Grid.RowDefinitions>
                 <TextBlock Grid.Row="0"
-                               FontFamily="Segoe MDL2 Assets"
-                               Text="&#xEA8C;"
-                               Foreground="DarkBlue"
-                               FontSize="48"
-                               HorizontalAlignment="Center"
-                               Margin="10"
-                               />
+                         FontFamily="Segoe MDL2 Assets"
+                         Text="&#xEA8C;"
+                         Foreground="DarkBlue"
+                         FontSize="48"
+                         HorizontalAlignment="Center"
+                         Margin="10"
+                         />
 
                 <Button HorizontalAlignment="Left"
-                            VerticalAlignment="Top"
-                            x:Name="PrintButton"
-                            Style="{StaticResource PrintButtonStyle}"
-                            Click="PrintButton_Click"
-                            />
+                        VerticalAlignment="Top"
+                        x:Name="PrintButton"
+                        Style="{StaticResource PrintButtonStyle}"
+                        Click="PrintButton_Click"
+                        />
 
                 <Button HorizontalAlignment="Right"
-                            VerticalAlignment="Top"
-                            x:Name="EditButton"
-                            Style="{StaticResource EditButtonStyle}"
-                            Click="EditButton_Click"
-                            />
+                        VerticalAlignment="Top"
+                        x:Name="EditButton"
+                        Style="{StaticResource EditButtonStyle}"
+                        Click="EditButton_Click"
+                        />
 
                 <!-- Nom -->
-                <TextBlock Grid.Row="1"
-                               Text="{Binding NomComplet}"
-                               FontSize="22"
-                               FontWeight="DemiBold"
-                               HorizontalAlignment="Center"
-                               Foreground="DarkBlue"
-                               Margin="10"
-                               />
+                <TextBox Grid.Row="1"
+                        Text="{Binding NomComplet, Mode=OneWay}"
+                        FontSize="22"
+                        FontWeight="DemiBold"
+                        HorizontalAlignment="Center"
+                        Foreground="DarkBlue"
+                        Margin="10"
+                         Style="{StaticResource BorderlessTextBox}"
+                        />
 
                 <!-- Tel -->
                 <DockPanel Grid.Row="2" Margin="10" HorizontalAlignment="Left">
                     <Image Source="/Ressources/phone.png" Width="30"/>
-                    <TextBlock Text="{Binding TelephoneFormate}"
+                    <TextBox Text="{Binding TelephoneFormate, Mode=OneWay}"
                                    FontSize="16"
                                    Margin="5 0 0 0"
+                                      Style="{StaticResource BorderlessTextBox}"
                                    />
                 </DockPanel>
 
@@ -142,9 +154,10 @@
                 <DockPanel Grid.Row="3" Margin="10" HorizontalAlignment="Left">
                     <Image Source="/Ressources/email.png" Width="30"/>
 
-                    <TextBlock Text="{Binding Mail}"
+                    <TextBox Text="{Binding Mail, Mode=OneWay}"
                                            FontSize="16"
                                            Margin="5 0 0 0"
+                                             Style="{StaticResource BorderlessTextBox}"
                                            />
                 </DockPanel>
 
@@ -152,10 +165,11 @@
                 <DockPanel Grid.Row="4" Margin="10" HorizontalAlignment="Left">
                     <Image Source="/Ressources/location-pin.png" Width="30"/>
 
-                    <TextBlock Text="{Binding Adresse}"
+                    <TextBox Text="{Binding Adresse, Mode=OneWay}"
                                FontSize="16"
                                Margin="5 0 0 0"
                                TextWrapping="Wrap"
+                             Style="{StaticResource BorderlessTextBox}"
                                />
                 </DockPanel>
 
@@ -163,9 +177,11 @@
                 <DockPanel Grid.Row="5" Margin="10" HorizontalAlignment="Left">
                     <Image Source="/Ressources/lense.png" Width="30"/>
 
-                    <TextBlock Text="{Binding SourcesFormatees}"
+                    <TextBox Text="{Binding SourcesFormatees, Mode=OneWay}"
                                    FontSize="16"
-                                   Margin="5 0 0 0"/>
+                                   Margin="5 0 0 0"
+                             Style="{StaticResource BorderlessTextBox}"
+                             />
                 </DockPanel>
 
                 <!-- Messages -->
@@ -176,19 +192,21 @@
                         <DockPanel>
                             <Image Source="/Ressources/up-right-arrow.png" Width="24"/>
 
-                            <TextBlock Text="{Binding DernierEnvoi}"
+                            <TextBox Text="{Binding DernierEnvoi, Mode=OneWay}"
                                            FontSize="14"
                                            VerticalAlignment="Center"
                                            Margin="5 0 0 0"
+                                     Style="{StaticResource BorderlessTextBox}"
                                            />
                         </DockPanel>
 
                         <DockPanel>
                             <Image Source="/Ressources/up-left-arrow.png" Width="24"/>
 
-                            <TextBlock Text="{Binding DernierRecu}"
+                            <TextBox Text="{Binding DernierRecu, Mode=OneWay}"
                                            FontSize="14"
                                            Margin="5 0 0 0"
+                                     Style="{StaticResource BorderlessTextBox}"
                                            />
                         </DockPanel>
 
@@ -196,12 +214,13 @@
                 </DockPanel>
 
                 <!-- Date import -->
-                <TextBlock Grid.Row="7" 
+                <TextBox Grid.Row="7" 
                                HorizontalAlignment="Right"
                                VerticalAlignment="Bottom"
-                               Text="{Binding DateImportMessage}"
+                               Text="{Binding DateImportMessage, Mode=OneWay}"
                                FontSize="13"
                                Foreground="Gray"
+                         Style="{StaticResource BorderlessTextBox}"
                                />
 
             </Grid>

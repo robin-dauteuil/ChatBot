@@ -81,7 +81,7 @@ namespace Client.Vue.Conversationss
             {
                 ///rajouter la logique pour ouvrir le frame de la conversation du selectedProspect
                 TextePasDeConversation.Visibility = Visibility.Collapsed;
-                ContentFrame.Navigate(new VueConversationProspect());
+                ContentFrame.Navigate(new VueConversationProspect(selectedProspect));
             }
         }
 

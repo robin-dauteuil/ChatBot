@@ -16,6 +16,7 @@ using System.Windows.Media.Imaging;
 using Client.Exceptions;
 using Client.Model.Prospectss;
 using Client.VueModel.Prospectss;
+using Client.Reseau;
 
 namespace Client.Vue.Prospectss
 {
@@ -221,9 +222,14 @@ namespace Client.Vue.Prospectss
             }
             else
             {
+                ApiReponse apiReponse = new ApiReponse();
                 try
                 {
-                    success = await prospectsVM.ModifierProspect(prospectVM);
+                    apiReponse = await prospectsVM.ModifierProspect(prospectVM);
+                    if(apiReponse.Success == 0)
+                    {
+                        success = true;
+                    }
                 }
                 catch (ExceptionReseau ex)
                 {
@@ -234,7 +240,7 @@ namespace Client.Vue.Prospectss
                 {
                     MessageBox.Show(new MessageBoxInfo
                     {
-                        Message = "Prospect modifié avec succès.",
+                        Message = apiReponse.Message,
                         Caption = "Succès",
                         Button = MessageBoxButton.OK,
                         IconBrushKey = ResourceToken.SuccessBrush,
