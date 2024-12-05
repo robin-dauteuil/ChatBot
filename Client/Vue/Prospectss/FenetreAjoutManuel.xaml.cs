@@ -188,8 +188,8 @@ namespace Client.Vue.Prospectss
                                 Message = "Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.",
                                 Caption = "Succès",
                                 Button = MessageBoxButton.OK,
-                                IconBrushKey = ResourceToken.AccentBrush,
-                                IconKey = ResourceToken.InfoGeometry,
+                                IconBrushKey = ResourceToken.SuccessBrush,
+                                IconKey = ResourceToken.SuccessGeometry,
                                 StyleKey = "MessageBoxCustom"
                             });
                         }

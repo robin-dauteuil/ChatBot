@@ -243,8 +243,8 @@ namespace Client.Vue.Prospectss
                         Message = apiReponse.Message,
                         Caption = "Succès",
                         Button = MessageBoxButton.OK,
-                        IconBrushKey = ResourceToken.AccentBrush,
-                        IconKey = ResourceToken.InfoGeometry,
+                        IconBrushKey = ResourceToken.SuccessBrush,
+                        IconKey = ResourceToken.SuccessGeometry,
                         StyleKey = "MessageBoxCustom"
                     });
                     modificationEffectue = true;

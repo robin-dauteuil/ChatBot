@@ -26,9 +26,9 @@ namespace Client.Model.Scenarioss
         }
 
         /// <summary>
-        /// Change la liste des utilisateurs
+        /// Change la liste des scénarios
         /// </summary>
-        /// <param name="list">Nouvelle liste des utilisateurs</param>
+        /// <param name="list">Nouvelle liste des scénarios</param>
         public void SetScenarios(IEnumerable<Scenario> list)
         {
             _listeScenarios.Clear();
