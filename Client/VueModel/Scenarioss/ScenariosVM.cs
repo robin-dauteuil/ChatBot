@@ -80,10 +80,11 @@ namespace Client.VueModel.Scenarioss
         /// </summary>
         /// <param name="scenarioVM"></param>
         /// <returns></returns>
-        public async Task EnregistrerScenario(ScenarioVM scenarioVM)
+        public async Task<ApiReponse> EnregistrerScenario(ScenarioVM scenarioVM)
         {
-            await _scenarioDAO.EnregistrerScenario(scenarioVM.Model);
+            ApiReponse apiReponse = await _scenarioDAO.EnregistrerScenario(scenarioVM.Model);
             await SetScenarios();
+            return apiReponse;
         }
 
         /// <summary>
@@ -96,6 +97,16 @@ namespace Client.VueModel.Scenarioss
             ApiReponse apiReponse = await _scenarioDAO.SupprimerScenario(scenarioVM.Id);
             await SetScenarios();
             return apiReponse;
+        }
+
+        /// <summary>
+        /// Vérifie si un scénario est référencé dans Conversations
+        /// </summary>
+        /// <param name="idScenario"></param>
+        /// <returns></returns>
+        public async Task<ApiReponse> VerifierQuestionsScenario(int idScenario)
+        {
+            return await _scenarioDAO.VerifierQuestionsScenario(idScenario);
         }
 
         /// <summary>

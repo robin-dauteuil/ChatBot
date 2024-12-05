@@ -1,5 +1,6 @@
 ﻿using Client.Exceptions;
 using Client.Model.Scenarioss;
+using Client.Reseau;
 using Client.Vue.Scenarioss.ArbreScenarios.TreeContainer;
 using Client.VueModel.Scenarioss;
 using System;
@@ -26,24 +27,46 @@ namespace Client.Vue.Scenarioss
     {
         private Frame parent;
         private ScenarioVM scenarioVM;
+        private ScenariosVM scenariosVM;
 
         /// <summary>
         /// Constructeur par initialisation
         /// </summary>
         /// <param name="parent">frame parent</param>
         /// <param name="scenarioVM">scénario à afficher</param>
-        public PageAfficherScenario(Frame parent, ScenarioVM scenarioVM)
+        public PageAfficherScenario(Frame parent, ScenariosVM scenariosVM, ScenarioVM scenarioVM)
         {
             InitializeComponent();
             this.parent = parent;
             this.scenarioVM = scenarioVM;
+            this.scenariosVM = scenariosVM;
 
             DessinerArbreExistant();
             this.scenarioVM.TreeContainer = tcMain;
 
             DataContext = scenarioVM;
 
+            this.Loaded += async (s, e) =>
+            {
+                await DesactiverBoutonModifierSiBesoin();
+            };
+
             RedessinerTousLesFonds();
+        }
+
+        /// <summary>
+        /// Désactiver le bouton modifier si le scénario est utilisé dans une conversation
+        /// </summary>
+        /// <returns></returns>
+        private async Task DesactiverBoutonModifierSiBesoin()
+        {
+            ApiReponse apiReponse = await scenariosVM.VerifierQuestionsScenario(scenarioVM.Id);
+            if (apiReponse.Success == 1)
+            {
+                BtnModifier.Style = (Style)FindResource("BoutonModifierDesactive");
+                BtnModifier.Click -= BtnModifier_Click;
+                BtnModifier.ToolTip = "Ce scénario ne peut pas être modifié car il est utilisé dans une ou plusieurs conversation(s) en cours.";
+            }
         }
 
         /// <summary>
@@ -319,7 +342,7 @@ namespace Client.Vue.Scenarioss
         /// <param name="e"></param>
         private void BtnModifier_Click(object sender, RoutedEventArgs e)
         {
-
+            parent.Navigate(new PageModifierScenario(parent, scenariosVM, scenarioVM));
         }
 
         /// <summary>

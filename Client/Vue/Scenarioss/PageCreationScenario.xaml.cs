@@ -1,5 +1,6 @@
 using Client.Exceptions;
 using Client.Model.Scenarioss;
+using Client.Reseau;
 using Client.Vue.Scenarioss.ArbreScenarios.GraphLayout;
 using Client.Vue.Scenarioss.ArbreScenarios.TreeContainer;
 using Client.VueModel.Prospectss;
@@ -46,7 +47,7 @@ namespace Client.Vue.Scenarioss
             this.scenarioVM = scenarioVM;
             this.estEnregistre = false;
 
-            // Si nouveau scénario
+            // Associer le TreeContainer à la vue-modèle
             this.scenarioVM.TreeContainer = tcMain;
 
             // Créer le bouton racine
@@ -507,18 +508,35 @@ namespace Client.Vue.Scenarioss
                 try
                 {
                     scenarioVM.CreerQuestionsScenario();
-                    await scenariosVM.EnregistrerScenario(scenarioVM);
-                    MessageBox.Show(new MessageBoxInfo
+                    ApiReponse apiReponse = await scenariosVM.EnregistrerScenario(scenarioVM);
+
+                    switch (apiReponse.Success)
                     {
-                        Message = "Le scénario \"" + TxtNomScenario.Text + "\" a été ajouté avec succès.",
-                        Caption = "Succès",
-                        Button = MessageBoxButton.OK,
-                        IconBrushKey = ResourceToken.SuccessBrush,
-                        IconKey = ResourceToken.SuccessGeometry,
-                        StyleKey = "MessageBoxCustom"
-                    });
-                    this.estEnregistre = true;
-                    this.parent.Navigate(new PageListeScenarios(parent, scenariosVM));
+                        case 0:
+                            MessageBox.Show(new MessageBoxInfo
+                            {
+                                Message = apiReponse.Message,
+                                Caption = "Succès",
+                                Button = MessageBoxButton.OK,
+                                IconBrushKey = ResourceToken.SuccessBrush,
+                                IconKey = ResourceToken.SuccessGeometry,
+                                StyleKey = "MessageBoxCustom"
+                            });
+                            this.estEnregistre = true;
+                            this.parent.Navigate(new PageListeScenarios(parent, scenariosVM));
+                            break;
+                        default:
+                            MessageBox.Show(new MessageBoxInfo
+                            {
+                                Message = apiReponse.Message,
+                                Caption = "Erreur",
+                                Button = MessageBoxButton.OK,
+                                IconBrushKey = ResourceToken.AccentBrush,
+                                IconKey = ResourceToken.ErrorGeometry,
+                                StyleKey = "MessageBoxCustom"
+                            });
+                            break;
+                    }
                 }
                 catch (ExceptionReseau ex)
                 {
@@ -668,7 +686,7 @@ namespace Client.Vue.Scenarioss
         {
             string res = "";
 
-            if (!VerifierReponsesPasIdentiques(ObtenirNoeudRacine(), new List<string>()))
+            if (!VerifierReponsesPasIdentiques(ObtenirNoeudRacine()))
             {
                 res = "Une question ne peut pas avoir 2 réponses identiques.";
             }
@@ -681,9 +699,10 @@ namespace Client.Vue.Scenarioss
         /// </summary>
         /// <param name="question"></param>
         /// <returns></returns>
-        private bool VerifierReponsesPasIdentiques(TreeNode question, List<string> reponses)
+        private bool VerifierReponsesPasIdentiques(TreeNode question)
         {
             bool res = true;
+            List<string> reponses = new List<string>();
 
             foreach (var noeudReponse in question.TreeChildren)
             {
@@ -696,7 +715,7 @@ namespace Client.Vue.Scenarioss
 
                 if (noeudReponse.TreeChildren.Count > 0)
                 {
-                    if (!VerifierReponsesPasIdentiques((TreeNode)noeudReponse.TreeChildren.First(), reponses))
+                    if (!VerifierReponsesPasIdentiques((TreeNode)noeudReponse.TreeChildren.First()))
                     {
                         res = false;
                     }

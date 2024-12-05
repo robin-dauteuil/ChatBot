@@ -28,11 +28,8 @@ namespace Serveur.Controllers
 
             if (scenario != null)
             {
-                reponse = StatusCode(500, "Une erreur est survenue lors de l'enregistrement.");
-                if (await scenarioManager.EnregistrerScenario(scenario))
-                {
-                    reponse = Ok("Scénario enregistré");
-                }
+                ApiReponse apiReponse = await scenarioManager.EnregistrerScenario(scenario);
+                reponse = Ok(apiReponse);
             }
 
             return reponse;
@@ -56,6 +53,11 @@ namespace Serveur.Controllers
             return result;
         }
 
+        /// <summary>
+        /// Supprime un scénario
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [HttpGet("SupprimerScenario")]
         public async Task<IActionResult> SupprimerScenario(int? id)
         {
@@ -64,6 +66,25 @@ namespace Serveur.Controllers
             if (id.HasValue)
             {
                 ApiReponse apiReponse = await scenarioManager.SupprimerScenario(id.Value);
+                reponse = Ok(apiReponse);
+            }
+
+            return reponse;
+        }
+
+        /// <summary>
+        /// Vérifie si un scénario est référencé dans Conversations
+        /// </summary>
+        /// <param name="id">id du scénario</param>
+        /// <returns>Vrai s'il n'y a pas de référence dans Conversations</returns>
+        [HttpGet("VerifierQuestionsScenario")]
+        public async Task<IActionResult> VerifierQuestionsScenario(int? id)
+        {
+            IActionResult reponse = BadRequest("Pas d'id renseigné");
+
+            if (id.HasValue)
+            {
+                ApiReponse apiReponse = await scenarioManager.VerifierQuestionsScenario(id.Value);
                 reponse = Ok(apiReponse);
             }
 

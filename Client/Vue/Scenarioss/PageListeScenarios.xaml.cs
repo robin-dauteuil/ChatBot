@@ -82,7 +82,7 @@ namespace Client.Vue.Scenarioss
             if (ScenariosListBox.SelectedItem is ScenarioVM)
             {
                 //
-                parent.Navigate(new PageAfficherScenario(parent, (ScenarioVM)ScenariosListBox.SelectedItem));
+                parent.Navigate(new PageAfficherScenario(parent, scenariosVM,(ScenarioVM)ScenariosListBox.SelectedItem));
             }
         }
 
@@ -173,6 +173,7 @@ namespace Client.Vue.Scenarioss
                         });
                     }
                 }
+                
             }
         }
     }

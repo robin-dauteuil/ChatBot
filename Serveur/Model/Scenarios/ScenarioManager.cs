@@ -25,7 +25,7 @@ namespace Serveur.Model.Scenarios
         /// </summary>
         /// <param name="scenario"></param>
         /// <returns></returns>
-        public async Task<bool> EnregistrerScenario(Scenario scenario)
+        public async Task<ApiReponse> EnregistrerScenario(Scenario scenario)
         {
             return await scenarioDAO.EnregistrerScenario(scenario);
         }
@@ -47,6 +47,16 @@ namespace Serveur.Model.Scenarios
         public async Task<ApiReponse> SupprimerScenario(int idScenario)
         {
             return await scenarioDAO.SupprimerScenario(idScenario);
+        }
+
+        /// <summary>
+        /// Vérifie si un scénario est référencé dans Conversations
+        /// </summary>
+        /// <param name="idScenario"></param>
+        /// <returns>Vrai s'il n'y a pas de référence dans Conversations</returns>
+        public async Task<ApiReponse> VerifierQuestionsScenario(int idScenario)
+        {
+            return await scenarioDAO.VerifierQuestionsScenario(idScenario);
         }
     }
 }
