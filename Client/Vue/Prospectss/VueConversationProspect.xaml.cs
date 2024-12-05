@@ -8,10 +8,10 @@ namespace Client.Vue.Prospectss
     /// </summary>
     public partial class VueConversationProspect : UserControl
     {
-        public VueConversationProspect()
+        public VueConversationProspect(ProspectVM prospectVM)
         {
             InitializeComponent();
-            DataContext = new VueConversationProspectVM();
+            DataContext = new VueConversationProspectVM(prospectVM);
         }
     }
 }

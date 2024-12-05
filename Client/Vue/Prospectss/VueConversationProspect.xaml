@@ -127,7 +127,7 @@
         </Grid.RowDefinitions>
 
         <ScrollViewer Grid.Row="0">
-            <StackPanel Width="600">
+            <StackPanel Width="600" x:Name="ConversationPanel">
 
                 <!--#region TEMPORAIRE exemple brut de conversation-->
                 <Border Style="{StaticResource SentMessage}">

@@ -1,27 +1,22 @@
 using Serveur.Model.Campagnes;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Serveur.Model.Conversations
 {
-    public class Conversation
+    public class Conversation : INotifyPropertyChanged
     {
         private int _id;
         private EtatConversation _etat;
         private List<Message> _messages;
 
 
-        private Prospect _prospect;
-
-        public event PropertyChangedEventHandler? PropertyChanged;
+        private int _idProspect;
         private Question _questionActuelle;
         private Campagne _campagne;
+
+        public event PropertyChangedEventHandler? PropertyChanged;
 
 
         /// <summary>
@@ -73,6 +68,8 @@ namespace Serveur.Model.Conversations
 
         public Campagne campagne { get => _campagne; set => _campagne = value; }
         public Question questionActuelle { get => _questionActuelle; set => _questionActuelle = value; }
+
+        public int idProspect { get => _idProspect; set => _idProspect = value; }
 
 
 
