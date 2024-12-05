@@ -31,8 +31,9 @@ namespace Serveur.Data
         /// </summary>
         /// <param name="prospect">Le prospect avec les informations modifiées.</param>
         /// <returns>True si la modification a réussi, False sinon.</returns>
-        public async Task<bool> ModifierProspect(Prospect prospect)
+        public async Task<ApiReponse> ModifierProspect(Prospect prospect)
         {
+            ApiReponse apiReponse = new ApiReponse();
             try
             {
                 await _connector.Connection.OpenAsync();
@@ -45,20 +46,31 @@ namespace Serveur.Data
             WHERE idProspect = @idProspect";
 
                 using (var updateCommand = await _connector.CreateCommandAsync(
-                           updateQuery,
-                           ("@nom", prospect.nom ?? (object)DBNull.Value),
-                           ("@prenom", prospect.prenom ?? (object)DBNull.Value),
-                           ("@telephone", prospect.telephone ?? (object)DBNull.Value),
-                           ("@adresse", prospect.adresse ?? (object)DBNull.Value),
-                           ("@codePostal", prospect.codePostal ?? (object)DBNull.Value),
-                           ("@mail", prospect.mail ?? (object)DBNull.Value),
-                           ("@idProspect", prospect.idProspect)))
+                    updateQuery,
+                    ("@nom", prospect.nom ?? (object)DBNull.Value),
+                    ("@prenom", prospect.prenom ?? (object)DBNull.Value),
+                    ("@telephone", prospect.telephone ?? (object)DBNull.Value),
+                    ("@adresse", prospect.adresse ?? (object)DBNull.Value),
+                    ("@codePostal", prospect.codePostal ?? (object)DBNull.Value),
+                    ("@mail", prospect.mail ?? (object)DBNull.Value),
+                    ("@idProspect", prospect.idProspect)))
                 {
                     bool resProspect = await updateCommand.ExecuteNonQueryAsync() > 0;
 
                     if (!resProspect)
-                        return false; // Si la mise à jour du prospect échoue, retourner false
+                    {
+                        apiReponse.Success = 1;
+                        apiReponse.Message = "Erreur lors de la mise à jour du prospect.";
+                        return apiReponse;
+                    }
                 }
+
+                // Stocker les anciennes sources
+                List<string> anciennesSources = await RecupererSourcesDeProspect(prospect.idProspect);
+
+                if (_connector.Connection.State != ConnectionState.Open) // RecupererSourcesDeProspect ferme à la fin la connexion
+                    await _connector.Connection.OpenAsync();
+
 
                 // Supprimer les anciennes associations de sources
                 string deleteQuery = "DELETE FROM provenir WHERE idProspect = @idProspect";
@@ -105,15 +117,58 @@ namespace Serveur.Data
                     // Insérer l'association dans la table provenir
                     string insertProvenirQuery = "INSERT INTO provenir (idProspect, idSource) VALUES (@idProspect, @idSource)";
                     using (var insertProvenirCommand = await _connector.CreateCommandAsync(
-                               insertProvenirQuery,
-                               ("@idProspect", prospect.idProspect),
-                               ("@idSource", idSource)))
+                        insertProvenirQuery,
+                        ("@idProspect", prospect.idProspect),
+                        ("@idSource", idSource)))
                     {
                         await insertProvenirCommand.ExecuteNonQueryAsync();
                     }
                 }
 
-                return true;
+                // Vérifier et supprimer les sources qui ne sont plus associées
+                foreach (string ancienneSource in anciennesSources)
+                {
+                    if (!prospect.sources.Contains(ancienneSource))
+                    {
+                        // La source a été supprimée du prospect, vérifier si elle est encore utilisée
+                        string selectSourceQuery = "SELECT idSource FROM sources WHERE Nom = @Nom LIMIT 1";
+                        int idSource = 0;
+
+                        using (var selectCommand = await _connector.CreateCommandAsync(selectSourceQuery, ("@Nom", ancienneSource)))
+                        using (var reader = await selectCommand.ExecuteReaderAsync())
+                        {
+                            if (await reader.ReadAsync())
+                            {
+                                idSource = reader.GetInt32(0);
+                            }
+                        }
+
+                        string requeteVerifierAutresProspects = "SELECT COUNT(*) FROM provenir WHERE idSource = @idSource";
+                        using (var command = await _connector.CreateCommandAsync(requeteVerifierAutresProspects, ("@idSource", idSource)))
+                        {
+                            int count = Convert.ToInt32(await command.ExecuteScalarAsync());
+                            if (count == 0)
+                            {
+                                // La source n'est plus utilisée, la supprimer
+                                string requeteSupprimerSource = "DELETE FROM sources WHERE idSource = @idSource";
+                                using (var deleteCommand = await _connector.CreateCommandAsync(requeteSupprimerSource, ("@idSource", idSource)))
+                                {
+                                    await deleteCommand.ExecuteNonQueryAsync();
+                                }
+                            }
+                        }
+                    }
+                }
+
+                apiReponse.Success = 0;
+                apiReponse.Message = $"Le prospect {prospect.nom} {prospect.prenom} a bien été modifié.";
+                return apiReponse;
+            }
+            catch (Exception ex)
+            {
+                apiReponse.Success = 2;
+                apiReponse.Message = $"Erreur lors de la modification du prospect: {ex.Message}";
+                return apiReponse;
             }
             finally
             {
@@ -133,7 +188,8 @@ namespace Serveur.Data
 
             try
             {
-                await _connector.Connection.OpenAsync();
+                if (_connector.Connection.State != ConnectionState.Open)
+                    await _connector.Connection.OpenAsync();
 
                 string requete = @"
             SELECT s.Nom 
@@ -154,7 +210,8 @@ namespace Serveur.Data
             }
             finally
             {
-                await _connector.Connection.CloseAsync();
+                if (_connector.Connection.State == ConnectionState.Open)
+                    await _connector.Connection.CloseAsync();
             }
 
             return sources;
@@ -438,7 +495,7 @@ namespace Serveur.Data
                 foreach (var prospect in prospects)
                 {
                     prospect.telephone = await formatNumTel(prospect.telephone);
-                    
+
                     List<string> infoManquante = new List<string>();
                     if (string.IsNullOrWhiteSpace(prospect.nom))
                         infoManquante.Add("Nom");
@@ -862,15 +919,63 @@ namespace Serveur.Data
             }
         }
 
+        /// <summary>
+        /// Récupère un prospect à partir de son adresse email.
+        /// </summary>
+        /// <param name="email">Adresse email du prospect.</param>
+        /// <returns>Le prospect correspondant ou null s'il n'est pas trouvé.</returns>
+        public async Task<Prospect?> RecupererProspectParEmail(string email)
+        {
+            Prospect? prospect = null;
+
+            string query = @"
+        SELECT idProspect, nom, prenom, telephone, adresse, codePostal, mail, idStatus
+        FROM Prospects
+        WHERE mail = @mail";
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+                using (var command = await _connector.CreateCommandAsync(query, ("@mail", email)))
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    if (await reader.ReadAsync())
+                    {
+                        prospect = new Prospect
+                        {
+                            idProspect = reader.GetInt32(reader.GetOrdinal("idProspect")),
+                            nom = reader.GetString(reader.GetOrdinal("nom")),
+                            prenom = reader.GetString(reader.GetOrdinal("prenom")),
+                            telephone = reader.IsDBNull(reader.GetOrdinal("telephone")) ? null : reader.GetString(reader.GetOrdinal("telephone")),
+                            adresse = reader.IsDBNull(reader.GetOrdinal("adresse")) ? null : reader.GetString(reader.GetOrdinal("adresse")),
+                            codePostal = reader.IsDBNull(reader.GetOrdinal("codePostal")) ? null : reader.GetString(reader.GetOrdinal("codePostal")),
+                            mail = reader.IsDBNull(reader.GetOrdinal("mail")) ? null : reader.GetString(reader.GetOrdinal("mail")),
+                            statut = (Statut)reader.GetInt32(reader.GetOrdinal("idStatus"))
+                        };
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de la récupération du prospect par email : {ex.Message}");
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+
+            return prospect;
+        }
+
         private async Task<string> formatNumTel(string numTel)
         {
             string numTelSansEspace = numTel.Trim();
             numTelSansEspace = numTelSansEspace.Replace(" ", "");
-            if(numTelSansEspace.StartsWith("+33"))
+            if (numTelSansEspace.StartsWith("+33"))
                 numTelSansEspace = numTelSansEspace.Replace("+33", "0");
 
             bool isNumTelFormate = numTelSansEspace.Length == 10 && numTelSansEspace.All(char.IsDigit);
-            if(isNumTelFormate)
+            if (isNumTelFormate)
             {
                 return numTelSansEspace;
             }

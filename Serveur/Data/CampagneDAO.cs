@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using Serveur.Data;
 using Serveur.Data.ConnexionBDD;
 using Serveur.Model.Campagnes;
@@ -89,5 +90,39 @@ namespace Serveur.ChatBotProj.Data
 
             return success; // Retourner le résultat de l'opération
         }
+
+
+
+        /// <summary>
+        /// Récupère le nom de la campagne associée à une conversation.
+        /// </summary>
+        /// <param name="idConversation">ID de la conversation.</param>
+        /// <returns>Le nom de la campagne ou null si aucun résultat n'est trouvé.</returns>
+        public async Task<string?> RecupererNomCampagneDepuisConversation(int idConversation)
+        {
+            string query = @"
+                SELECT c.nom 
+                FROM Campagnes c
+                JOIN Conversations conv ON c.idCampagne = conv.idCampagne
+                WHERE conv.idConversation = @idConversation";
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+                using (var command = await _connector.CreateCommandAsync(query,
+                    ("@idConversation", idConversation)))
+                {
+                    var result = await command.ExecuteScalarAsync();
+                    return result?.ToString(); // Retourne le nom de la campagne ou null si non trouvé
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de la récupération du nom de la campagne : {ex.Message}");
+                throw;
+            }
+        }
+
+
     }
 }

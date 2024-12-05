@@ -7,6 +7,9 @@ using Client.VueModel.Prospectss;
 
 namespace Client.Model.ImportFichier
 {
+    /// <summary>
+    /// Classe responsable de l'importation des fichiers au format CSV contenant des prospects.
+    /// </summary>
     public class FichierCSVImporteur : FichierImporteur
     {
         // Déclarez les en-têtes obligatoires et optionnels

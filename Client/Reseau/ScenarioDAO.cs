@@ -1,4 +1,5 @@
 using Client.Exceptions;
+using Client.Model.Campagness;
 using Client.Model.Scenarioss;
 using Client.Reseau.DTO;
 using Client.Services;
@@ -75,8 +76,10 @@ namespace Client.Reseau
         /// </summary>
         /// <param name="scenario">scénario à enregistrer</param>
         /// <returns></returns>
-        public async Task EnregistrerScenario(Scenario scenario)
+        public async Task<ApiReponse> EnregistrerScenario(Scenario scenario)
         {
+            ApiReponse reponse = new ApiReponse();
+
             try
             {
                 // URL de l'API
@@ -88,11 +91,79 @@ namespace Client.Reseau
                 // Vérifier le statut de la réponse
                 reponseHttp.EnsureSuccessStatusCode();
 
+                // Lire la réponse en tant que chaîne JSON
+                reponse = await reponseHttp.Content.ReadFromJsonAsync<ApiReponse>();
             }
             catch (Exception ex)
             {
                 throw new ExceptionReseau($"Erreur lors de l'enregistrement du scénario : {ex.Message}");
             }
+
+            return reponse;
+        }
+
+        /// <summary>
+        /// Supprime un scénario de la base de données.
+        /// </summary>
+        /// <param name="idScenario"></param>
+        /// <returns></returns>
+        /// <exception cref="ExceptionReseau"></exception>
+        public async Task<ApiReponse> SupprimerScenario(int idScenario)
+        {
+            ApiReponse reponse = new ApiReponse();
+
+            try
+            {
+                // URL de l'API
+                string adresse = $"{Constants.API_URL}/ScenarioControlleur/SupprimerScenario?id={idScenario}";
+
+                // Effectuer la requête DELETE
+                HttpResponseMessage reponseHttp = await client.GetAsync(adresse);
+
+                // Vérifier le statut de la réponse
+                reponseHttp.EnsureSuccessStatusCode();
+
+                // Lire la réponse en tant que chaîne JSON
+                reponse = await reponseHttp.Content.ReadFromJsonAsync<ApiReponse>();
+            }
+            catch (Exception ex)
+            {
+                throw new ExceptionReseau($"Erreur lors de la suppression du scénario : {ex.Message}");
+            }
+
+            return reponse;
+        }
+
+        /// <summary>
+        /// Vérifie si un scénario est référencé dans Conversations.
+        /// </summary>
+        /// <param name="idScenario"></param>
+        /// <returns></returns>
+        /// <exception cref="ExceptionReseau"></exception>
+        public async Task<ApiReponse> VerifierQuestionsScenario(int idScenario)
+        {
+            ApiReponse reponse = new ApiReponse();
+
+            try
+            {
+                // URL de l'API
+                string adresse = $"{Constants.API_URL}/ScenarioControlleur/VerifierQuestionsScenario?id={idScenario}";
+
+                // Effectuer la requête GET
+                HttpResponseMessage reponseHttp = await client.GetAsync(adresse);
+
+                // Vérifier le statut de la réponse
+                reponseHttp.EnsureSuccessStatusCode();
+
+                // Lire la réponse en tant que chaîne JSON
+                reponse = await reponseHttp.Content.ReadFromJsonAsync<ApiReponse>();
+            }
+            catch (Exception ex)
+            {
+                throw new ExceptionReseau($"Erreur lors de la vérification des questions du scénario : {ex.Message}");
+            }
+
+            return reponse;
         }
 
         /// <summary>
@@ -135,5 +206,7 @@ namespace Client.Reseau
 
             return result;
         }
+
+        
     }
 }

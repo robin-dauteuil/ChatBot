@@ -1,5 +1,6 @@
 using Client.Exceptions;
 using Client.Model.Scenarioss;
+using Client.Reseau;
 using Client.Vue.Scenarioss.ArbreScenarios.GraphLayout;
 using Client.Vue.Scenarioss.ArbreScenarios.TreeContainer;
 using Client.VueModel.Prospectss;
@@ -32,7 +33,7 @@ namespace Client.Vue.Scenarioss
         private Frame parent;
         private ScenariosVM scenariosVM;
         private ScenarioVM scenarioVM;
-        private bool modeCreation;
+        private bool estEnregistre;
 
         /// <summary>
         /// Constructeur par initialisation
@@ -44,104 +45,31 @@ namespace Client.Vue.Scenarioss
             this.parent = parent;
             this.scenariosVM = scenariosVM;
             this.scenarioVM = scenarioVM;
+            this.estEnregistre = false;
 
-            // Initialiser le TreeContainer
-            if (this.scenarioVM.Id == 0)
+            // Associer le TreeContainer à la vue-modèle
+            this.scenarioVM.TreeContainer = tcMain;
+
+            // Créer le bouton racine
+            Grid contenuRacine = CreerContenuNoeudQR(true, true);
+            TreeNode noeudRacine = tcMain.AddRoot(contenuRacine, "noeudRacine");
+            tcMain.Root = "noeudRacine";
+            
+            // S'abonner à l'événement Navigating du Frame parent pour demander confirmation avant de quitter si le scénario n'est pas enregistré
+            this.Loaded += (s, e) =>
             {
-                this.modeCreation = true;
+                parent.Navigating += DemanderConfirmationAvantQuitterSiPasEnregistre;
+            };
 
-                // Si nouveau scénario
-                this.scenarioVM.TreeContainer = tcMain;
-
-                // Créer le bouton racine
-                Grid contenuRacine = CreerContenuNoeudQR(true, true);
-                TreeNode noeudRacine = tcMain.AddRoot(contenuRacine, "noeudRacine");
-                tcMain.Root = "noeudRacine";
-            }
-            else
+            // Se désabonner quand la page est déchargée
+            this.Unloaded += (s, e) =>
             {
-                this.modeCreation = false;
-                BtnEnregistrer.Visibility = Visibility.Hidden;
-                TxtNomScenario.PreviewMouseLeftButtonDown -= NomScenario_Click;
-                TxtNomScenario.Cursor = Cursors.Arrow;
-
-                // Si scénario existant
-                DessinerArbreExistant();
-                this.scenarioVM.TreeContainer = tcMain;
-            }
+                parent.Navigating -= DemanderConfirmationAvantQuitterSiPasEnregistre;
+            };
 
             DataContext = scenarioVM;
 
             RedessinerTousLesFonds();
-        }
-
-        /// <summary>
-        /// Dessiner l'arbre d'un scénario existant
-        /// </summary>
-        private void DessinerArbreExistant()
-        {
-            QuestionVersNoeud(scenarioVM.questionInitiale, null);
-        }
-
-        /// <summary>
-        /// Permet de convertir une arborescence de Questions en une arborescence de TreeNodes
-        /// </summary>
-        /// <param name="question">question initiale</param>
-        /// <param name="estRacine">vrai si c'est la racine</param>
-        /// <returns></returns>
-        /// <exception cref="Exception">se lève si le bouton principal n'est pas trouvé dans le contenu d'un noeud</exception>
-        private void QuestionVersNoeud(Question question, TreeNode parent)
-        {
-            // Créer le nœud
-            TreeNode noeudQuestion = new TreeNode();
-
-            // Vérifier si le parent est nul pour savoir si c'est la racine
-            bool estRacine = parent == null;
-
-            // Créer le contenu du nœud
-            Grid contenuNoeudQuestion = CreerContenuNoeudQR(true, estRacine);
-
-            // Chercher le bouton principal avec son Tag
-            Button boutonPrincipal = contenuNoeudQuestion.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
-            if (boutonPrincipal == null)
-            {
-                throw new Exception("Le bouton principal n'a pas été trouvé");
-            }
-            boutonPrincipal.Content = question.message;
-
-            if (estRacine)
-            {
-                noeudQuestion = tcMain.AddRoot(contenuNoeudQuestion, "noeudRacine");
-                tcMain.Root = "noeudRacine";
-            }
-            else
-            {
-                noeudQuestion = tcMain.AddNode(contenuNoeudQuestion, parent);
-            }
-
-            // Créer les nœuds enfants qui sont des réponses
-            foreach (var transition in question.transitions)
-            {
-                // Créer le contenu du nœud
-                Grid contenuNoeudReponse = CreerContenuNoeudQR(false);
-
-                // Chercher le bouton principal avec son Tag
-                Button boutonPrincipalReponse = contenuNoeudReponse.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
-                if (boutonPrincipalReponse == null)
-                {
-                    throw new Exception("Le bouton principal n'a pas été trouvé");
-                }
-                boutonPrincipalReponse.Content = transition.Key;
-
-                TreeNode noeudReponse = tcMain.AddNode(contenuNoeudReponse, noeudQuestion);
-
-                // Créer le nœud
-                // Si la réponse n'est pas une transition vers une question nulle (fin du scénario)
-                if (transition.Value != null)
-                {
-                    QuestionVersNoeud(transition.Value, noeudReponse);
-                }
-            }
         }
 
         /// <summary>
@@ -252,12 +180,7 @@ namespace Client.Vue.Scenarioss
             boutonPrincipal.Tag = "boutonPrincipal";
             boutonPrincipal.Content = contenu;
             boutonPrincipal.Style = (Style)FindResource(nomStyle);
-            if (this.modeCreation) boutonPrincipal.Click += ModifierBouton_Click;
-
-            if (!this.modeCreation)
-            {
-                boutonPrincipal.Style = (Style)FindResource(nomStyle + "Desactive");
-            }
+            boutonPrincipal.Click += ModifierBouton_Click;
 
             // Création du bouton de suppression
             Button boutonSupprimer = new Button();
@@ -273,10 +196,10 @@ namespace Client.Vue.Scenarioss
 
             // Ajout des éléments à la grille
             grillePrincipale.Children.Add(boutonPrincipal);
-            if (this.modeCreation) grillePrincipale.Children.Add(boutonAjouter);
+            grillePrincipale.Children.Add(boutonAjouter);
 
             // Ajouter le bouton de suppression si ce n'est pas le nœud racine
-            if (!estRacine && this.modeCreation)
+            if (!estRacine)
             {
                 grillePrincipale.Children.Add(boutonSupprimer);
             }
@@ -580,22 +503,40 @@ namespace Client.Vue.Scenarioss
                 StyleKey = "MessageBoxCustom"
             });
 
-            if (result == MessageBoxResult.Yes)
+            if (result == MessageBoxResult.Yes && VerifierSiScenarioValide())
             {
                 try
                 {
                     scenarioVM.CreerQuestionsScenario();
-                    await scenariosVM.EnregistrerScenario(scenarioVM);
-                    MessageBox.Show(new MessageBoxInfo
+                    ApiReponse apiReponse = await scenariosVM.EnregistrerScenario(scenarioVM);
+
+                    switch (apiReponse.Success)
                     {
-                        Message = "Le scénario \"" + TxtNomScenario.Text + "\" a été ajouté avec succès.",
-                        Caption = "Succès",
-                        Button = MessageBoxButton.OK,
-                        IconBrushKey = ResourceToken.AccentBrush,
-                        IconKey = ResourceToken.InfoGeometry,
-                        StyleKey = "MessageBoxCustom"
-                    });
-                    this.parent.Navigate(new PageListeScenarios(parent, scenariosVM));
+                        case 0:
+                            MessageBox.Show(new MessageBoxInfo
+                            {
+                                Message = apiReponse.Message,
+                                Caption = "Succès",
+                                Button = MessageBoxButton.OK,
+                                IconBrushKey = ResourceToken.SuccessBrush,
+                                IconKey = ResourceToken.SuccessGeometry,
+                                StyleKey = "MessageBoxCustom"
+                            });
+                            this.estEnregistre = true;
+                            this.parent.Navigate(new PageListeScenarios(parent, scenariosVM));
+                            break;
+                        default:
+                            MessageBox.Show(new MessageBoxInfo
+                            {
+                                Message = apiReponse.Message,
+                                Caption = "Erreur",
+                                Button = MessageBoxButton.OK,
+                                IconBrushKey = ResourceToken.AccentBrush,
+                                IconKey = ResourceToken.ErrorGeometry,
+                                StyleKey = "MessageBoxCustom"
+                            });
+                            break;
+                    }
                 }
                 catch (ExceptionReseau ex)
                 {
@@ -609,7 +550,221 @@ namespace Client.Vue.Scenarioss
                         StyleKey = "MessageBoxCustom"
                     });
                 }
+                catch (ExceptionArbre ex)
+                {
+                    MessageBox.Show(new MessageBoxInfo
+                    {
+                        Message = ex.Message,
+                        Caption = "Erreur",
+                        Button = MessageBoxButton.OK,
+                        IconBrushKey = ResourceToken.AccentBrush,
+                        IconKey = ResourceToken.ErrorGeometry,
+                        StyleKey = "MessageBoxCustom"
+                    });
+                }
             }
+        }
+
+        /// <summary>
+        /// Vérifie si le scénario est valide
+        /// </summary>
+        /// <returns></returns>
+        private bool VerifierSiScenarioValide()
+        {
+            bool res = false;
+            string message = VerifierScenario();
+
+            if (message != "")
+            {
+                MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = "Le scénario n'est pas valide :\n\n" + message,
+                    Caption = "Erreur",
+                    Button = MessageBoxButton.OK,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.ErrorGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
+            }
+            else
+            {
+                res = true;
+            }
+
+            return res;
+        }
+
+        /// <summary>
+        /// Vérifie si le scénario est valide
+        /// </summary>
+        /// <returns>Vide si valide, sinon contient le message d'erreur</returns>
+        private string VerifierScenario()
+        {
+            string res = "";
+
+            string nomScenarioValide = VerifierNomScenario();
+            string questionsValides = VerifierQuestions();
+            string reponsesValides = VerifierReponses();
+
+            if (nomScenarioValide != "")
+            {
+                res += "  • " + nomScenarioValide + "\n";
+            }
+            if (questionsValides != "")
+            {
+                res += "  • " + questionsValides + "\n";
+            }
+            if (reponsesValides != "")
+            {
+                res += "  • " + reponsesValides + "\n";
+            }
+
+            return res;
+        }
+
+        /// <summary>
+        /// Vérifie si le nom du scénario n'est pas vide
+        /// </summary>
+        /// <returns></returns>
+        private string VerifierNomScenario()
+        {
+            string res = "";
+
+            if (string.IsNullOrWhiteSpace(TxtNomScenario.Text))
+            {
+                res = "Le nom du scénario ne peut pas être vide.";
+            }
+
+            return res;
+        }
+
+        /// <summary>
+        /// Vérifie si les questions sont valides
+        /// </summary>
+        /// <returns></returns>
+        private string VerifierQuestions()
+        {
+            string res = "";
+
+            if (!VerifierQuestionsPasVides(ObtenirNoeudRacine()))
+            {
+                res = "Les questions ne peuvent pas être vides.";
+            }
+
+            return res;
+        }
+
+        /// <summary>
+        /// Vérifie si aucune question n'est vide
+        /// </summary>
+        /// <returns></returns>
+        private bool VerifierQuestionsPasVides(TreeNode question)
+        {
+            bool res = true;
+
+            if (RecupererTexteNoeud(question) == "- Question -") res = false;
+
+            foreach (var noeudReponse in question.TreeChildren)
+            {
+                if (noeudReponse.TreeChildren.Count > 0)
+                {
+                    if (!VerifierQuestionsPasVides((TreeNode)noeudReponse.TreeChildren.First()))
+                    {
+                        res = false;
+                    }
+                }
+            }
+
+            return res;
+        }
+
+        /// <summary>
+        /// Vérifie si les réponses sont valides
+        /// </summary>
+        /// <returns></returns>
+        private string VerifierReponses()
+        {
+            string res = "";
+
+            if (!VerifierReponsesPasIdentiques(ObtenirNoeudRacine()))
+            {
+                res = "Une question ne peut pas avoir 2 réponses identiques.";
+            }
+
+            return res;
+        }
+
+        /// <summary>
+        /// Vérifie que 2 réponses à une question ne sont pas identiques
+        /// </summary>
+        /// <param name="question"></param>
+        /// <returns></returns>
+        private bool VerifierReponsesPasIdentiques(TreeNode question)
+        {
+            bool res = true;
+            List<string> reponses = new List<string>();
+
+            foreach (var noeudReponse in question.TreeChildren)
+            {
+                string texteReponse = RecupererTexteNoeud((TreeNode)noeudReponse);
+                if (reponses.Contains(texteReponse))
+                {
+                    res = false;
+                }
+                reponses.Add(texteReponse);
+
+                if (noeudReponse.TreeChildren.Count > 0)
+                {
+                    if (!VerifierReponsesPasIdentiques((TreeNode)noeudReponse.TreeChildren.First()))
+                    {
+                        res = false;
+                    }
+                }
+            }
+
+            return res;
+        }
+
+        /// <summary>
+        /// Récupère le texte du noeud
+        /// </summary>
+        /// <param name="noeud"></param>
+        /// <returns></returns>
+        /// <exception cref="Exception">si le contenu du noeud n'est pas trouvé</exception>
+        private string RecupererTexteNoeud(TreeNode noeud)
+        {
+            // Récupérer le contenu du noeud
+            Grid grid = noeud.Content as Grid;
+            if (grid == null)
+            {
+                throw new ExceptionArbre("Le contenu du noeud n'est pas un Grid");
+            }
+
+            // Chercher le bouton principal avec son Tag
+            Button boutonPrincipal = grid.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
+            if (boutonPrincipal == null)
+            {
+                throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
+            }
+
+            return boutonPrincipal.Content.ToString();
+        }
+
+        /// <summary>
+        /// Permet d'obtenir le noeud racine de l'arbre
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="ExceptionArbre"></exception>
+        private TreeNode ObtenirNoeudRacine()
+        {
+            TreeNode noeudRacine = tcMain.FindName(tcMain.Root) as TreeNode;
+
+            if (noeudRacine == null)
+            {
+                throw new ExceptionArbre("Le noeud racine n'a pas été trouvé");
+            }
+
+            return noeudRacine;
         }
 
         /// <summary>
@@ -620,6 +775,33 @@ namespace Client.Vue.Scenarioss
         private void BtnRetour_Click(object sender, RoutedEventArgs e)
         {
             this.parent.GoBack();
+        }
+
+        /// <summary>
+        /// Afficher un message de confirmation avant de quitter la page si le scénario n'est pas enregistré
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void DemanderConfirmationAvantQuitterSiPasEnregistre(object sender, NavigatingCancelEventArgs e)
+        {
+            if (!estEnregistre)
+            {
+                MessageBoxResult? result = MessageBox.Show(new MessageBoxInfo
+                {
+                    Message = "Le scénario n'a pas été enregistré. Voulez-vous vraiment quitter ?",
+                    Caption = "Confirmation",
+                    Button = MessageBoxButton.YesNo,
+                    IconBrushKey = ResourceToken.AccentBrush,
+                    IconKey = ResourceToken.WarningGeometry,
+                    StyleKey = "MessageBoxCustom"
+                });
+
+                if (result == MessageBoxResult.No)
+                {
+                    // Annuler la navigation
+                    e.Cancel = true;
+                }
+            }
         }
     }
 }

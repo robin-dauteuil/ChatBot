@@ -1,4 +1,4 @@
-using Serveur.ChatBotProj.ExceptionChatBot;
+using Serveur.Model.Conversations.ExceptionConversation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,7 +14,7 @@ namespace Serveur.Model.Scenarios
     public class Question
     {
         private int _id;
-        private Dictionary<string, Question> _transitions;
+        private Dictionary<string, Question> _transitions = new Dictionary<string, Question>();
         private string _message;
 
         /// <summary>
@@ -75,9 +75,13 @@ namespace Serveur.Model.Scenarios
         /// <exception cref="ExceptionFinScenario">Lancée si aucune transition n'est disponible ou si la réponse est "STOP".</exception>
         private void VerifierFinConversation(string reponse)
         {
-            if (!this._transitions.Any() || reponse == "STOP")
+            if (!this._transitions.Any() )
             {
                 throw new ExceptionFinScenario();
+            }
+            else if(reponse == "STOP")
+            {
+                throw new ExceptionReponseStop();
             }
         }
 
@@ -88,7 +92,9 @@ namespace Serveur.Model.Scenarios
         /// <param name="question">La question vers laquelle la transition conduit.</param>
         public void AjouterTransition(string reponse, Question question)
         {
-            _transitions.Add(reponse, question);
+            // Ajouter la réponse en majuscules
+            string reponseEnMajuscules = reponse.ToUpper();
+            _transitions.Add(reponseEnMajuscules, question);
         }
 
 
@@ -99,6 +105,7 @@ namespace Serveur.Model.Scenarios
         public Question(string message)
         {
             this.message = message;
+            this._transitions = new Dictionary<string, Question>();
         }
 
         public Question(string message, int id = 0)

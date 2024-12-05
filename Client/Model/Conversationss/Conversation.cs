@@ -1,4 +1,5 @@
 ﻿using Client.Model.Campagness;
+using Client.Model.Prospectss;
 using Client.Model.Scenarioss;
 using System;
 using System.Collections.Generic;
@@ -7,6 +8,10 @@ using System.ComponentModel;
 
 namespace Client.Model.Conversationss
 {
+    /// <summary>
+    /// Représente une conversation dans le cadre d'une campagne ou d'un scénario.
+    /// Une conversation est associée à un prospect et contient des messages échangés ainsi que son état actuel.
+    /// </summary>
     public class Conversation : INotifyPropertyChanged
     {
         private int _id;
@@ -14,7 +19,13 @@ namespace Client.Model.Conversationss
         private List<Message> _messages;
         private Question _questionActuelle;
         private Campagne _campagne;
+        private int _idProspect;
 
+
+        /// <summary>
+        /// Événement déclenché lorsqu'une propriété de la conversation change.
+        /// Implémente l'interface <see cref="INotifyPropertyChanged"/>.
+        /// </summary>
         public event PropertyChangedEventHandler? PropertyChanged;
 
         /// <summary>
@@ -93,14 +104,25 @@ namespace Client.Model.Conversationss
             }
         }
 
+
         /// <summary>
-        /// Constructeur
+        /// Prospect de la conversation
         /// </summary>
-        /// <param name="id"></param>
-        /// <param name="etat"></param>
-        /// <param name="messages"></param>
-        /// <param name="prospect"></param>
-        /// <param name="questionActuelle"></param>
+        public int idProspect
+        {
+            get
+            {
+                return _idProspect;
+            }
+        }
+
+        /// <summary>
+        /// Initialise une nouvelle instance de la classe <see cref="Conversation"/>.
+        /// </summary>
+        /// <param name="id">Identifiant unique de la conversation.</param>
+        /// <param name="etat">État initial de la conversation.</param>
+        /// <param name="messages">Liste des messages échangés.</param>
+        /// <param name="questionActuelle">Question actuelle dans le scénario.</param>
         public Conversation(int id, EtatConversation etat, List<Message> messages, Question questionActuelle)
         {
             this._id = id;

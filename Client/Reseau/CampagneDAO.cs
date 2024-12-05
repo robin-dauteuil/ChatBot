@@ -1,4 +1,5 @@
 ﻿using Client.Model.Campagness;
+using Client.Model.Prospectss;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -34,5 +35,7 @@ namespace Client.Reseau
 
             this.client = new HttpClient();
         }
+
+
     }
 }

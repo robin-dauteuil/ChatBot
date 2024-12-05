@@ -1,4 +1,7 @@
 ﻿using Serveur.Data;
+using Serveur.Model.Prospects;
+using Serveur.Data.MockDaos;
+
 using Serveur.Model.Scenarios;
 
 namespace Serveur.Model.Conversations
@@ -19,6 +22,47 @@ namespace Serveur.Model.Conversations
                 if (instance == null) instance = new ConversationManager();
                 return instance;
             }
+        }
+
+        /// <summary>
+        /// Filtre une liste de prospects pour récupérer ceux qui ont une conversation en cours.
+        /// </summary>
+        /// <param name="prospects">Liste de prospects à vérifier.</param>
+        /// <returns>Liste de prospects ayant une conversation en cours.</returns>
+        public async Task<List<Prospect>> RecupererProspectsAvecConversationEnCours(List<Prospect> prospects)
+        {
+            var prospectsAvecConversation = new List<Prospect>();
+
+            foreach (var prospect in prospects)
+            {
+                ApiReponse apiReponse = await conversationDAO.RecupererConversationProspectEnCours(prospect.idProspect);
+                Conversation conversation = (Conversation)apiReponse.Data;
+                if (conversation != null && conversation.etat == EtatConversation.EnCours)
+                {
+                    prospectsAvecConversation.Add(prospect);
+                }
+            }
+
+            return prospectsAvecConversation;
+        }
+        public Task<bool> InsererMessageChatBot(string contenuMessage, Conversation conversation)
+        {
+            return conversationDAO.InsererMessageChatBot(contenuMessage, conversation);
+        }
+
+        public Task<bool> InsererMessageProspect(string contenuMessage, Conversation conversation)
+        {
+            return conversationDAO.InsererMessageProspect(contenuMessage, conversation);
+        }
+
+        public Task<bool> MettreAJourQuestionActuelle(Conversation conversation, Question question)
+        {
+            return conversationDAO.MettreAJourQuestionActuelle(conversation, question);
+        }
+
+        public Task<ApiReponse> RecupererConversationProspectEnCours(int idProspect)
+        {
+            return conversationDAO.RecupererConversationProspectEnCours(idProspect);
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Client.Model.Prospectss;
+﻿using Client.Model.Conversationss;
+using Client.Model.Prospectss;
 using Client.Model.Prospectss.FiltreProspect;
 using Client.Reseau;
 using System.ComponentModel;
@@ -11,11 +12,18 @@ namespace Client.VueModel.Prospectss
 
         private Prospects _model;
 
-        private List<ProspectVM> _listeProspects = new List<ProspectVM>();
+        private List<ProspectVM> _listeProspects;
+        private List<ProspectVM> _listeProspectComplete;
+
+        public List<ProspectVM> listProspectComplete
+        {
+            get => _listeProspectComplete;
+        }
 
         //private List<ProspectVM> _prospectsSelectionnes;
 
         private IProspectDAO _prospectDAO = new ProspectDAO();
+        private IConversationDAO conversationDAO = new ConversationDAO();
 
         public IEnumerable<ProspectVM> listeProspects
         {
@@ -31,8 +39,18 @@ namespace Client.VueModel.Prospectss
         {
             _model = model;
             _listeProspects = new List<ProspectVM>();
+            _listeProspectComplete = new List<ProspectVM>();
+            ListTotal();
             _model.PropertyChanged += Model_PropertyChanged;
+        }
 
+        private async void ListTotal()
+        {
+            var prospects = await _prospectDAO.RecupererTousProspects();
+            if (prospects != null)
+            {
+                _listeProspectComplete = prospects.Select(p => new ProspectVM(p)).ToList();
+            }
         }
 
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -61,9 +79,9 @@ namespace Client.VueModel.Prospectss
         /// Modifie un prospect existant en utilisant le DAO.
         /// </summary>
         /// <param name="prospectVM">Le ViewModel du prospect à modifier.</param>
-        public async Task<bool> ModifierProspect(ProspectVM prospectVM)
+        public async Task<ApiReponse> ModifierProspect(ProspectVM prospectVM)
         {
-            bool res = await _prospectDAO.ModifierProspect(prospectVM.model);
+            ApiReponse res = await _prospectDAO.ModifierProspect(prospectVM.model);
             await SetProspects();
             return res;
         }
@@ -86,6 +104,11 @@ namespace Client.VueModel.Prospectss
         {
             _model.SetProspects(await _prospectDAO.RecupererTousProspects());
 
+        }
+
+        public async Task RecupererProspectsAvecConversationEnCours(List<Prospect> prospects)
+        {
+            _model.SetProspects(await conversationDAO.RecupererProspectsAvecConversationEnCours(prospects));
         }
 
 
@@ -234,7 +257,7 @@ namespace Client.VueModel.Prospectss
         public async void FiltrerProspect(FiltresProspects filtres)
         {
             IFiltreurProspect filtreur = new FiltreurProspect();
-            List<ProspectVM> listeFilter = await filtreur.Filtrer(_listeProspects, filtres);
+            List<ProspectVM> listeFilter = await filtreur.Filtrer(_listeProspectComplete, filtres);
             List<Prospect> prospectsFiltres = listeFilter.Select(vm => vm.model).ToList();
             _model.SetProspects(prospectsFiltres);
         }
@@ -243,7 +266,7 @@ namespace Client.VueModel.Prospectss
         public async Task RechercherProspect(string recherche)
         {
             IFiltreurProspect filtreur = new FiltreurProspect();
-            List<ProspectVM> listeFilter = await filtreur.Rechercher(_listeProspects, recherche);
+            List<ProspectVM> listeFilter = await filtreur.Rechercher(_listeProspectComplete, recherche);
             List<Prospect> prospectsFiltres = listeFilter.Select(vm => vm.model).ToList();
             _model.SetProspects(prospectsFiltres);
         }

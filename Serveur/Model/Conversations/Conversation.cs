@@ -1,27 +1,29 @@
 using Serveur.Model.Campagnes;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Serveur.Model.Conversations
 {
-    public class Conversation
+
+    /// <summary>
+    /// Represente une conversation entre un prospect et le chatbot.
+    /// </summary>
+    /// <remarks>
+    /// La classe contient des informations sur l'�tat de la conversation, 
+    /// les messages �chang�s, la question actuelle, et la campagne associ�e.
+    /// </remarks>
+    public class Conversation : INotifyPropertyChanged
     {
         private int _id;
         private EtatConversation _etat;
         private List<Message> _messages;
-
-
         private Prospect _prospect;
-
-        public event PropertyChangedEventHandler? PropertyChanged;
+        private int _idProspect;
         private Question _questionActuelle;
         private Campagne _campagne;
+
+        public event PropertyChangedEventHandler? PropertyChanged;
 
 
         /// <summary>
@@ -33,8 +35,8 @@ namespace Serveur.Model.Conversations
             {
                 return _id;
             }
-            set 
-            { 
+            set
+            {
                 _id = value;
             }
         }
@@ -71,8 +73,21 @@ namespace Serveur.Model.Conversations
             }
         }
 
+
+        /// <summary>
+        /// Obtient ou d�finit la campagne associ�e � cette conversation.
+        /// </summary>
         public Campagne campagne { get => _campagne; set => _campagne = value; }
+
+        /// <summary>
+        /// Obtient ou d�finit la question actuelle de la conversation.
+        /// </summary>
+        /// <remarks>
+        /// La question actuelle repr�sente la derni�re question pos�e par le chatbot ou � laquelle le prospect doit r�pondre.
+        /// </remarks>
         public Question questionActuelle { get => _questionActuelle; set => _questionActuelle = value; }
+
+        public int idProspect { get => _idProspect; set => _idProspect = value; }
 
 
 

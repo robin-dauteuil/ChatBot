@@ -5,18 +5,20 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.ComponentModel;
+using Client.Reseau.DTO;
 using Client.Reseau;
 using Client.Model.Scenarioss;
 using Client.VueModel.Prospectss;
+using Client.VueModel.Conversationss;
 using Client.Model.Prospectss;
-using Client.Reseau.DTO;
+using Client.Model.Campagness;
 
 namespace Client.VueModel.Scenarioss
 {
     /// <summary>
     /// VueModèle pour la gestion des scénarios, fournissant une interface entre le modèle et l'interface utilisateur.
     /// </summary>
-    public class ScenariosVM
+    public class ScenariosVM : Notificateur
     {
         // DAO pour interagir avec la source de données des scénarios.
         private IScenarioDAO _scenarioDAO = new ScenarioDAO();
@@ -34,7 +36,7 @@ namespace Client.VueModel.Scenarioss
         {
             get
             {
-                return _listeScenarios;
+                return _listeScenarios.OrderByDescending(s => s.DateModification);
             }
         }
 
@@ -63,35 +65,50 @@ namespace Client.VueModel.Scenarioss
         }
 
         /// <summary>
-        /// Événement déclenché lorsque les propriétés de l'objet changent.
-        /// </summary>
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-       
-
-        /// <summary>
         /// Gestionnaire pour propager les modifications du modèle sous-jacent vers le VueModèle.
         /// </summary>
         /// <param name="sender">Objet source.</param>
         /// <param name="e">Données de l'événement.</param>
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == "listeScenarios")
+            if (e.PropertyName == nameof(_model.listeScenarios))
             {
                 UpdateListeScenarios();
             }
         }
 
-      
-        protected void Notifier(string name)
+        /// <summary>
+        /// Enregistre un scénario dans la source de données.
+        /// </summary>
+        /// <param name="scenarioVM"></param>
+        /// <returns></returns>
+        public async Task<ApiReponse> EnregistrerScenario(ScenarioVM scenarioVM)
         {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+            ApiReponse apiReponse = await _scenarioDAO.EnregistrerScenario(scenarioVM.Model);
+            await SetScenarios();
+            return apiReponse;
         }
 
-        public async Task EnregistrerScenario(ScenarioVM scenarioVM)
+        /// <summary>
+        /// Supprime un scénario de la source de données.
+        /// </summary>
+        /// <param name="scenarioVM"></param>
+        /// <returns></returns>
+        public async Task<ApiReponse> SupprimerScenario(ScenarioVM scenarioVM)
         {
-            await _scenarioDAO.EnregistrerScenario(scenarioVM.Model);
+            ApiReponse apiReponse = await _scenarioDAO.SupprimerScenario(scenarioVM.Id);
             await SetScenarios();
+            return apiReponse;
+        }
+
+        /// <summary>
+        /// Vérifie si un scénario est référencé dans Conversations
+        /// </summary>
+        /// <param name="idScenario"></param>
+        /// <returns></returns>
+        public async Task<ApiReponse> VerifierQuestionsScenario(int idScenario)
+        {
+            return await _scenarioDAO.VerifierQuestionsScenario(idScenario);
         }
 
         /// <summary>
@@ -104,7 +121,7 @@ namespace Client.VueModel.Scenarioss
             {
                 _listeScenarios.Add(new ScenarioVM(scenario));
             }
-            Notifier("listeScenarios");
+            Notifier(nameof(listeScenarios));
         }
 
         /// <summary>
@@ -139,13 +156,31 @@ namespace Client.VueModel.Scenarioss
             // Déclencher la campagne via le DAO.
             bool result = await _scenarioDAO.DeclencherCampagne(campagneDTO);
 
-            // Optionnel : Gérer le résultat pour notifier l'utilisateur ou prendre des actions supplémentaires.
-            if (!result)
+            
+            return result;
+        }
+
+
+        public async Task<List<ProspectVM>> VerifierConversationsEnCours(ProspectsVM prospectsVM)
+        {
+            ConversationsVM conversationsVM = new ConversationsVM();
+
+            // Récupérer les prospects sélectionnés depuis le VueModèle des prospects.
+            List<ProspectVM> listeProspectVM = prospectsVM.ListeProspectsSelectionnes();
+            List<Prospect> prospects = prospectsVM.ConvertirListeEnProspects(listeProspectVM);
+
+            List<Prospect> prospectsAvecConvEncours =  await conversationsVM.RecupererProspectsAvecConversationEnCours(prospects);
+
+
+            List<ProspectVM> prospectVMConvEnCours = new List<ProspectVM>();
+            foreach (Prospect prospect in prospectsAvecConvEncours)
             {
-                Console.WriteLine("Erreur lors du déclenchement de la campagne.");
+                ProspectVM prospectVM = new ProspectVM(prospect);
+                prospectVMConvEnCours.Add(prospectVM);
             }
 
-            return result;
+            return prospectVMConvEnCours;
+
         }
     }
 }

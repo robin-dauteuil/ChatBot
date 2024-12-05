@@ -2,7 +2,7 @@
 using Client.Exceptions;
 using Client.VueModel.Prospectss;
 using Client.VueModel.Scenarioss;
-
+using MessageBox = HandyControl.Controls.MessageBox;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -106,27 +106,60 @@ namespace Client.ChatBotProj.Vue
 
         public async void DemarcheButton_Click(object sender, RoutedEventArgs e)
         {
-            // Vérifier si un scénario est sélectionné et si le nom de la campagne est renseigné
-            if (ScenarioListBox.SelectedItem is ScenarioVM selectedScenario && !string.IsNullOrWhiteSpace(nomCampagne.Text))
-            {
-                try
-                {
-                    // Appeler la méthode pour déclencher la campagne
-                    bool result = await scenariosVM.DeclencherCampagne(selectedScenario, prospectsVM, nomCampagne.Text);
 
-                    
-                }
-                catch (Exception ex)
-                {
-                    // Gérer les exceptions inattendues
-                    MessageBox.Show($"Une erreur inattendue s'est produite : {ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-            }
-            else
+
+            MessageBoxResult userResponse = MessageBoxResult.Yes;
+            string errorMessage = string.Empty;
+            bool canContinue = true;
+
+            try
             {
-                // MessageBox pour indiquer que les champs nécessaires ne sont pas remplis
-                MessageBox.Show("Veuillez sélectionner un scénario et saisir un nom pour la campagne.", "Attention", MessageBoxButton.OK, MessageBoxImage.Warning);
+                // Vérifier les prospects avec une conversation en cours
+                List<ProspectVM> prospectsAvecConversations = await scenariosVM.VerifierConversationsEnCours(prospectsVM);
+
+                // Construire le message s'il y a des conversations en cours
+                if (prospectsAvecConversations.Any())
+                {
+                    string message = $"Les prospects suivants ont déjà une conversation en cours :\n" +
+                                     $"{string.Join(", ", prospectsAvecConversations.Select(p => p.nomComplet))}\n\n" +
+                                     "Si vous continuez, leur conversation actuelle sera fermée pour en ouvrir une nouvelle. Voulez-vous continuer ?";
+                    userResponse = MessageBox.Show(message, "Attention", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                }
+
+                // Vérifier si l'utilisateur refuse de continuer
+                if (userResponse == MessageBoxResult.No)
+                {
+                    canContinue = false;
+                }
+
+                // Vérifier les champs nécessaires pour déclencher la campagne
+                if (canContinue && (!(ScenarioListBox.SelectedItem is ScenarioVM selectedScenario) || string.IsNullOrWhiteSpace(nomCampagne.Text)))
+                {
+                    errorMessage = "Veuillez sélectionner un scénario et saisir un nom pour la campagne.";
+                    canContinue = false;
+                }
+
+                // Déclencher la campagne si tout est valide
+                if (canContinue)
+                {
+                    selectedScenario = (ScenarioVM)ScenarioListBox.SelectedItem; // Déjà vérifié
+                    await scenariosVM.DeclencherCampagne(selectedScenario, prospectsVM, nomCampagne.Text);
+                    MessageBox.Show("La campagne a été déclenchée avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
             }
+            catch (Exception ex)
+            {
+                // Gérer les exceptions inattendues
+                errorMessage = $"Une erreur inattendue s'est produite : {ex.Message}";
+            }
+
+            // Afficher un message d'erreur si nécessaire
+            if (!string.IsNullOrEmpty(errorMessage))
+            {
+                MessageBox.Show(errorMessage, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+
+
         }
 
 

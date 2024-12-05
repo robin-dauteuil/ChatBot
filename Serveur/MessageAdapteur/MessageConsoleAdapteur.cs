@@ -1,4 +1,5 @@
 using Serveur.ChatBotProj;
+using Serveur.Model.Conversations;
 using Serveur.Model.Prospects;
 
 namespace Serveur.ChatBotProj
@@ -7,7 +8,7 @@ namespace Serveur.ChatBotProj
     /// Adaptateur pour la gestion des messages via la console.
     /// Cette classe utilise le service de console pour envoyer et recevoir des messages dans le cadre d'une conversation avec un prospect.
     /// </summary>
-    internal class MessageConsoleAdapteur : IMessageAdapteur
+    internal class MessageConsoleAdapteur
     {
         // Instance du service pour g�rer les interactions avec la console
         private MessageConsoleService messageConsoleService = new MessageConsoleService();
@@ -23,7 +24,7 @@ namespace Serveur.ChatBotProj
             string response = messageConsoleService.EnvoyerMessageEtRecevoirReponse(prospect, message);
 
             // Transmet la r�ponse du prospect au gestionnaire du chatbot pour traitement
-            ChatBotManager.Instance.RecevoirReponse(prospect, response);
+            ChatBotManager.Instance.GererReponses(prospect, response);
         }
 
         /// <summary>
@@ -34,6 +35,11 @@ namespace Serveur.ChatBotProj
         {
             // M�thode non impl�ment�e dans ce contexte
             throw new NotImplementedException("Cette m�thode n'est pas impl�ment�e dans l'adaptateur de console.");
+        }
+
+        public List<Message> RecupererMessage()
+        {
+            throw new NotImplementedException();
         }
     }
 }
