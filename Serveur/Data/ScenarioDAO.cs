@@ -89,7 +89,7 @@ namespace Serveur.Data
 
                 // Étape 3 : Charger toutes les transitions
                 string queryTransitions = @"
-                        SELECT s.idQuestion, s.reponse, s.idSuivant
+                        SELECT s.idQuestion, s.reponse, s.idSuivant, s.etatReponse
                         FROM Suivre s";
 
                 using (var command = await _connector.CreateCommandAsync(queryTransitions))
@@ -98,7 +98,12 @@ namespace Serveur.Data
                     while (await reader.ReadAsync())
                     {
                         int idQuestion = reader.GetInt32(reader.GetOrdinal("idQuestion"));
-                        string response = reader.GetString(reader.GetOrdinal("reponse"));
+
+                        var reponse = new Reponse
+                        {
+                            Message = reader.GetString(reader.GetOrdinal("reponse")),
+                            Etat = (EtatReponse)reader.GetInt32(reader.GetOrdinal("etatReponse"))
+                        };
 
                         // Vérifier si idSuivant est null
                         int? idSuivant = reader.IsDBNull(reader.GetOrdinal("idSuivant"))
@@ -112,7 +117,7 @@ namespace Serveur.Data
                                 ? questionsDictionary[idSuivant.Value]
                                 : null;
 
-                            questionsDictionary[idQuestion].AjouterTransition(response, questionSuivante);
+                            questionsDictionary[idQuestion].AjouterTransition(reponse, questionSuivante);
                         }
                     }
                 }
@@ -226,9 +231,9 @@ namespace Serveur.Data
                         // S'il y a une question suivante on associe la question (avec la réponse) à la question suivante, sinon on laisse idSuivant à NULL
                         if (idSuivant != 0)
                         {
-                            string query2 = "INSERT INTO Suivre (idQuestion, idSuivant, reponse) VALUES (@idQuestion, @idSuivant, @reponse);";
+                            string query2 = "INSERT INTO Suivre (idQuestion, idSuivant, reponse, etatReponse) VALUES (@idQuestion, @idSuivant, @reponse, @etatReponse);";
 
-                            using (var command = await _connector.CreateCommandAsync(query2, ("@idQuestion", idQuestion), ("@idSuivant", idSuivant), ("@reponse", transition.Key)))
+                            using (var command = await _connector.CreateCommandAsync(query2, ("@idQuestion", idQuestion), ("@idSuivant", idSuivant), ("@reponse", transition.Key.Message), ("@etatReponse", transition.Key.Etat)))
                             {
                                 await command.ExecuteNonQueryAsync();
                             }
@@ -452,7 +457,7 @@ namespace Serveur.Data
 
             // Step 3: Load Transitions for Questions
             string queryTransitions = @"
-                SELECT s.idQuestion, s.reponse, s.idSuivant 
+                SELECT s.idQuestion, s.reponse, s.idSuivant, s.etatReponse 
                 FROM Suivre s
                 JOIN Questions q ON s.idQuestion = q.idQuestion
                 WHERE q.idScenario = @ScenarioId";
@@ -463,12 +468,18 @@ namespace Serveur.Data
                 while (await reader.ReadAsync())
                 {
                     int idQuestion = reader.GetInt32(reader.GetOrdinal("idQuestion"));
-                    string responseText = reader.GetString(reader.GetOrdinal("reponse"));
+
+                    Reponse reponse = new Reponse
+                    {
+                        Message = reader.GetString(reader.GetOrdinal("reponse")),
+                        Etat = (EtatReponse)reader.GetInt32(reader.GetOrdinal("etatReponse"))
+                    };
+
                     int idSuivant = reader.GetInt32(reader.GetOrdinal("idSuivant"));
 
                     if (questions.ContainsKey(idQuestion) && questions.ContainsKey(idSuivant))
                     {
-                        questions[idQuestion].AjouterTransition(responseText, questions[idSuivant]);
+                        questions[idQuestion].AjouterTransition(reponse, questions[idSuivant]);
                     }
                 }
             }

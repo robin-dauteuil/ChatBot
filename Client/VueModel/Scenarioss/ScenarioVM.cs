@@ -150,13 +150,13 @@ namespace Client.VueModel.Scenarioss
                 // Si le noeud n'a pas d'enfants, c'est une transition vers une question nulle (fin du scénario)
                 if (reponseNoeud.TreeChildren.Count == 0)
                 {
-                    question.AjouterTransition(texteReponse, null);
+                    question.AjouterTransition(new Reponse(texteReponse, EtatReponse.NEUTRE), null);
                 }
                 else
                 {
                     foreach (TreeNode reponseNoeudEnfant in reponseNoeud.TreeChildren)
                     {
-                        question.AjouterTransition(texteReponse, NoeudVersQuestion(reponseNoeudEnfant));
+                        question.AjouterTransition(new Reponse(texteReponse, EtatReponse.NEUTRE), NoeudVersQuestion(reponseNoeudEnfant));
                     }
                 }
             }

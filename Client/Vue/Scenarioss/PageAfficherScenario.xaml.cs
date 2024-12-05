@@ -125,7 +125,7 @@ namespace Client.Vue.Scenarioss
                 {
                     throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
                 }
-                boutonPrincipalReponse.Content = transition.Key;
+                boutonPrincipalReponse.Content = transition.Key.Message;
 
                 TreeNode noeudReponse = tcMain.AddNode(contenuNoeudReponse, noeudQuestion);
 

@@ -14,7 +14,7 @@ namespace Serveur.Model.Scenarios
     public class Question
     {
         private int _id;
-        private Dictionary<string, Question> _transitions;
+        private Dictionary<Reponse, Question> _transitions;
         private string _message;
 
         /// <summary>
@@ -29,7 +29,7 @@ namespace Serveur.Model.Scenarios
         /// <summary>
         /// Obtient ou définit les transitions de la question, mappant une réponse à une autre question.
         /// </summary>
-        public Dictionary<string, Question> transitions
+        public Dictionary<Reponse, Question> transitions
         {
             get => _transitions;
             set => _transitions = value;
@@ -86,7 +86,7 @@ namespace Serveur.Model.Scenarios
         /// </summary>
         /// <param name="reponse">La réponse associée à la transition.</param>
         /// <param name="question">La question vers laquelle la transition conduit.</param>
-        public void AjouterTransition(string reponse, Question question)
+        public void AjouterTransition(Reponse reponse, Question question)
         {
             _transitions.Add(reponse, question);
         }
@@ -99,7 +99,7 @@ namespace Serveur.Model.Scenarios
         public Question(string message)
         {
             this.message = message;
-            this._transitions = new Dictionary<string, Question>();
+            this._transitions = new Dictionary<Reponse, Question>();
         }
 
         public Question(string message, int id = 0)
@@ -107,7 +107,7 @@ namespace Serveur.Model.Scenarios
             this._id = id;
 
             this._message = message;
-            this._transitions = new Dictionary<string, Question>();
+            this._transitions = new Dictionary<Reponse, Question>();
         }
 
 
@@ -137,7 +137,7 @@ namespace Serveur.Model.Scenarios
         {
             this.id = 0;
             this._message = "";
-            this._transitions = new Dictionary<string, Question>();
+            this._transitions = new Dictionary<Reponse, Question>();
         }
 
     }
