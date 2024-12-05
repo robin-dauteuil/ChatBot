@@ -35,14 +35,16 @@ namespace Client.Vue.Conversationss
     {
         private ProspectsVM prospectsVM;
         private Frame parent;
-        public PageListeConversations(Frame frame)
+        public PageListeConversations(Frame frame, ProspectsVM prospectsVM)
         {
             InitializeComponent();
 
             this.parent = frame;
             this.prospectsVM = new ProspectsVM(new Prospects());
             this.prospectsVM.PropertyChanged += ProspectsVM_PropertyChanged;
-            this.prospectsVM.SetProspects();
+            this.Loaded += async (sender, e) => await this.prospectsVM.SetProspects();
+            List<Prospect> prospectList = prospectsVM.listProspectComplete.Select(p => p.model).ToList();
+            this.Loaded += async(sender, e) => await this.prospectsVM.RecupererProspectsAvecConversationEnCours(prospectList);
             DataContext = this;
 
             ListBoxProspects.SelectedItem = null;
