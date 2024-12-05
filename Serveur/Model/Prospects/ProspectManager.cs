@@ -83,10 +83,9 @@ namespace Serveur.Model.Prospects
             return res;
         }
 
-        public async Task<bool> ImporterProspects(List<Prospect> prospects)
+        public async Task<ApiReponse> ImporterProspectsCSV(List<Prospect> prospects)
         {
-            return await prospectDAO.ImporterProspects(prospects);
-
+            return await prospectDAO.ImporterProspectsCSV(prospects);
         }
 
         public async Task<bool> AjouterProspect(Prospect? prospect)

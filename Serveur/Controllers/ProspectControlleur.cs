@@ -128,22 +128,14 @@ namespace Serveur.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpPost("ImporterProspects")]
-        public async Task<ActionResult> ImporterProspect(List<Prospect> prospects)
+        public async Task<ActionResult> ImporterProspectsCSV(List<Prospect> prospects)
         {
             ActionResult result;
             try
             {
-                bool isSuccess = await prospectManager.ImporterProspects(prospects);
+                ApiReponse apiReponse = await prospectManager.ImporterProspectsCSV(prospects);
 
-                if (isSuccess)
-                {
-                    result = Ok("Tous les prospects ont été importés avec succès.");
-                }
-                else
-                {
-                    // Succès partiel ou échec
-                    result = StatusCode(206, "Certains prospects n'ont pas pu être importés.");
-                }
+                result = Ok(apiReponse);
             }
             catch (Exception ex)
             {

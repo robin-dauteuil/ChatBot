@@ -131,7 +131,7 @@ namespace Client.VueModel.Prospectss
         /// <param name="chemin">Le chemin du fichier CSV à importer.</param>
         /// <param name="source">La source d'importation pour ces prospects</param>
         /// <returns>Retourne un booléen indiquant si l'importation a réussi ou échoué.</returns>
-        public async Task<bool> ImporterCSV(List<ProspectVM> listeVm)
+        public async Task<ApiReponse> ImporterCSV(List<ProspectVM> listeVm)
         {
 
             /*
@@ -150,7 +150,7 @@ namespace Client.VueModel.Prospectss
             
             return result;*/
 
-            bool result = await _prospectDAO.ImporterProspects(ConvertirListeEnProspects(listeVm));
+            ApiReponse result = await _prospectDAO.ImporterProspects(ConvertirListeEnProspects(listeVm));
 
             await SetProspects();
 
