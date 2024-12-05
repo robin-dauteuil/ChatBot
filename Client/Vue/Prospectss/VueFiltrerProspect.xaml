@@ -6,7 +6,7 @@
         xmlns:h="https://handyorg.github.io/handycontrol"
         xmlns:local="clr-namespace:Client.Vue.Prospectss"
         mc:Ignorable="d"
-        Height="900" Width="800" Background="#FAFBFF">
+        Height="900" Width="800" Background="#f4fbff">
 
     <UserControl.Resources>
         <!-- Réutilisation des styles de PagePrincipale.xaml -->
@@ -186,8 +186,8 @@
 
                     </Grid.RowDefinitions>
 
-                    <Label Grid.Row="0" Grid.Column="0" Content="Sources disponibles:" VerticalAlignment="Center" FontSize="14" Margin="10" BorderThickness="0"/>
-                    <Label Grid.Row="0" Grid.Column="2" Content="Sources sélectionnées:" VerticalAlignment="Center" FontSize="14" Margin="10"  BorderThickness="0"/>
+                    <Label Grid.Row="0" Grid.Column="0" Content="Sources disponibles:" VerticalAlignment="Center" FontSize="14" Margin="10" BorderThickness="0" Background="Transparent"/>
+                    <Label Grid.Row="0" Grid.Column="2" Content="Sources sélectionnées:" VerticalAlignment="Center" FontSize="14" Margin="10"  BorderThickness="0" Background="Transparent"/>
 
                     <ListBox Grid.Row="1" Grid.Column="0" x:Name="listeboxSources" Height="200" Margin="10" Style="{StaticResource RoundedListBoxStyle}"
              />

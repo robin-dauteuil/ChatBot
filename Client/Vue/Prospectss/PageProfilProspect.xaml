@@ -80,8 +80,8 @@
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
     </Page.Resources>
-    
-    <Grid Background="#FAFBFF">
+
+    <Grid Background="#f4fbff">
         <Grid.RowDefinitions>
             <RowDefinition Height="60"/>
             <RowDefinition Height="24*"/>

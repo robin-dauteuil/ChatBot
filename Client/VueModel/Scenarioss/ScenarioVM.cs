@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Xml.Linq;
 using System.ComponentModel;
+using Client.Exceptions;
 
 namespace Client.VueModel.Scenarioss
 {
@@ -39,9 +40,51 @@ namespace Client.VueModel.Scenarioss
             set { model.nom = value; }
         }
 
-        public Question questionInitiale
+        public Question QuestionInitiale
         {
             get { return model.questionInitiale; }
+        }
+
+        public DateTime? DateModification
+        {
+            get { return model.dateModification; }
+            set { model.dateModification = value; }
+        }
+
+        public string PremiereQuestion
+        {
+            get { return model.questionInitiale.message; }
+        }
+
+        public int NbNoeuds
+        {
+            get
+            {
+                int res = 0;
+
+                if (model.questionInitiale != null)
+                {
+                    res = CompterNoeuds(model.questionInitiale);
+                }
+
+                return res;
+            }
+        }
+
+        private int CompterNoeuds(Question question)
+        {
+            int nbNoeuds = 1;
+
+            foreach (Question questionEnfant in question.transitions.Values)
+            {
+                nbNoeuds++;
+                if (questionEnfant != null)
+                {
+                    nbNoeuds += CompterNoeuds(questionEnfant);
+                }
+            }
+
+            return nbNoeuds;
         }
 
         public ScenarioVM(Scenario model, TreeContainer treeContainer)
@@ -79,7 +122,7 @@ namespace Client.VueModel.Scenarioss
 
             if (noeudRacine == null)
             {
-                throw new Exception("Le noeud racine n'a pas été trouvé");
+                throw new ExceptionArbre("Le noeud racine n'a pas été trouvé");
             }
 
             Question questionInitiale = NoeudVersQuestion(noeudRacine);
@@ -88,7 +131,7 @@ namespace Client.VueModel.Scenarioss
         }
 
         /// <summary>
-        /// Permet de convertir une arborescence de TreeNodes en une arborescence de Questions
+        /// Permet de convertir une arborescence de TreeNodes en une arborescence de Questions (récursivement)
         /// </summary>
         /// <param name="noeud">neoud racine</param>
         /// <returns>question initiale</returns>
@@ -133,14 +176,14 @@ namespace Client.VueModel.Scenarioss
             Grid grid = noeud.Content as Grid;
             if (grid == null)
             {
-                throw new Exception("Le contenu du noeud n'est pas un Grid");
+                throw new ExceptionArbre("Le contenu du noeud n'est pas un Grid");
             }
 
             // Chercher le bouton principal avec son Tag
             Button boutonPrincipal = grid.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
             if (boutonPrincipal == null)
             {
-                throw new Exception("Le bouton principal n'a pas été trouvé");
+                throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
             }
 
             return boutonPrincipal.Content.ToString();

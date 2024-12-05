@@ -34,7 +34,7 @@ namespace Client.VueModel.Scenarioss
         {
             get
             {
-                return _listeScenarios;
+                return _listeScenarios.OrderByDescending(s => s.DateModification);
             }
         }
 
