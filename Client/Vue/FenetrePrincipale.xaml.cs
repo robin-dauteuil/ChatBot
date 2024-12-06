@@ -42,9 +42,6 @@ namespace Client.Vue
 
             ProspectsVM = new ProspectsVM(new Prospects());
             ScenariosVM = new ScenariosVM(new Scenarios());
-            ProspectAvecConversationsVM = ProspectsVM;
-            this.Loaded += async(sender, e) => await ProspectAvecConversationsVM.RecupererProspectsAvecConversationEnCours(ProspectsVM.listProspectComplete.Select(model => model.model).ToList());
-            //this.Loaded += async (sender, e) => await ProspectAvecConversationsVM.ChargerConversationsPourTousProspects();
             ProspectsVM?.SetProspects();
             ScenariosVM?.SetScenarios();
         }
@@ -59,7 +56,7 @@ namespace Client.Vue
         /// Permet de changer les proportions/couleurs des différents items du menu lors de sa sélection.
         /// </summary>
         /// <param name="item"></param>
-        private void menuSelectedItem(SideMenuItem item)
+        public void menuSelectedItem(SideMenuItem item)
         {
             if (_previousSelectedItem != null)
             {
@@ -104,7 +101,7 @@ namespace Client.Vue
                         ContentFrame.Navigate(new PageListeScenarios(ContentFrame, ScenariosVM));
                         break;
                     case "Conversations":
-                        ContentFrame.Navigate(new PageListeConversations(ContentFrame, ProspectAvecConversationsVM));
+                        ContentFrame.Navigate(new PageListeConversations(ContentFrame, ProspectsVM));
                         break;
                     case "Paramètres":
                         ContentFrame.Navigate(new PageParametre(ContentFrame));

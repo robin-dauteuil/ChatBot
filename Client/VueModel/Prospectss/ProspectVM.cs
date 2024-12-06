@@ -1,4 +1,5 @@
-﻿using Client.Model.Conversationss;
+﻿using Client.Model.Campagness;
+using Client.Model.Conversationss;
 using Client.Model.Prospectss;
 using Client.Reseau;
 using Client.VueModel.Conversationss;
@@ -203,7 +204,15 @@ namespace Client.VueModel.Prospectss
                 return conversationEnCours?.questionActuelle;
             }
         }
-        
+
+        public string campagne
+        {
+            get
+            {
+                return conversationEnCours.model.campagne.nom;
+            }
+        }
+
 
         /// <summary>
         /// Constructeur prenant un modèle de prospect.

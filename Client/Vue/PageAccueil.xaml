@@ -109,7 +109,7 @@
                 </Grid.RowDefinitions>
                 <TextBlock Grid.Row="0" Text="Dernières conversations" FontSize="20" Margin="20,20,20,10" ></TextBlock>
                 <ListBox x:Name="ListBoxAccueil" Grid.Row="1" BorderThickness="0" Margin="50,10,50,20"
-                     VirtualizingPanel.ScrollUnit="Pixel" HorizontalContentAlignment="Stretch">
+                     VirtualizingPanel.ScrollUnit="Pixel" HorizontalContentAlignment="Stretch" MouseDoubleClick="ListBoxAccueil_MouseDoubleClick">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Vertical">

@@ -52,7 +52,6 @@ namespace Client.Vue.Conversationss
                 await this.prospectsVM.RecupererProspectsAvecConversationEnCours(prospectList);
                 await this.prospectsVM.ChargerConversationsPourTousProspects();
 
-
                 // Définir le contexte de données après le chargement complet
                 DataContext = this;
             };
@@ -96,6 +95,14 @@ namespace Client.Vue.Conversationss
                 TextePasDeConversation.Visibility = Visibility.Collapsed;
                 ContentFrame.Navigate(new VueConversationProspect(selectedProspect));
             }
+        }
+
+        public void ProspectSelectionneAccueil(ProspectVM prospectVM)
+        {
+            ///rajouter la logique pour ouvrir le frame de la conversation du selectedProspect
+            ContentFrame.Navigate(new VueConversationProspect(prospectVM));
+            ListBoxProspects.SelectedItem = prospectVM;
+            TextePasDeConversation.Visibility = Visibility.Collapsed;
         }
 
         /// <summary>

@@ -14,9 +14,13 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Client.Exceptions;
 using Client.Model.Prospectss;
+using Client.Vue.Conversationss;
+using Client.Vue.Prospectss;
 using Client.VueModel;
 using Client.VueModel.Prospectss;
+using HandyControl.Controls;
 using HandyControl.Data;
+using Xceed.Wpf.Toolkit.Primitives;
 using MessageBox = HandyControl.Controls.MessageBox;
 
 namespace Client.Vue
@@ -90,6 +94,29 @@ namespace Client.Vue
             foreach (ProspectVM prospect in listProspects)
             {
                 this.ListBoxAccueil.Items.Add(prospect);
+            }
+        }
+
+        private void ListBoxAccueil_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (sender is ListBox listbox && listbox.SelectedItem is ProspectVM prospectVM)
+            {
+                // Obtenir le Frame principal
+                var mainWindow = Application.Current.MainWindow as FenetrePrincipale; 
+                var mainFrame = mainWindow?.ContentFrame;
+
+                if (mainFrame != null)
+                {
+                    mainFrame.Navigate(new PageListeConversations(mainFrame, prospectsVM));
+                }
+                // Attendre que la navigation soit terminée et appeler ProspectSelectionneAccueil
+                mainFrame.Navigated += (s, args) =>
+                {
+                    if (mainFrame.Content is PageListeConversations pageListeConversations)
+                    {
+                        pageListeConversations.ProspectSelectionneAccueil(prospectVM);
+                    }
+                };
             }
         }
     }
