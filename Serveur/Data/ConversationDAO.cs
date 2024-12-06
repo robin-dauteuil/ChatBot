@@ -20,10 +20,10 @@ namespace Serveur.Data
         /// </summary>
         /// <param name="idProspect">Identifiant du prospect.</param>
         /// <returns>La conversation en cours, ou null si aucune conversation n'est trouvée.</return
-        public async Task<ApiReponse> RecupererConversationProspectEnCours(int idProspect)
+        public async Task<ApiReponse<Conversation>> RecupererConversationProspectEnCours(int idProspect)
         {
             Conversation? conversation = null;
-            ApiReponse apiReponse = new ApiReponse() { Success = 1 };
+            ApiReponse<Conversation> apiReponse = new ApiReponse<Conversation>() { Success = 1 };
 
 
             // Requête pour récupérer les détails de la conversation en cours

@@ -70,8 +70,8 @@ namespace Serveur.ChatBotProj
                 await campagneDAO.CreerCampagneAvecConversations(scenario, prospect, nomCampagne);
 
                 // Récupérer la conversation en cours
-                ApiReponse apiReponse = await conversationDAO.RecupererConversationProspectEnCours(prospect.idProspect);
-                var conversation = apiReponse.Data as Conversation;
+                ApiReponse<Conversation> apiReponse = await conversationDAO.RecupererConversationProspectEnCours(prospect.idProspect);
+                var conversation = apiReponse.Data;
 
                 if (conversation != null)
                 {
@@ -185,8 +185,8 @@ namespace Serveur.ChatBotProj
         /// <returns>La conversation en cours.</returns>
         private async Task<Conversation> RecupererConversation(int idProspect)
         {
-            ApiReponse apiReponse = await conversationDAO.RecupererConversationProspectEnCours(idProspect);
-            return apiReponse.Data as Conversation;
+            ApiReponse<Conversation> apiReponse = await conversationDAO.RecupererConversationProspectEnCours(idProspect);
+            return apiReponse.Data;
         }
 
         /// <summary>
