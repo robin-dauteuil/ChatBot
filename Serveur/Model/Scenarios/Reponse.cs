@@ -14,7 +14,7 @@ namespace Serveur.Model.Scenarios
         /// <summary>
         /// Message de la réponse
         /// </summary>
-        public string Message
+        public string message
         {
             get => _message;
             set => _message = value;
@@ -23,7 +23,7 @@ namespace Serveur.Model.Scenarios
         /// <summary>
         /// Etat de la réponse
         /// </summary>
-        public EtatReponse Etat
+        public EtatReponse etat
         {
             get => _etat;
             set => _etat = value;

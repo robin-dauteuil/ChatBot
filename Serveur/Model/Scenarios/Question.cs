@@ -17,6 +17,9 @@ namespace Serveur.Model.Scenarios
         private Dictionary<Reponse, Question> _transitions;
         private string _message;
 
+
+
+
         /// <summary>
         /// Obtient ou définit le message associé à cette question.
         /// </summary>
@@ -50,12 +53,21 @@ namespace Serveur.Model.Scenarios
         /// <param name="reponse">La réponse fournie par l'utilisateur.</param>
         /// <returns>La question suivante à afficher.</returns>
         /// <exception cref="ExceptionFinScenario">Lancée si la conversation est terminée ou si la réponse est "STOP".</exception>
-        public Question PasserSuivante(string reponse)
+        public Question PasserSuivante(string reponseMessage)
         {
-            VerifierFinConversation(reponse);
+            VerifierFinConversation(reponseMessage);
 
             Question prochaineQuestion = this;
 
+
+
+            // Rechercher la clé (Reponse) correspondant au message donné
+            Reponse reponseCorrespondante = _transitions.Keys.FirstOrDefault(r => string.Equals(r.message, reponseMessage, StringComparison.OrdinalIgnoreCase));
+
+
+            Reponse transitionParDefaut = _transitions.Keys.FirstOrDefault(r => string.Equals(r.message, "TOUTES", StringComparison.OrdinalIgnoreCase));
+
+            /*
             if (this._transitions.ContainsKey(reponse))
             {
                 prochaineQuestion = this._transitions[reponse];
@@ -64,8 +76,10 @@ namespace Serveur.Model.Scenarios
             {
                 prochaineQuestion = transitions["TOUTES"];
             }
+            */
 
-            return prochaineQuestion;
+            // Retourner la question associée
+            return _transitions[reponseCorrespondante];
         }
 
         /// <summary>
