@@ -241,7 +241,7 @@
                                     Value="70"
                                     ShowText="False"
                                     Background="LightGray"
-                                    Foreground="Green">
+                                    Foreground="{Binding StatutBrush}">
                                 </h:CircleProgressBar>
                                 <TextBlock 
                                     Text="7/10"

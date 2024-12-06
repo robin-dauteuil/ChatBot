@@ -109,14 +109,14 @@ namespace Client.Vue
                 {
                     mainFrame.Navigate(new PageListeConversations(mainFrame, prospectsVM));
                 }
-                // Attendre que la navigation soit terminée et appeler ProspectSelectionneAccueil
-                mainFrame.Navigated += (s, args) =>
+                            // Attendre que la navigation soit terminée et appeler ProspectSelectionneAccueil
+            mainFrame.Navigated += (s, args) =>
+            {
+                if (mainFrame.Content is PageListeConversations pageListeConversations)
                 {
-                    if (mainFrame.Content is PageListeConversations pageListeConversations)
-                    {
-                        pageListeConversations.ProspectSelectionneAccueil(prospectVM);
-                    }
-                };
+                    pageListeConversations.ProspectSelectionneAccueil(prospectVM);
+                }
+            };
             }
         }
     }

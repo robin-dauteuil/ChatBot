@@ -13,8 +13,7 @@ namespace Client.Model.Prospectss.FiltreProspect
         private List<string> _sourcesFiltrees = new List<string>();
         private DateTime? _dateDebut = null;
         private DateTime? _dateFin = null;
-        private bool _voirSansListeNoire = true;
-        private bool _voirListeNoire = false;
+
         private List<Statut> _statutsFiltrees = new List<Statut>();
 
 
@@ -83,41 +82,6 @@ namespace Client.Model.Prospectss.FiltreProspect
             }
         }
 
-        /// <summary>
-        /// Propriété pour accéder ou modifier l'indicateur de visualisation des prospects non blacklistés.
-        /// </summary>
-        public bool voirSansListeNoire
-        {
-            get => _voirSansListeNoire;
-            set
-            {
-
-                if (_voirSansListeNoire != value)
-                {
-                    _voirSansListeNoire = value;
-                    OnPropertyChanged(nameof(voirSansListeNoire));
-                    OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
-                }
-            }
-        }
-
-        /// <summary>
-        /// Propriété pour accéder ou modifier l'indicateur de visualisation des prospects sur liste noire.
-        /// </summary>
-        public bool voirListeNoire
-        {
-            get => _voirListeNoire;
-            set
-            {
-
-                if (_voirListeNoire != value)
-                {
-                    _voirListeNoire = value;
-                    OnPropertyChanged(nameof(voirListeNoire));
-                    OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
-                }
-            }
-        }
 
         /// <summary>
         /// Propriété calculée pour le nombre de filtres actifs.
