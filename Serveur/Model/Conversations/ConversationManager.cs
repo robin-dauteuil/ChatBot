@@ -35,8 +35,8 @@ namespace Serveur.Model.Conversations
 
             foreach (var prospect in prospects)
             {
-                ApiReponse apiReponse = await conversationDAO.RecupererConversationProspectEnCours(prospect.idProspect);
-                Conversation conversation = (Conversation)apiReponse.Data;
+                ApiReponse<Conversation> apiReponse = await conversationDAO.RecupererConversationProspectEnCours(prospect.idProspect);
+                Conversation conversation = apiReponse.Data;
                 if (conversation != null && conversation.etat == EtatConversation.EnCours)
                 {
                     prospect.conversations.Add(conversation);
@@ -61,7 +61,7 @@ namespace Serveur.Model.Conversations
             return conversationDAO.MettreAJourQuestionActuelle(conversation, question);
         }
 
-        public Task<ApiReponse> RecupererConversationProspectEnCours(int idProspect)
+        public Task<ApiReponse<Conversation>> RecupererConversationProspectEnCours(int idProspect)
         {
             return conversationDAO.RecupererConversationProspectEnCours(idProspect);
         }
