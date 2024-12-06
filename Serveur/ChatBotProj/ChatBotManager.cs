@@ -83,6 +83,31 @@ namespace Serveur.ChatBotProj
                 
                 await conversationDAO.InsererMessageChatBot(question, conversation);
 
+                if (conversation != null)
+                {
+                    // Insérer la première question dans la conversation
+                    await conversationDAO.InsererMessageChatBot(questionInitiale, conversation);
+
+                    // Envoyer la question initiale au prospect
+                    messageAdapteur.EnvoyerMessage(nomCampagne, questionInitiale, prospect);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Traite les réponses des prospects en les récupérant via l'adaptateur de message.
+        /// </summary>
+        private async void RecupererReponses()
+        {
+
+            List<(Prospect, Message)> coupleMessageProspect = await messageAdapteur.RecupererMessage();
+
+            foreach (var (prospect, message) in coupleMessageProspect)
+            {
+                if(prospect != null && message != null)
+                {
+                    await GererReponses(prospect, message.contenu);
+                }
                
                 this.messageAdapteur.EnvoyerMessage(question, prospect);
             }
