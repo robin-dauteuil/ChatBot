@@ -101,7 +101,7 @@ namespace Client.Vue
         {
             if (sender is ListBox listbox && listbox.SelectedItem is ProspectVM prospectVM)
             {
-                // Obtenir le Frame principal
+                // Obtenir  la window et le Frame principal
                 var mainWindow = Application.Current.MainWindow as FenetrePrincipale; 
                 var mainFrame = mainWindow?.ContentFrame;
 
@@ -109,14 +109,14 @@ namespace Client.Vue
                 {
                     mainFrame.Navigate(new PageListeConversations(mainFrame, prospectsVM));
                 }
-                            // Attendre que la navigation soit terminée et appeler ProspectSelectionneAccueil
-            mainFrame.Navigated += (s, args) =>
-            {
-                if (mainFrame.Content is PageListeConversations pageListeConversations)
+
+                mainFrame.Navigated += (s, args) =>
                 {
-                    pageListeConversations.ProspectSelectionneAccueil(prospectVM);
-                }
-            };
+                    if (mainFrame.Content is PageListeConversations pageListeConversations)
+                    {
+                        pageListeConversations.ProspectSelectionne(prospectVM);
+                    }
+                };
             }
         }
     }

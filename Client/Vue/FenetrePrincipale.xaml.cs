@@ -31,6 +31,11 @@ namespace Client.Vue
     public partial class FenetrePrincipale : System.Windows.Window
     {
         private SideMenuItem _previousSelectedItem;
+        public SideMenuItem PreviousSelectedItem
+        {
+            get { return _previousSelectedItem; }
+            set { _previousSelectedItem = value; }
+        }
         public ProspectsVM ProspectsVM { get; }
         public ProspectsVM ProspectAvecConversationsVM { get; }
         public ScenariosVM ScenariosVM { get; }
@@ -58,57 +63,61 @@ namespace Client.Vue
         /// <param name="item"></param>
         public void menuSelectedItem(SideMenuItem item)
         {
-            if (_previousSelectedItem != null)
+            if (PreviousSelectedItem != null)
             {
-                _previousSelectedItem.FontSize = 12;
+                PreviousSelectedItem.FontSize = 12;
                 // Réduire l'icône précédente si nécessaire
-                if (_previousSelectedItem.Icon is Image previousIcon)
+                if (PreviousSelectedItem.Icon is Image previousIcon)
                 {
                     previousIcon.Width = 25;
                     previousIcon.Height = 25;
-                    previousIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + ".png"));
-                    _previousSelectedItem.Foreground = new SolidColorBrush(Colors.Black);
+                    previousIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + PreviousSelectedItem.Header + ".png"));
+                    PreviousSelectedItem.Foreground = new SolidColorBrush(Colors.Black);
                 }
             }
 
             item.IsSelected = true;
             item.FontSize = 14;
-            _previousSelectedItem = item;
+            PreviousSelectedItem = item;
             if (item.Icon is Image selectedIcon)
             {
                 selectedIcon.Width = 30;
                 selectedIcon.Height = 30;
-                selectedIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + "Bleu.png"));
+                selectedIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + PreviousSelectedItem.Header + "Bleu.png"));
             }
-            _previousSelectedItem.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0070c0"));
+            PreviousSelectedItem.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0070c0"));
         }
 
         private void SideMenuSelectionChanged(object sender, FunctionEventArgs<object> e)
         {
             if (e.Info is SideMenuItem selectedItem)
             {
-                menuSelectedItem(selectedItem);
-
                 switch (selectedItem.Header.ToString())
                 {
                     case "Accueil":
-                        ContentFrame.Navigate(new PageAccueil(ContentFrame));
+                        if(PreviousSelectedItem.Header.ToString() != "Accueil")
+                            ContentFrame.Navigate(new PageAccueil(ContentFrame));
                         break;
                     case "Prospects":
-                        ContentFrame.Navigate(new PageListeProspects(ContentFrame, ProspectsVM));
+                        if (PreviousSelectedItem.Header.ToString() != "Prospects")
+                            ContentFrame.Navigate(new PageListeProspects(ContentFrame, ProspectsVM));
                         break;
                     case "Scénarios":
-                        ContentFrame.Navigate(new PageListeScenarios(ContentFrame, ScenariosVM));
+                        if (PreviousSelectedItem.Header.ToString() != "Scénarios")
+                            ContentFrame.Navigate(new PageListeScenarios(ContentFrame, ScenariosVM));
                         break;
                     case "Conversations":
-                        ContentFrame.Navigate(new PageListeConversations(ContentFrame, ProspectsVM));
+                        if (PreviousSelectedItem.Header.ToString() != "Conversations")                      
+                            ContentFrame.Navigate(new PageListeConversations(ContentFrame, ProspectsVM));                       
                         break;
                     case "Paramètres":
-                        ContentFrame.Navigate(new PageParametre(ContentFrame));
+                        if (PreviousSelectedItem.Header.ToString() != "Paramètres")
+                            ContentFrame.Navigate(new PageParametre(ContentFrame));
                         break;
                     default:
                         break;
                 }
+                menuSelectedItem(selectedItem);
             }
         }
     }

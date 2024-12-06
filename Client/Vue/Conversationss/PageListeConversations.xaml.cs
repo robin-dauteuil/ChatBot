@@ -18,10 +18,7 @@ using Client.Model;
 using Client.Vue.Prospectss;
 using Client.VueModel.Prospectss;
 using Client.Exceptions;
-using Client.Model;
 using Client.Model.Prospectss;
-using Client.Vue.Prospectss;
-using Client.VueModel.Prospectss;
 using HandyControl.Data;
 using MessageBox = HandyControl.Controls.MessageBox;
 
@@ -55,8 +52,14 @@ namespace Client.Vue.Conversationss
                 // Définir le contexte de données après le chargement complet
                 DataContext = this;
             };
+            onLoadWindow();
+        }
 
+        public void onLoadWindow()
+        {
             ListBoxProspects.SelectedItem = null;
+            ContentFrame.Content = null;
+            UpdateNoProspectNoConversationTextVisibility();
         }
 
 
@@ -70,7 +73,6 @@ namespace Client.Vue.Conversationss
             if (e.PropertyName == "listeProspects")
             {
                 this.MAJProspects();
-                UpdateNoProspectNoConversationTextVisibility();
             }
         }
 
@@ -91,18 +93,20 @@ namespace Client.Vue.Conversationss
         {
             if (ListBoxProspects.SelectedItem is ProspectVM selectedProspect)
             {
-                ///rajouter la logique pour ouvrir le frame de la conversation du selectedProspect
-                TextePasDeConversation.Visibility = Visibility.Collapsed;
-                ContentFrame.Navigate(new VueConversationProspect(selectedProspect));
+                ProspectSelectionne(selectedProspect);
             }
         }
 
-        public void ProspectSelectionneAccueil(ProspectVM prospectVM)
+        /// <summary>
+        /// permet d'ouvrir la conversation du prospect selectionne
+        /// </summary>
+        /// <param name="prospectVM"></param>
+        public void ProspectSelectionne(ProspectVM prospectVM)
         {
             ///rajouter la logique pour ouvrir le frame de la conversation du selectedProspect
             ContentFrame.Navigate(new VueConversationProspect(prospectVM));
-            ListBoxProspects.SelectedItem = prospectVM;
             TextePasDeConversation.Visibility = Visibility.Collapsed;
+            ListBoxProspects.SelectedItem = prospectVM;
         }
 
         /// <summary>
