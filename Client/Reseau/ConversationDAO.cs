@@ -50,7 +50,8 @@ namespace Client.Reseau
 
 
                 // Désérialisation de la réponse en une liste de prospects
-                return await response.Content.ReadFromJsonAsync<List<Prospect>>() ?? new List<Prospect>();
+                List<Prospect> prospectsAvecConversation = await response.Content.ReadFromJsonAsync<List<Prospect>>() ?? new List<Prospect>();
+                return prospectsAvecConversation;
             }
             catch (HttpRequestException ex)
             {

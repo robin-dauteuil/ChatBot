@@ -39,6 +39,7 @@ namespace Serveur.Model.Conversations
                 Conversation conversation = (Conversation)apiReponse.Data;
                 if (conversation != null && conversation.etat == EtatConversation.EnCours)
                 {
+                    prospect.conversations.Add(conversation);
                     prospectsAvecConversation.Add(prospect);
                 }
             }

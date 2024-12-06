@@ -40,20 +40,18 @@ namespace Client.Vue.Conversationss
             InitializeComponent();
 
             this.parent = frame;
-            this.prospectsVM = new ProspectsVM(new Prospects());
+            this.prospectsVM = prospectsVM;
             this.prospectsVM.PropertyChanged += ProspectsVM_PropertyChanged;
 
             this.Loaded += async (sender, e) =>
             {
-                // Charger tous les prospects
-                await this.prospectsVM.SetProspects();
-
                 // Récupérer la liste des modèles des prospects
                 List<Prospect> prospectList = this.prospectsVM.listProspectComplete.Select(p => p.model).ToList();
 
                 // Charger les conversations en cours pour chaque prospect
                 await this.prospectsVM.RecupererProspectsAvecConversationEnCours(prospectList);
                 await this.prospectsVM.ChargerConversationsPourTousProspects();
+
 
                 // Définir le contexte de données après le chargement complet
                 DataContext = this;
@@ -79,7 +77,7 @@ namespace Client.Vue.Conversationss
 
         private void UpdateNoProspectNoConversationTextVisibility()
         {
-            if(prospectsVM.listeProspects.Any() == false)
+            if (prospectsVM.listProspectComplete.Any() == false)
             {
                 TexteAucunProspect.Visibility = Visibility.Visible;
             }

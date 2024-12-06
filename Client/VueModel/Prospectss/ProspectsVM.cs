@@ -31,6 +31,11 @@ namespace Client.VueModel.Prospectss
             {
                 return _listeProspects;
             }
+            set
+            {
+                _listeProspects = new List<ProspectVM>(value);
+                Notifier(nameof(listeProspects));
+            }
         }
 
         //public List<ProspectVM> ProspectsSelectionnes { get => _prospectsSelectionnes; set => _prospectsSelectionnes = value; }
@@ -108,6 +113,14 @@ namespace Client.VueModel.Prospectss
         public async Task RecupererProspectsAvecConversationEnCours(List<Prospect> prospects)
         {
             _model.SetProspects(await conversationDAO.RecupererProspectsAvecConversationEnCours(prospects));
+
+            listeProspects = new List<ProspectVM>();
+            foreach (var prospect in _model.listeProspects)
+            {
+                _listeProspects.Add(new ProspectVM(prospect));
+                
+            }
+
         }
 
 
@@ -295,11 +308,10 @@ namespace Client.VueModel.Prospectss
             {
                 // Récupérer la conversation pour le prospect donné
                 var conversation = await conversationDAO.RecupererConversationProspectEnCours(prospectVM.model.idProspect);
-                prospectVM.Conversation = new ConversationVM(conversation);
             }
 
-            // Notifie que la liste complète a changé
-            Notifier(nameof(listProspectComplete));
+            // Notifie que la liste a changé
+            Notifier(nameof(listeProspects));
         }
         #endregion
     }

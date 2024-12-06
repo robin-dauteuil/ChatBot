@@ -10,7 +10,7 @@ namespace Client.VueModel.Prospectss
     public class ProspectVM : Notificateur
     {
         private Prospect _model;
-        private ConversationVM conversation;
+        private List<ConversationVM> conversations;
         private bool estSelectionne;
 
 
@@ -178,21 +178,29 @@ namespace Client.VueModel.Prospectss
                 Notifier();
             }
         }
-        public ConversationVM Conversation
+        public List<ConversationVM> Conversations
         {
-            get => conversation;
+            get => conversations;
             set
             {
-                conversation = value;
-                Notifier(nameof(Conversation));
+                conversations = value;
+                Notifier(nameof(Conversations));
             }
         }
-
+        public ConversationVM conversationEnCours
+        {
+            get
+            {
+                if(Conversations == null) return null;
+                ConversationVM conversationVM = Conversations.Find(c => c.etat == EtatConversation.EnCours);
+                return conversationVM;
+            }
+        }
         public QuestionVM dernierMessage
         {
             get
             {
-                return Conversation.questionActuelle;
+                return conversationEnCours?.questionActuelle;
             }
         }
         
@@ -204,6 +212,8 @@ namespace Client.VueModel.Prospectss
         public ProspectVM(Prospect model)
         {
             _model = model;
+            conversations = new List<ConversationVM>(_model.conversations.Select(c => new ConversationVM(c)));
+            
             _model.PropertyChanged += Model_PropertyChanged;
         }
 

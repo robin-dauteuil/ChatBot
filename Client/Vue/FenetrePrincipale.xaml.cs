@@ -32,6 +32,7 @@ namespace Client.Vue
     {
         private SideMenuItem _previousSelectedItem;
         public ProspectsVM ProspectsVM { get; }
+        public ProspectsVM ProspectAvecConversationsVM { get; }
         public ScenariosVM ScenariosVM { get; }
 
         public FenetrePrincipale()
@@ -41,6 +42,9 @@ namespace Client.Vue
 
             ProspectsVM = new ProspectsVM(new Prospects());
             ScenariosVM = new ScenariosVM(new Scenarios());
+            ProspectAvecConversationsVM = ProspectsVM;
+            this.Loaded += async(sender, e) => await ProspectAvecConversationsVM.RecupererProspectsAvecConversationEnCours(ProspectsVM.listProspectComplete.Select(model => model.model).ToList());
+            //this.Loaded += async (sender, e) => await ProspectAvecConversationsVM.ChargerConversationsPourTousProspects();
             ProspectsVM?.SetProspects();
             ScenariosVM?.SetScenarios();
         }
@@ -100,7 +104,7 @@ namespace Client.Vue
                         ContentFrame.Navigate(new PageListeScenarios(ContentFrame, ScenariosVM));
                         break;
                     case "Conversations":
-                        ContentFrame.Navigate(new PageListeConversations(ContentFrame, ProspectsVM));
+                        ContentFrame.Navigate(new PageListeConversations(ContentFrame, ProspectAvecConversationsVM));
                         break;
                     case "Paramètres":
                         ContentFrame.Navigate(new PageParametre(ContentFrame));
