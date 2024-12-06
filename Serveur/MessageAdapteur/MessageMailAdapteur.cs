@@ -52,6 +52,7 @@ namespace Serveur.ChatBotProj
         /// Une liste de tuples contenant un <see cref="Prospect"/> et un <see cref="Message"/>.
         /// </returns>
         public async Task<List<(Prospect, Message)>> RecupererMessage()
+
         {
             var coupleMessageProspect = new List<(Prospect, Message)>();
 
@@ -60,7 +61,9 @@ namespace Serveur.ChatBotProj
                 try
                 {
                     // Récupérer le prospect correspondant à l'adresse email de l'expéditeur
+
                     Prospect prospect = await RecupererProspect(mail.Expediteur);
+
 
                     // Ajouter le tuple prospect-message à la liste
                     coupleMessageProspect.Add((prospect, mail));

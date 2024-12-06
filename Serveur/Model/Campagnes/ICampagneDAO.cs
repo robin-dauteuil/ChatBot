@@ -23,5 +23,8 @@ namespace Serveur.Model.Campagnes
         /// <returns>Un <see cref="Task"/> représentant l'opération asynchrone. 
         /// Renvoie <c>true</c> si la campagne a été créée avec succès, sinon <c>false</c>.</returns>
         Task<bool> CreerCampagneAvecConversations(Scenario scenario, Prospect prospect, string nomCampagne);
+
+
+        Task<string?> RecupererNomCampagneDepuisConversation(int idConversation);
     }
 }

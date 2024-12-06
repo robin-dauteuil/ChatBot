@@ -1,4 +1,5 @@
-﻿using Client.Model.Prospectss;
+﻿using Client.Model.Conversationss;
+using Client.Model.Prospectss;
 using Client.Model.Prospectss.FiltreProspect;
 using Client.Reseau;
 using System.ComponentModel;
@@ -14,9 +15,15 @@ namespace Client.VueModel.Prospectss
         private List<ProspectVM> _listeProspects;
         private List<ProspectVM> _listeProspectComplete;
 
+        public List<ProspectVM> listProspectComplete
+        {
+            get => _listeProspectComplete;
+        }
+
         //private List<ProspectVM> _prospectsSelectionnes;
 
         private IProspectDAO _prospectDAO = new ProspectDAO();
+        private IConversationDAO conversationDAO = new ConversationDAO();
 
         public IEnumerable<ProspectVM> listeProspects
         {
@@ -97,6 +104,11 @@ namespace Client.VueModel.Prospectss
         {
             _model.SetProspects(await _prospectDAO.RecupererTousProspects());
 
+        }
+
+        public async Task RecupererProspectsAvecConversationEnCours(List<Prospect> prospects)
+        {
+            _model.SetProspects(await conversationDAO.RecupererProspectsAvecConversationEnCours(prospects));
         }
 
 

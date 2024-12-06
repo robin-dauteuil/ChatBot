@@ -32,7 +32,7 @@ namespace Client.VueModel.Prospectss
         {
             if (!string.IsNullOrWhiteSpace(MessageTexte))
             {
-                await conversationDAO.InsererMessageChatBot(MessageTexte, conversation.model);
+                //await conversationDAO.InsererMessageChatBot(MessageTexte, conversation.model);
             }
         }
 
@@ -42,24 +42,39 @@ namespace Client.VueModel.Prospectss
         /// <param name="parent">Panel d'affichage de la conversation</param>
         private void GenererMessages(Panel parent)
         {
-            foreach(var message in conversation.messages)
+            if (conversation.messages.Count() == 0)
             {
-                Border border = new Border();
-                StackPanel panel = new StackPanel();
-                TextBlock messageTextBlock = new TextBlock();
-                TextBlock dateTextBlock = new TextBlock();
+                TextBlock textBlock = new TextBlock();
+                textBlock.Text = "Aucun message";
 
+                textBlock.HorizontalAlignment = HorizontalAlignment.Center;
+                textBlock.VerticalAlignment = VerticalAlignment.Center;
+                textBlock.FontSize = 40;
 
-                messageTextBlock.Text = message.Texte ?? "";
-                dateTextBlock.Text = message.DateFormatee;
-                dateTextBlock.Style = message.EstRecu ? (Style)Styles["ReceivedMessageDate"] : (Style)Styles["SentMessageDate"];
-                border.Style = message.EstRecu ? (Style)Styles["ReceivedMessage"] : (Style)Styles["SentMessage"];
-                border.Child = messageTextBlock;
-                panel.Children.Add(border);
-                panel.Children.Add(dateTextBlock);
-
-                parent.Children.Add(panel);
+                parent.Children.Add(textBlock);
             }
+            else
+            {
+                foreach (var message in conversation.messages)
+                {
+                    Border border = new Border();
+                    StackPanel panel = new StackPanel();
+                    TextBlock messageTextBlock = new TextBlock();
+                    TextBlock dateTextBlock = new TextBlock();
+
+
+                    messageTextBlock.Text = message.Texte ?? "";
+                    dateTextBlock.Text = message.DateFormatee;
+                    dateTextBlock.Style = message.EstRecu ? (Style)Styles["ReceivedMessageDate"] : (Style)Styles["SentMessageDate"];
+                    border.Style = message.EstRecu ? (Style)Styles["ReceivedMessage"] : (Style)Styles["SentMessage"];
+                    border.Child = messageTextBlock;
+                    panel.Children.Add(border);
+                    panel.Children.Add(dateTextBlock);
+
+                    parent.Children.Add(panel);
+                }
+            }
+            
         }
 
         /// <summary>
@@ -70,7 +85,7 @@ namespace Client.VueModel.Prospectss
         /// <returns>Une VM de la conversation</returns>
         public async Task ChargerConversation(int idProspect, Panel parent)
         {
-            this.conversation = new ConversationVM(await conversationDAO.RecupererConversationProspect(idProspect));
+            this.conversation = new ConversationVM(await conversationDAO.RecupererConversationProspectEnCours(idProspect));
             GenererMessages(parent);
         }
     }

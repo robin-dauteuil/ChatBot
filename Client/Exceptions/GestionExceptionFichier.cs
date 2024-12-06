@@ -8,8 +8,17 @@ using System.Windows;
 
 namespace Client.Exceptions
 {
+    /// <summary>
+    /// Classe utilitaire pour gérer les exceptions liées à la manipulation de fichiers.
+    /// Fournit une méthode pour afficher des messages d'erreur adaptés aux différents types d'exceptions.
+    /// </summary>
     public class GestionExceptionFichier
     {
+
+        /// <summary>
+        /// Gère les exceptions en affichant un message d'erreur adapté à l'utilisateur.
+        /// </summary>
+        /// <param name="ex">L'exception levée lors de l'opération.</param>
         public static void GererException(Exception ex)
         {
             string message = $"Erreur inattendue : {ex.Message}";

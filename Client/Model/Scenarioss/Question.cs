@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace Client.Model.Scenarioss
 {
+    /// <summary>
+    /// Repr�sente une question dans un sc�nario, avec son message et ses transitions possibles.
+    /// </summary>
     public class Question
     {
 
@@ -15,16 +18,41 @@ namespace Client.Model.Scenarioss
 
         private string _message;
 
+        /// <summary>
+        /// Identifiant unique de la question.
+        /// </summary>
         public int id { get => _id; set => _id = value; }
+
+        /// <summary>
+        /// Message associ� � la question.
+        /// </summary>
         public string message { get => _message; set => _message = value; }
+
+
+        /// <summary>
+        /// Dictionnaire contenant les transitions possibles, o� la cl� est la r�ponse
+        /// et la valeur est la question suivante.
+        /// </summary>
         public Dictionary<Reponse, Question> transitions { get => _transitions; set => _transitions = value; }
                 
 
+        /// <summary>
+        /// Ajoute une transition vers une autre question en fonction d'une r�ponse donn�e.
+        /// </summary>
+        /// <param name="reponse">La r�ponse qui d�clenche la transition.</param>
+        /// <param name="question">La question vers laquelle la transition conduit.</param>
+        /// <exception cref="ArgumentException">Lev�e si une transition avec la m�me r�ponse existe d�j�.</exception>
         public void AjouterTransition(Reponse reponse, Question question)
         {
             _transitions.Add(reponse, question);
         }
 
+
+        /// <summary>
+        /// Constructeur qui initialise une question avec un message et un identifiant.
+        /// </summary>
+        /// <param name="message">Le message de la question.</param>
+        /// <param name="id">L'identifiant unique de la question. Par d�faut, 0.</param>
         public Question(string message, int id = 0)
         {
             this._id = id;
@@ -32,6 +60,9 @@ namespace Client.Model.Scenarioss
             this._transitions = new Dictionary<Reponse, Question>();
         }
 
+        /// <summary>
+        /// Constructeur par d�faut qui initialise une question vide.
+        /// </summary>
         public Question()
         {
             this.id = 0;

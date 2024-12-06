@@ -6,6 +6,10 @@ using System.Threading.Tasks;
 
 namespace Client.Model.Campagness
 {
+
+    /// <summary>
+    /// Interface pour les opérations reéseaux de gestion des campagnes.
+    /// </summary>
     public interface ICampagneDAO
     {
     }

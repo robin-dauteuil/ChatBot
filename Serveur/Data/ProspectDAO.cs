@@ -188,7 +188,7 @@ namespace Serveur.Data
 
             try
             {
-                if(_connector.Connection.State != ConnectionState.Open)
+                if (_connector.Connection.State != ConnectionState.Open)
                     await _connector.Connection.OpenAsync();
 
                 string requete = @"
@@ -210,7 +210,7 @@ namespace Serveur.Data
             }
             finally
             {
-                if(_connector.Connection.State == ConnectionState.Open)
+                if (_connector.Connection.State == ConnectionState.Open)
                     await _connector.Connection.CloseAsync();
             }
 
@@ -495,7 +495,7 @@ namespace Serveur.Data
                 foreach (var prospect in prospects)
                 {
                     prospect.telephone = await formatNumTel(prospect.telephone);
-                    
+
                     List<string> infoManquante = new List<string>();
                     if (string.IsNullOrWhiteSpace(prospect.nom))
                         infoManquante.Add("Nom");
@@ -919,15 +919,63 @@ namespace Serveur.Data
             }
         }
 
+        /// <summary>
+        /// Récupère un prospect à partir de son adresse email.
+        /// </summary>
+        /// <param name="email">Adresse email du prospect.</param>
+        /// <returns>Le prospect correspondant ou null s'il n'est pas trouvé.</returns>
+        public async Task<Prospect?> RecupererProspectParEmail(string email)
+        {
+            Prospect? prospect = null;
+
+            string query = @"
+        SELECT idProspect, nom, prenom, telephone, adresse, codePostal, mail, idStatus
+        FROM Prospects
+        WHERE mail = @mail";
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+                using (var command = await _connector.CreateCommandAsync(query, ("@mail", email)))
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    if (await reader.ReadAsync())
+                    {
+                        prospect = new Prospect
+                        {
+                            idProspect = reader.GetInt32(reader.GetOrdinal("idProspect")),
+                            nom = reader.GetString(reader.GetOrdinal("nom")),
+                            prenom = reader.GetString(reader.GetOrdinal("prenom")),
+                            telephone = reader.IsDBNull(reader.GetOrdinal("telephone")) ? null : reader.GetString(reader.GetOrdinal("telephone")),
+                            adresse = reader.IsDBNull(reader.GetOrdinal("adresse")) ? null : reader.GetString(reader.GetOrdinal("adresse")),
+                            codePostal = reader.IsDBNull(reader.GetOrdinal("codePostal")) ? null : reader.GetString(reader.GetOrdinal("codePostal")),
+                            mail = reader.IsDBNull(reader.GetOrdinal("mail")) ? null : reader.GetString(reader.GetOrdinal("mail")),
+                            statut = (Statut)reader.GetInt32(reader.GetOrdinal("idStatus"))
+                        };
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de la récupération du prospect par email : {ex.Message}");
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+
+            return prospect;
+        }
+
         private async Task<string> formatNumTel(string numTel)
         {
             string numTelSansEspace = numTel.Trim();
             numTelSansEspace = numTelSansEspace.Replace(" ", "");
-            if(numTelSansEspace.StartsWith("+33"))
+            if (numTelSansEspace.StartsWith("+33"))
                 numTelSansEspace = numTelSansEspace.Replace("+33", "0");
 
             bool isNumTelFormate = numTelSansEspace.Length == 10 && numTelSansEspace.All(char.IsDigit);
-            if(isNumTelFormate)
+            if (isNumTelFormate)
             {
                 return numTelSansEspace;
             }

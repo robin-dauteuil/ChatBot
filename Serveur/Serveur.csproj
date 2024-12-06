@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="MailKit" Version="4.8.0" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.10" />
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.21.0" />
     <PackageReference Include="MySqlConnector" Version="2.3.7" />
@@ -33,6 +34,10 @@
 
   <ItemGroup>
     <None Include="ChatBotProj\appsettings.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="ChatBotProj\ExceptionChatBot\" />
   </ItemGroup>
 
 </Project>

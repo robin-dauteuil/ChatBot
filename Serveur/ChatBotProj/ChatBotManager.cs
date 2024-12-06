@@ -1,46 +1,44 @@
 using Serveur.ChatBotProj;
 using Serveur.ChatBotProj.Data;
-using Serveur.ChatBotProj.ExceptionChatBot;
 using Serveur.Data;
 using Serveur.Model.Campagnes;
 using Serveur.Model.Conversations;
+using Serveur.Model.Conversations.ExceptionConversation;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace Serveur.ChatBotProj
 {
     /// <summary>
     /// Classe principale de gestion du chatbot.
-    /// Responsable de la coordination entre les scénarios, les campagnes, les conversations, et le chatbot.
+    /// Responsable de la coordination entre les scénarios, les campagnes, les conversations et les échanges avec les prospects.
     /// </summary>
     internal class ChatBotManager
     {
-        
-        private IScenarioDAO scenarioDAO = new ScenarioDAO();
+        private static ChatBotManager instance;
+        private readonly IScenarioDAO scenarioDAO = new ScenarioDAO();
+        private readonly ICampagneDAO campagneDAO = new CampagneDAO();
+        private readonly IConversationDAO conversationDAO = new ConversationDAO();
+        private readonly IMessageAdapteur messageAdapteur = new MessageMailAdapteur();
+        private readonly IParser parser = new Parser();
+        private readonly ChatBot chatBot = new ChatBot();
+        private ProspectManager prospectManager;
 
-        
-        private ICampagneDAO campagneDAO = new CampagneDAO();
-
-        
-        private IConversationDAO conversationDAO = new ConversationDAO();
 
         /// <summary>
-        /// Constructeur par défaut.
+        /// Constructeur privé pour empêcher l'instanciation directe (Singleton).
         /// </summary>
-        public ChatBotManager()
+        private ChatBotManager()
         {
+            _ = StartPeriodicTask(); // Démarre la tâche périodique
+            prospectManager = new ProspectManager();
         }
 
-        
-        private static ChatBotManager instance;
-
         /// <summary>
-        /// Propriété pour accéder à l'instance unique (singleton) du ChatBotManager.
+        /// Instance unique du ChatBotManager (Singleton).
         /// </summary>
         public static ChatBotManager Instance
         {
@@ -54,15 +52,6 @@ namespace Serveur.ChatBotProj
             }
         }
 
-        
-        private IParser parser = new Parser();
-
-        
-        private ChatBot chatBot = new ChatBot();
-
-        
-        private IMessageAdapteur messageAdapteur = new MessageConsoleAdapteur();
-
         /// <summary>
         /// Déclenche une campagne en créant les conversations et en envoyant la première question.
         /// </summary>
@@ -71,17 +60,18 @@ namespace Serveur.ChatBotProj
         /// <param name="nomCampagne">Le nom de la campagne.</param>
         public async void DeclencherCampagne(Scenario scenario, List<Prospect> prospects, string nomCampagne)
         {
-            string question = scenario.questionInitiale.ObtenirMessageFormateAvecPossibilites();
+            string questionInitiale = scenario.questionInitiale.ObtenirMessageFormateAvecPossibilites();
+
             foreach (Prospect prospect in prospects)
             {
-                
-                await this.campagneDAO.CreerCampagneAvecConversations(scenario, prospect, nomCampagne);
 
-                // Récupérer la conversation en cours pour ce prospect
-                Conversation? conversation = await conversationDAO.RecupererConversationProspect(prospect.idProspect);
+                await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.EN_COURS);
+                // Création des conversations associées à la campagne
+                await campagneDAO.CreerCampagneAvecConversations(scenario, prospect, nomCampagne);
 
-                
-                await conversationDAO.InsererMessageChatBot(question, conversation);
+                // Récupérer la conversation en cours
+                ApiReponse apiReponse = await conversationDAO.RecupererConversationProspectEnCours(prospect.idProspect);
+                var conversation = apiReponse.Data as Conversation;
 
                 if (conversation != null)
                 {
@@ -100,7 +90,7 @@ namespace Serveur.ChatBotProj
         private async void RecupererReponses()
         {
 
-            List<(Prospect, Message)> coupleMessageProspect = await messageAdapteur.RecupererMessage();
+            List<(Prospect, Message)> coupleMessageProspect = messageAdapteur.RecupererMessage();
 
             foreach (var (prospect, message) in coupleMessageProspect)
             {
@@ -109,57 +99,84 @@ namespace Serveur.ChatBotProj
                     await GererReponses(prospect, message.contenu);
                 }
                
-                this.messageAdapteur.EnvoyerMessage(question, prospect);
             }
         }
+
 
         /// <summary>
         /// Traite la réponse d'un prospect à une question.
         /// </summary>
         /// <param name="prospect">Le prospect ayant répondu.</param>
         /// <param name="message">Le message de réponse du prospect.</param>
-        public async void RecevoirReponse(Prospect prospect, string message)
+        /// /// <remarks>
+        /// Cette méthode gère plusieurs cas : 
+        /// - Transition normale vers la prochaine question.
+        /// - Fin du scénario si aucune transition n'est disponible.
+        /// - Désinscription si le prospect envoie "STOP".
+        /// </remarks>
+        public async Task GererReponses(Prospect prospect, string message)
         {
-            // Récupérer la conversation en cours pour le prospect
-            Conversation conversationEncours = await RecupererConversation(prospect.idProspect);
-
-            // Parser la réponse reçue
-            string reponse = parser.ParseReponse(message);
-            await conversationDAO.InsererMessageProspect(reponse, conversationEncours);
 
 
-            Question actuelle = conversationEncours.questionActuelle;
 
-            
-            
-
-            // Déterminer la question suivante
-            Question questionSuivante = new Question();
-            string questionSuivanteMessage;
+            string messageSuivant;
+            string sujet = "Campagne en cours";
+            Conversation conversation = new Conversation();
 
             try
             {
-                
-                
-                // Récupérer la question suivante en fonction de la réponse
-                questionSuivante = chatBot.RecupererQuestionSuivante(actuelle, reponse);
-                questionSuivanteMessage = questionSuivante.ObtenirMessageFormateAvecPossibilites();
+                // Récupérer la conversation en cours
+                conversation = await RecupererConversation(prospect.idProspect);
 
-                // Mettre à jour la question actuelle de la conversation
-                await conversationDAO.MettreAJourQuestionActuelle(conversationEncours, questionSuivante);
+                await conversationDAO.InsererMessageProspect(message, conversation);
+                string reponse = parser.ParseReponse(message);
+                // Déterminer la question suivante
+                Question questionSuivante = chatBot.RecupererQuestionSuivante(conversation.questionActuelle, reponse);
+                messageSuivant = questionSuivante.ObtenirMessageFormateAvecPossibilites();
+
+
+                MettreAJourQuestionActuelle(conversation, questionSuivante);
+
+                sujet = await campagneDAO.RecupererNomCampagneDepuisConversation(conversation.id);
+                   
+
             }
             catch (ExceptionFinScenario)
             {
-                // Si le scénario est terminé, envoyer un message de fin
-                questionSuivanteMessage = "Merci pour votre participation. À bientôt !";
+                // Gérer la fin du scénario
+                messageSuivant = "Merci pour votre participation. À bientôt !";
+                sujet = "Fin de campagne";
+
+                // Terminer la conversation et mettre à jour le statut du prospect
+                await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.ACCEPTE);
+
+            }
+            catch (ExceptionReponseStop)
+            {
+                // Gérer la réponse "STOP";
+                messageSuivant = "Vous avez choisi de ne plus recevoir de messages";
+                sujet = "Désinscription";
+
+                await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.REFUSE);
+                await prospectManager.AjouterListeNoireProspect(prospect.idProspect);
+
             }
 
-            // Insérer le message de la prochaine question dans la conversation
-            await conversationDAO.InsererMessageChatBot(questionSuivanteMessage, conversationEncours);
+            await conversationDAO.InsererMessageChatBot(messageSuivant, conversation);
+            // Envoyer le message au prospect
+            messageAdapteur.EnvoyerMessage(sujet, messageSuivant, prospect);
 
-            // Envoyer la prochaine question au prospect
-            messageAdapteur.EnvoyerMessage(questionSuivanteMessage, prospect);
+            await VerifierSiReponseAttendue(conversation, prospect);
+                        
         }
+
+        private async void MettreAJourQuestionActuelle(Conversation conversation, Question questionSuivante)
+        {
+            // Mettre à jour la question actuelle de la conversation
+            await conversationDAO.MettreAJourQuestionActuelle(conversation, questionSuivante);
+            conversation.questionActuelle = questionSuivante;
+        }
+
 
         /// <summary>
         /// Récupère une conversation en cours pour un prospect donné.
@@ -168,20 +185,47 @@ namespace Serveur.ChatBotProj
         /// <returns>La conversation en cours.</returns>
         private async Task<Conversation> RecupererConversation(int idProspect)
         {
-            
-            Conversation conversation = await conversationDAO.RecupererConversationProspect(idProspect);
-            return conversation;
+            ApiReponse apiReponse = await conversationDAO.RecupererConversationProspectEnCours(idProspect);
+            return apiReponse.Data as Conversation;
         }
 
-        
         /// <summary>
         /// Récupère tous les scénarios disponibles.
         /// </summary>
-        /// <returns>Une liste de tous les scénarios.</returns>
+        /// <returns>Liste des scénarios disponibles.</returns>
         public async Task<List<Scenario>> RecupererTousScenarios()
         {
-            List<Scenario> scenarios = await scenarioDAO.RecupererTousScenarios();
-            return scenarios;
+            return await scenarioDAO.RecupererTousScenarios();
+        }
+
+
+        /// <summary>
+        /// Tâche périodique pour récupérer automatiquement les réponses toutes les X minutes.
+        /// </summary>
+        private async Task StartPeriodicTask()
+        {
+            while (true)
+            {
+                try
+                {
+                    RecupererReponses();
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Erreur lors de la récupération des réponses : {ex.Message}");
+                }
+
+                await Task.Delay(TimeSpan.FromMinutes(1)); // Attendre 15 minutes
+            }
+        }
+
+
+        private async Task VerifierSiReponseAttendue(Conversation conversation, Prospect prospect)
+        {
+            if(!await this.conversationDAO.VerifierSiReponseAttendue(conversation))
+            {
+                await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.ACCEPTE);
+            }
         }
     }
 }

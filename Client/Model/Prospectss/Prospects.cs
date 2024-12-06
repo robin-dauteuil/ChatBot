@@ -4,10 +4,17 @@ using System.ComponentModel;
 
 namespace Client.Model.Prospectss
 {
+    /// <summary>
+    /// Représente une collection de prospects, offrant des fonctionnalités pour gérer et notifier les changements de la liste.
+    /// </summary>
     public class Prospects : Notificateur
     {
         private List<Prospect> _listeProspects = new List<Prospect>();
 
+
+        /// <summary>
+        /// Obtient la liste des prospects.
+        /// </summary>
         public List<Prospect> listeProspects { get => _listeProspects; }
 
         public Prospects()
@@ -15,6 +22,11 @@ namespace Client.Model.Prospectss
             _listeProspects = new List<Prospect>();
         }
 
+
+        /// <summary>
+        /// Ajoute un prospect à la liste et déclenche une notification de changement.
+        /// </summary>
+        /// <param name="prospect">Le prospect à ajouter.</param>
         public void AjouterProspect(Prospect prospect)
         {
             _listeProspects.Add(prospect);
