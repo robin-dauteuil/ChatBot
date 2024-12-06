@@ -9,7 +9,9 @@ namespace Client.VueModel.Scenarioss
 
         public Dictionary<string, QuestionVM> Transitions => transitions;
 
+        public int Id => model.id;
         public string Message => model.message;
+        public int Profondeur => model.profondeur;
 
         public QuestionVM(Question model)
         {

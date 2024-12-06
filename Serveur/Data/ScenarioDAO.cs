@@ -32,7 +32,7 @@ namespace Serveur.Data
 
                 // Étape 1 : Charger tous les scénarios avec leurs questions initiales
                 string queryScenarios = @"
-                SELECT s.idScenario, s.nom, s.idQuestionInitiale, s.dateModification, q.intitule AS intituleInitiale
+                SELECT s.idScenario, s.nom, s.idQuestionInitiale, s.dateModification, q.intitule AS intituleInitiale, q.profondeur
                 FROM Scenarios_Chatbot s
                 LEFT JOIN Questions q ON s.idQuestionInitiale = q.idQuestion";
 
@@ -56,12 +56,14 @@ namespace Serveur.Data
 
                         // Gérer la question initiale
                         if (!reader.IsDBNull(reader.GetOrdinal("idQuestionInitiale")) &&
-                            !reader.IsDBNull(reader.GetOrdinal("intituleInitiale")))
+                            !reader.IsDBNull(reader.GetOrdinal("intituleInitiale")) && 
+                                !reader.IsDBNull(reader.GetOrdinal("profondeur")))
                         {
                             int idQuestionInitiale = reader.GetInt32(reader.GetOrdinal("idQuestionInitiale"));
                             string intituleInitiale = reader.GetString(reader.GetOrdinal("intituleInitiale"));
+                            int profondeur = reader.GetInt32(reader.GetOrdinal("profondeur"));
 
-                            var initialQuestion = new Question { id = idQuestionInitiale, message = intituleInitiale };
+                            var initialQuestion = new Question { id = idQuestionInitiale, message = intituleInitiale, profondeur = profondeur };
                             questionsDictionary[idQuestionInitiale] = initialQuestion;
 
                             scenario.questionInitiale = initialQuestion;
@@ -71,7 +73,7 @@ namespace Serveur.Data
 
                 // Étape 2 : Charger toutes les questions
                 string queryQuestions = @"
-                SELECT q.idQuestion, q.intitule, q.idScenario
+                SELECT q.idQuestion, q.intitule, q.idScenario, q.profondeur
                 FROM Questions q";
 
                 using (var command = await _connector.CreateCommandAsync(queryQuestions))
@@ -82,11 +84,12 @@ namespace Serveur.Data
                         int idQuestion = reader.GetInt32(reader.GetOrdinal("idQuestion"));
                         string intitule = reader.GetString(reader.GetOrdinal("intitule"));
                         int idScenario = reader.GetInt32(reader.GetOrdinal("idScenario"));
+                        int profondeur = reader.GetInt32(reader.GetOrdinal("profondeur"));
 
                         // Éviter d'écraser les questions initiales déjà chargées
                         if (!questionsDictionary.ContainsKey(idQuestion))
                         {
-                            questionsDictionary[idQuestion] = new Question { id = idQuestion, message = intitule };
+                            questionsDictionary[idQuestion] = new Question { id = idQuestion, message = intitule, profondeur = profondeur };
                         }
                     }
                 }
@@ -213,9 +216,9 @@ namespace Serveur.Data
                 if (question != null)
                 {
                     // Enregistrement de la question
-                    string query = "INSERT INTO Questions (intitule, idScenario) VALUES (@intitule, @idScenario); SELECT last_insert_rowid();";
+                    string query = "INSERT INTO Questions (intitule, idScenario, profondeur) VALUES (@intitule, @idScenario, @profondeur); SELECT last_insert_rowid();";
 
-                    using (var command = await _connector.CreateCommandAsync(query, ("@intitule", question.message), ("@idScenario", idScenario)))
+                    using (var command = await _connector.CreateCommandAsync(query, ("@intitule", question.message), ("@idScenario", idScenario), ("@profondeur", question.profondeur)))
                     {
                         // Récupération de l'id de la question
                         idQuestion = (long)await command.ExecuteScalarAsync();
@@ -393,7 +396,7 @@ namespace Serveur.Data
 
             // Step 1: Load Scenario and Initial Question
             string queryScenario = @"
-                SELECT s.nom, s.dateModification, s.idQuestionInitiale, q.intitule 
+                SELECT s.nom, s.dateModification, s.idQuestionInitiale, q.intitule, q.profondeur 
                 FROM Scenarios_Chatbot s
                 LEFT JOIN Questions q ON s.idQuestionInitiale = q.idQuestion
                 WHERE s.idScenario = @ScenarioId";
@@ -420,9 +423,13 @@ namespace Serveur.Data
                         ? null
                         : reader.GetString(reader.GetOrdinal("intitule"));
 
+                    int profondeurInitiale = reader.IsDBNull(reader.GetOrdinal("profondeur"))
+                        ? 0
+                        : reader.GetInt32(reader.GetOrdinal("profondeur"));
+
                     if (idQuestionInitiale.HasValue && !string.IsNullOrEmpty(intituleInitiale))
                     {
-                        var initialQuestion = new Question { message = intituleInitiale };
+                        var initialQuestion = new Question { message = intituleInitiale, profondeur = profondeurInitiale };
                         questions[idQuestionInitiale.Value] = initialQuestion;
 
                         // Set the initial question in the scenario
@@ -434,7 +441,7 @@ namespace Serveur.Data
 
             // Step 2: Load All Questions for the Scenario
             string queryQuestions = @"
-                SELECT q.idQuestion, q.intitule 
+                SELECT q.idQuestion, q.intitule, q.profondeur 
                 FROM Questions q
                 WHERE q.idScenario = @ScenarioId";
 
@@ -445,11 +452,12 @@ namespace Serveur.Data
                 {
                     int idQuestion = reader.GetInt32(reader.GetOrdinal("idQuestion"));
                     string intitule = reader.GetString(reader.GetOrdinal("intitule"));
+                    int profondeur = reader.GetInt32(reader.GetOrdinal("profondeur"));
 
                     // Avoid overwriting the initial question if already loaded
                     if (!questions.ContainsKey(idQuestion))
                     {
-                        questions[idQuestion] = new Question { message = intitule };
+                        questions[idQuestion] = new Question { message = intitule, profondeur = profondeur };
                     }
                 }
             }

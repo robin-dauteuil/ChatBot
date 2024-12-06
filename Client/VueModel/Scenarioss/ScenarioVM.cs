@@ -142,6 +142,9 @@ namespace Client.VueModel.Scenarioss
             // Récupérer le texte du bouton principal
             question.message = RecupererTexteNoeud(noeud);
 
+            // Récupérer la profondeur du noeud
+            question.profondeur = ObtenirProfondeurNoeud(noeud);
+
             // Parcourir les enfants qui sont des réponses
             foreach (TreeNode reponseNoeud in noeud.TreeChildren)
             {
@@ -162,6 +165,26 @@ namespace Client.VueModel.Scenarioss
             }
 
             return question;
+        }
+
+        /// <summary>
+        /// Récupère la profondeur d'un nœud dans l'arbre
+        /// </summary>
+        /// <param name="noeud"></param>
+        /// <returns></returns>
+        private int ObtenirProfondeurNoeud(TreeNode noeud)
+        {
+            int profondeur = 0;
+            TreeNode neoudCourant = noeud;
+
+            // Tant qu'on n'est pas à la racine
+            while (neoudCourant != null && neoudCourant.Name != treeContainer.Root)
+            {
+                profondeur++;
+                neoudCourant = TreeNode.GetParentElement(neoudCourant);
+            }
+
+            return profondeur;
         }
 
         /// <summary>
