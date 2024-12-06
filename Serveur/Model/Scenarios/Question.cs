@@ -83,6 +83,22 @@ namespace Serveur.Model.Scenarios
             return _transitions[reponseCorrespondante];
         }
 
+
+        // <summary>
+        /// Récupère l'état de la réponse correspondante pour un message donné.
+        /// </summary>
+        /// <param name="reponseMessage">Le message de la réponse.</param>
+        /// <returns>L'état de la réponse si trouvé, sinon null.</returns>
+        public EtatReponse? ObtenirEtatReponse(string reponseMessage)
+        {
+            // Rechercher la clé (Reponse) correspondant au message donné
+            var reponseCorrespondante = _transitions.Keys
+                .FirstOrDefault(r => string.Equals(r.message, reponseMessage, StringComparison.OrdinalIgnoreCase));
+
+            // Retourner l'état de la réponse si elle est trouvée, sinon null
+            return reponseCorrespondante?.etat;
+        }
+
         /// <summary>
         /// Vérifie si la conversation doit se terminer en fonction de la réponse.
         /// </summary>
@@ -108,8 +124,9 @@ namespace Serveur.Model.Scenarios
         public void AjouterTransition(Reponse reponse, Question question)
         {
             // Ajouter la réponse en majuscules
-            string reponseEnMajuscules = reponse.ToUpper();
-            _transitions.Add(reponseEnMajuscules, question);
+            // Modifier le message de la réponse en majuscules avant de l'ajouter
+            reponse.message = reponse.message.ToUpper().Trim();
+            _transitions.Add(reponse, question);
         }
 
 

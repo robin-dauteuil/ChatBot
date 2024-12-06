@@ -105,8 +105,8 @@ namespace Serveur.Data
 
                         var reponse = new Reponse
                         {
-                            Message = reader.GetString(reader.GetOrdinal("reponse")),
-                            Etat = (EtatReponse)reader.GetInt32(reader.GetOrdinal("etatReponse"))
+                            message = reader.GetString(reader.GetOrdinal("reponse")),
+                            etat = (EtatReponse)reader.GetInt32(reader.GetOrdinal("etatReponse"))
                         };
 
                         // Vérifier si idSuivant est null
@@ -237,7 +237,7 @@ namespace Serveur.Data
                         {
                             string query2 = "INSERT INTO Suivre (idQuestion, idSuivant, reponse, etatReponse) VALUES (@idQuestion, @idSuivant, @reponse, @etatReponse);";
 
-                            using (var command = await _connector.CreateCommandAsync(query2, ("@idQuestion", idQuestion), ("@idSuivant", idSuivant), ("@reponse", transition.Key.Message), ("@etatReponse", transition.Key.Etat)))
+                            using (var command = await _connector.CreateCommandAsync(query2, ("@idQuestion", idQuestion), ("@idSuivant", idSuivant), ("@reponse", transition.Key.message), ("@etatReponse", transition.Key.etat)))
                             {
                                 await command.ExecuteNonQueryAsync();
                             }
@@ -475,8 +475,8 @@ namespace Serveur.Data
 
                     Reponse reponse = new Reponse
                     {
-                        Message = reader.GetString(reader.GetOrdinal("reponse")),
-                        Etat = (EtatReponse)reader.GetInt32(reader.GetOrdinal("etatReponse"))
+                        message = reader.GetString(reader.GetOrdinal("reponse")),
+                        etat = (EtatReponse)reader.GetInt32(reader.GetOrdinal("etatReponse"))
                     };
 
                     int idSuivant = reader.GetInt32(reader.GetOrdinal("idSuivant"));

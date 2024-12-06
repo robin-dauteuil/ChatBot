@@ -147,5 +147,14 @@ namespace Serveur.Model.Prospects
         {
             return await prospectDAO.RecupererProspectParEmail(email);
         }
+
+        /// <summary>
+        /// Met à jour le statut d'un prospect.
+        /// </summary>
+        /// <param name="prospect">Prospect à mettre à jour</param>
+        public async Task MettreAJourStatutProspect(Prospect prospect)
+        {
+            await prospectDAO.MettreAJourStatutProspect(prospect);
+        }
     }
 }

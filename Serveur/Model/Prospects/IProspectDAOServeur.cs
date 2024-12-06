@@ -78,5 +78,11 @@ namespace Serveur.Model.Prospects
                 /// <param name="email">L'adresse email du prospect à rechercher.</param>
                 /// <returns>Le prospect correspondant.</returns>
                 Task<Prospect> RecupererProspectParEmail(string email);
+
+                /// <summary>
+                /// Met à jour le statut d'un prospect.
+                /// </summary>
+                /// <param name="prospect">prospect à mettre à jour</param>
+                Task MettreAJourStatutProspect(Prospect prospect);
         }
 }

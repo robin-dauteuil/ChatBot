@@ -62,7 +62,7 @@ namespace Serveur.Model.Conversations
         /// - true : La conversation a été terminée et le statut mis à jour.
         /// - false : Aucun changement n'a été effectué (par exemple, si aucune conversation en cours n'a été trouvée).
         /// </returns>
-        Task<bool> TerminerConversationEtMettreAJourStatut(int idProspect, Statut nouveauStatut);
+        Task<bool> TerminerConversation(int idProspect);
 
         /// <summary>
         /// Vérifie si une réponse est attendue pour une question spécifique dans une conversation.

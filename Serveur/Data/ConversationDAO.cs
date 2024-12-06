@@ -28,35 +28,36 @@ namespace Serveur.Data
 
             // Requête pour récupérer les détails de la conversation en cours
             string queryConversation = @"
-            SELECT 
-                c.idConversation AS ConversationId,
-                c.idEtat AS EtatConversation,
-                q.idQuestion AS QuestionId,
-                q.intitule AS QuestionIntitule,
-                ca.idCampagne AS CampagneId,
-                ca.nom AS CampagneNom
-            FROM 
-                Conversations c
-            JOIN 
-                Questions q ON c.idQuestion = q.idQuestion
-            JOIN 
-                Campagnes ca ON c.idCampagne = ca.idCampagne
-            WHERE 
-                c.idProspect = @idProspect
-            AND c.idEtat = @etatEnCours;";
+                SELECT 
+                    c.idConversation AS ConversationId,
+                    c.idEtat AS EtatConversation,
+                    q.idQuestion AS QuestionId,
+                    q.intitule AS QuestionIntitule,
+                    ca.idCampagne AS CampagneId,
+                    ca.nom AS CampagneNom
+                FROM 
+                    Conversations c
+                JOIN 
+                    Questions q ON c.idQuestion = q.idQuestion
+                JOIN 
+                    Campagnes ca ON c.idCampagne = ca.idCampagne
+                WHERE 
+                    c.idProspect = @idProspect
+                AND c.idEtat = @etatEnCours;";
 
-                // Requête pour récupérer les transitions d'une question donnée
-                string queryTransitions = @"
-            SELECT 
-                t.reponse AS Reponse,
-                t.idSuivant AS QuestionSuivanteId,
-                q.intitule AS QuestionSuivanteIntitule
-            FROM 
-                Suivre t
-            JOIN 
-                Questions q ON t.idSuivant = q.idQuestion
-            WHERE 
-            t.idQuestion = @idQuestionActuelle;";
+            // Requête pour récupérer les transitions d'une question donnée
+            string queryTransitions = @"
+                SELECT 
+                    t.reponse AS ReponseMessage,
+                    t.etatReponse AS EtatReponse,
+                    t.idSuivant AS QuestionSuivanteId,
+                    q.intitule AS QuestionSuivanteIntitule
+                FROM 
+                    Suivre t
+                LEFT JOIN 
+                    Questions q ON t.idSuivant = q.idQuestion
+                WHERE 
+                    t.idQuestion = @idQuestionActuelle;";
 
             try
             {
@@ -77,7 +78,7 @@ namespace Serveur.Data
                             {
                                 id = reader.GetInt32(reader.GetOrdinal("QuestionId")),
                                 message = reader.GetString(reader.GetOrdinal("QuestionIntitule")),
-                                transitions = new Dictionary<string, Question>() // Initialiser les transitions
+                                transitions = new Dictionary<Reponse, Question>() // Initialiser les transitions
                             };
 
                             // Construire les détails de la campagne
@@ -146,20 +147,23 @@ namespace Serveur.Data
             {
                 while (await readerTransitions.ReadAsync())
                 {
-                    string reponse = readerTransitions.GetString(readerTransitions.GetOrdinal("Reponse"));
-                    var questionSuivante = new Question
+                    // Créer l'objet Reponse
+                    var reponse = new Reponse
                     {
-                        id = readerTransitions.GetInt32(readerTransitions.GetOrdinal("QuestionSuivanteId")),
-                        message = readerTransitions.GetString(readerTransitions.GetOrdinal("QuestionSuivanteIntitule")),
-                        transitions = new Dictionary<string, Question>() // Initialiser les transitions pour les suivantes
+                        message = readerTransitions.GetString(readerTransitions.GetOrdinal("ReponseMessage")),
+                        etat = (EtatReponse)readerTransitions.GetInt32(readerTransitions.GetOrdinal("EtatReponse"))
                     };
 
-                    // Ajouter la transition à la question actuelle
-                    //question.transitions[reponse] = questionSuivante;
-                    question.AjouterTransition(reponse, questionSuivante);
-
-                    // Récursivement charger les transitions pour la question suivante
-                    await ChargerTransitionsRecursives(questionSuivante, queryTransitions);
+                    // Créer la question suivante si elle existe
+                    Question? questionSuivante = null;
+                    if (!readerTransitions.IsDBNull(readerTransitions.GetOrdinal("QuestionSuivanteId")))
+                    {
+                        questionSuivante = new Question
+                        {
+                            id = readerTransitions.GetInt32(readerTransitions.GetOrdinal("QuestionSuivanteId")),
+                            message = readerTransitions.GetString(readerTransitions.GetOrdinal("QuestionSuivanteIntitule"))
+                        };
+                    }
                 }
             }
         }
@@ -278,22 +282,18 @@ namespace Serveur.Data
         
 
         /// <summary>
-        /// Termine une conversation en cours et met à jour le statut du prospect.
+        /// Termine une conversation en cours .
         /// </summary>
         /// <param name="idProspect">L'identifiant du prospect.</param>
-        /// <param name="nouveauStatut">Le nouveau statut à appliquer au prospect.</param>
         /// <returns>True si l'opération réussit, sinon False.</returns>
-        public async Task<bool> TerminerConversationEtMettreAJourStatut(int idProspect, Statut nouveauStatut)
+        public async Task<bool> TerminerConversation(int idProspect)
         {
             string queryTerminerConversation = @"
                 UPDATE Conversations
                 SET idEtat = @etatTerminee, idQuestion = NULL
                 WHERE idProspect = @idProspect AND idEtat = @etatEnCours";
 
-            string queryMettreAJourStatut = @"
-                UPDATE Prospects
-                SET idStatus = @nouveauStatut
-                WHERE idProspect = @idProspect";
+           
 
             bool success = false;
 
@@ -316,13 +316,7 @@ namespace Serveur.Data
                         }
                     }
 
-                    // Mettre à jour le statut du prospect
-                    using (var command = await _connector.CreateCommandAsync(queryMettreAJourStatut,
-                        ("@nouveauStatut", (int)nouveauStatut),
-                        ("@idProspect", idProspect)))
-                    {
-                        await command.ExecuteNonQueryAsync();
-                    }
+                   
 
                     // Commit transaction
                     await transaction.CommitAsync();
