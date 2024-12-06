@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace Client.Model.Prospectss
 {
+    /// <summary>
+    /// Interface du prospectDAO
+    /// </summary>
     public interface IProspectDAO
     {
         /// <summary>

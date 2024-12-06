@@ -16,14 +16,14 @@ namespace Client.Model.ImportFichier
         private readonly string[] enTetesObligatoires = { "Nom", "Prenom", "Telephone" };
         private readonly string[] enTetesOptionnels = { "Mail", "Adresse", "CodePostal" };
 
+        /// <summary>
+        /// Constructeur de la classe, permet de déclarer les entetes attendus et le format de fichier
+        /// </summary>
         public FichierCSVImporteur()
         {
             enTetesAttendus = enTetesObligatoires;
             format = "CSV";
         }
-
-
-
 
         /// <summary>
         /// Importe un fichier CSV de prospects et retourne une liste de prospects convertis en objets <see cref="ProspectVM"/>.
@@ -107,9 +107,7 @@ namespace Client.Model.ImportFichier
                     listeProspects.Add(prospectVM);
                 }
             }
-
             return listeProspects;
         }
-
     }
 }

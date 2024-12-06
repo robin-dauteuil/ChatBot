@@ -1,5 +1,8 @@
 namespace Client.Model.Conversationss
 {
+    /// <summary>
+    /// Classe métier des messages d'une conversation
+    /// </summary>
     public class Message
     {
         private int _id;
@@ -89,13 +92,13 @@ namespace Client.Model.Conversationss
         }
 
         /// <summary>
-        /// Constructeur
+        /// Constructeurpour les messages
         /// </summary>
-        /// <param name="id"></param>
-        /// <param name="contenu"></param>
-        /// <param name="date"></param>
-        /// <param name="envoyeParProspect"></param>
-        /// <param name="estImage"></param>
+        /// <param name="id">paramètre de l'id du message</param>
+        /// <param name="contenu">le contenu du message</param>
+        /// <param name="date">la date à laquelle il a été envoyé</param>
+        /// <param name="envoyeParProspect">de quel prospect il provient</param>
+        /// <param name="estImage">si ce message est une image ou non</param>
         public Message(int id, string contenu, DateTime date, bool envoyeParProspect, bool estImage = false)
         {
             this._id = id;
@@ -103,10 +106,6 @@ namespace Client.Model.Conversationss
             this._date = date;
             this._envoyeParProspect = envoyeParProspect;
             this._estImage = estImage;
-        }
-
-        public Message()
-        {
         }
     }
 }

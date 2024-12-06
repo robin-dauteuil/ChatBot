@@ -38,12 +38,27 @@ namespace Client.Vue
             InitializeComponent();
 
             this.parent = frame;
-            // Récupération des prospects depuis le serveur
+            // Instanciation et initialisation du ViewModel localement
             this.prospectsVM = new ProspectsVM(new Prospects());
             this.prospectsVM.PropertyChanged += ProspectsVM_PropertyChanged;
-            this.prospectsVM.SetProspects();
-            DataContext = this;
+
+            this.Loaded += async (sender, e) =>
+            {
+                // Récupérer la liste des modèles des prospects
+                List<Prospect> prospectList = this.prospectsVM.listProspectComplete.Select(p => p.model).ToList();
+
+                // Charger les conversations en cours pour chaque prospect
+                await prospectsVM.RecupererProspectsAvecConversationEnCours(prospectList);
+                await prospectsVM.ChargerConversationsPourTousProspects();
+
+                // Définir le contexte de données après le chargement complet
+                DataContext = this;
+                UpdateNoConversationTextVisibility();
+
+            };
         }
+
+
         /// <summary>
         /// Met à jour la liste des prospects à chaque modification de celle-ci
         /// </summary>
@@ -54,13 +69,12 @@ namespace Client.Vue
             if (e.PropertyName == "listeProspects")
             {
                 this.MAJProspects();
-                UpdateNoConversationTextVisibility();
             }
         }
 
         private void UpdateNoConversationTextVisibility()
         {
-            if (prospectsVM.listeProspects.Any() == false)
+            if (prospectsVM.listProspectComplete.Any() == false)
             {
                 TextePasDeConversation.Visibility = Visibility.Visible;
             }

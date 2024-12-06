@@ -17,6 +17,9 @@ namespace Client.Model.Prospectss
         /// </summary>
         public List<Prospect> listeProspects { get => _listeProspects; }
 
+        /// <summary>
+        /// Constructeur de la classe, initialise une liste de prospects
+        /// </summary>
         public Prospects()
         {
             _listeProspects = new List<Prospect>();
@@ -46,9 +49,5 @@ namespace Client.Model.Prospectss
             }
             Notifier(nameof(listeProspects));
         }
-
-
-
-
     }
 }

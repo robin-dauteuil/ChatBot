@@ -106,6 +106,7 @@ namespace Client.Vue.Conversationss
             ///rajouter la logique pour ouvrir le frame de la conversation du selectedProspect
             ContentFrame.Navigate(new VueConversationProspect(prospectVM));
             TextePasDeConversation.Visibility = Visibility.Collapsed;
+            prospectVM.EstSelectionne = true;
             ListBoxProspects.SelectedItem = prospectVM;
         }
 

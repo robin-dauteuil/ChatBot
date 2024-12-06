@@ -49,12 +49,12 @@ namespace Client.Vue
             ScenariosVM = new ScenariosVM(new Scenarios());
             ProspectsVM?.SetProspects();
             ScenariosVM?.SetScenarios();
+            ContentFrame.Navigate(new PageAccueil(ContentFrame));
         }
 
         private void OnMainWindowLoaded(object sender, RoutedEventArgs e)
         {
             menuSelectedItem(accueilMenu);
-            ContentFrame.Navigate(new PageAccueil(ContentFrame));
         }
 
         /// <summary>

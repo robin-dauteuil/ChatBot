@@ -72,9 +72,5 @@ namespace Client.Model.Campagness
             _nom = nom;
             _dateDebut = dateDebut;
         }
-
-        public Campagne()
-        {
-        }
     }
 }
