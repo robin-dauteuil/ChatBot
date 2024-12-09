@@ -31,7 +31,14 @@ namespace Client.Vue
     public partial class FenetrePrincipale : System.Windows.Window
     {
         private SideMenuItem _previousSelectedItem;
-        public ProspectsVM ProspectsVM { get; }
+
+        private ProspectsVM _prospectsVM;
+
+
+        public ProspectsVM ProspectsVM
+        {
+            get => _prospectsVM;
+        }
         public ScenariosVM ScenariosVM { get; }
 
         public FenetrePrincipale()
@@ -39,7 +46,7 @@ namespace Client.Vue
             InitializeComponent();
             Loaded += OnMainWindowLoaded;
 
-            ProspectsVM = new ProspectsVM(new Prospects());
+            _prospectsVM = new ProspectsVM(new Prospects());
             ScenariosVM = new ScenariosVM(new Scenarios());
             ProspectsVM?.SetProspects();
             ScenariosVM?.SetScenarios();
@@ -57,14 +64,17 @@ namespace Client.Vue
         /// <param name="item"></param>
         private void menuSelectedItem(SideMenuItem item)
         {
+
+            int fontSize = 12;  
+            int iconSize = 25;
             if (_previousSelectedItem != null)
             {
-                _previousSelectedItem.FontSize = 12;
+                _previousSelectedItem.FontSize = fontSize;
                 // Réduire l'icône précédente si nécessaire
                 if (_previousSelectedItem.Icon is Image previousIcon)
                 {
-                    previousIcon.Width = 25;
-                    previousIcon.Height = 25;
+                    previousIcon.Width = iconSize;
+                    previousIcon.Height = iconSize;
                     previousIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + ".png"));
                     _previousSelectedItem.Foreground = new SolidColorBrush(Colors.Black);
                 }
@@ -88,25 +98,21 @@ namespace Client.Vue
             {
                 menuSelectedItem(selectedItem);
 
-                switch (selectedItem.Header.ToString())
+                try
                 {
-                    case "Accueil":
-                        ContentFrame.Navigate(new PageAccueil(ContentFrame));
-                        break;
-                    case "Prospects":
-                        ContentFrame.Navigate(new PageListeProspects(ContentFrame, ProspectsVM));
-                        break;
-                    case "Scénarios":
-                        ContentFrame.Navigate(new PageListeScenarios(ContentFrame, ScenariosVM));
-                        break;
-                    case "Conversations":
-                        ContentFrame.Navigate(new PageListeConversations(ContentFrame, ProspectsVM));
-                        break;
-                    case "Paramètres":
-                        ContentFrame.Navigate(new PageParametre(ContentFrame));
-                        break;
-                    default:
-                        break;
+                    // Utilisation du dictionnaire via la fabrique pour naviguer
+                    var page = PageMenuFactory.CreatePage(
+                        selectedItem.Header.ToString(),
+                        ContentFrame,
+                        ProspectsVM,
+                        ScenariosVM
+                    );
+                    ContentFrame.Navigate(page);
+                }
+                catch (ArgumentException ex)
+                {
+                    // Gérer les cas où le header n'est pas valide
+                    HandyControl.Controls.MessageBox.Show(ex.Message, "Erreur de navigation", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
         }

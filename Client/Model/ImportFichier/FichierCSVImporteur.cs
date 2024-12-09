@@ -16,6 +16,11 @@ namespace Client.Model.ImportFichier
         private readonly string[] enTetesObligatoires = { "Nom", "Prenom", "Telephone" };
         private readonly string[] enTetesOptionnels = { "Mail", "Adresse", "CodePostal" };
 
+
+        /// <summary>
+        /// Initialise une nouvelle instance de la classe <see cref="FichierCSVImporteur"/>.
+        /// Configure les en-têtes obligatoires attendus et le format du fichier comme étant "CSV".
+        /// </summary>
         public FichierCSVImporteur()
         {
             enTetesAttendus = enTetesObligatoires;
@@ -33,7 +38,6 @@ namespace Client.Model.ImportFichier
         /// <returns>Une liste d'objets <see cref="ProspectVM"/> représentant les prospects importés.</returns>
         /// <exception cref="FormatException">
         /// Lancée si les en-têtes obligatoires sont manquants ou si une ligne ne contient pas le nombre minimal de colonnes requises.
-        /// - Exemple : "Les en-têtes obligatoires sont manquants. Les en-têtes attendus sont : Nom, Prenom, Telephone."
         /// </exception>
         /// <exception cref="ExceptionNumTel">
         /// Lancée si le numéro de téléphone du prospect n'est pas valide (c'est-à-dire qu'il ne respecte pas le format français standard de 10 chiffres).
@@ -47,68 +51,100 @@ namespace Client.Model.ImportFichier
 
             using (var reader = new StreamReader(chemin))
             {
-                // Lire la première ligne du fichier (en-tête)
-                var enTete = reader.ReadLine();
-                var enTetesCols = enTete.Split(',');
+                // Étape 1 : Lecture et validation des en-têtes
+                var enTetesCols = LireEtVerifierEntetes(reader);
 
-                // Vérifier les en-têtes obligatoires
-                if (!enTetesObligatoires.All(enTetesCols.Contains))
-                {
-                    string enTetes = string.Join(", ", enTetesObligatoires);
-                    throw new FormatException($"Les en-têtes obligatoires sont manquants. Les en-têtes attendus sont : {enTetes}.");
-                }
+                // Étape 2 : Obtenir les index des colonnes
+                var indexColonnes = ObtenirIndexColonnes(enTetesCols);
 
-                // Obtenir l’index des colonnes, y compris celles qui sont optionnelles
-                var indexNom = Array.IndexOf(enTetesCols, "Nom");
-                var indexPrenom = Array.IndexOf(enTetesCols, "Prenom");
-                var indexTelephone = Array.IndexOf(enTetesCols, "Telephone");
-                var indexMail = Array.IndexOf(enTetesCols, "Mail");
-                var indexAdresse = Array.IndexOf(enTetesCols, "Adresse");
-                var indexCodePostal = Array.IndexOf(enTetesCols, "CodePostal");
-
-                // Lire les lignes suivantes (données)
+                // Étape 3 : Parcourir les lignes de données
                 while (!reader.EndOfStream)
                 {
-                    var line = reader.ReadLine();
-                    var values = line.Split(',');
-
-                    // Vérifier que toutes les colonnes obligatoires sont présentes
-                    if (values.Length < enTetesObligatoires.Length)
-                    {
-                        throw new FormatException("Le fichier contient une ligne avec un nombre de colonnes insuffisant.");
-                    }
-
-                    // Formatage du numéro de téléphone
-                    string numTelNonFormat = values[indexTelephone];
-                    string numTelFormat = ConvertirNumeroFormatFrancaisSansEspace(numTelNonFormat);
-
-                    // Créer un objet ProspectVM pour chaque ligne du CSV
-                    var prospect = new Prospect(0, values[indexNom], values[indexPrenom], numTelFormat, DateTime.Now, "", "", "",Statut.NON_CONTACTE);
-                    ProspectVM prospectVM = new ProspectVM(prospect);
-
-                    // Ajouter la source au prospect
-                    prospectVM.sources.Add(source);
-
-                    // Ajout des champs optionnels, s'ils existent
-                    if (indexMail != -1 && !string.IsNullOrWhiteSpace(values[indexMail]))
-                    {
-                        prospectVM.mail = values[indexMail];
-                    }
-                    if (indexAdresse != -1 && !string.IsNullOrWhiteSpace(values[indexAdresse]))
-                    {
-                        prospectVM.adresse = values[indexAdresse];
-                    }
-                    if (indexCodePostal != -1 && !string.IsNullOrWhiteSpace(values[indexCodePostal]))
-                    {
-                        prospectVM.codePostal = values[indexCodePostal];
-                    }
-
-                    // Ajouter le prospect à la liste
+                    var ligne = reader.ReadLine();
+                    ProspectVM prospectVM = TraiterLigne(ligne, indexColonnes, source);
                     listeProspects.Add(prospectVM);
                 }
             }
 
             return listeProspects;
+        }
+
+        
+        private string[] LireEtVerifierEntetes(StreamReader reader)
+        {
+            var enTete = reader.ReadLine();
+            var enTetesCols = enTete.Split(',');
+
+            if (!enTetesObligatoires.All(enTetesCols.Contains))
+            {
+                string enTetes = string.Join(", ", enTetesObligatoires);
+                throw new FormatException($"Les en-têtes obligatoires sont manquants. Les en-têtes attendus sont : {enTetes}.");
+            }
+
+            return enTetesCols;
+        }
+
+       
+        private Dictionary<string, int> ObtenirIndexColonnes(string[] enTetesCols)
+        {
+            Dictionary<string, int> dicoIndex = new Dictionary<string, int>
+            {
+            { "Nom", Array.IndexOf(enTetesCols, "Nom") },
+            { "Prenom", Array.IndexOf(enTetesCols, "Prenom") },
+            { "Telephone", Array.IndexOf(enTetesCols, "Telephone") },
+            { "Mail", Array.IndexOf(enTetesCols, "Mail") },
+            { "Adresse", Array.IndexOf(enTetesCols, "Adresse") },
+            { "CodePostal", Array.IndexOf(enTetesCols, "CodePostal") }
+            };
+
+            return dicoIndex;
+        }
+
+       
+        private ProspectVM TraiterLigne(string ligne, Dictionary<string, int> indexColonnes, string source)
+        {
+            var values = ligne.Split(',');
+
+            // Vérifier que toutes les colonnes obligatoires sont présentes
+            if (values.Length < enTetesObligatoires.Length)
+            {
+                throw new FormatException("Le fichier contient une ligne avec un nombre de colonnes insuffisant.");
+            }
+
+            // Formatage du numéro de téléphone
+            string numTelNonFormat = values[indexColonnes["Telephone"]];
+            string numTelFormat = ConvertirNumeroFormatFrancaisSansEspace(numTelNonFormat);
+
+            // Créer un objet Prospect
+            var prospect = new Prospect(0, values[indexColonnes["Nom"]], values[indexColonnes["Prenom"]], numTelFormat, DateTime.Now);
+
+            // Créer un objet ProspectVM
+            ProspectVM prospectVM = new ProspectVM(prospect)
+            {
+                sources = { source }
+            };
+
+            // Ajout des champs optionnels, s'ils existent
+            AjouterChampsOptionnels(prospectVM, values, indexColonnes);
+
+            return prospectVM;
+        }
+
+        
+        private void AjouterChampsOptionnels(ProspectVM prospectVM, string[] values, Dictionary<string, int> indexColonnes)
+        {
+            if (indexColonnes["Mail"] != -1 && !string.IsNullOrWhiteSpace(values[indexColonnes["Mail"]]))
+            {
+                prospectVM.mail = values[indexColonnes["Mail"]];
+            }
+            if (indexColonnes["Adresse"] != -1 && !string.IsNullOrWhiteSpace(values[indexColonnes["Adresse"]]))
+            {
+                prospectVM.adresse = values[indexColonnes["Adresse"]];
+            }
+            if (indexColonnes["CodePostal"] != -1 && !string.IsNullOrWhiteSpace(values[indexColonnes["CodePostal"]]))
+            {
+                prospectVM.codePostal = values[indexColonnes["CodePostal"]];
+            }
         }
 
     }

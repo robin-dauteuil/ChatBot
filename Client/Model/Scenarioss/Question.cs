@@ -21,18 +21,48 @@ namespace Client.Model.Scenarioss
         /// <summary>
         /// Identifiant unique de la question.
         /// </summary>
-        public int id { get => _id; set => _id = value; }
+        /// exception cref="ArgumentOutOfRangeException">Levée si l'identifiant est inférieur à 0.</exception>
+        public int id 
+        { 
+            get => _id;
+            set
+            {
+                if (value < 0)
+                    throw new ArgumentOutOfRangeException(nameof(value), "L'identifiant de la question doit être un entier positif.");
+                _id = value;
+            }
+        }
 
         /// <summary>
         /// Message associé à la question.
         /// </summary>
-        public string message { get => _message; set => _message = value; }
+        /// exception cref="ArgumentException">Levée si le message est vide ou null.</exception>
+        public string message
+        { 
+            get {return new string(_message); }
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                    throw new ArgumentException("Le message ne peut pas être vide ou null.", nameof(value));
+                _message = value;
+            }
+        }
 
         /// <summary>
         /// Dictionnaire contenant les transitions possibles, où la clé est la réponse
         /// et la valeur est la question suivante.
         /// </summary>
-        public Dictionary<string, Question> transitions { get => _transitions; set => _transitions = value; }
+        public Dictionary<string, Question> transitions
+        {
+            get
+            {
+                return new Dictionary<string, Question>(_transitions); // Retourne une nouvelle instance du dictionnaire
+            }
+            set
+            {
+                _transitions = new Dictionary<string, Question>(value ?? new Dictionary<string, Question>());
+            }
+        }
 
 
         /// <summary>

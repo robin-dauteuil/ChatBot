@@ -34,6 +34,7 @@ namespace Client.Services
         /// <returns>Le texte chiffré.</returns>
         public static string Chiffrer(string texte, string cle)
         {
+            string texteChiffre;
             byte[] cleEtendue = GenererCle(cle);
 
             using (Aes aesAlg = Aes.Create())
@@ -50,9 +51,11 @@ namespace Client.Services
                     {
                         swEncrypt.Write(texte);
                     }
-                    return Convert.ToBase64String(msEncrypt.ToArray());
+                    texteChiffre = Convert.ToBase64String(msEncrypt.ToArray());
                 }
             }
+
+            return texteChiffre;
         }
 
         /// <summary>
@@ -64,7 +67,7 @@ namespace Client.Services
         public static string Dechiffrer(string texteChiffre, string cle)
         {
             byte[] cleEtendue = GenererCle(cle);
-
+            string texteDechiffre;
             using (Aes aesAlg = Aes.Create())
             {
                 aesAlg.Key = cleEtendue;
@@ -77,10 +80,11 @@ namespace Client.Services
                     using (CryptoStream csDecrypt = new CryptoStream(msDecrypt, decryptor, CryptoStreamMode.Read))
                     using (StreamReader srDecrypt = new StreamReader(csDecrypt))
                     {
-                        return srDecrypt.ReadToEnd();
+                        texteDechiffre = srDecrypt.ReadToEnd();
                     }
                 }
             }
+            return texteDechiffre;
         }
 
         /// <summary>
@@ -90,11 +94,20 @@ namespace Client.Services
         /// <returns>Le hachage SHA-256 du texte.</returns>
         public static string HashSHA256(string texte)
         {
+            // Convertir le texte en tableau d'octets
+            byte[] texteEnBytes = Encoding.UTF8.GetBytes(texte);
+
+            // Calculer le hash
+            byte[] hashBytes;
             using (SHA256 sha256 = SHA256.Create())
             {
-                byte[] bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(texte));
-                return BitConverter.ToString(bytes).Replace("-", "").ToLower();
+                hashBytes = sha256.ComputeHash(texteEnBytes);
             }
+
+            // Convertir le hash en chaîne hexadécimale
+            string hashHex = BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
+
+            return hashHex;
         }
     }
 }

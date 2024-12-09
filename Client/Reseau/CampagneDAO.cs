@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Client.Reseau
 {
-    public class CampagneDAO : ICampagneDAO
+    public class CampagneDAO 
     {
         /// <summary>
         /// Client http

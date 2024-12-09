@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Windows.Navigation;
 
 namespace Client.Model.Prospectss.FiltreProspect
 {
@@ -138,12 +139,17 @@ namespace Client.Model.Prospectss.FiltreProspect
             }
         }
 
+
+
+        /// <summary>
+        /// liste des statuts utilisés pour filtrer les prospects.
+        /// </summary>
         public List<Statut> StatutsFiltrees
         {
-            get => _statutsFiltrees;
+            get{ return new List<Statut>(_statutsFiltrees); } 
             set
             {
-                _statutsFiltrees = value;
+                _statutsFiltrees = new List<Statut>(value ?? Enumerable.Empty<Statut>());
                 OnPropertyChanged(nameof(StatutsFiltrees));
                 OnPropertyChanged(nameof(NbFiltres));
             }

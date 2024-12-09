@@ -13,7 +13,10 @@ namespace Client.Model.Scenarioss
         /// <summary>
         /// Obtient la liste des scénarios.
         /// </summary>
-        public List<Scenario> listeScenarios => _listeScenarios;
+        public List<Scenario> listeScenarios
+        {
+            get { return new List<Scenario>(_listeScenarios); }
+        }
 
         /// <summary>
         /// Initialise une nouvelle instance de la classe <see cref="Scenarios"/>.

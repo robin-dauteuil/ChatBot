@@ -48,23 +48,39 @@ namespace Client.Vue.Paramètres
             }
         }
 
+        private string FilterToDigits(string input, int maxLength)
+        {
+            var digits = input.Where(char.IsDigit);
+            return new string(digits.Take(maxLength).ToArray());
+        }
+
         private void TelephoneTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
-            string currentText = new string(textBoxRetirerListeNoire.Text.Where(char.IsDigit).ToArray());
-            if (currentText.Length > 10)
+            int maxLength = Constants.tailleNumTel;
+            string currentText = FilterToDigits(textBoxRetirerListeNoire.Text, maxLength);
+            if (currentText.Length > maxLength)
             {
-                currentText = currentText.Substring(0, 10);
+                currentText = currentText.Substring(0, maxLength);
             }
 
-            // Formater le numéro de téléphone en groupes de 2 chiffres
             if (currentText.Length > 0)
             {
-                currentText = string.Format("{0} {1} {2} {3} {4}",
-                    currentText.Substring(0, Math.Min(2, currentText.Length)),
-                    currentText.Length > 2 ? currentText.Substring(2, Math.Min(2, currentText.Length - 2)) : "",
-                    currentText.Length > 4 ? currentText.Substring(4, Math.Min(2, currentText.Length - 4)) : "",
-                    currentText.Length > 6 ? currentText.Substring(6, Math.Min(2, currentText.Length - 6)) : "",
-                    currentText.Length > 8 ? currentText.Substring(8, Math.Min(2, currentText.Length - 8)) : "").Trim();
+                var formattedText = new StringBuilder();
+
+                // Parcourir le texte par groupes de 2
+                for (int i = 0; i < currentText.Length; i += 2)
+                {
+                    // Ajouter un espace entre les groupes, sauf pour le premier
+                    if (i > 0)
+                    {
+                        formattedText.Append(" ");
+                    }
+
+                    // Ajouter un groupe de 2 caractères (ou moins pour le dernier groupe)
+                    formattedText.Append(currentText.Substring(i, Math.Min(2, currentText.Length - i)));
+                }
+
+                currentText = formattedText.ToString();
             }
 
             textBoxRetirerListeNoire.TextChanged -= TelephoneTextBox_TextChanged;
@@ -76,7 +92,7 @@ namespace Client.Vue.Paramètres
         private async void ButtonRetirerListeNoire_Click(object sender, RoutedEventArgs e)
         {
             string telephoneSansEspaces = textBoxRetirerListeNoire.Text.Replace(" ", "");
-            if ((!telephoneSansEspaces.All(chiffre => char.IsDigit(chiffre))) || telephoneSansEspaces.Length != 10)
+            if (!TelephoneValidateur.EstValide(telephoneSansEspaces))
             {
                 MessageBox.Show(new MessageBoxInfo
                 {
@@ -87,35 +103,39 @@ namespace Client.Vue.Paramètres
                     IconKey = ResourceToken.WarningGeometry,
                     StyleKey = "MessageBoxCustom"
                 });
-                return;
+
             }
-            ApiReponse apiReponse = await _prospectDAO.RetirerListeNoireProspect(telephoneSansEspaces);
-            switch (apiReponse.Success)
+            else
             {
-                case 0:
-                    MessageBox.Show(new MessageBoxInfo
-                    {
-                        Message = apiReponse.Message,
-                        Caption = "Succès",
-                        Button = MessageBoxButton.OK,
-                        IconBrushKey = ResourceToken.SuccessBrush,
-                        IconKey = ResourceToken.SuccessGeometry,
-                        StyleKey = "MessageBoxCustom"
-                    });
-                    this.Close();
-                    break;
-                default:
-                    MessageBox.Show(new MessageBoxInfo
-                    {
-                        Message = apiReponse.Message,
-                        Caption = "Erreur",
-                        Button = MessageBoxButton.OK,
-                        IconBrushKey = ResourceToken.AccentBrush,
-                        IconKey = ResourceToken.ErrorGeometry,
-                        StyleKey = "MessageBoxCustom"
-                    });
-                    break;
+                ApiReponse apiReponse = await _prospectDAO.RetirerListeNoireProspect(telephoneSansEspaces);
+                switch (apiReponse.Success)
+                {
+                    case 0:
+                        MessageBox.Show(new MessageBoxInfo
+                        {
+                            Message = apiReponse.Message,
+                            Caption = "Succès",
+                            Button = MessageBoxButton.OK,
+                            IconBrushKey = ResourceToken.SuccessBrush,
+                            IconKey = ResourceToken.SuccessGeometry,
+                            StyleKey = "MessageBoxCustom"
+                        });
+                        this.Close();
+                        break;
+                    default:
+                        MessageBox.Show(new MessageBoxInfo
+                        {
+                            Message = apiReponse.Message,
+                            Caption = "Erreur",
+                            Button = MessageBoxButton.OK,
+                            IconBrushKey = ResourceToken.AccentBrush,
+                            IconKey = ResourceToken.ErrorGeometry,
+                            StyleKey = "MessageBoxCustom"
+                        });
+                        break;
+                }
             }
+                
         }
     }
 }
