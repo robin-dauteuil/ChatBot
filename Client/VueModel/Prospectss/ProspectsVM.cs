@@ -153,25 +153,10 @@ namespace Client.VueModel.Prospectss
         /// </summary>
         /// <param name="chemin">Le chemin du fichier CSV à importer.</param>
         /// <param name="source">La source d'importation pour ces prospects</param>
-        /// <returns>Retourne un booléen indiquant si l'importation a réussi ou échoué.</returns>
+        /// <returns>ApiReponse contenant le code et messaeg de reussite ou d'erreur</returns>
         public async Task<ApiReponse> ImporterCSV(List<ProspectVM> listeVm)
         {
 
-            /*
-            IFichierImporteur importeurCSV = new FichierCSVImporteur();
-
-            // Importe les données du fichier CSV en une liste de ProspectVM.
-            List<ProspectVM> listeVm = new List<ProspectVM>();
-            listeVm = importeurCSV.ImporterFichier(chemin, source);
-
-            // Utilise le DAO pour importer la liste des prospects dans la base de données.
-            bool result = await _prospectDAO.ImporterProspects(ConvertirListeEnProspects(listeVm));
-
-            // Met à jour la liste des prospects dans l'application après l'importation.
-            await SetProspects();
-
-            
-            return result;*/
 
             ApiReponse result = await _prospectDAO.ImporterProspects(ConvertirListeEnProspects(listeVm));
 
@@ -180,6 +165,11 @@ namespace Client.VueModel.Prospectss
             return result;
         }
 
+        /// <summary>
+        /// Construit un message d'erreur pour les prospects importés
+        /// </summary>
+        /// <param name="prospects">Liste des prospects à importer</param>
+        /// <returns>message d'erreur</returns>
         public async Task<StringBuilder> ProspectInfoImporter(List<Prospect> prospects)
         {
             // Initialiser les listes comme vides
@@ -207,25 +197,25 @@ namespace Client.VueModel.Prospectss
 
                 if (doublonsNumero.Count > 0)
                 {
-                    message.Append("Les numéros de téléphone suivants existent déjà dans la base de données : ");
+                    message.Append(Ressources.Strings.erreurNumTelExiste);
                     foreach (Prospect prospect in doublonsNumero)
                     {
                         message.Append(prospect.telephone + ", ");
                     }
                     message.Remove(message.Length - 2, 2);
-                    message.Append(".\n \n Ils ne seront donc pas rajouté et la source leur sera rajouté. \n \n \n");
+                    message.Append(".\n \n "+Ressources.Strings.numTelPasRajoute +"\n \n \n");
                 }
                 if (troisSourcesOuPlus.Count > 0)
                 {
-                    message.Append("Les prospects suivants ont déjà 3 sources : ");
+                    message.Append(Ressources.Strings.prospect3sources);
                     foreach (Prospect prospect in troisSourcesOuPlus)
                     {
                         message.Append(prospect.telephone + ", ");
                     }
                     message.Remove(message.Length - 2, 2);
-                    message.Append(".\n \nCes prospects existent déjà et la nouvelle source ne leur sera donc pas rajouté. \n \n \n");
+                    message.Append(".\n \n"+Ressources.Strings.prospectExistePasNouvelleSource+"\n \n \n");
                 }
-                message.Append("Voulez-vous continuer l'importation ?");
+                message.Append(Ressources.Strings.confImportation);
 
             }
             return message;
@@ -249,11 +239,21 @@ namespace Client.VueModel.Prospectss
             await SetProspects();
         }
 
+
+        /// <summary>
+        /// Récupère la liste des sources de prospects
+        /// </summary>
+        /// <returns>Liste des sources</returns>
         public async Task<List<string>> RecupererToutesSources()
         {
             return await _prospectDAO.RecupererToutesSources();
         }
 
+
+        /// <summary>
+        /// Filtre les prospects en fonction des filtres passés en paramètre
+        /// </summary>
+        /// <param name="filtres">Filtre à utiliser</param>
         public async void FiltrerProspect(FiltresProspects filtres)
         {
             IFiltreurProspect filtreur = new FiltreurProspect();
@@ -262,7 +262,11 @@ namespace Client.VueModel.Prospectss
             _model.SetProspects(prospectsFiltres);
         }
 
-
+        /// <summary>
+        /// Recherche un prospect dans la liste des prospects
+        /// </summary>
+        /// <param name="recherche">nom,prenom ou numero de telephone du prospect</param>
+        /// <returns></returns>
         public async Task RechercherProspect(string recherche)
         {
             IFiltreurProspect filtreur = new FiltreurProspect();
@@ -271,11 +275,20 @@ namespace Client.VueModel.Prospectss
             _model.SetProspects(prospectsFiltres);
         }
 
+        /// <summary>
+        /// Retourne la liste des prospects selectionnés
+        /// </summary>
+        /// <returns>liste ProspectVM</returns>
         public List<ProspectVM> ListeProspectsSelectionnes()
         {
             return _listeProspects.Where(p => p.EstSelectionne).ToList();
         }
 
+        /// <summary>
+        /// Ajoute un prospect à la liste noire
+        /// </summary>
+        /// <param name="prospectVM">prospect à ajouter à la liste noire</param>
+        /// <returns></returns>
         public async Task<ApiReponse> AjouterListeNoireProspect(ProspectVM prospectVM)
         {
             ApiReponse apiReponse = await _prospectDAO.AjouterListeNoireProspect(prospectVM.model.idProspect);
@@ -283,11 +296,26 @@ namespace Client.VueModel.Prospectss
             return apiReponse;
         }
 
-
+        /// <summary>
+        /// Ajoute une source à un prospect
+        /// </summary>
+        /// <param name="vueModel">prospect à modifier</param>
+        /// <returns></returns>
         public async Task AjouterSourceProspect(ProspectVM vueModel)
         {
             await _prospectDAO.AjouterSourceProspect(vueModel.model);
             await SetProspects();
+        }
+
+
+        /// <summary>
+        /// Retire un prospect de la liste noire
+        /// </summary>
+        /// <param name="telephone">telephone du prospect à retirer de la liste noire</param>
+        /// <returns></returns>
+        public async Task<ApiReponse> RetirerListeNoireProspect(string telephone)
+        {
+           return await _prospectDAO.RetirerListeNoireProspect(telephone);
         }
         #endregion
     }

@@ -1,6 +1,7 @@
 ﻿using Client.Model.Prospectss;
 using Client.Reseau;
 using Client.VueModel;
+using Client.VueModel.Prospectss;
 using HandyControl.Data;
 using System;
 using System.Collections.Generic;
@@ -26,6 +27,8 @@ namespace Client.Vue.Paramètres
     public partial class FenetreRetirerDeListeNoire : Window
     {
         private IProspectDAO _prospectDAO;
+
+        private ProspectsVM _prospectsVM = new ProspectsVM(new Prospects());
         public FenetreRetirerDeListeNoire()
         {
             InitializeComponent();
@@ -107,7 +110,7 @@ namespace Client.Vue.Paramètres
             }
             else
             {
-                ApiReponse apiReponse = await _prospectDAO.RetirerListeNoireProspect(telephoneSansEspaces);
+                ApiReponse apiReponse = await _prospectsVM.RetirerListeNoireProspect(telephoneSansEspaces);
                 switch (apiReponse.Success)
                 {
                     case 0:

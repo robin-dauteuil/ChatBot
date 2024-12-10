@@ -13,6 +13,13 @@ namespace Client.Vue.Prospectss
         private ProspectVM prospectVM;
         private Frame mainFrame;
 
+
+        /// <summary>
+        /// Initialise une nouvelle instance de la classe <see cref="PageProfilProspect"/>.
+        /// </summary>
+        /// <param name="mainFrame">cadre principal de la fenetre</param>
+        /// <param name="prospectsVM">ProspectsVM de la page principale</param>
+        /// <param name="prospectVM">ProspectVM à afficher</param>
         public PageProfilProspect(Frame mainFrame, ProspectsVM prospectsVM, ProspectVM prospectVM)
         {
             InitializeComponent();

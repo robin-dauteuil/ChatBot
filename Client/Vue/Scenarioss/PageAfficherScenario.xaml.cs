@@ -99,7 +99,7 @@ namespace Client.Vue.Scenarioss
             Button boutonPrincipal = contenuNoeudQuestion.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
             if (boutonPrincipal == null)
             {
-                throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
+                throw new ExceptionArbre(Ressources.Strings.erreurArbreBtnPrincipal);
             }
             boutonPrincipal.Content = question.message;
 
@@ -123,7 +123,7 @@ namespace Client.Vue.Scenarioss
                 Button boutonPrincipalReponse = contenuNoeudReponse.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
                 if (boutonPrincipalReponse == null)
                 {
-                    throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
+                    throw new ExceptionArbre(Ressources.Strings.erreurArbreBtnPrincipal);
                 }
                 boutonPrincipalReponse.Content = transition.Key;
 

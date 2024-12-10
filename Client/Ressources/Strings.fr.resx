@@ -117,8 +117,20 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="attention" xml:space="preserve">
+    <value>attention</value>
+  </data>
   <data name="aucunProspect" xml:space="preserve">
     <value>Aucun prospect sélectionné</value>
+  </data>
+  <data name="champIncomplet" xml:space="preserve">
+    <value>Veuillez remplir tous les champs</value>
+  </data>
+  <data name="confirmation" xml:space="preserve">
+    <value>Confirmation</value>
+  </data>
+  <data name="confirmeModif" xml:space="preserve">
+    <value>Voulez-vous vraiment modifier ce prospect ?</value>
   </data>
   <data name="erreur" xml:space="preserve">
     <value>Erreur</value>
@@ -126,10 +138,61 @@
   <data name="erreurInatendue" xml:space="preserve">
     <value>Erreur inatendue</value>
   </data>
+  <data name="erreurMinTel10" xml:space="preserve">
+    <value>Le téléphone n'est pas valide, il doit contenir 10 caractères.</value>
+  </data>
+  <data name="erreurModifProspect" xml:space="preserve">
+    <value>Erreur lors de la modification du prospect.</value>
+  </data>
+  <data name="erreurNumTelUtilise" xml:space="preserve">
+    <value>Le numéro de téléphone est déjà utilisé par un autre prospect.</value>
+  </data>
   <data name="erreurSupp" xml:space="preserve">
-    <value>Erreur suppression</value>
+    <value>Erreur lors de la suppression des prospects.</value>
   </data>
   <data name="erreurTel" xml:space="preserve">
     <value>Erreur numéro de téléphone</value>
+  </data>
+  <data name="auMoins1Source" xml:space="preserve">
+    <value>Veuillez ajouter au moins une source.</value>
+  </data>
+  <data name="entrezSource" xml:space="preserve">
+    <value>Entrez la source...</value>
+  </data>
+  <data name="erreurReseau" xml:space="preserve">
+    <value>Erreur réseau</value>
+  </data>
+  <data name="confirmeSuppression" xml:space="preserve">
+    <value>Voulez-vous vraiment supprimer définitivement ces prospects ?</value>
+  </data>
+  <data name="succesSupp" xml:space="preserve">
+    <value>Tous les prospects ont été supprimés avec succès.</value>
+  </data>
+  <data name="succes" xml:space="preserve">
+    <value>Succès</value>
+  </data>
+  <data name="ajouterListeNoire" xml:space="preserve">
+    <value>Ajouter à la liste noire</value>
+  </data>
+  <data name="confirmListenoire" xml:space="preserve">
+    <value>Voulez-vous vraiment ajouter ce prospect à la liste noire ? \n
+ Cela implique que vous n'aurez plus de données sur ce prospect.\n
+Vous ne pourrez plus le contacter de nouveau.</value>
+  </data>
+  <data name="confirmSuppNoeud" xml:space="preserve">
+    <value>Voulez-vous vraiment supprimer ce noeud et tous ses descendants ?</value>
+  </data>
+  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="erreurArbreBtnPrincipal" type="System.Resources.ResXNullRef, System.Windows.Forms">
+    <value />
+  </data>
+  <data name="erreurRacine" xml:space="preserve">
+    <value>Le noeud racine n'a pas été trouvé</value>
+  </data>
+  <data name="confirmQuitterScenario" xml:space="preserve">
+    <value>Le scénario n'a pas été enregistré. Voulez-vous vraiment quitter ?</value>
+  </data>
+  <data name="erreurnomScenario" xml:space="preserve">
+    <value>Le nom du scénario ne peut pas être vide.</value>
   </data>
 </root>

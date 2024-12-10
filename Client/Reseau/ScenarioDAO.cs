@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace Client.Reseau
 {
-    internal class ScenarioDAO : IScenarioDAO
+    internal class ScenarioDAO : ClientDAO,IScenarioDAO
     {
         /// <summary>
         /// Client HTTP
@@ -25,18 +25,7 @@ namespace Client.Reseau
         /// </summary>
         public ScenarioDAO()
         {
-            //HttpClientHandler handler = new HttpClientHandler();
-            //handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) =>
-            //{
-            //    // Compare the server's fingerprint to the known fingerprint
-            //    if (cert.GetCertHashString() == "B1ECCA8AA49E72D3A05376DA5B8700B1F9A5B72C")
-            //    {
-            //        return true;
-            //    }
-            //    return false;
-            //};
-            //this.client = new HttpClient(handler);
-
+            
             this.client = new HttpClient();
         }
 
@@ -107,7 +96,7 @@ namespace Client.Reseau
         /// <summary>
         /// Supprime un scénario de la base de données.
         /// </summary>
-        /// <param name="idScenario"></param>
+        /// <param name="idScenario">id du Scenarion à supprimer</param>
         /// <returns></returns>
         /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de la suppression du scénario.</exception>
         public async Task<ApiReponse> SupprimerScenario(int idScenario)
@@ -139,8 +128,8 @@ namespace Client.Reseau
         /// <summary>
         /// Vérifie si un scénario est référencé dans Conversations.
         /// </summary>
-        /// <param name="idScenario"></param>
-        /// <returns></returns>
+        /// <param name="idScenario">id du Scenario à vérifier</param>
+        /// <returns>ApiReponse qui contient le message et le code de réussite ou d'echec de l'operation</returns>
         /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de la vérifiaction des questions du scénario.</exception>
         public async Task<ApiReponse> VerifierQuestionsScenario(int idScenario)
         {

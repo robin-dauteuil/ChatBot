@@ -26,7 +26,6 @@ namespace Client.VueModel
         {
             if (object.Equals(stockage, valeur)) return false;
             stockage = valeur;
-            // Log.DebugFormat("{0}.{1} = {2}", this.GetType().Name, nomPropriete, stockage);
             this.Notifier(nomPropriete);
             return true;
         }

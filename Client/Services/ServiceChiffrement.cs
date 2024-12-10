@@ -22,7 +22,8 @@ namespace Client.Services
         {
             using (SHA256 sha256 = SHA256.Create())
             {
-                return sha256.ComputeHash(Encoding.UTF8.GetBytes(cle));
+                byte[] sha = sha256.ComputeHash(Encoding.UTF8.GetBytes(cle));
+                return sha;
             }
         }
 

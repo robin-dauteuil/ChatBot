@@ -34,12 +34,24 @@ namespace Client.Vue
 
         private ProspectsVM _prospectsVM;
 
+        private ScenariosVM _scenariosVM;
 
+        /// <summary>
+        /// Vue-Modèle des prospects
+        /// </summary>
         public ProspectsVM ProspectsVM
         {
             get => _prospectsVM;
         }
-        public ScenariosVM ScenariosVM { get; }
+
+
+        /// <summary>
+        /// Vue-Modèle des scénarios
+        /// </summary>
+        public ScenariosVM ScenariosVM 
+        {
+            get { return _scenariosVM; } 
+        }
 
         public FenetrePrincipale()
         {
@@ -47,9 +59,9 @@ namespace Client.Vue
             Loaded += OnMainWindowLoaded;
 
             _prospectsVM = new ProspectsVM(new Prospects());
-            ScenariosVM = new ScenariosVM(new Scenarios());
-            ProspectsVM?.SetProspects();
-            ScenariosVM?.SetScenarios();
+            _scenariosVM = new ScenariosVM(new Scenarios());
+            _prospectsVM?.SetProspects();
+            _scenariosVM?.SetScenarios();
         }
 
         private void OnMainWindowLoaded(object sender, RoutedEventArgs e)
@@ -64,9 +76,10 @@ namespace Client.Vue
         /// <param name="item"></param>
         private void menuSelectedItem(SideMenuItem item)
         {
-
+            int fontSizeSelected = 14;
             int fontSize = 12;  
             int iconSize = 25;
+            int iconDefaultSize = 30;
             if (_previousSelectedItem != null)
             {
                 _previousSelectedItem.FontSize = fontSize;
@@ -81,12 +94,12 @@ namespace Client.Vue
             }
 
             item.IsSelected = true;
-            item.FontSize = 14;
+            item.FontSize = fontSizeSelected;
             _previousSelectedItem = item;
             if (item.Icon is Image selectedIcon)
             {
-                selectedIcon.Width = 30;
-                selectedIcon.Height = 30;
+                selectedIcon.Width = iconDefaultSize;
+                selectedIcon.Height = iconDefaultSize;
                 selectedIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + "Bleu.png"));
             }
             _previousSelectedItem.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0070c0"));

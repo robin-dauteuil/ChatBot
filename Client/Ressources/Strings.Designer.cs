@@ -61,11 +61,147 @@ namespace Client.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Ajouter à la liste noire.
+        /// </summary>
+        public static string ajouterListeNoire {
+            get {
+                return ResourceManager.GetString("ajouterListeNoire", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à attention.
+        /// </summary>
+        public static string attention {
+            get {
+                return ResourceManager.GetString("attention", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Aucun Message.
+        /// </summary>
+        public static string aucunMessage {
+            get {
+                return ResourceManager.GetString("aucunMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Aucun prospect sélectionné.
         /// </summary>
         public static string aucunProspect {
             get {
                 return ResourceManager.GetString("aucunProspect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Veuillez ajouter au moins une source..
+        /// </summary>
+        public static string auMoins1Source {
+            get {
+                return ResourceManager.GetString("auMoins1Source", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Veuillez remplir tous les champs.
+        /// </summary>
+        public static string champIncomplet {
+            get {
+                return ResourceManager.GetString("champIncomplet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Voulez-vous continuer l&apos;importation ?.
+        /// </summary>
+        public static string confImportation {
+            get {
+                return ResourceManager.GetString("confImportation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Confirmation.
+        /// </summary>
+        public static string confirmation {
+            get {
+                return ResourceManager.GetString("confirmation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Voulez-vous vraiment modifier ce prospect ?.
+        /// </summary>
+        public static string confirmeModif {
+            get {
+                return ResourceManager.GetString("confirmeModif", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Voulez-vous vraiment supprimer définitivement ces prospects ?.
+        /// </summary>
+        public static string confirmeSuppression {
+            get {
+                return ResourceManager.GetString("confirmeSuppression", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Voulez-vous vraiment ajouter ce prospect à la liste noire ?               Cela implique que vous n&apos;aurez plus de données sur ce prospect.
+        ///Vous ne pourrez plus le contacter de nouveau..
+        /// </summary>
+        public static string confirmListenoire {
+            get {
+                return ResourceManager.GetString("confirmListenoire", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Le scénario n&apos;a pas été enregistré. Voulez-vous vraiment quitter ?.
+        /// </summary>
+        public static string confirmQuitterScenario {
+            get {
+                return ResourceManager.GetString("confirmQuitterScenario", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Voulez-vous vraiment supprimer ce noeud et tous ses descendants ?.
+        /// </summary>
+        public static string confirmSuppNoeud {
+            get {
+                return ResourceManager.GetString("confirmSuppNoeud", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Le scénario n&apos;a pas été enregistré. Voulez-vous vraiment quitter ?.
+        /// </summary>
+        public static string confQuitterScenario {
+            get {
+                return ResourceManager.GetString("confQuitterScenario", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Êtes-vous sûr de vouloir enregistrer ce scénario ?.
+        /// </summary>
+        public static string confSuppScenario {
+            get {
+                return ResourceManager.GetString("confSuppScenario", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Entrez la source....
+        /// </summary>
+        public static string entrezSource {
+            get {
+                return ResourceManager.GetString("entrezSource", resourceCulture);
             }
         }
         
@@ -79,6 +215,15 @@ namespace Client.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Le bouton principal n&apos;a pas été trouvé.
+        /// </summary>
+        public static string erreurArbreBtnPrincipal {
+            get {
+                return ResourceManager.GetString("erreurArbreBtnPrincipal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Erreur inatendue.
         /// </summary>
         public static string erreurInatendue {
@@ -88,7 +233,88 @@ namespace Client.Ressources {
         }
         
         /// <summary>
-        ///   Recherche une chaîne localisée semblable à Erreur suppression.
+        ///   Recherche une chaîne localisée semblable à Le téléphone n&apos;est pas valide, il doit contenir 10 caractères..
+        /// </summary>
+        public static string erreurMinTel10 {
+            get {
+                return ResourceManager.GetString("erreurMinTel10", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Erreur lors de la modification du prospect..
+        /// </summary>
+        public static string erreurModifProspect {
+            get {
+                return ResourceManager.GetString("erreurModifProspect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Le nom du scénario ne peut pas être vide..
+        /// </summary>
+        public static string erreurnomScenario {
+            get {
+                return ResourceManager.GetString("erreurnomScenario", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Les numéros de téléphone suivants existent déjà dans la base de données : .
+        /// </summary>
+        public static string erreurNumTelExiste {
+            get {
+                return ResourceManager.GetString("erreurNumTelExiste", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Le numéro de téléphone est déjà utilisé par un autre prospect..
+        /// </summary>
+        public static string erreurNumTelUtilise {
+            get {
+                return ResourceManager.GetString("erreurNumTelUtilise", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Les questions ne peuvent pas être vides..
+        /// </summary>
+        public static string erreurQuestion {
+            get {
+                return ResourceManager.GetString("erreurQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Le noeud racine n&apos;a pas été trouvé.
+        /// </summary>
+        public static string erreurRacine {
+            get {
+                return ResourceManager.GetString("erreurRacine", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Une question ne peut pas avoir 2 réponses identiques..
+        /// </summary>
+        public static string erreurReponsesIdentiques {
+            get {
+                return ResourceManager.GetString("erreurReponsesIdentiques", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Erreur réseau.
+        /// </summary>
+        public static string erreurReseau {
+            get {
+                return ResourceManager.GetString("erreurReseau", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Erreur lors de la suppression des prospects..
         /// </summary>
         public static string erreurSupp {
             get {
@@ -102,6 +328,60 @@ namespace Client.Ressources {
         public static string erreurTel {
             get {
                 return ResourceManager.GetString("erreurTel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Ils ne seront donc pas rajouté et la source leur sera rajouté. .
+        /// </summary>
+        public static string numTelPasRajoute {
+            get {
+                return ResourceManager.GetString("numTelPasRajoute", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Les prospects suivants ont déjà 3 sources : .
+        /// </summary>
+        public static string prospect3sources {
+            get {
+                return ResourceManager.GetString("prospect3sources", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Ces prospects existent déjà et la nouvelle source ne leur sera donc pas rajouté. .
+        /// </summary>
+        public static string prospectExistePasNouvelleSource {
+            get {
+                return ResourceManager.GetString("prospectExistePasNouvelleSource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Le scénario n&apos;est pas valide :                                                                                  .
+        /// </summary>
+        public static string scenarioInvalide {
+            get {
+                return ResourceManager.GetString("scenarioInvalide", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Succès.
+        /// </summary>
+        public static string succes {
+            get {
+                return ResourceManager.GetString("succes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Tous les prospects ont été supprimés avec succès..
+        /// </summary>
+        public static string succesSupp {
+            get {
+                return ResourceManager.GetString("succesSupp", resourceCulture);
             }
         }
     }

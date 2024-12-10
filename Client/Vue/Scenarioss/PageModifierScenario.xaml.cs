@@ -97,7 +97,7 @@ namespace Client.Vue.Scenarioss
             Button boutonPrincipal = contenuNoeudQuestion.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
             if (boutonPrincipal == null)
             {
-                throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
+                throw new ExceptionArbre(Ressources.Strings.erreurArbreBtnPrincipal);
             }
             boutonPrincipal.Content = question.message;
 
@@ -121,7 +121,7 @@ namespace Client.Vue.Scenarioss
                 Button boutonPrincipalReponse = contenuNoeudReponse.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
                 if (boutonPrincipalReponse == null)
                 {
-                    throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
+                    throw new ExceptionArbre(Ressources.Strings.erreurArbreBtnPrincipal);
                 }
                 boutonPrincipalReponse.Content = transition.Key;
 
@@ -452,6 +452,8 @@ namespace Client.Vue.Scenarioss
         /// <param name="fin">vrai si c'est le dernier niveau</param>
         private void DessinerFond(TreeNode noeud, int profondeur, bool fin = false)
         {
+
+            int grdlenght = 100;
             // On récupère la position du noeud et sa hauteur pour trouver la hauteur du fond
             double positionNoeud = tcMain.GetNodeY(noeud);
             double hauteurNoeud = noeud.DesiredSize.Height;
@@ -462,7 +464,7 @@ namespace Client.Vue.Scenarioss
             // Création de la grille du fond
             Grid grilleFond = new Grid();
             ColumnDefinition col1 = new ColumnDefinition();
-            col1.Width = new GridLength(100);
+            col1.Width = new GridLength(grdlenght);
             ColumnDefinition col2 = new ColumnDefinition();
             col2.Width = new GridLength(1, GridUnitType.Star);
             grilleFond.ColumnDefinitions.Add(col1);
@@ -535,16 +537,7 @@ namespace Client.Vue.Scenarioss
         /// <returns></returns>
         private int ObtenirProfondeurNoeud(TreeNode noeud)
         {
-            int profondeur = 0;
-            TreeNode neoudCourant = noeud;
-
-            // Tant qu'on n'est pas à la racine
-            while (neoudCourant != null && neoudCourant.Name != tcMain.Root)
-            {
-                profondeur++;
-                neoudCourant = TreeNode.GetParentElement(neoudCourant);
-            }
-
+            int profondeur = noeud.ObtenirProfondeurNoeud(noeud, tcMain);
             return profondeur;
         }
 
@@ -714,7 +707,7 @@ namespace Client.Vue.Scenarioss
 
             if (string.IsNullOrWhiteSpace(TxtNomScenario.Text))
             {
-                res = "Le nom du scénario ne peut pas être vide.";
+                res = Ressources.Strings.erreurnomScenario;
             }
 
             return res;
@@ -730,7 +723,7 @@ namespace Client.Vue.Scenarioss
 
             if (!VerifierQuestionsPasVides(ObtenirNoeudRacine()))
             {
-                res = "Les questions ne peuvent pas être vides.";
+                res = Ressources.Strings.erreurQuestion;
             }
 
             return res;
@@ -770,7 +763,7 @@ namespace Client.Vue.Scenarioss
 
             if (!VerifierReponsesPasIdentiques(ObtenirNoeudRacine()))
             {
-                res = "Une question ne peut pas avoir 2 réponses identiques.";
+                res = Ressources.Strings.erreurReponsesIdentiques;
             }
 
             return res;
@@ -826,7 +819,7 @@ namespace Client.Vue.Scenarioss
             Button boutonPrincipal = grid.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
             if (boutonPrincipal == null)
             {
-                throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
+                throw new ExceptionArbre(Ressources.Strings.erreurArbreBtnPrincipal);
             }
 
             return boutonPrincipal.Content.ToString();
@@ -843,7 +836,7 @@ namespace Client.Vue.Scenarioss
 
             if (noeudRacine == null)
             {
-                throw new ExceptionArbre("Le noeud racine n'a pas été trouvé");
+                throw new ExceptionArbre(Ressources.Strings.erreurRacine);
             }
 
             return noeudRacine;
@@ -870,8 +863,8 @@ namespace Client.Vue.Scenarioss
             {
                 MessageBoxResult? result = MessageBox.Show(new MessageBoxInfo
                 {
-                    Message = "Le scénario n'a pas été enregistré. Voulez-vous vraiment quitter ?",
-                    Caption = "Confirmation",
+                    Message = Ressources.Strings.confirmQuitterScenario,
+                    Caption = Ressources.Strings.confirmation,
                     Button = MessageBoxButton.YesNo,
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.WarningGeometry,

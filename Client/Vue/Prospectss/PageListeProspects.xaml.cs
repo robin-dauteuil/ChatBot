@@ -42,7 +42,13 @@ namespace Client.Vue.Prospectss
         private FenetreImporterFichier fenetreImporterFichier;
         private FiltresProspects filtres = new FiltresProspects();
 
-        public FiltresProspects Filtres { get => filtres; }
+        public FiltresProspects Filtres 
+        { 
+            get 
+            { 
+                return filtres; 
+            } 
+        }
 
         public PageListeProspects(Frame frame, ProspectsVM prospectsVM)
         {
@@ -100,7 +106,7 @@ namespace Client.Vue.Prospectss
                 MessageBox.Show(new MessageBoxInfo
                 {
                     Message = ex.Message,
-                    Caption = "Erreur réseau",
+                    Caption = Ressources.Strings.erreurReseau,
                     Button = MessageBoxButton.OK,
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.ErrorGeometry,
@@ -326,19 +332,20 @@ namespace Client.Vue.Prospectss
         /// <returns>True si la souris est au-dessus du DataGrid, sinon false.</returns>
         private bool IsMouseOverDataGrid(DependencyObject element)
         {
+            bool result = false;
             // Si l'élément est null, on retourne false
-            if (element == null) return false;
+            if (element == null) result = false;
 
             // Si on trouve un DataGridRow ou une DataGridCell dans les parents, on est sur le DataGrid
             while (element != null)
             {
                 if (element is DataGridRow || element is DataGridCell || element is DataGrid)
-                    return true;
+                    result = true;
 
                 element = VisualTreeHelper.GetParent(element);
             }
 
-            return false;
+            return result;
         }
 
         /// <summary>
@@ -426,20 +433,16 @@ namespace Client.Vue.Prospectss
             if (DataGridProspects.Items.Cast<ProspectVM>().Any(p => p.EstSelectionne))
             {
                 MessageBoxResult result = MessageBox.Show(new MessageBoxInfo
-
                 {
-                    Message = "Voulez-vous vraiment supprimer définitivement ces prospects ?",
-                    Caption = "Confirmation",
+                    Message = Ressources.Strings.confirmeSuppression,
+                    Caption = Ressources.Strings.confirmation,
                     Button = MessageBoxButton.YesNo,
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.AskGeometry,
                     StyleKey = "MessageBoxCustom"
                 });
-                if (result == MessageBoxResult.No)
-                {
-                    return; //on annule la suppression
-                }
-                else
+
+                if (result == MessageBoxResult.Yes)
                 {
                     bool res = await prospectsVM.SupprimerListProspects();
                     if (res)
@@ -448,8 +451,8 @@ namespace Client.Vue.Prospectss
 
                         MessageBox.Show(new MessageBoxInfo
                         {
-                            Message = "Tous les prospects ont été supprimés avec succès.",
-                            Caption = "Succès",
+                            Message = Ressources.Strings.succesSupp,
+                            Caption = Ressources.Strings.succes,
                             Button = MessageBoxButton.OK,
                             IconBrushKey = ResourceToken.SuccessBrush,
                             IconKey = ResourceToken.SuccessGeometry,
@@ -464,8 +467,8 @@ namespace Client.Vue.Prospectss
                     {
                         MessageBox.Show(new MessageBoxInfo
                         {
-                            Message = "Erreur lors de la suppression des prospects.",
-                            Caption = "Erreur",
+                            Message = Ressources.Strings.erreurSupp,
+                            Caption = Ressources.Strings.erreur,
                             Button = MessageBoxButton.OK,
                             IconBrushKey = ResourceToken.AccentBrush,
                             IconKey = ResourceToken.ErrorGeometry,
@@ -473,6 +476,7 @@ namespace Client.Vue.Prospectss
                         });
                     }
                 }
+                
             }
 
             
@@ -491,7 +495,7 @@ namespace Client.Vue.Prospectss
                 }
                 else
                 {
-                    listeNoireMenuItem.Header = "Ajouter à la liste noire";
+                    listeNoireMenuItem.Header = Ressources.Strings.ajouterListeNoire;
                     ModifierProspectMenuItem.Visibility = Visibility.Visible;
                     SupprimerProspectMenuItem.Visibility = Visibility.Visible;
                 }
@@ -547,10 +551,8 @@ namespace Client.Vue.Prospectss
             {
                 if (DataGridProspects.SelectedItem is ProspectVM prospectVM)
                 {
-                    var result = MessageBox.Show("Voulez-vous vraiment ajouter ce prospect à la liste noire ? \n" +
-                        "Cela implique que vous n'aurez plus de données sur ce prospect.\n" +
-                        "Vous ne pourrez plus le contacter de nouveau.",
-                        "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                    var result = MessageBox.Show(Ressources.Strings.confirmListenoire,
+                        Ressources.Strings.confirmation, MessageBoxButton.YesNo, MessageBoxImage.Question);
 
                     if (result == MessageBoxResult.Yes && prospectVM.statut != Statut.LISTE_NOIRE)
                     {
@@ -561,7 +563,7 @@ namespace Client.Vue.Prospectss
                                 MessageBox.Show(new MessageBoxInfo
                                 {
                                     Message = apiReponse.Message,
-                                    Caption = "Succès",
+                                    Caption = Ressources.Strings.succes,
                                     Button = MessageBoxButton.OK,
                                     IconBrushKey = ResourceToken.SuccessBrush,
                                     IconKey = ResourceToken.SuccessGeometry,
@@ -571,7 +573,7 @@ namespace Client.Vue.Prospectss
                                 MessageBox.Show(new MessageBoxInfo
                                 {
                                     Message = apiReponse.Message,
-                                    Caption = "Erreur",
+                                    Caption = Ressources.Strings.erreur,
                                     Button = MessageBoxButton.OK,
                                     IconBrushKey = ResourceToken.AccentBrush,
                                     IconKey = ResourceToken.ErrorGeometry,
@@ -586,7 +588,7 @@ namespace Client.Vue.Prospectss
                 MessageBox.Show(new MessageBoxInfo
                 {
                     Message = ex.Message,
-                    Caption = "Erreur réseau",
+                    Caption = Ressources.Strings.erreurReseau,
                     Button = MessageBoxButton.OK,
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.ErrorGeometry,
@@ -602,8 +604,8 @@ namespace Client.Vue.Prospectss
                 // confirmation par l'utilisateur
                 MessageBoxResult result = MessageBox.Show(new MessageBoxInfo
                 {
-                    Message = "Voulez-vous vraiment supprimer définitivement ce prospect ?",
-                    Caption = "Confirmation",
+                    Message = Ressources.Strings.confirmeSuppression,
+                    Caption = Ressources.Strings.confirmation,
                     Button = MessageBoxButton.YesNo,
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.AskGeometry,
@@ -621,8 +623,8 @@ namespace Client.Vue.Prospectss
                     {
                         MessageBox.Show(new MessageBoxInfo
                         {
-                            Message = "Prospect supprimé avec succès.",
-                            Caption = "Succès",
+                            Message = Ressources.Strings.succesSupp,
+                            Caption = Ressources.Strings.succes,
                             Button = MessageBoxButton.OK,
                             IconBrushKey = ResourceToken.SuccessBrush,
                             IconKey = ResourceToken.SuccessGeometry,
@@ -633,8 +635,8 @@ namespace Client.Vue.Prospectss
                     {
                         MessageBox.Show(new MessageBoxInfo
                         {
-                            Message = "Erreur lors de la suppression du prospect.",
-                            Caption = "Erreur",
+                            Message = Ressources.Strings.erreurSupp,
+                            Caption = Ressources.Strings.erreur,
                             Button = MessageBoxButton.OK,
                             IconBrushKey = ResourceToken.AccentBrush,
                             IconKey = ResourceToken.ErrorGeometry,
@@ -648,7 +650,7 @@ namespace Client.Vue.Prospectss
                 MessageBox.Show(new MessageBoxInfo
                 {
                     Message = ex.Message,
-                    Caption = "Erreur réseau",
+                    Caption = Ressources.Strings.erreurReseau,
                     Button = MessageBoxButton.OK,
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.ErrorGeometry,

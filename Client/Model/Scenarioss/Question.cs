@@ -56,7 +56,7 @@ namespace Client.Model.Scenarioss
         {
             get
             {
-                return new Dictionary<string, Question>(_transitions); // Retourne une nouvelle instance du dictionnaire
+                return new Dictionary<string, Question>(_transitions); 
             }
             set
             {

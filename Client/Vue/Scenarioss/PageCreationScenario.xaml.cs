@@ -257,8 +257,8 @@ namespace Client.Vue.Scenarioss
         {
             MessageBoxResult? result = MessageBox.Show(new MessageBoxInfo
             {
-                Message = "Voulez-vous vraiment supprimer ce noeud et tous ses descendants ?",
-                Caption = "Confirmation",
+                Message = Ressources.Strings.confirmSuppNoeud,
+                Caption = Ressources.Strings.confirmation,
                 Button = MessageBoxButton.YesNo,
                 IconBrushKey = ResourceToken.AccentBrush,
                 IconKey = ResourceToken.AskGeometry,
@@ -376,11 +376,11 @@ namespace Client.Vue.Scenarioss
             double hauteurFond = hauteurNoeud + tcMain.VerticalBuffer;
             // On récupère la grille du noeud pour savoir si c'est une question ou une réponse grâce au tag
             Grid grilleNoeud = (Grid)noeud.Content;
-
+            int gridlengh = 100;
             // Création de la grille du fond
             Grid grilleFond = new Grid();
             ColumnDefinition col1 = new ColumnDefinition();
-            col1.Width = new GridLength(100);
+            col1.Width = new GridLength(gridlengh);
             ColumnDefinition col2 = new ColumnDefinition();
             col2.Width = new GridLength(1, GridUnitType.Star);
             grilleFond.ColumnDefinitions.Add(col1);
@@ -454,15 +454,7 @@ namespace Client.Vue.Scenarioss
         private int ObtenirProfondeurNoeud(TreeNode noeud)
         {
             int profondeur = 0;
-            TreeNode neoudCourant = noeud;
-
-            // Tant qu'on n'est pas à la racine
-            while (neoudCourant != null && neoudCourant.Name != tcMain.Root)
-            {
-                profondeur++;
-                neoudCourant = TreeNode.GetParentElement(neoudCourant);
-            }
-
+            profondeur = noeud.ObtenirProfondeurNoeud();
             return profondeur;
         }
 
@@ -477,9 +469,9 @@ namespace Client.Vue.Scenarioss
             var enfantsNoeuds = noeud.TreeChildren;
 
             // Récursivement collecter tous les descendants
-            foreach (var enfantNoeud in enfantsNoeuds)
+            foreach (TreeNode enfantNoeud in enfantsNoeuds)
             {
-                CollecterNoeudsASupprimer(enfantNoeud, noeudsASupprimer);
+                noeudsASupprimer.AddRange(enfantNoeud.CollecterNoeudsASupprimer(enfantNoeud));
             }
 
             // Ajouter le nœud actuel
@@ -495,8 +487,8 @@ namespace Client.Vue.Scenarioss
         {
             MessageBoxResult? result = MessageBox.Show(new MessageBoxInfo
             {
-                Message = "Êtes-vous sûr de vouloir enregistrer ce scénario ?",
-                Caption = "Confirmation",
+                Message = Ressources.Strings.confSuppScenario,
+                Caption = Ressources.Strings.confirmation,
                 Button = MessageBoxButton.YesNo,
                 IconBrushKey = ResourceToken.AccentBrush,
                 IconKey = ResourceToken.AskGeometry,
@@ -516,7 +508,7 @@ namespace Client.Vue.Scenarioss
                             MessageBox.Show(new MessageBoxInfo
                             {
                                 Message = apiReponse.Message,
-                                Caption = "Succès",
+                                Caption = Ressources.Strings.succes,
                                 Button = MessageBoxButton.OK,
                                 IconBrushKey = ResourceToken.SuccessBrush,
                                 IconKey = ResourceToken.SuccessGeometry,
@@ -529,7 +521,7 @@ namespace Client.Vue.Scenarioss
                             MessageBox.Show(new MessageBoxInfo
                             {
                                 Message = apiReponse.Message,
-                                Caption = "Erreur",
+                                Caption = Ressources.Strings.erreur,
                                 Button = MessageBoxButton.OK,
                                 IconBrushKey = ResourceToken.AccentBrush,
                                 IconKey = ResourceToken.ErrorGeometry,
@@ -543,7 +535,7 @@ namespace Client.Vue.Scenarioss
                     MessageBox.Show(new MessageBoxInfo
                     {
                         Message = ex.Message,
-                        Caption = "Erreur réseau",
+                        Caption = Ressources.Strings.erreurReseau,
                         Button = MessageBoxButton.OK,
                         IconBrushKey = ResourceToken.AccentBrush,
                         IconKey = ResourceToken.ErrorGeometry,
@@ -555,7 +547,7 @@ namespace Client.Vue.Scenarioss
                     MessageBox.Show(new MessageBoxInfo
                     {
                         Message = ex.Message,
-                        Caption = "Erreur",
+                        Caption = Ressources.Strings.erreur,
                         Button = MessageBoxButton.OK,
                         IconBrushKey = ResourceToken.AccentBrush,
                         IconKey = ResourceToken.ErrorGeometry,
@@ -578,8 +570,8 @@ namespace Client.Vue.Scenarioss
             {
                 MessageBox.Show(new MessageBoxInfo
                 {
-                    Message = "Le scénario n'est pas valide :\n\n" + message,
-                    Caption = "Erreur",
+                    Message = Ressources.Strings.scenarioInvalide+ "\n\n" + message,
+                    Caption = Ressources.Strings.erreur,
                     Button = MessageBoxButton.OK,
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.ErrorGeometry,
@@ -632,7 +624,7 @@ namespace Client.Vue.Scenarioss
 
             if (string.IsNullOrWhiteSpace(TxtNomScenario.Text))
             {
-                res = "Le nom du scénario ne peut pas être vide.";
+                res = Ressources.Strings.erreurnomScenario;
             }
 
             return res;
@@ -648,7 +640,7 @@ namespace Client.Vue.Scenarioss
 
             if (!VerifierQuestionsPasVides(ObtenirNoeudRacine()))
             {
-                res = "Les questions ne peuvent pas être vides.";
+                res = Ressources.Strings.erreurQuestion;
             }
 
             return res;
@@ -688,7 +680,7 @@ namespace Client.Vue.Scenarioss
 
             if (!VerifierReponsesPasIdentiques(ObtenirNoeudRacine()))
             {
-                res = "Une question ne peut pas avoir 2 réponses identiques.";
+                res = Ressources.Strings.erreurReponsesIdentiques;
             }
 
             return res;
@@ -730,7 +722,7 @@ namespace Client.Vue.Scenarioss
         /// </summary>
         /// <param name="noeud"></param>
         /// <returns></returns>
-        /// <exception cref="Exception">si le contenu du noeud n'est pas trouvé</exception>
+        /// <exception cref="ExceptionArbre">si le contenu du noeud n'est pas trouvé</exception>
         private string RecupererTexteNoeud(TreeNode noeud)
         {
             // Récupérer le contenu du noeud
@@ -744,7 +736,7 @@ namespace Client.Vue.Scenarioss
             Button boutonPrincipal = grid.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
             if (boutonPrincipal == null)
             {
-                throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
+                throw new ExceptionArbre(Ressources.Strings.erreurArbreBtnPrincipal);
             }
 
             return boutonPrincipal.Content.ToString();
@@ -753,16 +745,10 @@ namespace Client.Vue.Scenarioss
         /// <summary>
         /// Permet d'obtenir le noeud racine de l'arbre
         /// </summary>
-        /// <returns></returns>
-        /// <exception cref="ExceptionArbre"></exception>
+        /// <returns>le noeud racine</returns>
         private TreeNode ObtenirNoeudRacine()
         {
-            TreeNode noeudRacine = tcMain.FindName(tcMain.Root) as TreeNode;
-
-            if (noeudRacine == null)
-            {
-                throw new ExceptionArbre("Le noeud racine n'a pas été trouvé");
-            }
+            TreeNode noeudRacine = tcMain.ObtenirNoeudRacine();
 
             return noeudRacine;
         }
@@ -788,8 +774,8 @@ namespace Client.Vue.Scenarioss
             {
                 MessageBoxResult? result = MessageBox.Show(new MessageBoxInfo
                 {
-                    Message = "Le scénario n'a pas été enregistré. Voulez-vous vraiment quitter ?",
-                    Caption = "Confirmation",
+                    Message = Ressources.Strings.confirmQuitterScenario,
+                    Caption = Ressources.Strings.confirmation,
                     Button = MessageBoxButton.YesNo,
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.WarningGeometry,

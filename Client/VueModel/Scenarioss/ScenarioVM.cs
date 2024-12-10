@@ -14,48 +14,85 @@ using Client.Exceptions;
 
 namespace Client.VueModel.Scenarioss
 {
+
+    /// <summary>
+    /// Représente une vue-modèle pour un scénario, reliant le modèle de scénario et son conteneur d'arbre (TreeContainer).
+    /// Fournit des méthodes pour manipuler et visualiser les scénarios sous forme d'arborescences.
+    /// </summary>
     public class ScenarioVM : Notificateur
     {
 
         private Scenario model;
         private TreeContainer treeContainer;
 
+
+        /// <summary>
+        /// Obtient le modèle sous-jacent associé à cette vue-modèle.
+        /// </summary>
         public Scenario Model { get { return model; } }
 
+
+        /// <summary>
+        /// Obtient ou définit le conteneur d'arbre associé au scénario.
+        /// </summary>
         public TreeContainer TreeContainer
         {
             get { return treeContainer; }
             set { treeContainer = value; }
         }
 
+
+        /// <summary>
+        /// Obtient ou définit l'identifiant du scénario.
+        /// </summary>
         public int Id
         {
             get { return model.id; }
             set { model.id = value; }
         }
 
+
+        /// <summary>
+        /// Obtient ou définit le nom du scénario.
+        /// </summary>
         public string Nom
         {
             get { return model.nom; }
             set { model.nom = value; }
         }
 
+
+        /// <summary>
+        /// Obtient la question initiale du scénario.
+        /// </summary>
         public Question QuestionInitiale
         {
             get { return model.questionInitiale; }
         }
 
+
+        /// <summary>
+        /// Obtient ou définit la date de modification du scénario.
+        /// </summary>
         public DateTime? DateModification
         {
             get { return model.dateModification; }
             set { model.dateModification = value; }
         }
 
+
+        /// <summary>
+        /// Obtient le message de la première question du scénario.
+        /// </summary>
         public string PremiereQuestion
         {
             get { return model.questionInitiale.message; }
         }
 
+
+        /// <summary>
+        /// Obtient le nombre total de nœuds (questions et transitions) dans l'arbre du scénario.
+        /// </summary>
         public int NbNoeuds
         {
             get
@@ -87,24 +124,43 @@ namespace Client.VueModel.Scenarioss
             return nbNoeuds;
         }
 
+
+        /// <summary>
+        /// Initialise une nouvelle instance de la classe <see cref="ScenarioVM"/> avec un modèle de scénario et un conteneur d'arbre.
+        /// </summary>
+        /// <param name="model">Scenario model</param>
+        /// <param name="treeContainer"></param>
         public ScenarioVM(Scenario model, TreeContainer treeContainer)
         {
             this.model = model;
             this.treeContainer = treeContainer;
         }
 
+
+        /// <summary>
+        /// Initialise une nouvelle instance de la classe <see cref="ScenarioVM"/> avec un modèle de scénario.
+        /// </summary>
+        /// <param name="model">Scenario model</param>
         public ScenarioVM(Scenario model)
         {
             this.model = model;
             treeContainer = new TreeContainer();
         }
 
+
+        /// <summary>
+        /// Initialise une nouvelle instance de la classe <see cref="ScenarioVM"/> avec un conteneur d'arbre.
+        /// </summary>
+        /// <param name="treeContainer">conteneur d'arbre</param>
         public ScenarioVM(TreeContainer treeContainer)
         {
             model = new Scenario();
             this.treeContainer = treeContainer;
         }
 
+        /// <summary>
+        /// Initialise une nouvelle instance de la classe <see cref="ScenarioVM"/>.
+        /// </summary>
         public ScenarioVM()
         {
             model = new Scenario();
@@ -122,7 +178,7 @@ namespace Client.VueModel.Scenarioss
 
             if (noeudRacine == null)
             {
-                throw new ExceptionArbre("Le noeud racine n'a pas été trouvé");
+                throw new ExceptionArbre(Ressources.Strings.erreurRacine);
             }
 
             Question questionInitiale = NoeudVersQuestion(noeudRacine);
@@ -183,7 +239,7 @@ namespace Client.VueModel.Scenarioss
             Button boutonPrincipal = grid.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
             if (boutonPrincipal == null)
             {
-                throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
+                throw new ExceptionArbre(Ressources.Strings.erreurArbreBtnPrincipal);
             }
 
             return boutonPrincipal.Content.ToString();
