@@ -11,6 +11,7 @@ using System.Windows.Controls;
 using System.Xml.Linq;
 using System.ComponentModel;
 using Client.Exceptions;
+using Client.Vue.Scenarioss.Ressources;
 
 namespace Client.VueModel.Scenarioss
 {
@@ -115,15 +116,10 @@ namespace Client.VueModel.Scenarioss
         /// <summary>
         /// Crée les questions du scénario à partir du treeContainer
         /// </summary>
-        /// <exception cref="Exception">se lève si le noeud racine n'est pas trouvé</exception>
         public void CreerQuestionsScenario()
         {
-            TreeNode noeudRacine = treeContainer.FindName(treeContainer.Root) as TreeNode;
-
-            if (noeudRacine == null)
-            {
-                throw new ExceptionArbre("Le noeud racine n'a pas été trouvé");
-            }
+            TreeContainerManager manager = new TreeContainerManager(treeContainer);
+            TreeNode noeudRacine = manager.ObtenirNoeudRacine();
 
             Question questionInitiale = NoeudVersQuestion(noeudRacine);
 
