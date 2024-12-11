@@ -4,9 +4,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
-using Client.Vue.Scenarioss.ArbreScenarios.GraphLayout;
+using Client.Vue.Scenarioss.Ressources.GraphLayout;
 
-namespace Client.Vue.Scenarioss.ArbreScenarios.TreeContainer
+namespace Client.Vue.Scenarioss.Ressources.TreeContainer
 {
     public class TreeContainer : Panel
     {

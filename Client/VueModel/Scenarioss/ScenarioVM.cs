@@ -1,5 +1,5 @@
 ﻿using Client.Model.Scenarioss;
-using Client.Vue.Scenarioss.ArbreScenarios.TreeContainer;
+using Client.Vue.Scenarioss.Ressources.TreeContainer;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
