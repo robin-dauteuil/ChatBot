@@ -56,7 +56,7 @@ namespace Client.VueModel.Prospectss
             {
                 _listeProspectComplete = prospects.Select(p => new ProspectVM(p)).ToList();
             }
-            listeProspects = _listeProspectComplete;
+            //listeProspects = _listeProspectComplete;
         }
 
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -271,6 +271,7 @@ namespace Client.VueModel.Prospectss
         public async void FiltrerProspect(FiltresProspects filtres)
         {
             IFiltreurProspect filtreur = new FiltreurProspect();
+            ListTotal();
             List<ProspectVM> listeFilter = await filtreur.Filtrer(_listeProspectComplete, filtres);
             List<Prospect> prospectsFiltres = listeFilter.Select(vm => vm.model).ToList();
             _model.SetProspects(prospectsFiltres);
