@@ -112,6 +112,7 @@ namespace Client.Vue
                     previousIcon.Height = iconSize;
                     previousIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + ".png"));
                     _previousSelectedItem.Foreground = new SolidColorBrush(Colors.Black);
+                    _previousSelectedItem.IsSelected = false;
                 }
             }
 

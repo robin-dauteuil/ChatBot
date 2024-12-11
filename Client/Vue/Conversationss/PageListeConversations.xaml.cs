@@ -42,8 +42,15 @@ namespace Client.Vue.Conversationss
             this.prospectsVM.PropertyChanged += ProspectsVM_PropertyChanged;
             this.prospectVMSelectionne = prospectVMSelectionne;
             Loaded += async(sender, e) => await onLoadWindow();
-            
-            
+            FenetrePrincipale window = (FenetrePrincipale)Application.Current.MainWindow;
+            if (window.conversationsMenu.IsSelected == false && window.accueilMenu.IsSelected)
+            {
+                window.menuSelectedItem(window.conversationsMenu);
+                window.accueilMenu.IsSelected = false;
+                window.PreviousSelectedItem = window.conversationsMenu;
+            }
+
+
         }
 
         public async Task onLoadWindow()
