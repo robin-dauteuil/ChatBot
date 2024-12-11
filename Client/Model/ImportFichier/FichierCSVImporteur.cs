@@ -16,19 +16,14 @@ namespace Client.Model.ImportFichier
         private readonly string[] enTetesObligatoires = { "Nom", "Prenom", "Telephone" };
         private readonly string[] enTetesOptionnels = { "Mail", "Adresse", "CodePostal" };
 
-
         /// <summary>
         /// Initialise une nouvelle instance de la classe <see cref="FichierCSVImporteur"/>.
-        /// Configure les en-têtes obligatoires attendus et le format du fichier comme étant "CSV".
         /// </summary>
         public FichierCSVImporteur()
         {
             enTetesAttendus = enTetesObligatoires;
             format = "CSV";
         }
-
-
-
 
         /// <summary>
         /// Importe un fichier CSV de prospects et retourne une liste de prospects convertis en objets <see cref="ProspectVM"/>.
@@ -65,11 +60,9 @@ namespace Client.Model.ImportFichier
                     listeProspects.Add(prospectVM);
                 }
             }
-
             return listeProspects;
         }
 
-        
         private string[] LireEtVerifierEntetes(StreamReader reader)
         {
             var enTete = reader.ReadLine();
@@ -84,7 +77,7 @@ namespace Client.Model.ImportFichier
             return enTetesCols;
         }
 
-       
+
         private Dictionary<string, int> ObtenirIndexColonnes(string[] enTetesCols)
         {
             Dictionary<string, int> dicoIndex = new Dictionary<string, int>
@@ -100,7 +93,7 @@ namespace Client.Model.ImportFichier
             return dicoIndex;
         }
 
-       
+
         private ProspectVM TraiterLigne(string ligne, Dictionary<string, int> indexColonnes, string source)
         {
             var values = ligne.Split(',');
@@ -130,7 +123,7 @@ namespace Client.Model.ImportFichier
             return prospectVM;
         }
 
-        
+
         private void AjouterChampsOptionnels(ProspectVM prospectVM, string[] values, Dictionary<string, int> indexColonnes)
         {
             if (indexColonnes["Mail"] != -1 && !string.IsNullOrWhiteSpace(values[indexColonnes["Mail"]]))
@@ -146,6 +139,5 @@ namespace Client.Model.ImportFichier
                 prospectVM.codePostal = values[indexColonnes["CodePostal"]];
             }
         }
-
     }
 }

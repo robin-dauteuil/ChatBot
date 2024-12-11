@@ -2,6 +2,7 @@
 using Client.Model.Prospectss;
 using Client.Model.Prospectss.FiltreProspect;
 using Client.Reseau;
+using Client.VueModel.Conversationss;
 using System.ComponentModel;
 using System.Text;
 
@@ -14,7 +15,6 @@ namespace Client.VueModel.Prospectss
 
         private List<ProspectVM> _listeProspects;
         private List<ProspectVM> _listeProspectComplete;
-
         public List<ProspectVM> listProspectComplete
         {
             get => _listeProspectComplete;
@@ -30,6 +30,11 @@ namespace Client.VueModel.Prospectss
             get
             {
                 return _listeProspects;
+            }
+            set
+            {
+                _listeProspects = new List<ProspectVM>(value);
+                Notifier(nameof(listeProspects));
             }
         }
 
@@ -51,6 +56,7 @@ namespace Client.VueModel.Prospectss
             {
                 _listeProspectComplete = prospects.Select(p => new ProspectVM(p)).ToList();
             }
+            listeProspects = _listeProspectComplete;
         }
 
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -103,12 +109,20 @@ namespace Client.VueModel.Prospectss
         public async Task SetProspects()
         {
             _model.SetProspects(await _prospectDAO.RecupererTousProspects());
-
+            _listeProspectComplete = _model.listeProspects.Select(p => new ProspectVM(p)).ToList();
         }
 
         public async Task RecupererProspectsAvecConversationEnCours(List<Prospect> prospects)
         {
             _model.SetProspects(await conversationDAO.RecupererProspectsAvecConversationEnCours(prospects));
+
+            listeProspects = new List<ProspectVM>();
+            foreach (var prospect in _model.listeProspects)
+            {
+                _listeProspects.Add(new ProspectVM(prospect));
+
+            }
+
         }
 
 
@@ -184,7 +198,7 @@ namespace Client.VueModel.Prospectss
 
             StringBuilder message = new StringBuilder();
 
-            if(troisSourcesOuPlus.Count > 0)
+            if (troisSourcesOuPlus.Count > 0)
             {
                 foreach (Prospect prospect in troisSourcesOuPlus)
                 {
@@ -203,7 +217,7 @@ namespace Client.VueModel.Prospectss
                         message.Append(prospect.telephone + ", ");
                     }
                     message.Remove(message.Length - 2, 2);
-                    message.Append(".\n \n "+Ressources.Strings.numTelPasRajoute +"\n \n \n");
+                    message.Append(".\n \n " + Ressources.Strings.numTelPasRajoute + "\n \n \n");
                 }
                 if (troisSourcesOuPlus.Count > 0)
                 {
@@ -213,7 +227,7 @@ namespace Client.VueModel.Prospectss
                         message.Append(prospect.telephone + ", ");
                     }
                     message.Remove(message.Length - 2, 2);
-                    message.Append(".\n \n"+Ressources.Strings.prospectExistePasNouvelleSource+"\n \n \n");
+                    message.Append(".\n \n" + Ressources.Strings.prospectExistePasNouvelleSource + "\n \n \n");
                 }
                 message.Append(Ressources.Strings.confImportation);
 
@@ -307,7 +321,6 @@ namespace Client.VueModel.Prospectss
             await SetProspects();
         }
 
-
         /// <summary>
         /// Retire un prospect de la liste noire
         /// </summary>
@@ -315,7 +328,19 @@ namespace Client.VueModel.Prospectss
         /// <returns></returns>
         public async Task<ApiReponse> RetirerListeNoireProspect(string telephone)
         {
-           return await _prospectDAO.RetirerListeNoireProspect(telephone);
+            return await _prospectDAO.RetirerListeNoireProspect(telephone);
+        }
+
+        public async Task ChargerConversationsPourTousProspects()
+        {
+            foreach (var prospectVM in listeProspects)
+            {
+                // Récupérer la conversation pour le prospect donné
+                var conversation = await conversationDAO.RecupererConversationProspectEnCours(prospectVM.model.idProspect);
+            }
+
+            // Notifie que la liste a changé
+            Notifier(nameof(listeProspects));
         }
         #endregion
     }

@@ -12,7 +12,7 @@ namespace Client.Model.Conversationss
     /// Représente une conversation dans le cadre d'une campagne.
     /// Une conversation est associée à un prospect et contient des messages échangés ainsi que son état actuel.
     /// </summary>
-    public class Conversation 
+    public class Conversation
     {
         private int _id;
         private EtatConversation _etat;
@@ -22,7 +22,7 @@ namespace Client.Model.Conversationss
         private int _idProspect;
 
 
-        
+
 
         /// <summary>
         /// id de la conversation
@@ -126,7 +126,5 @@ namespace Client.Model.Conversationss
             this._messages = messages;
             this._questionActuelle = questionActuelle;
         }
-
-        
     }
 }
