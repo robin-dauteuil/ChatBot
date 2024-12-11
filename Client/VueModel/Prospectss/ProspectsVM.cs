@@ -33,8 +33,7 @@ namespace Client.VueModel.Prospectss
             }
         }
 
-        //public List<ProspectVM> ProspectsSelectionnes { get => _prospectsSelectionnes; set => _prospectsSelectionnes = value; }
-
+        
         public ProspectsVM(Prospects model)
         {
             _model = model;
@@ -73,6 +72,7 @@ namespace Client.VueModel.Prospectss
                 _listeProspects.Add(new ProspectVM(prospect));
             }
             Notifier(nameof(listeProspects));
+            ListTotal();
         }
 
         /// <summary>
@@ -106,6 +106,12 @@ namespace Client.VueModel.Prospectss
 
         }
 
+
+        /// <summary>
+        /// Récupère les prospects avec une conversation en cours
+        /// </summary>
+        /// <param name="prospects">prospects </param>
+        /// <returns>prospects avec une conversation en cours</returns>
         public async Task RecupererProspectsAvecConversationEnCours(List<Prospect> prospects)
         {
             _model.SetProspects(await conversationDAO.RecupererProspectsAvecConversationEnCours(prospects));

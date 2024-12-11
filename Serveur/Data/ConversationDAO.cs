@@ -11,9 +11,17 @@ namespace Serveur.Data
 {
     public class ConversationDAO : IConversationDAO
     {
-        private IBDDConnector _connector = new BDDConnectorSQLite();
-        public ConversationDAO()
-        { }
+        private IBDDConnector _connector;
+
+        /// <summary>
+        /// Constructeur par défaut, initialise le connecteur BDD par injection de dépendance.
+        /// </summary>
+        /// <param name="bddconnector"></param>
+        public ConversationDAO(IBDDConnector bddconnector)
+        {
+            _connector = bddconnector;
+
+        }
 
         /// <summary>
         /// Récupère la conversation en cours d'un prospect donné.

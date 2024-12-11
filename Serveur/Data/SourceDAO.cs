@@ -16,9 +16,9 @@ namespace Serveur.Data
 
         private IBDDConnector _connector;
 
-        public SourceDAO()
+        public SourceDAO(IBDDConnector connector)
         {
-            _connector = new BDDConnectorSQLite();
+            _connector = connector;
         }
 
         /// <summary>

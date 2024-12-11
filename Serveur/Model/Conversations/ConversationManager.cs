@@ -13,16 +13,38 @@ namespace Serveur.Model.Conversations
         /// </summary>
         private static ConversationManager instance;
 
-        private IConversationDAO conversationDAO = new ConversationDAO();
+        private IConversationDAO conversationDAO;
 
         public static ConversationManager Instance
         {
             get
             {
-                if (instance == null) instance = new ConversationManager();
                 return instance;
             }
         }
+
+
+        private ConversationManager(IConversationDAO conversationDAO)
+        {
+            this.conversationDAO = conversationDAO;
+        }
+
+
+        /// <summary>
+        /// Initialise l'instance unique de ScenarioManager
+        /// </summary>
+        /// <param name="scenarioDAO">Dépendance pour accéder aux scénarios</param>
+        public static ConversationManager Initialize(IConversationDAO scenarioDAO)
+        {
+            if (instance != null)
+            {
+                throw new InvalidOperationException("ConversationManager a déjà été initialisé.");
+            }
+            instance = new ConversationManager(scenarioDAO);
+            return instance;
+        }
+
+
 
         /// <summary>
         /// Filtre une liste de prospects pour récupérer ceux qui ont une conversation en cours.

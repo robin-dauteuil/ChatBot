@@ -18,10 +18,13 @@ namespace Serveur.Controllers
     public class ChatBotController : ControllerBase
     {
 
-        private ChatBotManager ChatBotManager = ChatBotManager.Instance;
+        private ChatBotManager _chatBotManager;
 
 
-
+        public ChatBotController(ChatBotManager chatBotManager)
+        {
+            _chatBotManager = chatBotManager;
+        }
 
 
 
@@ -37,7 +40,7 @@ namespace Serveur.Controllers
             try
             {
                 // Appel de la méthode pour récupérer tous les scénarios
-                var scenarios = await ChatBotManager.RecupererTousScenarios();
+                var scenarios = await _chatBotManager.RecupererTousScenarios();
 
                 // Vérifie si des scénarios sont trouvés
                 result = (scenarios != null && scenarios.Any())
@@ -75,7 +78,7 @@ namespace Serveur.Controllers
                 string nomCampagne = campagneDto.NomCampagne;
 
                 // Traiter la campagne ici
-                ChatBotManager.Instance.DeclencherCampagne(scenario, prospects, nomCampagne);
+                _chatBotManager.DeclencherCampagne(scenario, prospects, nomCampagne);
 
                 return Ok("Campagne déclenchée avec succès.");
             }

@@ -19,11 +19,14 @@ namespace Serveur.Data
         private string sel1;
         private string sel2;
         private IBDDConnector _connector;
-        public ProspectDAO()
+        private ISourceDAO _sourceDAO;
+
+        public ProspectDAO(IBDDConnector connector, ISourceDAO sourceDAO)
         {
             sel1 = "sel1";
             sel2 = "scelle2";
-            _connector = new BDDConnectorSQLite();
+            _connector = connector;
+            _sourceDAO = sourceDAO;
         }
 
         /// <summary>
@@ -237,8 +240,8 @@ namespace Serveur.Data
                     WHERE idStatus != 4";
 
                 // Création de la commande SQL
-                using (var command = await _connector.CreateCommandAsync(query))
-                using (var reader = await command.ExecuteReaderAsync())
+                var command = await _connector.CreateCommandAsync(query);
+                var reader = await command.ExecuteReaderAsync();
                 {
                     while (await reader.ReadAsync())
                     {
@@ -269,14 +272,14 @@ namespace Serveur.Data
                         INNER JOIN provenir P ON S.idSource = P.idSource 
                         WHERE P.idProspect = @idProspect";
 
-                    using (var commandSources = await _connector.CreateCommandAsync(querySources, ("@idProspect", prospect.idProspect)))
-                    using (var readerSources = await commandSources.ExecuteReaderAsync())
+                    var commandSources = await _connector.CreateCommandAsync(querySources, ("@idProspect", prospect.idProspect));
+                    var readerSources = await commandSources.ExecuteReaderAsync();
+                    
+                    while (await readerSources.ReadAsync())
                     {
-                        while (await readerSources.ReadAsync())
-                        {
-                            prospect.sources.Add(readerSources.GetString(0));
-                        }
+                        prospect.sources.Add(readerSources.GetString(0));
                     }
+                    
                 }
             }
             finally
@@ -860,8 +863,8 @@ namespace Serveur.Data
         /// <returns>True si l'ajout a réussi, sinon False.</returns>
         public async Task<bool> AjouterSourceProspect(Prospect prospect)
         {
-            try
-            {
+            bool res = false;
+            
                 if (_connector.Connection.State == ConnectionState.Closed)
                     await _connector.Connection.OpenAsync();
 
@@ -875,8 +878,8 @@ namespace Serveur.Data
                 if (statusProspect != 4 && idProspect > 0)
                 {
                     // Récupération des sources existantes pour ce prospect
-                    var sourceDAO = new SourceDAO();
-                    List<string> listSourceDeProspect = await sourceDAO.RecupererSourcesDeProspect(idProspect);
+                    
+                    List<string> listSourceDeProspect = await _sourceDAO.RecupererSourcesDeProspect(idProspect);
 
                     // S'il n'a pas atteint le seuil maximum de sources
                     if (listSourceDeProspect.Count < maxSource)
@@ -889,7 +892,7 @@ namespace Serveur.Data
                         // Ajouter chaque source au prospect
                         foreach (string source in prospect.sources)
                         {
-                            int idSource = await sourceDAO.InsererSourceSiInexistante(source);
+                            int idSource = await _sourceDAO.InsererSourceSiInexistante(source);
                             if (idSource > 0)
                             {
                                 using (var command = await _connector.CreateCommandAsync(insertProvenirQuery,
@@ -901,22 +904,15 @@ namespace Serveur.Data
                             }
                         }
 
-                        return true;
+                        res = true;
                     }
                 }
 
-                return false;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de l'ajout des sources au prospect : {ex.Message}");
-                return false;
-            }
-            finally
-            {
-                if (_connector.Connection.State == ConnectionState.Open)
-                    await _connector.Connection.CloseAsync();
-            }
+             
+            
+            
+
+            return res; 
         }
 
         /// <summary>
@@ -954,10 +950,6 @@ namespace Serveur.Data
                         };
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de la récupération du prospect par email : {ex.Message}");
             }
             finally
             {

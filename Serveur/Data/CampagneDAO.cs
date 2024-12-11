@@ -6,7 +6,7 @@ using Serveur.Model.Conversations;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
 
-namespace Serveur.ChatBotProj.Data
+namespace Serveur.Data
 {
     /// <summary>
     /// Classe DAO (Data Access Object) pour gérer les opérations liées aux campagnes dans la base de données.
@@ -14,7 +14,13 @@ namespace Serveur.ChatBotProj.Data
     public class CampagneDAO : ICampagneDAO
     {
         // Instance du connecteur à la base de données
-        private IBDDConnector _connector = new BDDConnectorSQLite();
+        private IBDDConnector _connector;
+
+
+        public CampagneDAO(IBDDConnector connector)
+        {
+            _connector = connector;
+        }
 
         /// <summary>
         /// Crée une campagne et initialise une conversation associée pour un prospect donné.
@@ -78,8 +84,7 @@ namespace Serveur.ChatBotProj.Data
             }
             catch (Exception ex)
             {
-                // Gérer les erreurs et les afficher dans la console
-                Console.WriteLine($"Erreur lors de la création de la campagne : {ex.Message}");
+                
                 success = false;
             }
             finally
@@ -106,8 +111,7 @@ namespace Serveur.ChatBotProj.Data
                 JOIN Conversations conv ON c.idCampagne = conv.idCampagne
                 WHERE conv.idConversation = @idConversation";
 
-            try
-            {
+
                 await _connector.Connection.OpenAsync();
                 using (var command = await _connector.CreateCommandAsync(query,
                     ("@idConversation", idConversation)))
@@ -115,12 +119,7 @@ namespace Serveur.ChatBotProj.Data
                     var result = await command.ExecuteScalarAsync();
                     return result?.ToString(); // Retourne le nom de la campagne ou null si non trouvé
                 }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de la récupération du nom de la campagne : {ex.Message}");
-                throw;
-            }
+                        
         }
 
 

@@ -18,9 +18,9 @@ namespace Serveur.Controllers
         ProspectManager prospectManager;
 
 
-        public ProspectControlleur()
+        public ProspectControlleur(ProspectManager prospectManager)
         {
-            prospectManager = new ProspectManager();
+          this.prospectManager = prospectManager;
         }
 
 
@@ -29,17 +29,13 @@ namespace Serveur.Controllers
         /// </summary>
         /// <returns>La liste de tous les prospects</returns>
         [HttpGet("RecupererTousProspects")]
-        public async Task<ActionResult<IEnumerable<string>>> RecupererTousProspects()
+        public async Task<ActionResult<IEnumerable<Prospect>>> RecupererTousProspects()
         {
-            ActionResult<IEnumerable<string>> result = new BadRequestResult();
             IEnumerable<Prospect> prospects = await prospectManager.RecupererTousProspects();
 
-            if (prospects != null)
-            {
-                result = Ok(prospects);
-            }
+            
 
-            return result;
+            return Ok(prospects);
         }
 
 

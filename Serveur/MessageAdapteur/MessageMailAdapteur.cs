@@ -18,9 +18,10 @@ namespace Serveur.ChatBotProj
         private ProspectManager prospectManager;
         private readonly MailServiceBase mailService = new MessageMailService();
 
-        public MessageMailAdapteur()
+
+        public MessageMailAdapteur(ProspectManager prospectManager)
         {
-            prospectManager = new ProspectManager();
+            this.prospectManager = prospectManager;
         }
 
         /// <summary>
@@ -31,14 +32,9 @@ namespace Serveur.ChatBotProj
         /// <param name="prospect">Prospect destinataire du message.</param>
         public void EnvoyerMessage(string nomCampagne, string message, Prospect prospect)
         {
-            try
-            {
+            
                 mailService.EnvoyerMail(nomCampagne, message, prospect);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de l'envoi du mail au prospect {prospect.nom} : {ex.Message}");
-            }
+            
         }
 
         /// <summary>

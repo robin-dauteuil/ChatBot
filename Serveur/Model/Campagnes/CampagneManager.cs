@@ -1,4 +1,3 @@
-using Serveur.ChatBotProj.Data;
 using Serveur.Data;
 using Serveur.Model.Conversations;
 
@@ -11,7 +10,7 @@ namespace Serveur.Model.Campagnes
         /// </summary>
         private static CampagneManager instance;
 
-        private ICampagneDAO campagneDAO = new CampagneDAO();
+        private ICampagneDAO campagneDAO;
 
         public static CampagneManager Instance
         {

@@ -12,10 +12,10 @@ namespace Serveur.Model.Prospects
         private ISourceDAO sourceDAO;
 
 
-        public ProspectManager()
+        public ProspectManager(IProspectDAOServeur prospectDAO, ISourceDAO sourceDAO)
         {
-            prospectDAO = new ProspectDAO();
-            sourceDAO = new SourceDAO();
+            this.prospectDAO = prospectDAO ;
+            this.sourceDAO = sourceDAO;
         }
 
         /// <summary>

@@ -13,15 +13,37 @@ namespace Serveur.Model.Scenarios
         /// </summary>
         private static ScenarioManager instance;
 
-        private IScenarioDAO scenarioDAO = new ScenarioDAO();
+        private IScenarioDAO scenarioDAO;
+
+
+        /// <summary>
+        /// Initialise l'instance unique de ScenarioManager
+        /// </summary>
+        /// <param name="scenarioDAO">Dépendance pour accéder aux scénarios</param>
+        public static ScenarioManager Initialize(IScenarioDAO scenarioDAO)
+        {
+            if (instance != null)
+            {
+                throw new InvalidOperationException("ScenarioManager a déjà été initialisé.");
+            }
+            instance = new ScenarioManager(scenarioDAO);
+            return instance;
+        }
 
         public static ScenarioManager Instance
         {
             get
             {
-                if (instance == null) instance = new ScenarioManager();
                 return instance;
             }
+        }
+
+        /// <summary>
+        /// Constructeur privé pour empêcher l'instanciation directe
+        /// </summary>
+        private ScenarioManager(IScenarioDAO scenarioDAO)
+        {
+            this.scenarioDAO = scenarioDAO;
         }
 
         /// <summary>

@@ -1,11 +1,71 @@
 
+using Microsoft.Extensions.DependencyInjection;
+using Serveur.ChatBotProj;
+using Serveur.Data;
+using Serveur.Data.ConnexionBDD;
+using Serveur.Model.Campagnes;
+using Serveur.Model.Conversations;
+using Serveur.Model.Prospects;
+using Serveur.Model.Scenarios;
+
 namespace Serveur
 {
     public class Program
     {
         public static void Main(string[] args)
         {
+
             var builder = WebApplication.CreateBuilder(args);
+
+
+            // Enregistrer les dépendances nécessaires
+            builder.Services.AddTransient<IBDDConnector, BDDConnectorSQLite>(); // Nouveau BDDConnector par requête
+            builder.Services.AddTransient<IScenarioDAO, ScenarioDAO>();         // ScenarioDAO
+            builder.Services.AddSingleton<ScenarioManager>(provider =>
+            {
+                var scenarioDAO = provider.GetRequiredService<IScenarioDAO>();
+                return ScenarioManager.Initialize(scenarioDAO); // Initialiser ScenarioManager avec ScenarioDAO
+            });
+
+
+            builder.Services.AddTransient<IConversationDAO, ConversationDAO>(); 
+            builder.Services.AddSingleton<ConversationManager>(provider =>
+            {
+                var conversationDAO = provider.GetRequiredService<IConversationDAO>();
+                return ConversationManager.Initialize(conversationDAO); // Initialiser ScenarioManager avec ScenarioDAO
+            });
+
+
+            builder.Services.AddTransient<ISourceDAO, SourceDAO>();          // SourceDAO
+            builder.Services.AddTransient<IProspectDAOServeur, ProspectDAO>(); // ProspectDAO
+            builder.Services.AddScoped<ProspectManager>();
+
+
+            // Enregistrer les services nécessaires
+            builder.Services.AddTransient<IBDDConnector, BDDConnectorSQLite>();
+            builder.Services.AddTransient<ICampagneDAO, CampagneDAO>();
+            builder.Services.AddTransient<IConversationDAO, ConversationDAO>();
+            builder.Services.AddTransient<IScenarioDAO, ScenarioDAO>();
+            builder.Services.AddTransient<ProspectManager>();
+
+            // Ajouter une fabrique pour initialiser ChatBotManager
+            builder.Services.AddSingleton(provider =>
+            {
+                // Résolution des dépendances nécessaires
+                var campagneDAO = provider.GetRequiredService<ICampagneDAO>();
+                var conversationDAO = provider.GetRequiredService<IConversationDAO>();
+                var scenarioDAO = provider.GetRequiredService<IScenarioDAO>();
+                var prospectManager = provider.GetRequiredService<ProspectManager>();
+
+                // Initialisation du ChatBotManager
+                ChatBotManager.Initialize(campagneDAO, conversationDAO, scenarioDAO, prospectManager);
+
+                // Retourner l'instance unique
+                return ChatBotManager.Instance;
+            });
+
+
+
 
             // Add services to the container.
 

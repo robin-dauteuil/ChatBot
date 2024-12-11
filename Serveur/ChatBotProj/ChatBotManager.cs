@@ -1,5 +1,4 @@
 using Serveur.ChatBotProj;
-using Serveur.ChatBotProj.Data;
 using Serveur.Data;
 using Serveur.Model.Campagnes;
 using Serveur.Model.Conversations;
@@ -16,13 +15,13 @@ namespace Serveur.ChatBotProj
     /// Classe principale de gestion du chatbot.
     /// Responsable de la coordination entre les scénarios, les campagnes, les conversations et les échanges avec les prospects.
     /// </summary>
-    internal class ChatBotManager
+    public class ChatBotManager
     {
         private static ChatBotManager instance;
-        private readonly IScenarioDAO scenarioDAO = new ScenarioDAO();
-        private readonly ICampagneDAO campagneDAO = new CampagneDAO();
-        private readonly IConversationDAO conversationDAO = new ConversationDAO();
-        private readonly IMessageAdapteur messageAdapteur = new MessageMailAdapteur();
+        private readonly IScenarioDAO scenarioDAO;
+        private readonly ICampagneDAO campagneDAO;
+        private readonly IConversationDAO conversationDAO;
+        private readonly IMessageAdapteur messageAdapteur;
         private readonly IParser parser = new Parser();
         private readonly ChatBot chatBot = new ChatBot();
         private ProspectManager prospectManager;
@@ -31,10 +30,17 @@ namespace Serveur.ChatBotProj
         /// <summary>
         /// Constructeur privé pour empêcher l'instanciation directe (Singleton).
         /// </summary>
-        private ChatBotManager()
+        private ChatBotManager(ICampagneDAO campagneDAO, IConversationDAO conversationDAO, IScenarioDAO scenarioDAO, ProspectManager prospectManager)
         {
+
+            messageAdapteur = new MessageMailAdapteur(prospectManager);
             _ = StartPeriodicTask(); // Démarre la tâche périodique
-            prospectManager = new ProspectManager();
+            
+            this.campagneDAO = campagneDAO;
+            this.conversationDAO = conversationDAO;
+            this.scenarioDAO = scenarioDAO;
+            this.prospectManager = prospectManager;
+            
         }
 
         /// <summary>
@@ -46,11 +52,27 @@ namespace Serveur.ChatBotProj
             {
                 if (instance == null)
                 {
-                    instance = new ChatBotManager();
+                    throw new InvalidOperationException();
                 }
                 return instance;
             }
         }
+
+
+        /// <summary>
+        /// Initialise l'instance unique de ChatBotManager avec la dépendance nécessaire.
+        /// </summary>
+        /// <param name="campagneDAO">DAO utilisé pour gérer les campagnes.</param>
+        /// <exception cref="InvalidOperationException">Levée si une instance a déjà été initialisée.</exception>
+        public static void Initialize(ICampagneDAO campagneDAO, IConversationDAO conversationDAO, IScenarioDAO scenarioDAO, ProspectManager prospectManager)
+        {
+            if (instance != null)
+            {
+                throw new InvalidOperationException("ChatBotManager est déjà initialisé.");
+            }
+            instance = new ChatBotManager(campagneDAO, conversationDAO, scenarioDAO, prospectManager);
+        }
+
 
         /// <summary>
         /// Déclenche une campagne en créant les conversations et en envoyant la première question.
