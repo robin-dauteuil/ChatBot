@@ -402,5 +402,14 @@ namespace Client.Ressources {
                 return ResourceManager.GetString("succesSupp", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à TOUTES.
+        /// </summary>
+        public static string TOUTES {
+            get {
+                return ResourceManager.GetString("TOUTES", resourceCulture);
+            }
+        }
     }
 }

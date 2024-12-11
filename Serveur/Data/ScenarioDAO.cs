@@ -12,6 +12,10 @@ namespace Serveur.Data
     {
         private IBDDConnector _connector;
 
+        /// <summary>
+        /// Constructeur de la classe ScenarioDAO.
+        /// </summary>
+        /// <param name="connector"></param>
         public ScenarioDAO(IBDDConnector connector)
         {
             _connector = connector;
@@ -180,14 +184,13 @@ namespace Serveur.Data
                     }
 
                     apiReponse.Success = 0; // Succès
-                    apiReponse.Message = "Le scénario a été enregistré avec succès.";
+                    apiReponse.Message =Ressources.StringsServeur.confEnreScenario;
                 }
             }
             catch (Exception e)
             {
-                Console.WriteLine("Erreur lors de l'enregistrement d'un scénario : " + e.Message);
                 apiReponse.Success = 2; // Erreur
-                apiReponse.Message = "Erreur lors de l'enregistrement du scénario.";
+                apiReponse.Message =Ressources.StringsServeur.erreurEnregistrementScenario;
             }
             finally
             {
@@ -207,52 +210,47 @@ namespace Serveur.Data
         {
             long idQuestion = 0;
 
-            try
+            // S'il y a une question associé à une réponse dans le dictionnaire
+            if (question != null)
             {
-                // S'il y a une question associé à une réponse dans le dictionnaire
-                if (question != null)
+                // Enregistrement de la question
+                string query = "INSERT INTO Questions (intitule, idScenario) VALUES (@intitule, @idScenario); SELECT last_insert_rowid();";
+
+                using (var command = await _connector.CreateCommandAsync(query, ("@intitule", question.message), ("@idScenario", idScenario)))
                 {
-                    // Enregistrement de la question
-                    string query = "INSERT INTO Questions (intitule, idScenario) VALUES (@intitule, @idScenario); SELECT last_insert_rowid();";
+                    // Récupération de l'id de la question
+                    idQuestion = (long)await command.ExecuteScalarAsync();
+                }
 
-                    using (var command = await _connector.CreateCommandAsync(query, ("@intitule", question.message), ("@idScenario", idScenario)))
+                // Enregistrement des transitions (réponses -> question suivante)
+                foreach (var transition in question.transitions)
+                {
+                    // Enregistrement de la question suivante et récupération de son id
+                    long idSuivant = await EnregistrerQuestion(transition.Value, idScenario);
+
+                    // S'il y a une question suivante on associe la question (avec la réponse) à la question suivante, sinon on laisse idSuivant à NULL
+                    if (idSuivant != 0)
                     {
-                        // Récupération de l'id de la question
-                        idQuestion = (long)await command.ExecuteScalarAsync();
-                    }
+                        string query2 = "INSERT INTO Suivre (idQuestion, idSuivant, reponse) VALUES (@idQuestion, @idSuivant, @reponse);";
 
-                    // Enregistrement des transitions (réponses -> question suivante)
-                    foreach (var transition in question.transitions)
-                    {
-                        // Enregistrement de la question suivante et récupération de son id
-                        long idSuivant = await EnregistrerQuestion(transition.Value, idScenario);
-
-                        // S'il y a une question suivante on associe la question (avec la réponse) à la question suivante, sinon on laisse idSuivant à NULL
-                        if (idSuivant != 0)
+                        using (var command = await _connector.CreateCommandAsync(query2, ("@idQuestion", idQuestion), ("@idSuivant", idSuivant), ("@reponse", transition.Key)))
                         {
-                            string query2 = "INSERT INTO Suivre (idQuestion, idSuivant, reponse) VALUES (@idQuestion, @idSuivant, @reponse);";
-
-                            using (var command = await _connector.CreateCommandAsync(query2, ("@idQuestion", idQuestion), ("@idSuivant", idSuivant), ("@reponse", transition.Key)))
-                            {
-                                await command.ExecuteNonQueryAsync();
-                            }
+                            await command.ExecuteNonQueryAsync();
                         }
-                        else
-                        {
-                            string query2 = "INSERT INTO Suivre (idQuestion, reponse) VALUES (@idQuestion, @reponse);";
+                    }
+                    else
+                    {
+                        string query2 = "INSERT INTO Suivre (idQuestion, reponse) VALUES (@idQuestion, @reponse);";
 
-                            using (var command = await _connector.CreateCommandAsync(query2, ("@idQuestion", idQuestion), ("@reponse", transition.Key)))
-                            {
-                                await command.ExecuteNonQueryAsync();
-                            }
+                        using (var command = await _connector.CreateCommandAsync(query2, ("@idQuestion", idQuestion), ("@reponse", transition.Key)))
+                        {
+                            await command.ExecuteNonQueryAsync();
                         }
                     }
                 }
             }
-            catch (Exception e)
-            {
-                Console.WriteLine("Erreur lors de l'enregistrement d'une question d'un scénario : " + e.Message);
-            }
+            
+            
 
             return idQuestion;
         }
@@ -280,24 +278,23 @@ namespace Serveur.Data
                     }
 
                     apiReponse.Success = 0; // Succès
-                    apiReponse.Message = "Le scénario a été supprimé avec succès.";
+                    apiReponse.Message = Ressources.StringsServeur.confSuppScenario;
                 }
                 else if (reponseVerif.Success == 1)
                 {
                     apiReponse.Success = 1; // Contrainte de clé étrangère avec Conversations
-                    apiReponse.Message = "Suppression impossible : le scénario est utilisé dans une ou plusieurs conversation(s) en cours.";
+                    apiReponse.Message = Ressources.StringsServeur.suppScenarioImpo;
                 }
                 else
                 {
                     apiReponse.Success = 2; // Erreur vérification
-                    apiReponse.Message = $"Erreur lors de la vérification du scénario.";
+                    apiReponse.Message = Ressources.StringsServeur.erreurVerifScenario;
                 }
             }
             catch (Exception ex)
             {
                 apiReponse.Success = 3; // Erreur générale
-                apiReponse.Message = $"Erreur lors de la suppression du scénario : {ex.Message}";
-                Console.WriteLine("Erreur lors de la suppression du scénario : " + ex.Message);
+                apiReponse.Message = Ressources.StringsServeur.erreurSuppScenario + ex.Message;
             }
             finally
             {

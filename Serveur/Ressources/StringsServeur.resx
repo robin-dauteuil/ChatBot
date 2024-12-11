@@ -129,11 +129,32 @@
   <data name="confConv" xml:space="preserve">
     <value>Conversation récupérée avec succès</value>
   </data>
+  <data name="confEnreScenario" xml:space="preserve">
+    <value>Le scénario a été enregistré avec succès.</value>
+  </data>
+  <data name="confSuppScenario" xml:space="preserve">
+    <value>Le scénario a été supprimé avec succès.</value>
+  </data>
   <data name="desinscription" xml:space="preserve">
     <value>Désinscription</value>
   </data>
+  <data name="erreur" xml:space="preserve">
+    <value>Erreur</value>
+  </data>
+  <data name="erreurCertainProspect" xml:space="preserve">
+    <value>Certains prospects n'ont pas pu être importés :</value>
+  </data>
   <data name="erreurConv" xml:space="preserve">
     <value>Erreur BDD lors de la récupération de la conversation</value>
+  </data>
+  <data name="erreurEnregistrementScenario" xml:space="preserve">
+    <value>Erreur lors de l'enregistrement du scénario.</value>
+  </data>
+  <data name="erreurImport" xml:space="preserve">
+    <value>Erreur générale lors de l'importation des prospects : </value>
+  </data>
+  <data name="erreurMail" xml:space="preserve">
+    <value>Impossible de traité le message</value>
   </data>
   <data name="erreurMajProspect" xml:space="preserve">
     <value>Erreur lors de la mise à jour du prospect.</value>
@@ -144,11 +165,20 @@
   <data name="erreurNomProspectVide" xml:space="preserve">
     <value>Le nom du prospect ne peut pas être vide.</value>
   </data>
+  <data name="erreurSuppScenario" xml:space="preserve">
+    <value>Erreur lors de la suppression du scénario </value>
+  </data>
   <data name="erreurTelVide" xml:space="preserve">
     <value>Le telephone du prospect ne peut pas être vide.</value>
   </data>
+  <data name="erreurVerifScenario" xml:space="preserve">
+    <value>Erreur lors de la vérification du scénario.</value>
+  </data>
   <data name="finCampgne" xml:space="preserve">
     <value>Fin de campagne</value>
+  </data>
+  <data name="listeVide" xml:space="preserve">
+    <value>La liste de prospects est vide.</value>
   </data>
   <data name="merciParticipation" xml:space="preserve">
     <value>Merci pour votre participation. À bientôt !</value>
@@ -156,7 +186,25 @@
   <data name="messageBlackList" xml:space="preserve">
     <value>Vous avez choisi de ne plus recevoir de messages</value>
   </data>
+  <data name="prosprectNonTrouve" xml:space="preserve">
+    <value>Le prospect recherché n'a pas été trouvé.</value>
+  </data>
+  <data name="reponseStop" xml:space="preserve">
+    <value>Le prospect a choisi de mettre fin à la conversation avec la réponse STOP.</value>
+  </data>
+  <data name="scenarioTermine" xml:space="preserve">
+    <value>Le scénario est terminé.</value>
+  </data>
   <data name="sourceTrouvee" xml:space="preserve">
     <value>Sources trouvées</value>
+  </data>
+  <data name="STOP" xml:space="preserve">
+    <value>STOP</value>
+  </data>
+  <data name="suppScenarioImpo" xml:space="preserve">
+    <value>Suppression impossible : le scénario est utilisé dans une ou plusieurs conversation(s) en cours.</value>
+  </data>
+  <data name="TOUTES" xml:space="preserve">
+    <value>TOUTES</value>
   </data>
 </root>

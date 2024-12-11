@@ -1,5 +1,8 @@
 ﻿namespace Serveur.Model.Prospects
 {
+    /// <summary>
+    /// Interface pour la suppression des prospects dans la base de données.
+    /// </summary>
     public interface ISupprimerProspectDAO
     {
         /// <summary>

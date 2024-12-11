@@ -232,4 +232,7 @@ Vous ne pourrez plus le contacter de nouveau.</value>
   <data name="entetes" xml:space="preserve">
     <value>Les en-têtes obligatoires sont manquants. Les en-têtes attendus sont :</value>
   </data>
+  <data name="TOUTES" xml:space="preserve">
+    <value>TOUTES</value>
+  </data>
 </root>

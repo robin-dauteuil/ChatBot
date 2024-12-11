@@ -2,6 +2,9 @@
 
 namespace Serveur.Model.Prospects
 {
+    /// <summary>
+    /// Interface pour la gestion des interactions avec la liste noire des prospects.   
+    /// </summary>
     public interface IListeNoireDAO
     {
 

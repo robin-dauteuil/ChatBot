@@ -7,6 +7,10 @@ using System.Threading.Tasks;
 
 namespace Serveur.Model.Campagnes
 {
+
+    /// <summary>
+    /// Classe représentant une campagne de prospection.
+    /// </summary>
     public class Campagne
     {
         private int _id;
@@ -73,6 +77,9 @@ namespace Serveur.Model.Campagnes
             _dateDebut = dateDebut;
         }
 
+        /// <summary>
+        /// Constructeur vide
+        /// </summary>
         public Campagne()
         {
         }

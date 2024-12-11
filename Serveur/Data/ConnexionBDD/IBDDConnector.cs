@@ -7,6 +7,9 @@ namespace Serveur.Data.ConnexionBDD
     /// </summary>
     public interface IBDDConnector
     {
+        /// <summary>
+        /// Connection à la base de données.
+        /// </summary>
         DbConnection Connection { get; }
 
         // Methode pour creer une Command bDD générique

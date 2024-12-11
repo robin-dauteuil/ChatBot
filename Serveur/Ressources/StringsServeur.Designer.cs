@@ -97,6 +97,24 @@ namespace Serveur.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Le scénario a été enregistré avec succès..
+        /// </summary>
+        internal static string confEnreScenario {
+            get {
+                return ResourceManager.GetString("confEnreScenario", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Le scénario a été supprimé avec succès..
+        /// </summary>
+        internal static string confSuppScenario {
+            get {
+                return ResourceManager.GetString("confSuppScenario", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Désinscription.
         /// </summary>
         internal static string desinscription {
@@ -106,11 +124,56 @@ namespace Serveur.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Erreur.
+        /// </summary>
+        internal static string erreur {
+            get {
+                return ResourceManager.GetString("erreur", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Certains prospects n&apos;ont pas pu être importés :.
+        /// </summary>
+        internal static string erreurCertainProspect {
+            get {
+                return ResourceManager.GetString("erreurCertainProspect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Erreur BDD lors de la récupération de la conversation.
         /// </summary>
         internal static string erreurConv {
             get {
                 return ResourceManager.GetString("erreurConv", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Erreur lors de l&apos;enregistrement du scénario..
+        /// </summary>
+        internal static string erreurEnregistrementScenario {
+            get {
+                return ResourceManager.GetString("erreurEnregistrementScenario", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Erreur générale lors de l&apos;importation des prospects : .
+        /// </summary>
+        internal static string erreurImport {
+            get {
+                return ResourceManager.GetString("erreurImport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Impossible de traité le message.
+        /// </summary>
+        internal static string erreurMail {
+            get {
+                return ResourceManager.GetString("erreurMail", resourceCulture);
             }
         }
         
@@ -142,6 +205,15 @@ namespace Serveur.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Erreur lors de la suppression du scénario .
+        /// </summary>
+        internal static string erreurSuppScenario {
+            get {
+                return ResourceManager.GetString("erreurSuppScenario", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Le telephone du prospect ne peut pas être vide..
         /// </summary>
         internal static string erreurTelVide {
@@ -151,11 +223,29 @@ namespace Serveur.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Erreur lors de la vérification du scénario..
+        /// </summary>
+        internal static string erreurVerifScenario {
+            get {
+                return ResourceManager.GetString("erreurVerifScenario", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Fin de campagne.
         /// </summary>
         internal static string finCampgne {
             get {
                 return ResourceManager.GetString("finCampgne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à La liste de prospects est vide..
+        /// </summary>
+        internal static string listeVide {
+            get {
+                return ResourceManager.GetString("listeVide", resourceCulture);
             }
         }
         
@@ -178,11 +268,65 @@ namespace Serveur.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Le prospect recherché n&apos;a pas été trouvé..
+        /// </summary>
+        internal static string prosprectNonTrouve {
+            get {
+                return ResourceManager.GetString("prosprectNonTrouve", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Le prospect a choisi de mettre fin à la conversation avec la réponse STOP..
+        /// </summary>
+        internal static string reponseStop {
+            get {
+                return ResourceManager.GetString("reponseStop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Le scénario est terminé..
+        /// </summary>
+        internal static string scenarioTermine {
+            get {
+                return ResourceManager.GetString("scenarioTermine", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Sources trouvées.
         /// </summary>
         internal static string sourceTrouvee {
             get {
                 return ResourceManager.GetString("sourceTrouvee", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à STOP.
+        /// </summary>
+        internal static string STOP {
+            get {
+                return ResourceManager.GetString("STOP", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Suppression impossible : le scénario est utilisé dans une ou plusieurs conversation(s) en cours..
+        /// </summary>
+        internal static string suppScenarioImpo {
+            get {
+                return ResourceManager.GetString("suppScenarioImpo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à TOUTES.
+        /// </summary>
+        internal static string TOUTES {
+            get {
+                return ResourceManager.GetString("TOUTES", resourceCulture);
             }
         }
     }

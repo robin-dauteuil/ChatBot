@@ -20,7 +20,10 @@ namespace Serveur.Controllers
 
         private ChatBotManager _chatBotManager;
 
-
+        /// <summary>
+        /// Constructeur de la classe ChatBotController
+        /// </summary>
+        /// <param name="chatBotManager">gestionnaire du chatbot</param>
         public ChatBotController(ChatBotManager chatBotManager)
         {
             _chatBotManager = chatBotManager;
@@ -65,10 +68,6 @@ namespace Serveur.Controllers
         [HttpPost("DeclencherCampagne")]
         public async Task<IActionResult> DeclencherCampagne([FromBody] CampagneDTO campagneDto)
         {
-            if (campagneDto == null || campagneDto.Scenario == null || campagneDto.Prospects == null)
-            {
-                return BadRequest("Les données de la campagne sont incomplètes ou invalides.");
-            }
 
             try
             {
@@ -80,11 +79,11 @@ namespace Serveur.Controllers
                 // Traiter la campagne ici
                 _chatBotManager.DeclencherCampagne(scenario, prospects, nomCampagne);
 
-                return Ok("Campagne déclenchée avec succès.");
+                return Ok();
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"Erreur lors du déclenchement de la campagne : {ex.Message}");
+                return StatusCode(500,ex.Message);
             }
         }
 

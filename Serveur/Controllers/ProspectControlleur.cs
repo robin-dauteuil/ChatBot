@@ -17,7 +17,10 @@ namespace Serveur.Controllers
     {
         ProspectManager prospectManager;
 
-
+        /// <summary>
+        /// Constructeur du controlleur
+        /// </summary>
+        /// <param name="prospectManager">gestionnaire de prospect</param>
         public ProspectControlleur(ProspectManager prospectManager)
         {
           this.prospectManager = prospectManager;

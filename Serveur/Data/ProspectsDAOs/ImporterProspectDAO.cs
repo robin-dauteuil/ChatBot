@@ -106,7 +106,7 @@ namespace Serveur.Data.ProspectsDAOs
                 {
                     if (apiReponse.Success != 1) // Aucun prospect ignoré, donc la liste initiale était vide
                     {
-                        messageRetour.AppendLine("La liste de prospects est vide.");
+                        messageRetour.AppendLine(Ressources.StringsServeur.listeVide);
                     }
                     apiReponse.Success = 2; // Aucun prospect valide
                     apiReponse.Message = messageRetour.ToString();
@@ -189,7 +189,7 @@ namespace Serveur.Data.ProspectsDAOs
                 }
                 else if (apiReponse.Success == 3) // Erreurs lors de l'ajout
                 {
-                    messageRetour.Insert(0, "Certains prospects n'ont pas pu être importés :\n");
+                    messageRetour.Insert(0,Ressources.StringsServeur.erreurCertainProspect+ "\n");
                 }
 
                 apiReponse.Message = messageRetour.ToString();
@@ -197,8 +197,8 @@ namespace Serveur.Data.ProspectsDAOs
             catch (Exception ex)
             {
                 apiReponse.Success = 4; // Erreur générale lors de l'import
-                apiReponse.Message = $"Erreur générale lors de l'importation des prospects : {ex.Message}";
-                Console.WriteLine("Erreur lors de l'importation des prospects depuis un fichier CSV.");
+                apiReponse.Message = Ressources.StringsServeur.erreurImport+ex.Message;
+               
             }
             finally
             {
