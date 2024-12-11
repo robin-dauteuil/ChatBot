@@ -25,7 +25,7 @@ namespace Client.Vue
         private static readonly Dictionary<string, Func<Frame, ProspectsVM, ScenariosVM, Page>> _pageMap
         = new Dictionary<string, Func<Frame, ProspectsVM, ScenariosVM, Page>>()
         {
-            { "Accueil", (frame, prospectsVM, scenariosVM) => new PageAccueil(frame) },
+            { "Accueil", (frame, prospectsVM, scenariosVM) => new PageAccueil(frame,prospectsVM) },
             { "Prospects", (frame, prospectsVM, scenariosVM) => new PageListeProspects(frame, prospectsVM) },
             { "Scénarios", (frame, prospectsVM, scenariosVM) => new PageListeScenarios(frame, scenariosVM) },
             { "Conversations", (frame, prospectsVM, scenariosVM) => new PageListeConversations(frame, prospectsVM) },

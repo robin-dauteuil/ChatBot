@@ -42,6 +42,7 @@ namespace Client.Vue
         public ProspectsVM ProspectsVM
         {
             get => _prospectsVM;
+            set => _prospectsVM = value;
         }
 
 
@@ -51,6 +52,7 @@ namespace Client.Vue
         public ScenariosVM ScenariosVM
         {
             get { return _scenariosVM; }
+            set { _scenariosVM = value; }
         }
 
         public SideMenuItem PreviousSelectedItem
@@ -58,9 +60,7 @@ namespace Client.Vue
             get { return _previousSelectedItem; }
             set { _previousSelectedItem = value; }
         }
-        public ProspectsVM ProspectsVM { get; set; }
         public ProspectsVM ProspectAvecConversationsVM { get; }
-        public ScenariosVM ScenariosVM { get; }
 
 
         public FenetrePrincipale()
@@ -77,13 +77,17 @@ namespace Client.Vue
 
         private async Task OnMainWindowLoaded(object sender, RoutedEventArgs e)
         {
+            await LoadProspects();
+            menuSelectedItem(accueilMenu);
+            ContentFrame.Navigate(new PageAccueil(ContentFrame, ProspectsVM));
+
+        }
+        private async Task LoadProspects()
+        {
             ProspectsVM = new ProspectsVM(new Prospects());
             await ProspectsVM?.SetProspects();
             await ProspectsVM.RecupererProspectsAvecConversationEnCours(ProspectsVM.listProspectComplete.Select(p => p.model).ToList());
             ProspectsVM?.ChargerConversationsPourTousProspects();
-            menuSelectedItem(accueilMenu);
-            ContentFrame.Navigate(new PageAccueil(ContentFrame, ProspectsVM));
-
         }
 
         /// <summary>
@@ -132,6 +136,7 @@ namespace Client.Vue
 
                 try
                 {
+                    await LoadProspects();
                     // Utilisation du dictionnaire via la fabrique pour naviguer
                     var page = PageMenuFactory.CreatePage(
                         selectedItem.Header.ToString(),
