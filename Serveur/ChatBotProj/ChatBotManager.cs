@@ -115,7 +115,7 @@ namespace Serveur.ChatBotProj
         private async void RecupererReponses()
         {
 
-            List<(Prospect, Message)> coupleMessageProspect = messageAdapteur.RecupererMessage();
+            List<(Prospect, Message)> coupleMessageProspect = await messageAdapteur.RecupererMessage();
 
             foreach (var (prospect, message) in coupleMessageProspect)
             {
