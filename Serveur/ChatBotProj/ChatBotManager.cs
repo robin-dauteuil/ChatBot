@@ -1,13 +1,10 @@
-using Serveur.ChatBotProj;
 using Serveur.Data;
 using Serveur.Model.Campagnes;
 using Serveur.Model.Conversations;
 using Serveur.Model.Conversations.ExceptionConversation;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using Serveur.Ressources;
 
 namespace Serveur.ChatBotProj
 {
@@ -29,7 +26,12 @@ namespace Serveur.ChatBotProj
 
         /// <summary>
         /// Constructeur privé pour empêcher l'instanciation directe (Singleton).
+        /// Démarre la récupration périodique des réponses des prospects.
         /// </summary>
+        /// <param name="campagneDAO">DAO utilisé pour gérer les campagnes.</param>
+        /// <param name="conversationDAO">DAO utilisé pour gérer les conversations.</param>
+        /// <param name="prospectManager">Gestionnaire des prospects.</param>
+        /// <param name="scenarioDAO">DAO utilisé pour gérer les scénarios.</param>
         private ChatBotManager(ICampagneDAO campagneDAO, IConversationDAO conversationDAO, IScenarioDAO scenarioDAO, ProspectManager prospectManager)
         {
 
@@ -46,6 +48,7 @@ namespace Serveur.ChatBotProj
         /// <summary>
         /// Instance unique du ChatBotManager (Singleton).
         /// </summary>
+        /// exception cref="InvalidOperationException">Levée si l'instance n'a pas été initialisée.</exception>
         public static ChatBotManager Instance
         {
             get
@@ -139,10 +142,8 @@ namespace Serveur.ChatBotProj
         public async Task GererReponses(Prospect prospect, string message)
         {
 
-
-
             string messageSuivant;
-            string sujet = "Campagne en cours";
+            string sujet = Ressources.StringsServeur.campagneEnCours;
             Conversation conversation = new Conversation();
 
             try
@@ -166,8 +167,8 @@ namespace Serveur.ChatBotProj
             catch (ExceptionFinScenario)
             {
                 // Gérer la fin du scénario
-                messageSuivant = "Merci pour votre participation. À bientôt !";
-                sujet = "Fin de campagne";
+                messageSuivant = Ressources.StringsServeur.merciParticipation;
+                sujet = Ressources.StringsServeur.finCampgne;
 
                 // Terminer la conversation et mettre à jour le statut du prospect
                 await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.ACCEPTE);
@@ -176,8 +177,8 @@ namespace Serveur.ChatBotProj
             catch (ExceptionReponseStop)
             {
                 // Gérer la réponse "STOP";
-                messageSuivant = "Vous avez choisi de ne plus recevoir de messages";
-                sujet = "Désinscription";
+                messageSuivant = Ressources.StringsServeur.messageBlackList;
+                sujet = Ressources.StringsServeur.desinscription;
 
                 await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.REFUSE);
                 await prospectManager.AjouterListeNoireProspect(prospect.idProspect);
@@ -232,12 +233,12 @@ namespace Serveur.ChatBotProj
                 {
                     RecupererReponses();
                 }
-                catch (Exception ex)
+                finally 
                 {
-                    Console.WriteLine($"Erreur lors de la récupération des réponses : {ex.Message}");
+                    await Task.Delay(TimeSpan.FromMinutes(1)); // Attendre 1 minutes
                 }
 
-                await Task.Delay(TimeSpan.FromMinutes(1)); // Attendre 15 minutes
+                
             }
         }
 

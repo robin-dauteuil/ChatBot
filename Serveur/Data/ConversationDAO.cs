@@ -9,6 +9,9 @@ using System.Collections.Generic;
 
 namespace Serveur.Data
 {
+    /// <summary>
+    /// DAO pour la gestion des conversations avec les prospects.
+    /// </summary>
     public class ConversationDAO : IConversationDAO
     {
         private IBDDConnector _connector;
@@ -16,7 +19,7 @@ namespace Serveur.Data
         /// <summary>
         /// Constructeur par défaut, initialise le connecteur BDD par injection de dépendance.
         /// </summary>
-        /// <param name="bddconnector"></param>
+        /// <param name="bddconnector">connecteur à la bdd pour initialiser des DbCommand</param>
         public ConversationDAO(IBDDConnector bddconnector)
         {
             _connector = bddconnector;
@@ -116,7 +119,7 @@ namespace Serveur.Data
                             await ChargerTransitionsRecursives(question, queryTransitions);
 
                             apiReponse.Success = 0;
-                            apiReponse.Message = "Conversation récupérée avec succès";
+                            apiReponse.Message = Ressources.StringsServeur.confConv;
                             apiReponse.Data = conversation;
 
                         }
@@ -125,15 +128,13 @@ namespace Serveur.Data
             }
             catch (Exception ex)
             {
-                // Gérer les exceptions et afficher un message d'erreur
-                Console.WriteLine($"Erreur lors de la récupération de la conversation : {ex.Message}");
                 apiReponse.Success = 2;
-                apiReponse.Message = "Erreur BDD lors de la récupération de la conversation";
+                apiReponse.Message = Ressources.StringsServeur.erreurConv;
             }
             if (apiReponse.Success != 0)
             {
                 apiReponse.Success = 1;
-                apiReponse.Message = "Aucune conversation en cours trouvée pour ce prospect.";
+                apiReponse.Message = Ressources.StringsServeur.aucuneConversation;
             }
             
             // Retourner la conversation ou null si aucune conversation n'a été trouvée
@@ -200,10 +201,8 @@ namespace Serveur.Data
                     int rowsAffected = await command.ExecuteNonQueryAsync();
                     result = rowsAffected > 0; // Vérifie si une ligne a été mise à jour
                 }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de la mise à jour de la question actuelle : {ex.Message}");
+
+                result = true;
             }
             finally
             {
@@ -270,10 +269,6 @@ namespace Serveur.Data
                     succes = true;
                 }
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de l'insertion du message : {ex.Message}");
-            }
             finally
             {
                 await _connector.Connection.CloseAsync();
@@ -337,11 +332,6 @@ namespace Serveur.Data
                     success = true;
                 }
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de la mise à jour : {ex.Message}");
-                success = false;
-            }
             finally
             {
                 await _connector.Connection.CloseAsync();
@@ -378,49 +368,44 @@ namespace Serveur.Data
                     
                 }
             }
-            catch (Exception ex)
+            finally
             {
-                Console.WriteLine($"Erreur lors de la vérification des transitions pour la question {conversation.questionActuelle.id} : {ex.Message}");
-                throw;
+                await _connector.Connection.CloseAsync();
             }
 
             return count > 0;
         }
+
+
         private async Task<List<Message>> RecupererMessagesParIdConversation(int idConversation)
         {
             List<Message> messages = new List<Message>();
 
-            try
+       
+
+            string query = @"
+                SELECT idMessage, message, dateMessage, estProspect, estImage, idConversation 
+                FROM messages
+                WHERE idConversation = @idConversation";
+
+            // Création de la commande SQL
+            using (var command = await _connector.CreateCommandAsync(query, ("@idConversation", idConversation)))
+            using (var reader = await command.ExecuteReaderAsync())
             {
-
-                string query = @"
-                    SELECT idMessage, message, dateMessage, estProspect, estImage, idConversation 
-                    FROM messages
-                    WHERE idConversation = @idConversation";
-
-                // Création de la commande SQL
-                using (var command = await _connector.CreateCommandAsync(query, ("@idConversation", idConversation)))
-                using (var reader = await command.ExecuteReaderAsync())
+                while (await reader.ReadAsync())
                 {
-                    while (await reader.ReadAsync())
+                    Message message = new Message
                     {
-                        Message message = new Message
-                        {
-                            id = reader.GetInt32(0),
-                            contenu = reader.GetString(1),
-                            date = reader.GetDateTime(2),
-                            envoyeParProspect = reader.GetBoolean(3),
-                            estImage = reader.IsDBNull(4) ? false : reader.GetBoolean(4)
-                        };
-                        messages.Add(message);
-                    }
+                        id = reader.GetInt32(0),
+                        contenu = reader.GetString(1),
+                        date = reader.GetDateTime(2),
+                        envoyeParProspect = reader.GetBoolean(3),
+                        estImage = reader.IsDBNull(4) ? false : reader.GetBoolean(4)
+                    };
+                    messages.Add(message);
                 }
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de la récupération des messages : {ex.Message}");
-            }
-
+          
             return messages;
         }
     }

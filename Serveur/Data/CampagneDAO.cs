@@ -17,6 +17,10 @@ namespace Serveur.Data
         private IBDDConnector _connector;
 
 
+        /// <summary>
+        /// Constructeur de la classe CampagneDAO.
+        /// </summary>
+        /// <param name="connector">connecteur à la bdd pour initialiser des DbCommand</param>
         public CampagneDAO(IBDDConnector connector)
         {
             _connector = connector;

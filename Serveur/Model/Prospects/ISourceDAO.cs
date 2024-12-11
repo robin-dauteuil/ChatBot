@@ -29,5 +29,17 @@ namespace Serveur.Model.Prospects
                 /// <param name="id">L'identifiant du prospect.</param>
                 /// <returns>Une liste contenant les noms des sources associées au prospect.</returns>
                 public Task<List<string>> RecupererSourcesDeProspect(int id);
+
+
+                /// <summary>
+                /// Méthode pour ajouter les sources à un prospect.
+                /// </summary>
+                /// <param name="prospect">Le prospect auquel les sources doivent être ajoutées.</param>
+                /// <returns>True si l'ajout a réussi, sinon False.</returns>
+                public Task<bool> AjouterSourceProspect(Prospect prospect);
+
+
+
+
         }
 }

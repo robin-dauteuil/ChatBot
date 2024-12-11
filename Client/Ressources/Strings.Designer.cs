@@ -106,6 +106,15 @@ namespace Client.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Campagne en cours.
+        /// </summary>
+        public static string campagneEnCours {
+            get {
+                return ResourceManager.GetString("campagneEnCours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Veuillez remplir tous les champs.
         /// </summary>
         public static string champIncomplet {
@@ -193,6 +202,15 @@ namespace Client.Ressources {
         public static string confSuppScenario {
             get {
                 return ResourceManager.GetString("confSuppScenario", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Les en-têtes obligatoires sont manquants. Les en-têtes attendus sont :.
+        /// </summary>
+        public static string entetes {
+            get {
+                return ResourceManager.GetString("entetes", resourceCulture);
             }
         }
         

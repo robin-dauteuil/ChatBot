@@ -1,4 +1,5 @@
 ﻿
+using Client.Exceptions;
 using Client.VueModel.Prospectss;
 using System;
 using System.Collections.Generic;
@@ -51,8 +52,13 @@ namespace Client.Model.ImportFichier
         /// </summary>
         /// <param name="numero">Le numéro de téléphone à convertir.</param>
         /// <returns>Le numéro de téléphone au format standard français (ex : 0612345678).</returns>
+        /// <exception cref="ExceptionNumTel">Lancée si le numéro de téléphone ne respecte pas le format français standard.</exception>
         protected string ConvertirNumeroFormatFrancaisSansEspace(string numero)
         {
+            if(numero.Length < 10)
+            {
+                throw new ExceptionNumTel(Ressources.Strings.erreurMinTel10);
+            }
             // Supprimer les espaces et les caractères inutiles
             numero = numero.Trim();
             numero = numero.Replace(" ", "");

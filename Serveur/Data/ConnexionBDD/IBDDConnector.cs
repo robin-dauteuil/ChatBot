@@ -2,6 +2,9 @@
 
 namespace Serveur.Data.ConnexionBDD
 {
+    /// <summary>
+    /// Interface pour les connecteurs à la base de données.
+    /// </summary>
     public interface IBDDConnector
     {
         DbConnection Connection { get; }

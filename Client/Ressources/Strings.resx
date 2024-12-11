@@ -226,4 +226,10 @@ Vous ne pourrez plus le contacter de nouveau.</value>
   <data name="aucunMessage" xml:space="preserve">
     <value>Aucun Message</value>
   </data>
+  <data name="campagneEnCours" xml:space="preserve">
+    <value>Campagne en cours</value>
+  </data>
+  <data name="entetes" xml:space="preserve">
+    <value>Les en-têtes obligatoires sont manquants. Les en-têtes attendus sont :</value>
+  </data>
 </root>

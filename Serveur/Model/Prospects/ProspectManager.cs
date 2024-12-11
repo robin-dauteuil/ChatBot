@@ -10,12 +10,26 @@ namespace Serveur.Model.Prospects
     {
         private IProspectDAOServeur prospectDAO;
         private ISourceDAO sourceDAO;
+        private IImpoterProspectDAO importerDAO;
+        private IListeNoireDAO listeNoireDAO;
+        private ISupprimerProspectDAO supprimerProspectDAO;
 
 
-        public ProspectManager(IProspectDAOServeur prospectDAO, ISourceDAO sourceDAO)
+        /// <summary>
+        /// Constructeur du gestionnaire de prospects.
+        /// </summary>
+        /// <param name="prospectDAO"></param>
+        /// <param name="importerDAO"></param>
+        /// <param name="listeNoireDAO"></param>
+        /// <param name="supprimerProspectDAO"></param>
+        /// <param name="sourceDAO"></param>
+        public ProspectManager(IProspectDAOServeur prospectDAO,IImpoterProspectDAO importerDAO,IListeNoireDAO listeNoireDAO, ISupprimerProspectDAO supprimerProspectDAO,  ISourceDAO sourceDAO)
         {
             this.prospectDAO = prospectDAO ;
             this.sourceDAO = sourceDAO;
+            this.importerDAO = importerDAO;
+            this.listeNoireDAO = listeNoireDAO;
+            this.supprimerProspectDAO = supprimerProspectDAO;
         }
 
         /// <summary>
@@ -43,7 +57,7 @@ namespace Serveur.Model.Prospects
         /// <returns>Un objet <see cref="ApiReponse"/> contenant le résultat de l'opération.</returns>
         public async Task<ApiReponse> AjouterListeNoireProspect(int id)
         {
-            return await prospectDAO.AjouterListeNoireProspect(id);
+            return await listeNoireDAO.AjouterListeNoireProspect(id);
         }
 
         /// <summary>
@@ -53,7 +67,7 @@ namespace Serveur.Model.Prospects
         /// <returns>True si la suppression a réussi, False sinon.</returns>
         public async Task<bool> SupprimerProspect(int id)
         {
-            return await prospectDAO.SupprimerProspect(id);
+            return await supprimerProspectDAO.SupprimerProspect(id);
         }
 
         /// <summary>
@@ -63,7 +77,7 @@ namespace Serveur.Model.Prospects
         /// <returns>True si la suppression a réussi, False sinon.</returns>
         public async Task<bool> SupprimerListProspects(List<int> ids)
         {
-            return await prospectDAO.SupprimerListProspects(ids);
+            return await supprimerProspectDAO.SupprimerListProspects(ids);
         }
 
         /// <summary>
@@ -96,7 +110,7 @@ namespace Serveur.Model.Prospects
         /// <returns>True si l'importation a réussi, False sinon.</returns>
         public async Task<ApiReponse> ImporterProspectsCSV(List<Prospect> prospects)
         {
-            return await prospectDAO.ImporterProspectsCSV(prospects);
+            return await importerDAO.ImporterProspectsCSV(prospects);
         }
 
         /// <summary>
@@ -116,7 +130,7 @@ namespace Serveur.Model.Prospects
         /// <returns>Un objet <see cref="ApiReponse"/> contenant le résultat de l'opération.</returns>
         public async Task<ApiReponse> RetirerListeNoireProspect(string numTel)
         {
-            return await prospectDAO.RetirerListeNoireProspect(numTel);
+            return await listeNoireDAO.RetirerListeNoireProspect(numTel);
         }
 
         /// <summary>
@@ -135,7 +149,7 @@ namespace Serveur.Model.Prospects
         /// <returns>True si l'opération a réussi, False sinon.</returns>
         public async Task<bool> AjouterSourceProspect(Prospect prospect)
         {
-            return await prospectDAO.AjouterSourceProspect(prospect);
+            return await sourceDAO.AjouterSourceProspect(prospect);
         }
 
         /// <summary>

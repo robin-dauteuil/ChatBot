@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Serveur.ChatBotProj;
 using Serveur.Data;
 using Serveur.Data.ConnexionBDD;
+using Serveur.Data.ProspectsDAOs;
 using Serveur.Model.Campagnes;
 using Serveur.Model.Conversations;
 using Serveur.Model.Prospects;
@@ -36,8 +37,13 @@ namespace Serveur
             });
 
 
-            builder.Services.AddTransient<ISourceDAO, SourceDAO>();          // SourceDAO
-            builder.Services.AddTransient<IProspectDAOServeur, ProspectDAO>(); // ProspectDAO
+            builder.Services.AddTransient<IProspectDAOServeur, ProspectDAO>();          // DAO pour gérer les prospects
+            builder.Services.AddTransient<ISourceDAO, SourceDAO>();                    // DAO pour gérer les sources
+            builder.Services.AddTransient<IImpoterProspectDAO, ImporterProspectDAO>(); // DAO pour importer les prospects
+            builder.Services.AddTransient<IListeNoireDAO, ListeNoireDAO>();            // DAO pour gérer la liste noire
+            builder.Services.AddTransient<ISupprimerProspectDAO, SupprimerProspectDAO>();
+
+
             builder.Services.AddScoped<ProspectManager>();
 
 
