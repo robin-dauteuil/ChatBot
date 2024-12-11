@@ -31,35 +31,42 @@ namespace Client.Vue.Conversationss
     public partial class PageListeConversations : Page
     {
         private ProspectsVM prospectsVM;
+        private ProspectVM prospectVMSelectionne;
         private Frame parent;
-        public PageListeConversations(Frame frame, ProspectsVM prospectsVM)
+        public PageListeConversations(Frame frame, ProspectsVM prospectsVM, ProspectVM prospectVMSelectionne = null)
         {
             InitializeComponent();
 
             this.parent = frame;
             this.prospectsVM = prospectsVM;
             this.prospectsVM.PropertyChanged += ProspectsVM_PropertyChanged;
-
-            this.Loaded += async (sender, e) =>
-            {
-                // Récupérer la liste des modèles des prospects
-                List<Prospect> prospectList = this.prospectsVM.listProspectComplete.Select(p => p.model).ToList();
-
-                // Charger les conversations en cours pour chaque prospect
-                await this.prospectsVM.RecupererProspectsAvecConversationEnCours(prospectList);
-                await this.prospectsVM.ChargerConversationsPourTousProspects();
-
-                // Définir le contexte de données après le chargement complet
-                DataContext = this;
-            };
-            onLoadWindow();
+            this.prospectVMSelectionne = prospectVMSelectionne;
+            Loaded += async(sender, e) => await onLoadWindow();
+            
+            
         }
 
-        public void onLoadWindow()
+        public async Task onLoadWindow()
         {
+            
+            // Récupérer la liste des modèles des prospects
+            List<Prospect> prospectList = this.prospectsVM.listProspectComplete.Select(p => p.model).ToList();
+
+            // Charger les conversations en cours pour chaque prospect
+            await this.prospectsVM.RecupererProspectsAvecConversationEnCours(prospectList);
+            await this.prospectsVM.ChargerConversationsPourTousProspects();
+
+            // Définir le contexte de données après le chargement complet
+            
+            
             ListBoxProspects.SelectedItem = null;
             ContentFrame.Content = null;
             UpdateNoProspectNoConversationTextVisibility();
+            if (prospectVMSelectionne != null)
+            {
+                ProspectSelectionne(prospectVMSelectionne);
+            }
+            DataContext = this;
         }
 
 

@@ -56,6 +56,7 @@ namespace Client.VueModel.Prospectss
             {
                 _listeProspectComplete = prospects.Select(p => new ProspectVM(p)).ToList();
             }
+            listeProspects = _listeProspectComplete;
         }
 
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -108,6 +109,7 @@ namespace Client.VueModel.Prospectss
         public async Task SetProspects()
         {
             _model.SetProspects(await _prospectDAO.RecupererTousProspects());
+            _listeProspectComplete = _model.listeProspects.Select(p => new ProspectVM(p)).ToList();
         }
 
         public async Task RecupererProspectsAvecConversationEnCours(List<Prospect> prospects)

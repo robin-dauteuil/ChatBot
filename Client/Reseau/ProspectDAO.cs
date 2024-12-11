@@ -123,7 +123,7 @@ namespace Client.Reseau
             {
                 string adresse = String.Format(Constants.API_URL + "/ProspectControlleur/RecupererTousProspects");
 
-                HttpResponseMessage responseHttp = await client.GetAsync(adresse);
+                HttpResponseMessage responseHttp = await client.GetAsync(adresse).ConfigureAwait(false);
                 responseHttp.EnsureSuccessStatusCode();
 
                 string response = await responseHttp.Content.ReadAsStringAsync();

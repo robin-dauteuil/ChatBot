@@ -206,7 +206,7 @@
              Grid.Row="2"/>
 
         <ListBox x:Name="ListBoxProspects" Grid.Column="0" Grid.Row="3"
-         ItemsSource="{Binding ProspectsVM.listProspectComplete}"
+         ItemsSource="{Binding ProspectsVM.listeProspects}"
          SelectedItem="{Binding SelectedProspect, Mode=TwoWay}"
          VirtualizingPanel.ScrollUnit="Pixel"
          SelectionChanged="ListBoxProspects_MouseClick" HorizontalContentAlignment="Stretch">

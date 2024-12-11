@@ -36,25 +36,32 @@ namespace Client.Vue
             get { return _previousSelectedItem; }
             set { _previousSelectedItem = value; }
         }
-        public ProspectsVM ProspectsVM { get; }
+        public ProspectsVM ProspectsVM { get; set; }
         public ProspectsVM ProspectAvecConversationsVM { get; }
         public ScenariosVM ScenariosVM { get; }
 
         public FenetrePrincipale()
         {
             InitializeComponent();
-            Loaded += OnMainWindowLoaded;
 
-            ProspectsVM = new ProspectsVM(new Prospects());
+            
             ScenariosVM = new ScenariosVM(new Scenarios());
-            ProspectsVM?.SetProspects();
+            
             ScenariosVM?.SetScenarios();
-            ContentFrame.Navigate(new PageAccueil(ContentFrame));
+            
+            Loaded += async(sender, e) => await OnMainWindowLoaded(sender, e);
+
         }
 
-        private void OnMainWindowLoaded(object sender, RoutedEventArgs e)
+        private async Task OnMainWindowLoaded(object sender, RoutedEventArgs e)
         {
+            ProspectsVM = new ProspectsVM(new Prospects());
+            await ProspectsVM?.SetProspects();
+            await ProspectsVM.RecupererProspectsAvecConversationEnCours(ProspectsVM.listProspectComplete.Select(p => p.model).ToList());
+            ProspectsVM?.ChargerConversationsPourTousProspects();
             menuSelectedItem(accueilMenu);
+            ContentFrame.Navigate(new PageAccueil(ContentFrame, ProspectsVM));
+
         }
 
         /// <summary>
@@ -88,15 +95,16 @@ namespace Client.Vue
             PreviousSelectedItem.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0070c0"));
         }
 
-        private void SideMenuSelectionChanged(object sender, FunctionEventArgs<object> e)
+        private async void SideMenuSelectionChanged(object sender, FunctionEventArgs<object> e)
         {
             if (e.Info is SideMenuItem selectedItem)
             {
                 switch (selectedItem.Header.ToString())
                 {
                     case "Accueil":
-                        if(PreviousSelectedItem.Header.ToString() != "Accueil")
-                            ContentFrame.Navigate(new PageAccueil(ContentFrame));
+                        await OnMainWindowLoaded(sender, e);
+                        if (PreviousSelectedItem.Header.ToString() != "Accueil")
+                            ContentFrame.Navigate(new PageAccueil(ContentFrame, ProspectsVM));
                         break;
                     case "Prospects":
                         if (PreviousSelectedItem.Header.ToString() != "Prospects")
@@ -106,6 +114,7 @@ namespace Client.Vue
                         if (PreviousSelectedItem.Header.ToString() != "Scénarios")
                             ContentFrame.Navigate(new PageListeScenarios(ContentFrame, ScenariosVM));
                         break;
+
                     case "Conversations":
                         if (PreviousSelectedItem.Header.ToString() != "Conversations")                      
                             ContentFrame.Navigate(new PageListeConversations(ContentFrame, ProspectsVM));                       

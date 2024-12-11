@@ -33,29 +33,26 @@ namespace Client.Vue
         private Frame parent;
         private ProspectsVM prospectsVM;
 
-        public PageAccueil(Frame frame)
+        public PageAccueil(Frame frame, ProspectsVM prospectsVM)
         {
             InitializeComponent();
 
             this.parent = frame;
             // Instanciation et initialisation du ViewModel localement
-            this.prospectsVM = new ProspectsVM(new Prospects());
+            this.prospectsVM = prospectsVM;
             this.prospectsVM.PropertyChanged += ProspectsVM_PropertyChanged;
 
-            this.Loaded += async (sender, e) =>
-            {
-                // Récupérer la liste des modèles des prospects
-                List<Prospect> prospectList = this.prospectsVM.listProspectComplete.Select(p => p.model).ToList();
+            
+            // Récupérer la liste des modèles des prospects
+            List<Prospect> prospectList = this.prospectsVM.listeProspects.Select(p => p.model).ToList();
 
-                // Charger les conversations en cours pour chaque prospect
-                await prospectsVM.RecupererProspectsAvecConversationEnCours(prospectList);
-                await prospectsVM.ChargerConversationsPourTousProspects();
+            // Définir le contexte de données après le chargement complet
+            UpdateNoConversationTextVisibility();
+            DataContext = this;
 
-                // Définir le contexte de données après le chargement complet
-                DataContext = this;
-                UpdateNoConversationTextVisibility();
 
-            };
+            
+
         }
 
 
@@ -121,16 +118,9 @@ namespace Client.Vue
 
                 if (mainFrame != null)
                 {
-                    mainFrame.Navigate(new PageListeConversations(mainFrame, prospectsVM));
+                    PageListeConversations pageListeConversations = new PageListeConversations(mainFrame, prospectsVM, prospectVM);
+                    mainFrame.Navigate(pageListeConversations);
                 }
-
-                mainFrame.Navigated += (s, args) =>
-                {
-                    if (mainFrame.Content is PageListeConversations pageListeConversations)
-                    {
-                        pageListeConversations.ProspectSelectionne(prospectVM);
-                    }
-                };
             }
         }
     }
