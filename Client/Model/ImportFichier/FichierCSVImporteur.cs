@@ -66,11 +66,11 @@ namespace Client.Model.ImportFichier
         private string[] LireEtVerifierEntetes(StreamReader reader)
         {
             var enTete = reader.ReadLine();
-            var enTetesCols = enTete.Split(',');
+            var enTetesCols = enTete.Split(';');
 
             if (!enTetesObligatoires.All(enTetesCols.Contains))
             {
-                string enTetes = string.Join(", ", enTetesObligatoires);
+                string enTetes = string.Join("; ", enTetesObligatoires);
                 throw new FormatException($"Les en-têtes obligatoires sont manquants. Les en-têtes attendus sont : {enTetes}.");
             }
 
@@ -96,7 +96,7 @@ namespace Client.Model.ImportFichier
 
         private ProspectVM TraiterLigne(string ligne, Dictionary<string, int> indexColonnes, string source)
         {
-            var values = ligne.Split(',');
+            var values = ligne.Split(';');
 
             // Vérifier que toutes les colonnes obligatoires sont présentes
             if (values.Length < enTetesObligatoires.Length)
