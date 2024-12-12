@@ -104,7 +104,16 @@ namespace Serveur.Data.MockDaos
         {
             throw new NotImplementedException();
         }
-        
+
+        public Task<Conversation?> RecupererConversationProspect(int idProspect)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<bool> TerminerConversation(int idProspect)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
 

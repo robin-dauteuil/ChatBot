@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Serveur.Model.Scenarios
 {
-    public class Reponse
+    public class Reponse : IEquatable<Reponse>
     {
         private string _message;
         private EtatReponse _etat;
@@ -47,6 +47,21 @@ namespace Serveur.Model.Scenarios
         {
             this._message = "";
             this._etat = EtatReponse.NEUTRE;
+        }
+
+        public override string ToString()
+        {
+            return $"{_etat}:{_message}";
+        }
+
+        public bool Equals(Reponse other)
+        {
+            return other != null && _message == other._message && _etat == other._etat;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(_message, _etat);
         }
     }
 }

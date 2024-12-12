@@ -1,8 +1,10 @@
 using Serveur.Model.Conversations.ExceptionConversation;
+using Serveur.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 
@@ -33,6 +35,7 @@ namespace Serveur.Model.Scenarios
         /// <summary>
         /// Obtient ou définit les transitions de la question, mappant une réponse à une autre question.
         /// </summary>
+        [JsonConverter(typeof(ConvertisseurDictionnaireReponseQuestion))]
         public Dictionary<Reponse, Question> transitions
         {
             get => _transitions;

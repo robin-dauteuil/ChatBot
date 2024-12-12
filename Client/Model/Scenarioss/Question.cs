@@ -1,7 +1,9 @@
+using Client.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace Client.Model.Scenarioss
@@ -33,6 +35,7 @@ namespace Client.Model.Scenarioss
         /// Dictionnaire contenant les transitions possibles, o� la cl� est la r�ponse
         /// et la valeur est la question suivante.
         /// </summary>
+        [JsonConverter(typeof(ConvertisseurDictionnaireReponseQuestion))]
         public Dictionary<Reponse, Question> transitions { get => _transitions; set => _transitions = value; }
                 
 
