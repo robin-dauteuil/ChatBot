@@ -5,10 +5,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using Client.Vue.Scenarioss.Ressources.GraphLayout;
 using Client.Exceptions;
-using Client.Vue.Scenarioss.ArbreScenarios.GraphLayout;
 
-namespace Client.Vue.Scenarioss.ArbreScenarios.TreeContainer
+namespace Client.Vue.Scenarioss.Ressources.TreeContainer
 {
     public class TreeContainer : Panel
     {
@@ -22,7 +22,16 @@ namespace Client.Vue.Scenarioss.ArbreScenarios.TreeContainer
         {
             get
             {
-               return _ltd.Connections;
+                List<TreeConnection> res = new List<TreeConnection>();
+                if (_ltd != null)
+                {
+                    res = _ltd.Connections;
+                }
+                else
+                {
+                    res = null;
+                }
+                return res;
             }
         }
 
