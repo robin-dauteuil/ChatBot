@@ -244,9 +244,9 @@ namespace Serveur.Data
                         }
                         else
                         {
-                            string query2 = "INSERT INTO Suivre (idQuestion, reponse) VALUES (@idQuestion, @reponse);";
+                            string query2 = "INSERT INTO Suivre (idQuestion, reponse, etatReponse) VALUES (@idQuestion, @reponse, @etatReponse);";
 
-                            using (var command = await _connector.CreateCommandAsync(query2, ("@idQuestion", idQuestion), ("@reponse", transition.Key)))
+                            using (var command = await _connector.CreateCommandAsync(query2, ("@idQuestion", idQuestion), ("@reponse", transition.Key.message), ("@etatReponse", transition.Key.etat)))
                             {
                                 await command.ExecuteNonQueryAsync();
                             }

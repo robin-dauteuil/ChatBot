@@ -1,6 +1,7 @@
 ﻿using Client.Exceptions;
 using Client.Model.Scenarioss;
 using Client.Reseau;
+using Client.Vue.Scenarioss.ArbreScenarios;
 using Client.Vue.Scenarioss.ArbreScenarios.GraphLayout;
 using Client.Vue.Scenarioss.ArbreScenarios.TreeContainer;
 using Client.VueModel.Scenarioss;
@@ -123,7 +124,9 @@ namespace Client.Vue.Scenarioss
                 {
                     throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
                 }
-                boutonPrincipalReponse.Content = transition.Key;
+                boutonPrincipalReponse.Content = transition.Key.message;
+                boutonPrincipalReponse.Background = CouleursEtatReponse.ObtenirCouleurFond(transition.Key.etat);
+                boutonPrincipalReponse.BorderBrush = CouleursEtatReponse.ObtenirCouleurBordure(transition.Key.etat);                
 
                 TreeNode noeudReponse = tcMain.AddNode(contenuNoeudReponse, noeudQuestion);
 
