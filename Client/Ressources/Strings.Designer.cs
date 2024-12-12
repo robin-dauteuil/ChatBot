@@ -129,16 +129,15 @@ namespace Client.Ressources {
         public static string confdeclencherCampagne {
             get {
                 return ResourceManager.GetString("confdeclencherCampagne", resourceCulture);
-
             }
         }
-
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Êtes-vous sûr de vouloir enregistrer ce scénario ?.
         /// </summary>
         public static string confEnregistrerScenario {
             get {
                 return ResourceManager.GetString("confEnregistrerScenario", resourceCulture);
-
             }
         }
         
@@ -221,15 +220,6 @@ namespace Client.Ressources {
         public static string confQuitterScenario {
             get {
                 return ResourceManager.GetString("confQuitterScenario", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Recherche une chaîne localisée semblable à Êtes-vous sûr de vouloir enregistrer ce scénario ?.
-        /// </summary>
-        public static string confSuppScenario {
-            get {
-                return ResourceManager.GetString("confSuppScenario", resourceCulture);
             }
         }
         
