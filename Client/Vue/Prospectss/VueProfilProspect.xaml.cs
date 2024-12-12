@@ -14,15 +14,22 @@ namespace Client.Vue.Prospectss
         private readonly ProspectsVM prospectsVM;
         private readonly ProspectVM prospectVM;
 
+        /// <summary>
+        /// Crée une instance de <see cref="VueProfilProspect"/>.
+        /// </summary>
+        /// <param name="mainFrame">frame parente</param>
+        /// <param name="prospectsVM">liste des prospects</param>
+        /// <param name="prospectVM">prospect affiché</param>
         public VueProfilProspect(Frame mainFrame, ProspectsVM prospectsVM, ProspectVM prospectVM)
         {
             InitializeComponent();
-
-            this.DataContext = new VueProfilProspectVM(prospectVM);
+            VueProfilProspectVM vm = new VueProfilProspectVM(prospectVM);
+            this.DataContext = vm;
 
             this.mainFrame = mainFrame;
             this.prospectsVM = prospectsVM;
             this.prospectVM = prospectVM;
+            this.Loaded+= async (sender,e) => await vm.ChargerConversations();
         }
 
         private void EditButton_Click(object sender, RoutedEventArgs e)

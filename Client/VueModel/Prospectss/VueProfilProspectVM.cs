@@ -1,4 +1,7 @@
-﻿using Client.Model.Prospectss;
+﻿using Client.Model.Conversationss;
+using Client.Model.Prospectss;
+using Client.Reseau;
+using Client.VueModel.Conversationss;
 using System.Globalization;
 using System.Windows.Media;
 
@@ -10,61 +13,74 @@ namespace Client.VueModel.Prospectss
     public class VueProfilProspectVM : Notificateur
     {
         private readonly ProspectVM prospect;
+        private readonly IConversationDAO conversationDAO;
+        private readonly List<ConversationVM> conversations;
+        private string nomComplet;
+        private string sourcesFormatees;
+        private string mail;
+        private string telephoneFormate;
+        private string adresse;
+        private Brush statutContrasteBrush;
+        private Brush statutBrush;
+        private string dateImportMessage;
+        private string statutMessage;
+        private string dernierEnvoi;
+        private string dernierRecu;
 
         /// <summary>
         /// Nom complet du prospect
         /// </summary>
-        public string NomComplet { get; private set; }
+        public string NomComplet { get => nomComplet; }
 
         /// <summary>
         /// Sources du prospect
         /// </summary>
-        public string SourcesFormatees { get; private set; }
+        public string SourcesFormatees { get => sourcesFormatees; }
 
         /// <summary>
         /// mail du prospect
         /// </summary>
-        public string Mail { get; private set; }
+        public string Mail { get => mail; }
 
         /// <summary>
         /// Telephone du prospect
         /// </summary>
-        public string TelephoneFormate { get; private set; }
+        public string TelephoneFormate { get => telephoneFormate; }
 
         /// <summary>
         /// Adresse du prospect
         /// </summary>
-        public string Adresse { get; private set; }
+        public string Adresse { get => adresse; }
 
         /// <summary>
         /// Couleur de contraste du panneau de statut
         /// </summary>
-        public Brush StatutContrasteBrush { get; private set; }
+        public Brush StatutContrasteBrush { get => statutContrasteBrush; }
 
         /// <summary>
         /// Couleur de fond du panneau de statut
         /// </summary>
-        public Brush StatutBrush { get; private set; }
+        public Brush StatutBrush { get => statutBrush; }
 
         /// <summary>
         /// Message de la date d'import
         /// </summary>
-        public string DateImportMessage { get; private set; }
+        public string DateImportMessage { get => dateImportMessage; }
 
         /// <summary>
         /// Message du panneau de statut
         /// </summary>
-        public string StatutMessage { get; private set; }
+        public string StatutMessage { get => statutMessage; }
 
         /// <summary>
         /// Date du dernier message envoyé
         /// </summary>
-        public string DernierEnvoi { get; private set; }
+        public string DernierEnvoi { get => dernierEnvoi; private set { dernierEnvoi = value; Notifier(); } }
 
         /// <summary>
         /// Date du dernier message reçu
         /// </summary>
-        public string DernierRecu { get; private set; }
+        public string DernierRecu { get => dernierRecu; private set { dernierRecu = value; Notifier(); } }
 
         /// <summary>
         /// Crée une instance de la classe ProfilProspectVM
@@ -73,6 +89,8 @@ namespace Client.VueModel.Prospectss
         public VueProfilProspectVM(ProspectVM prospect)
         {
             this.prospect = prospect;
+            conversationDAO = new ConversationDAO();
+            conversations = new List<ConversationVM>();
 
             SetProperties();
         }
@@ -85,26 +103,25 @@ namespace Client.VueModel.Prospectss
 
         private void SetInfosProspect()
         {
-            NomComplet = prospect.nomComplet;
+            nomComplet = prospect.nomComplet;
 
-            SourcesFormatees = prospect.sourcesFormatees;
+            sourcesFormatees = prospect.sourcesFormatees;
 
-            Mail = prospect.mail;
+            mail = prospect.mail;
 
-            TelephoneFormate = prospect.telephoneFormate;
+            telephoneFormate = prospect.telephoneFormate;
 
-            Adresse = prospect.adresse +
+            adresse = prospect.adresse +
                 (string.IsNullOrWhiteSpace(prospect.codePostal) || string.IsNullOrWhiteSpace(prospect.adresse) ? "" : ", ") +
                 prospect.codePostal;
 
-            DateImportMessage = "Importé le "
+            dateImportMessage = "Importé le "
                 + prospect.dateImport?.ToString("dd/MM/yyyy", CultureInfo.InstalledUICulture)
                 + " à "
                 + prospect.dateImport?.ToString("t", CultureInfo.InstalledUICulture);
 
-            //temp
-            DernierEnvoi = "-";
-            DernierRecu = "-";
+            dernierEnvoi = "-";
+            dernierRecu = "-";
         }
 
         private void SetStatut()
@@ -112,29 +129,53 @@ namespace Client.VueModel.Prospectss
             switch (prospect.statut)
             {
                 case Statut.EN_COURS:
-                    StatutMessage = "En cours";
-                    StatutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#FEF8EA");
-                    StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#A66300");
+                    statutMessage = "En cours";
+                    statutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#FEF8EA");
+                    statutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#A66300");
                     break;
 
                 case Statut.ACCEPTE:
-                    StatutMessage = "Accepté";
-                    StatutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#DFFFE0");
-                    StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#338206");
+                    statutMessage = "Accepté";
+                    statutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#DFFFE0");
+                    statutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#338206");
                     break;
 
                 case Statut.REFUSE:
-                    StatutMessage = "Refusé";
-                    StatutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#FFE5E5");
-                    StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#CF2407");
+                    statutMessage = "Refusé";
+                    statutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#FFE5E5");
+                    statutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#CF2407");
                     break;
 
                 case Statut.NON_CONTACTE:
                 default:
-                    StatutMessage = "Non contacté";
-                    StatutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#d8d8d8");
-                    StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#4A4A4A");
+                    statutMessage = "Non contacté";
+                    statutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#d8d8d8");
+                    statutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#4A4A4A");
                     break;
+            }
+        }
+
+        /// <summary>
+        /// Charge les conversations du prospect, s'il en a
+        /// </summary>
+        internal async Task ChargerConversations()
+        {
+            if(prospect.statut != Statut.NON_CONTACTE)
+            {
+                List<Conversation> conversations = await conversationDAO.RecupererToutesConversationsProspect(prospect.idProspect);
+                foreach (Conversation conversation in conversations)
+                    this.conversations.Add(new ConversationVM(conversation));
+
+                //Màj des dates de dernier envoi et réception
+                ConversationVM derniereConversation = this.conversations.OrderByDescending(c => c.dateDernierMessage).First();
+                List<MessageVM> receptions = derniereConversation.messages.Where(m => m.EstRecu == true).ToList();
+                List<MessageVM> envois = derniereConversation.messages.Where(m => m.EstRecu == false).ToList();
+
+                MessageVM? dernierEnvoi = receptions.OrderByDescending(m => m.Date).FirstOrDefault();
+                MessageVM? dernierRecu = envois.OrderByDescending(m => m.Date).FirstOrDefault();
+
+                DernierEnvoi = dernierEnvoi == null ? "-" : dernierEnvoi.DateFormatee;
+                DernierRecu = dernierRecu == null ? "-" : dernierRecu.DateFormatee;
             }
         }
     }

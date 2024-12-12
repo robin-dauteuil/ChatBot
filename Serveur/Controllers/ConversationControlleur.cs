@@ -123,21 +123,36 @@ namespace Serveur.Controllers
         }
 
         /// <summary>
-        /// Supprime une liste de prospects
+        /// Cherche parmi une liste de prospects ceux qui ont une conversation en cours
         /// </summary>
-        /// <param name="id">id de l'invité à supprimer</param>
-        /// <returns></returns>
+        /// <param name="prospects">liste des prospects à traiter</param>
+        /// <returns>liste des prospects avec une conversation en cours</returns>
         [HttpPost("RecupererProspectsAvecConversationEnCours")]
         public async Task<IActionResult> RecupererProspectsAvecConversationEnCours(List<Prospect> prospects)
         {
-
-
             List<Prospect> prospectsAvecConversation = await _manager.RecupererProspectsAvecConversationEnCours(prospects);
 
             return Ok(prospectsAvecConversation);
+        }
 
+        /// <summary>
+        /// renvoie la liste des conversations du prospect, s'il en a
+        /// </summary>
+        /// <param name="idProspect">id du prospect</param>
+        /// <returns>liste des conversations du prospect s'il en a</returns>
+        [HttpGet("recupererToutesConversationsProspect")]
+        public async Task<IActionResult> RecupererToutesConversationsProspect(int idProspect)
+        {
+            try
+            {
+                ApiReponse<List<Conversation>> apiReponse = await _manager.RecupererToutesConversationsProspect(idProspect);
 
-
+                return Ok(apiReponse);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Erreur serveur : {ex.Message}");
+            }
         }
     }
 }

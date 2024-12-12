@@ -34,12 +34,6 @@ namespace Client.Reseau
             this.client = new HttpClient();
         }
 
-
-        /// <summary>
-        /// Récupère les prospects ayant une conversation en cours via l'API.
-        /// </summary>
-        /// <param name="prospects">Liste des prospects à vérifier.</param>
-        /// <returns>Liste des prospects avec une conversation en cours.</returns>
         public async Task<List<Prospect>> RecupererProspectsAvecConversationEnCours(List<Prospect> prospects)
         {
 
@@ -59,9 +53,6 @@ namespace Client.Reseau
             }
         }
 
-        /// <summary>
-        /// Insère un message envoyé par le chatbot dans une conversation.
-        /// </summary>
         public async Task<bool> InsererMessageChatBot(string contenuMessage, Conversation conversation)
         {
             try
@@ -77,9 +68,6 @@ namespace Client.Reseau
             }
         }
 
-        /// <summary>
-        /// Insère un message envoyé par le prospect dans une conversation.
-        /// </summary>
         public async Task<bool> InsererMessageProspect(string contenuMessage, Conversation conversation)
         {
             try
@@ -95,9 +83,6 @@ namespace Client.Reseau
             }
         }
 
-        /// <summary>
-        /// Met à jour la question actuelle d'une conversation.
-        /// </summary>
         public async Task<bool> MettreAJourQuestionActuelle(Conversation conversation, Question question)
         {
             try
@@ -114,9 +99,6 @@ namespace Client.Reseau
             }
         }
 
-        /// <summary>
-        /// Récupère une conversation pour un prospect donné.
-        /// </summary>
         public async Task<Conversation> RecupererConversationProspectEnCours(int idProspect)
         {
             try
@@ -126,12 +108,26 @@ namespace Client.Reseau
                 ApiReponse<Conversation> apiReponse = await response.Content.ReadFromJsonAsync<ApiReponse<Conversation>>();
                 Conversation conversation  = apiReponse.Data;
                 return conversation;
-                
-                
             }
             catch (Exception ex)
             {
                 throw new ExceptionReseau($"Erreur lors de la récupération de la conversation du prospect : {ex.Message}");
+            }
+        }
+
+        public  async Task<List<Conversation>> RecupererToutesConversationsProspect(int idProspect)
+        {
+            try 
+            { 
+                string url = $"{Constants.API_URL}/ConversationControlleur/recupererToutesConversationsProspect?idProspect={idProspect}";
+                HttpResponseMessage response = await client.GetAsync(url);
+                ApiReponse<List<Conversation>> conversations = await response.Content.ReadFromJsonAsync<ApiReponse<List<Conversation>>>();
+                List<Conversation> listeConversations = conversations.Data;
+                return listeConversations;
+            }
+            catch (Exception ex)
+            {
+                throw new ExceptionReseau($"Erreur lors de la récupération des conversations du prospect : {ex.Message}");
             }
         }
     }

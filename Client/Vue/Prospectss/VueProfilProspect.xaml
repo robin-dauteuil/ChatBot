@@ -193,7 +193,7 @@
                             <Image Source="/Ressources/up-right-arrow.png" Width="24"/>
 
                             <TextBox Text="{Binding DernierEnvoi, Mode=OneWay}"
-                                           FontSize="14"
+                                           FontSize="12"
                                            VerticalAlignment="Center"
                                            Margin="5 0 0 0"
                                      Style="{StaticResource BorderlessTextBox}"
@@ -204,7 +204,7 @@
                             <Image Source="/Ressources/up-left-arrow.png" Width="24"/>
 
                             <TextBox Text="{Binding DernierRecu, Mode=OneWay}"
-                                           FontSize="14"
+                                           FontSize="12"
                                            Margin="5 0 0 0"
                                      Style="{StaticResource BorderlessTextBox}"
                                            />
@@ -281,6 +281,9 @@
                                    FontSize="48"
                                    HorizontalAlignment="Center"
                                    />
+
+                    <StackPanel Orientation="Horizontal" Grid.Row="1" x:Name="SelectionCampagne"/>
+                    <StackPanel Orientation="Vertical" Grid.Row="2" x:Name="ConversationPanel"/>
                 </Grid>
             </Border>
         </Grid>
