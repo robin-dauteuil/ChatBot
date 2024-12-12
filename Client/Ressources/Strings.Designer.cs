@@ -124,6 +124,15 @@ namespace Client.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Êtes-vous sûr de vouloir enregistrer ce scénario ?.
+        /// </summary>
+        public static string confEnregistrerScenario {
+            get {
+                return ResourceManager.GetString("confEnregistrerScenario", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Voulez-vous continuer l&apos;importation ?.
         /// </summary>
         public static string confImportation {
@@ -170,6 +179,15 @@ namespace Client.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Êtes-vous sûr de vouloir modifier ce scénario ?.
+        /// </summary>
+        public static string confirmModifScenario {
+            get {
+                return ResourceManager.GetString("confirmModifScenario", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Le scénario n&apos;a pas été enregistré. Voulez-vous vraiment quitter ?.
         /// </summary>
         public static string confirmQuitterScenario {
@@ -193,15 +211,6 @@ namespace Client.Ressources {
         public static string confQuitterScenario {
             get {
                 return ResourceManager.GetString("confQuitterScenario", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Recherche une chaîne localisée semblable à Êtes-vous sûr de vouloir enregistrer ce scénario ?.
-        /// </summary>
-        public static string confSuppScenario {
-            get {
-                return ResourceManager.GetString("confSuppScenario", resourceCulture);
             }
         }
         
@@ -265,6 +274,15 @@ namespace Client.Ressources {
         public static string erreurModifProspect {
             get {
                 return ResourceManager.GetString("erreurModifProspect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Le contenu du noeud n&apos;est pas un Grid.
+        /// </summary>
+        public static string erreurNoeudPasGrid {
+            get {
+                return ResourceManager.GetString("erreurNoeudPasGrid", resourceCulture);
             }
         }
         

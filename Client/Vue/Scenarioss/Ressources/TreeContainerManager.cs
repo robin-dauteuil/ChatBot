@@ -113,14 +113,14 @@ namespace Client.Vue.Scenarioss.Ressources
             Grid? grid = noeud.Content as Grid;
             if (grid == null)
             {
-                throw new ExceptionArbre("Le contenu du noeud n'est pas un Grid");
+                throw new ExceptionArbre(Client.Ressources.Strings.erreurNoeudPasGrid);
             }
 
             // Chercher le bouton principal avec son Tag
             Button? boutonPrincipal = grid.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
             if (boutonPrincipal == null)
             {
-                throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
+                throw new ExceptionArbre(Client.Ressources.Strings.erreurArbreBtnPrincipal);
             }
 
             return boutonPrincipal.Content.ToString();
@@ -137,7 +137,7 @@ namespace Client.Vue.Scenarioss.Ressources
 
             if (noeudRacine == null)
             {
-                throw new ExceptionArbre("Le noeud racine n'a pas été trouvé");
+                throw new ExceptionArbre(Client.Ressources.Strings.erreurRacine);
             }
 
             return noeudRacine;

@@ -18,11 +18,11 @@ namespace Client.Vue.Scenarioss.Ressources.TreeContainer
         #endregion
 
         #region Properties
-        public List<TreeConnection> Connections
+        public List<TreeConnection>? Connections
         {
             get
             {
-                List<TreeConnection> res = new List<TreeConnection>();
+                List<TreeConnection>? res = new List<TreeConnection>();
                 if (_ltd != null)
                 {
                     res = _ltd.Connections;
@@ -331,24 +331,6 @@ namespace Client.Vue.Scenarioss.Ressources.TreeContainer
 
             }
             return szFinal;
-        }
-
-
-        /// <summary>
-        /// Permet d'obtenir le noeud racine de l'arbre
-        /// </summary>
-        /// <returns>noeud racine Treenode</returns>
-        /// <exception cref="ExceptionArbre">Si le noeud racine n'a pas été trouvé" </exception>
-        public TreeNode ObtenirNoeudRacine()
-        {
-            TreeNode noeudRacine = FindName(this.Root) as TreeNode;
-
-            if (noeudRacine == null)
-            {
-                throw new ExceptionArbre(Ressources.Strings.erreurRacine);
-            }
-
-            return noeudRacine;
         }
 
         protected override Size ArrangeOverride(Size finalSize)

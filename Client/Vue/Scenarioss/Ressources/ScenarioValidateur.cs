@@ -52,7 +52,7 @@ namespace Client.Vue.Scenarioss.Ressources
 
             if (string.IsNullOrWhiteSpace(nomScenario))
             {
-                res = "Le nom du scénario ne peut pas être vide.";
+                res = Client.Ressources.Strings.erreurnomScenario;
             }
 
             return res;
@@ -68,7 +68,7 @@ namespace Client.Vue.Scenarioss.Ressources
 
             if (!VerifierQuestionsPasVides(manager.ObtenirNoeudRacine()))
             {
-                res = "Les questions ne peuvent pas être vides.";
+                res = Client.Ressources.Strings.erreurQuestion;
             }
 
             return res;
@@ -108,7 +108,7 @@ namespace Client.Vue.Scenarioss.Ressources
 
             if (!VerifierReponsesPasIdentiques(manager.ObtenirNoeudRacine()))
             {
-                res = "Une question ne peut pas avoir 2 réponses identiques.";
+                res = Client.Ressources.Strings.erreurReponsesIdentiques;
             }
 
             return res;

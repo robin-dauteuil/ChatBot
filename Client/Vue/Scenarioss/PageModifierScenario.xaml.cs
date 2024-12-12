@@ -75,8 +75,8 @@ namespace Client.Vue.Scenarioss
         {
             MessageBoxResult? result = MessageBox.Show(new MessageBoxInfo
             {
-                Message = "Êtes-vous sûr de vouloir modifier ce scénario ?",
-                Caption = "Confirmation",
+                Message = Client.Ressources.Strings.confirmModifScenario,
+                Caption = Client.Ressources.Strings.confirmation,
                 Button = MessageBoxButton.YesNo,
                 IconBrushKey = ResourceToken.AccentBrush,
                 IconKey = ResourceToken.AskGeometry,
@@ -91,8 +91,8 @@ namespace Client.Vue.Scenarioss
                 {
                     MessageBox.Show(new MessageBoxInfo
                     {
-                        Message = "Le scénario n'est pas valide :\n\n" + message,
-                        Caption = "Erreur",
+                        Message = Client.Ressources.Strings.scenarioInvalide + "\n\n" + message,
+                        Caption = Client.Ressources.Strings.erreur,
                         Button = MessageBoxButton.OK,
                         IconBrushKey = ResourceToken.AccentBrush,
                         IconKey = ResourceToken.ErrorGeometry,
@@ -113,7 +113,7 @@ namespace Client.Vue.Scenarioss
                                 MessageBox.Show(new MessageBoxInfo
                                 {
                                     Message = apiReponse.Message,
-                                    Caption = "Succès",
+                                    Caption = Client.Ressources.Strings.succes,
                                     Button = MessageBoxButton.OK,
                                     IconBrushKey = ResourceToken.SuccessBrush,
                                     IconKey = ResourceToken.SuccessGeometry,
@@ -126,7 +126,7 @@ namespace Client.Vue.Scenarioss
                                 MessageBox.Show(new MessageBoxInfo
                                 {
                                     Message = apiReponse.Message,
-                                    Caption = "Erreur",
+                                    Caption = Client.Ressources.Strings.erreur,
                                     Button = MessageBoxButton.OK,
                                     IconBrushKey = ResourceToken.AccentBrush,
                                     IconKey = ResourceToken.ErrorGeometry,
@@ -140,7 +140,7 @@ namespace Client.Vue.Scenarioss
                         MessageBox.Show(new MessageBoxInfo
                         {
                             Message = ex.Message,
-                            Caption = "Erreur réseau",
+                            Caption = Client.Ressources.Strings.erreurReseau,
                             Button = MessageBoxButton.OK,
                             IconBrushKey = ResourceToken.AccentBrush,
                             IconKey = ResourceToken.ErrorGeometry,
@@ -152,7 +152,7 @@ namespace Client.Vue.Scenarioss
                         MessageBox.Show(new MessageBoxInfo
                         {
                             Message = ex.Message,
-                            Caption = "Erreur",
+                            Caption = Client.Ressources.Strings.erreur,
                             Button = MessageBoxButton.OK,
                             IconBrushKey = ResourceToken.AccentBrush,
                             IconKey = ResourceToken.ErrorGeometry,
@@ -184,8 +184,8 @@ namespace Client.Vue.Scenarioss
             {
                 MessageBoxResult? result = MessageBox.Show(new MessageBoxInfo
                 {
-                    Message = Ressources.Strings.confirmQuitterScenario,
-                    Caption = Ressources.Strings.confirmation,
+                    Message = Client.Ressources.Strings.confirmQuitterScenario,
+                    Caption = Client.Ressources.Strings.confirmation,
                     Button = MessageBoxButton.YesNo,
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.WarningGeometry,
