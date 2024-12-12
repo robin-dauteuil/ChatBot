@@ -20,8 +20,6 @@ namespace Client.Vue.Scenarioss.Ressources
     {
         private TreeContainer.TreeContainer tcMain;
 
-        public TreeContainer.TreeContainer TcMain { get { return tcMain; } set { this.tcMain = value;  } }
-
         /// <summary>
         /// Constructeur par initialisation
         /// </summary>
