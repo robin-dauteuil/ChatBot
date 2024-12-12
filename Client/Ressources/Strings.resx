@@ -199,7 +199,7 @@ Vous ne pourrez plus le contacter de nouveau.</value>
   <data name="erreurReponsesIdentiques" xml:space="preserve">
     <value>Une question ne peut pas avoir 2 réponses identiques.</value>
   </data>
-  <data name="confSuppScenario" xml:space="preserve">
+  <data name="confEnregistrerScenario" xml:space="preserve">
     <value>Êtes-vous sûr de vouloir enregistrer ce scénario ?</value>
   </data>
   <data name="scenarioInvalide" xml:space="preserve">
@@ -246,5 +246,11 @@ Vous ne pourrez plus le contacter de nouveau.</value>
   </data>
   <data name="succesDeclencherCampagne" xml:space="preserve">
     <value>La campagne a été déclenchée avec succès.</value>
+
+  <data name="confirmModifScenario" xml:space="preserve">
+    <value>Êtes-vous sûr de vouloir modifier ce scénario ?</value>
+  </data>
+  <data name="erreurNoeudPasGrid" xml:space="preserve">
+    <value>Le contenu du noeud n'est pas un Grid</value>
   </data>
 </root>

@@ -1,5 +1,5 @@
 ﻿using Client.Model.Scenarioss;
-using Client.Vue.Scenarioss.ArbreScenarios.TreeContainer;
+using Client.Vue.Scenarioss.Ressources.TreeContainer;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -11,6 +11,7 @@ using System.Windows.Controls;
 using System.Xml.Linq;
 using System.ComponentModel;
 using Client.Exceptions;
+using Client.Vue.Scenarioss.Ressources;
 
 namespace Client.VueModel.Scenarioss
 {
@@ -108,6 +109,11 @@ namespace Client.VueModel.Scenarioss
             }
         }
 
+        /// <summary>
+        /// Compte le nombre de nœuds dans l'arbre de questions à partir d'une question donnée.
+        /// </summary>
+        /// <param name="question"></param>
+        /// <returns></returns>
         private int CompterNoeuds(Question question)
         {
             int nbNoeuds = 1;
@@ -171,15 +177,10 @@ namespace Client.VueModel.Scenarioss
         /// <summary>
         /// Crée les questions du scénario à partir du treeContainer
         /// </summary>
-        /// <exception cref="Exception">se lève si le noeud racine n'est pas trouvé</exception>
         public void CreerQuestionsScenario()
         {
-            TreeNode noeudRacine = treeContainer.FindName(treeContainer.Root) as TreeNode;
-
-            if (noeudRacine == null)
-            {
-                throw new ExceptionArbre(Ressources.Strings.erreurRacine);
-            }
+            TreeContainerManager manager = new TreeContainerManager(treeContainer);
+            TreeNode noeudRacine = manager.ObtenirNoeudRacine();
 
             Question questionInitiale = NoeudVersQuestion(noeudRacine);
 
@@ -196,12 +197,12 @@ namespace Client.VueModel.Scenarioss
             Question question = new Question();
 
             // Récupérer le texte du bouton principal
-            question.message = RecupererTexteNoeud(noeud);
+            question.message = TreeContainerManager.RecupererTexteNoeud(noeud);
 
             // Parcourir les enfants qui sont des réponses
             foreach (TreeNode reponseNoeud in noeud.TreeChildren)
             {
-                string texteReponse = RecupererTexteNoeud(reponseNoeud);
+                string texteReponse = TreeContainerManager.RecupererTexteNoeud(reponseNoeud);
 
                 // Si le noeud n'a pas d'enfants, c'est une transition vers une question nulle (fin du scénario)
                 if (reponseNoeud.TreeChildren.Count == 0)
@@ -219,31 +220,5 @@ namespace Client.VueModel.Scenarioss
 
             return question;
         }
-
-        /// <summary>
-        /// Récupère le texte du noeud
-        /// </summary>
-        /// <param name="noeud"></param>
-        /// <returns></returns>
-        /// <exception cref="Exception">si le contenu du noeud n'est pas trouvé</exception>
-        private string RecupererTexteNoeud(TreeNode noeud)
-        {
-            // Récupérer le contenu du noeud
-            Grid grid = noeud.Content as Grid;
-            if (grid == null)
-            {
-                throw new ExceptionArbre("Le contenu du noeud n'est pas un Grid");
-            }
-
-            // Chercher le bouton principal avec son Tag
-            Button boutonPrincipal = grid.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
-            if (boutonPrincipal == null)
-            {
-                throw new ExceptionArbre(Ressources.Strings.erreurArbreBtnPrincipal);
-            }
-
-            return boutonPrincipal.Content.ToString();
-        }
-
     }
 }

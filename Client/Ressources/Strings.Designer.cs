@@ -129,6 +129,16 @@ namespace Client.Ressources {
         public static string confdeclencherCampagne {
             get {
                 return ResourceManager.GetString("confdeclencherCampagne", resourceCulture);
+
+            }
+        }
+
+        ///   Recherche une chaîne localisée semblable à Êtes-vous sûr de vouloir enregistrer ce scénario ?.
+        /// </summary>
+        public static string confEnregistrerScenario {
+            get {
+                return ResourceManager.GetString("confEnregistrerScenario", resourceCulture);
+
             }
         }
         
@@ -175,6 +185,15 @@ namespace Client.Ressources {
         public static string confirmListenoire {
             get {
                 return ResourceManager.GetString("confirmListenoire", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Êtes-vous sûr de vouloir modifier ce scénario ?.
+        /// </summary>
+        public static string confirmModifScenario {
+            get {
+                return ResourceManager.GetString("confirmModifScenario", resourceCulture);
             }
         }
         
@@ -292,6 +311,15 @@ namespace Client.Ressources {
         public static string erreurModifProspect {
             get {
                 return ResourceManager.GetString("erreurModifProspect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Le contenu du noeud n&apos;est pas un Grid.
+        /// </summary>
+        public static string erreurNoeudPasGrid {
+            get {
+                return ResourceManager.GetString("erreurNoeudPasGrid", resourceCulture);
             }
         }
         
