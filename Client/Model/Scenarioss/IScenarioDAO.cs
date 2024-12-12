@@ -41,15 +41,15 @@ namespace Client.Model.Scenarioss
         /// <summary>
         /// Supprime un scénario du serveur.
         /// </summary>
-        /// <param name="idScenario"></param>
-        /// <returns></returns>
+        /// <param name="idScenario">int id du Scenario à supprimer</param>
+        /// <returns>ApiReponse contenant le code et le message de résussite ou d'echec de l'opération</returns>
         public Task<ApiReponse> SupprimerScenario(int idScenario);
 
         /// <summary>
         /// Vérifie si un scénario est référencé dans Conversations
         /// </summary>
-        /// <param name="idScenario"></param>
-        /// <returns></returns>
+        /// <param name="idScenario">int id du Scenario à vérifier</param>
+        /// <returns>ApiReponse contenant le code et le message de résussite ou d'echec de l'opération</returns>
         public Task<ApiReponse> VerifierQuestionsScenario(int idScenario);
     }
 

@@ -23,7 +23,6 @@ namespace Serveur.Model.Conversations
         private DateTime _date;
         private bool _envoyeParProspect;
         private bool _estImage;
-        //private string _adresseExpediteur;
 
         /// <summary>
         /// id du message
@@ -124,7 +123,9 @@ namespace Serveur.Model.Conversations
             this._estImage = estImage;
         }
 
-
+        /// <summary>
+        /// Constructeur vide
+        /// </summary>
         public Message()
         {
         }

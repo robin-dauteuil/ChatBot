@@ -9,10 +9,10 @@ using System.ComponentModel;
 namespace Client.Model.Conversationss
 {
     /// <summary>
-    /// Représente une conversation dans le cadre d'une campagne ou d'un scénario.
+    /// Représente une conversation dans le cadre d'une campagne.
     /// Une conversation est associée à un prospect et contient des messages échangés ainsi que son état actuel.
     /// </summary>
-    public class Conversation : INotifyPropertyChanged
+    public class Conversation 
     {
         private int _id;
         private EtatConversation _etat;
@@ -22,11 +22,7 @@ namespace Client.Model.Conversationss
         private int _idProspect;
 
 
-        /// <summary>
-        /// Événement déclenché lorsqu'une propriété de la conversation change.
-        /// Implémente l'interface <see cref="INotifyPropertyChanged"/>.
-        /// </summary>
-        public event PropertyChangedEventHandler? PropertyChanged;
+        
 
         /// <summary>
         /// id de la conversation
@@ -131,8 +127,6 @@ namespace Client.Model.Conversationss
             this._questionActuelle = questionActuelle;
         }
 
-        public Conversation()
-        {
-        }
+        
     }
 }

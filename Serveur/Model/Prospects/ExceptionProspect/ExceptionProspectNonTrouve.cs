@@ -13,7 +13,7 @@
         /// Initialise une nouvelle instance de la classe <see cref="ExceptionProspectNonTrouve"/>.
         /// </summary>
         public ExceptionProspectNonTrouve()
-            : base("Le prospect recherché n'a pas été trouvé.")
+            : base(Ressources.StringsServeur.prosprectNonTrouve)
         {
         }
 

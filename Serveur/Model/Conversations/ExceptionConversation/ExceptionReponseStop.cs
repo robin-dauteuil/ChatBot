@@ -5,7 +5,7 @@
     /// </summary>
     public class ExceptionReponseStop : Exception
     {
-        public ExceptionReponseStop() : base("Le prospect a choisi de mettre fin à la conversation avec la réponse STOP.") { }
+        public ExceptionReponseStop() : base(Ressources.StringsServeur.reponseStop) { }
     }
 }
 

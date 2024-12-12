@@ -20,7 +20,7 @@ namespace Client.Reseau
     /// <summary>
     /// Classe pour gérer les opérations réseau liées aux prospects.
     /// </summary>
-    public class ProspectDAO : IProspectDAO
+    public class ProspectDAO : ClientDAO, IProspectDAO
     {
 
         /// <summary>
@@ -35,18 +35,7 @@ namespace Client.Reseau
         /// </summary>
         public ProspectDAO()
         {
-            //HttpClientHandler handler = new HttpClientHandler();
-            //handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) =>
-            //{
-            //    // Compare the server's fingerprint to the known fingerprint
-            //    if (cert.GetCertHashString() == "B1ECCA8AA49E72D3A05376DA5B8700B1F9A5B72C")
-            //    {
-            //        return true;
-            //    }
-            //    return false;
-            //};
-            //this.client = new HttpClient(handler);
-
+            
             this.client = new HttpClient();
             serviceChiffrement = new ServiceChiffrement();
         }
@@ -124,7 +113,7 @@ namespace Client.Reseau
                 string adresse = String.Format(Constants.API_URL + "/ProspectControlleur/RecupererTousProspects");
 
                 HttpResponseMessage responseHttp = await client.GetAsync(adresse);
-                responseHttp.EnsureSuccessStatusCode();
+                
 
                 string response = await responseHttp.Content.ReadAsStringAsync();
 

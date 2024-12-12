@@ -24,7 +24,11 @@ namespace Serveur.Model.Campagnes
         /// Renvoie <c>true</c> si la campagne a été créée avec succès, sinon <c>false</c>.</returns>
         Task<bool> CreerCampagneAvecConversations(Scenario scenario, Prospect prospect, string nomCampagne);
 
-
+        /// <summary>
+        /// Récupère le nom de la campagne associée à la conversation.
+        /// </summary>
+        /// <param name="idConversation">id de la conversation</param>
+        /// <returns>la campagne auquelle elle appartient</returns>
         Task<string?> RecupererNomCampagneDepuisConversation(int idConversation);
     }
 }

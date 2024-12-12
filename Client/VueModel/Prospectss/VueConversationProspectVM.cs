@@ -8,33 +8,49 @@ using System.Windows.Input;
 
 namespace Client.VueModel.Prospectss
 {
-    public class VueConversationProspectVM : Notificateur
+
+    /// <summary>
+    /// VueModèle de la vue de la conversation avec un prospect
+    /// </summary>
+    public class VueConversationProspectVM 
     {
         private readonly ConversationDAO conversationDAO;
         private ConversationVM conversation;
         private readonly ProspectVM prospect;
+        private string messageTexte;
+        private ResourceDictionary styles;
 
-        public string MessageTexte { get; set; }
 
-        public ICommand Envoi_Commande { get => new ActionCommand(async () => await EnvoyerMessage()); }
-        public ResourceDictionary Styles { get; internal set; }
+        /// <summary>
+        /// Texte du message à envoyer
+        /// </summary>
+        public string MessageTexte 
+        {
+            get => messageTexte;
+            set =>messageTexte = value;
+        }
 
+       
+        /// <summary>
+        /// Styles de la conversation
+        /// </summary>
+        public ResourceDictionary Styles 
+        {
+            get => styles;
+            set => styles = value;
+        }
+
+        /// <summary>
+        /// Initialise une nouvelle instance de la classe <see cref="VueConversationProspectVM"/>
+        /// </summary>
+        /// <param name="prospect">ProspectVM</param>
         public VueConversationProspectVM(ProspectVM prospect)
         {
             this.conversationDAO = new ConversationDAO();
             this.prospect = prospect;
         }
 
-        /// <summary>
-        /// Envoie le message à l'API
-        /// </summary>
-        private async Task EnvoyerMessage()
-        {
-            if (!string.IsNullOrWhiteSpace(MessageTexte))
-            {
-                //await conversationDAO.InsererMessageChatBot(MessageTexte, conversation.model);
-            }
-        }
+        
 
         /// <summary>
         /// Génère les controles de la conversation et les ajoute à la vue
@@ -45,7 +61,7 @@ namespace Client.VueModel.Prospectss
             if (conversation.messages.Count() == 0)
             {
                 TextBlock textBlock = new TextBlock();
-                textBlock.Text = "Aucun message";
+                textBlock.Text = Ressources.Strings.aucunMessage;
 
                 textBlock.HorizontalAlignment = HorizontalAlignment.Center;
                 textBlock.VerticalAlignment = VerticalAlignment.Center;

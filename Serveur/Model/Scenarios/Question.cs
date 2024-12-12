@@ -60,9 +60,9 @@ namespace Serveur.Model.Scenarios
             {
                 prochaineQuestion = this._transitions[reponse];
             }
-            else if (this._transitions.ContainsKey("TOUTES"))
+            else if (this._transitions.ContainsKey(Ressources.StringsServeur.TOUTES))
             {
-                prochaineQuestion = transitions["TOUTES"];
+                prochaineQuestion = transitions[Ressources.StringsServeur.TOUTES];
             }
 
             return prochaineQuestion;
@@ -79,7 +79,7 @@ namespace Serveur.Model.Scenarios
             {
                 throw new ExceptionFinScenario();
             }
-            else if(reponse == "STOP")
+            else if(reponse == Ressources.StringsServeur.STOP)
             {
                 throw new ExceptionReponseStop();
             }

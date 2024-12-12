@@ -47,7 +47,7 @@ namespace Client.VueModel.Conversationss
             this._model = model;
             this._messages = new ObservableCollection<MessageVM>(_model.messages.Select(m => new MessageVM(m)));
             this._questionActuelle = new QuestionVM(_model.questionActuelle);
-            this._model.PropertyChanged += Model_PropertyChanged;
+            
         }
 
         private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)

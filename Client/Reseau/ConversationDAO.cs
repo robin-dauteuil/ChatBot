@@ -19,7 +19,7 @@ namespace Client.Reseau
     /// <summary>
     /// Classe pour gérer les opérations réseau liées aux conversations.
     /// </summary>
-    public class ConversationDAO : IConversationDAO
+    public class ConversationDAO : ClientDAO, IConversationDAO
     {
         /// <summary>
         /// Client HTTP.

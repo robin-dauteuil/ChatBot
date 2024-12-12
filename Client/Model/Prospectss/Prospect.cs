@@ -2,16 +2,13 @@ using Client.Model.Conversationss;
 using Client.VueModel;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Client.Model.Prospectss
 {
+    /// <summary>
+    /// Représente un prospect avec ses informations personnelles, ses sources et ses conversations associées.
+    /// </summary>
     public class Prospect : Notificateur
-
     {
         private int _idProspect;
         private string? _nom;
@@ -25,20 +22,117 @@ namespace Client.Model.Prospectss
         private List<string> _sources;
         private List<Conversation> _conversations;
 
-        public int idProspect { get => _idProspect; set => _idProspect = value; }
-        public string? nom { get => _nom; set => _nom = value; }
-        public string? prenom { get => _prenom; set => _prenom = value; }
-        public string telephone { get => _telephone; set => _telephone = value; }
-        public DateTime? dateImport { get => _dateImport; set => _dateImport = value; }
-        public Statut statut { get => _statut; set => _statut = value; }
-        public string adresse { get => _adresse; set => _adresse = value; }
-        public string codePostal { get => _codePostal; set => _codePostal = value; }
-        public string mail { get => _mail; set => _mail = value; }
-        public List<string> sources { get => _sources; set => _sources = value; }
-        public List<Conversation> conversations { get => _conversations; set => _conversations = value; }
+        /// <summary>
+        /// Identifiant unique du prospect.
+        /// </summary>
+        public int idProspect
+        {
+            get => _idProspect;
+            set => _idProspect = value;
+        }
 
+        /// <summary>
+        /// Nom du prospect.
+        /// </summary>
+        public string? nom
+        {
+            get => _nom;
+            set => _nom = value;
+        }
 
-        // Constructeur paramétré
+        /// <summary>
+        /// Prénom du prospect.
+        /// </summary>
+        public string? prenom
+        {
+            get => _prenom;
+            set => _prenom = value;
+        }
+
+        /// <summary>
+        /// Numéro de téléphone du prospect.
+        /// </summary>
+        public string telephone
+        {
+            get => _telephone;
+            set => _telephone = value;
+        }
+
+        /// <summary>
+        /// Date d'importation du prospect dans le système.
+        /// </summary>
+        public DateTime? dateImport
+        {
+            get => _dateImport;
+            set => _dateImport = value;
+        }
+
+        /// <summary>
+        /// Statut actuel du prospect (par exemple : NON_CONTACTE, EN_COURS, ACCEPTE, etc.).
+        /// </summary>
+        public Statut statut
+        {
+            get => _statut;
+            set => _statut = value;
+        }
+
+        /// <summary>
+        /// Adresse postale du prospect.
+        /// </summary>
+        public string adresse
+        {
+            get => _adresse;
+            set => _adresse = value;
+        }
+
+        /// <summary>
+        /// Code postal de l'adresse du prospect.
+        /// </summary>
+        public string codePostal
+        {
+            get => _codePostal;
+            set => _codePostal = value;
+        }
+
+        /// <summary>
+        /// Adresse e-mail du prospect.
+        /// </summary>
+        public string mail
+        {
+            get => _mail;
+            set => _mail = value;
+        }
+
+        /// <summary>
+        /// Liste des sources associées au prospect.
+        /// </summary>
+        public List<string> sources
+        {
+            get => _sources;
+            set => _sources = value;
+        }
+
+        /// <summary>
+        /// Liste des conversations associées au prospect.
+        /// </summary>
+        public List<Conversation> conversations
+        {
+            get => _conversations;
+            set => _conversations = value;
+        }
+
+        /// <summary>
+        /// Constructeur paramétré pour créer un prospect avec ses informations complètes.
+        /// </summary>
+        /// <param name="id">Identifiant du prospect.</param>
+        /// <param name="nom">Nom du prospect.</param>
+        /// <param name="prenom">Prénom du prospect.</param>
+        /// <param name="telephone">Numéro de téléphone du prospect.</param>
+        /// <param name="dateImport">Date d'importation dans le système.</param>
+        /// <param name="adresse">Adresse postale.</param>
+        /// <param name="codePostal">Code postal.</param>
+        /// <param name="mail">Adresse e-mail.</param>
+        /// <param name="statut">Statut du prospect.</param>
         public Prospect(int id, string? nom, string? prenom, string telephone, DateTime? dateImport, string adresse = "", string codePostal = "", string mail = "", Statut statut = Statut.NON_CONTACTE)
         {
             idProspect = id;
@@ -55,14 +149,12 @@ namespace Client.Model.Prospectss
         }
 
         /// <summary>
-        /// Constructeur par défaut pour la sérialisation/désérialisation
+        /// Constructeur par défaut, utilisé pour la sérialisation/désérialisation.
         /// </summary>
         public Prospect()
         {
             sources = new List<string>();
             conversations = new List<Conversation>();
-
         }
-
     }
 }
