@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -21,14 +22,22 @@ namespace Client.Vue.Scenarioss
     {
         private Button btnAModifie;
         private bool estQuestion;
+        private bool estEnCoursDeMiseEnForme;
 
+        /// <summary>
+        /// Constructeur par initialisation
+        /// </summary>
+        /// <param name="bouton">bouton principal du noeud</param>
+        /// <param name="estQuestion">vrai si le noeud est une question</param>
         public FenetreModifierTexte(Button bouton, bool estQuestion)
         {
             InitializeComponent();
             this.Icon = new BitmapImage(new Uri("pack://application:,,,/Ressources/logo.ico"));
 
-            btnAModifie = bouton;
-            texteBtn.Text = bouton.Content.ToString();
+            this.estEnCoursDeMiseEnForme = false;
+            this.btnAModifie = bouton;
+            texteBtn.Document.Blocks.Clear();
+            texteBtn.AppendText(bouton.Content.ToString());
             this.estQuestion = estQuestion;
             texteBtn.Focus();
         }
@@ -40,9 +49,11 @@ namespace Client.Vue.Scenarioss
         /// <param name="e"></param>
         private void texteBtn_GotFocus(object sender, RoutedEventArgs e)
         {
-            if (texteBtn.Text == "- Question -" || texteBtn.Text == "- Réponse -")
+            TextRange textRange = new TextRange(texteBtn.Document.ContentStart, texteBtn.Document.ContentEnd);
+            string cleanedText = textRange.Text.TrimEnd('\r', '\n');
+            if (cleanedText == "- Question -" || cleanedText == "- Réponse -")
             {
-                texteBtn.Text = "";
+                texteBtn.Document.Blocks.Clear();
             }
         }
 
@@ -53,18 +64,124 @@ namespace Client.Vue.Scenarioss
         /// <param name="e"></param>
         private void texteBtn_LostFocus(object sender, RoutedEventArgs e)
         {
-            if (texteBtn.Text == "")
+            TextRange textRange = new TextRange(texteBtn.Document.ContentStart, texteBtn.Document.ContentEnd);
+            string cleanedText = textRange.Text.TrimEnd('\r', '\n');
+            if (cleanedText == "")
             {
                 if (estQuestion)
                 {
-                    texteBtn.Text = "- Question -";
+                    texteBtn.Document.Blocks.Clear();
+                    texteBtn.AppendText("- Question -");
                 }
                 else
                 {
-                    texteBtn.Text = "- Réponse -";
+                    texteBtn.Document.Blocks.Clear();
+                    texteBtn.AppendText("- Réponse -");
                 }
             }
         }
+
+        /// <summary>
+        /// Événement appelé lors de la modification du texte dans la zone de texte riche (texteBtn).
+        /// Cette méthode met en gras et en bleu toutes les occurrences de {nom} et {prénom}.
+        /// Le drapeau _estEnCoursDeMiseEnForme empêche les boucles infinies lorsque le texte est modifié pendant la mise en forme.
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void texteBtn_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (!estEnCoursDeMiseEnForme)
+            {
+                estEnCoursDeMiseEnForme = true;
+                var zoneTexte = sender as System.Windows.Controls.RichTextBox;
+
+                if (zoneTexte != null)
+                {
+                    TextRange plageComplete = new TextRange(zoneTexte.Document.ContentStart, zoneTexte.Document.ContentEnd);
+                    string texteComplet = plageComplete.Text;
+
+                    // Supprimer tout formatage existant
+                    plageComplete.ClearAllProperties();
+
+                    string[] motsCles = { "{nom}", "{prénom}" };
+
+                    foreach (var motCle in motsCles)
+                    {
+                        int indexDepart = 0;
+                        while ((indexDepart = texteComplet.IndexOf(motCle, indexDepart, StringComparison.OrdinalIgnoreCase)) != -1)
+                        {
+                            TextPointer pointeurDebut = ObtenirPositionTexteAvecDecalage(zoneTexte.Document.ContentStart, indexDepart);
+                            TextPointer pointeurFin = ObtenirPositionTexteAvecDecalage(zoneTexte.Document.ContentStart, indexDepart + motCle.Length);
+
+                            if (pointeurDebut != null && pointeurFin != null)
+                            {
+                                TextRange selection = new TextRange(pointeurDebut, pointeurFin);
+                                selection.ApplyPropertyValue(TextElement.FontWeightProperty, FontWeights.Bold);
+                                selection.ApplyPropertyValue(TextElement.ForegroundProperty, Brushes.Blue);
+                            }
+
+                            indexDepart += motCle.Length;
+                        }
+                    }
+                }
+
+                estEnCoursDeMiseEnForme = false;
+            }
+        }
+
+        /// <summary>
+        /// Cette méthode calcule la position d'un TextPointer à partir d'un point de départ et d'un décalage (en nombre de caractères).
+        /// Elle parcourt le document du RichTextBox jusqu'à atteindre la position spécifiée.
+        /// </summary>
+        /// <param name="pointDeDepart">Le TextPointer à partir duquel commencer la recherche.</param>
+        /// <param name="decalage">Le nombre de caractères à avancer depuis le point de départ.</param>
+        /// <returns>Un TextPointer positionné au décalage spécifié, ou null si ce décalage ne peut être atteint.</returns>
+        private TextPointer ObtenirPositionTexteAvecDecalage(TextPointer pointDeDepart, int decalage)
+        {
+            TextPointer resultat = null;
+            TextPointer curseur = pointDeDepart;
+            int caracteresRestants = decalage;
+            bool traitement = true;
+
+            while (curseur != null && caracteresRestants > 0 && traitement)
+            {
+                var contexte = curseur.GetPointerContext(LogicalDirection.Forward);
+                if (contexte == TextPointerContext.Text)
+                {
+                    string segmentTexte = curseur.GetTextInRun(LogicalDirection.Forward);
+                    if (segmentTexte.Length > caracteresRestants)
+                    {
+                        resultat = curseur.GetPositionAtOffset(caracteresRestants);
+                        traitement = false;
+                    }
+                    else
+                    {
+                        caracteresRestants -= segmentTexte.Length;
+                        curseur = curseur.GetPositionAtOffset(segmentTexte.Length);
+                        if (caracteresRestants == 0)
+                        {
+                            resultat = curseur;
+                        }
+                    }
+                }
+                else
+                {
+                    curseur = curseur.GetNextContextPosition(LogicalDirection.Forward);
+                    if (caracteresRestants == 0)
+                    {
+                        resultat = curseur;
+                    }
+                }
+            }
+
+            if (resultat == null && curseur != null && caracteresRestants == 0)
+            {
+                resultat = curseur;
+            }
+
+            return resultat;
+        }
+
 
         /// <summary>
         /// Clic sur le bouton valider
@@ -73,7 +190,9 @@ namespace Client.Vue.Scenarioss
         /// <param name="e"></param>
         private void btnValider_Click(object sender, RoutedEventArgs e)
         {
-            btnAModifie.Content = texteBtn.Text;
+            TextRange textRange = new TextRange(texteBtn.Document.ContentStart, texteBtn.Document.ContentEnd);
+            string cleanedText = textRange.Text.TrimEnd('\r', '\n');
+            btnAModifie.Content = cleanedText;
             this.Close();
         }
 
