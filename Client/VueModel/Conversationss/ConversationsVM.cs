@@ -1,6 +1,7 @@
 ﻿using Client.Model.Conversationss;
 using Client.Model.Prospectss;
 using Client.Reseau;
+using Client.VueModel.Prospectss;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 
@@ -68,9 +69,19 @@ namespace Client.VueModel.Conversationss
 
 
 
-        public async Task<List<Prospect>> RecupererProspectsAvecConversationEnCours(List<Prospect> prospects)
+        public async Task<List<ProspectVM>> RecupererProspectsAvecConversationEnCours(ProspectsVM prospectsVM)
         {
-            return await conversationDAO.RecupererProspectsAvecConversationEnCours(prospects);
+            List<ProspectVM> listeProspectVM = prospectsVM.ListeProspectsSelectionnes();
+            List<Prospect> prospects = prospectsVM.ConvertirListeEnProspects(listeProspectVM);
+            
+            List<Prospect> convEncours = await conversationDAO.RecupererProspectsAvecConversationEnCours(prospects);
+            List<ProspectVM> convEnCoursVm = new List<ProspectVM>();
+            foreach (Prospect prospect in convEncours)
+            {
+                convEnCoursVm.Add(new ProspectVM(prospect));
+            }
+
+            return convEnCoursVm;
         }
     }
 }

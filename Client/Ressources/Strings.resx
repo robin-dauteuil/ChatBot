@@ -235,4 +235,16 @@ Vous ne pourrez plus le contacter de nouveau.</value>
   <data name="TOUTES" xml:space="preserve">
     <value>TOUTES</value>
   </data>
+  <data name="conversationEnCours" xml:space="preserve">
+    <value>Les prospects suivants ont déjà une conversation en cours :</value>
+  </data>
+  <data name="confdeclencherCampagne" xml:space="preserve">
+    <value>Si vous continuez, leur conversation actuelle sera fermée pour en ouvrir une nouvelle. Voulez-vous continuer ?</value>
+  </data>
+  <data name="erreurDeclencherCampagne" xml:space="preserve">
+    <value>Veuillez sélectionner un scénario et saisir un nom pour la campagne.</value>
+  </data>
+  <data name="succesDeclencherCampagne" xml:space="preserve">
+    <value>La campagne a été déclenchée avec succès.</value>
+  </data>
 </root>

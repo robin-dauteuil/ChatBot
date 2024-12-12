@@ -124,6 +124,15 @@ namespace Client.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Si vous continuez, leur conversation actuelle sera fermée pour en ouvrir une nouvelle. Voulez-vous continuer ?.
+        /// </summary>
+        public static string confdeclencherCampagne {
+            get {
+                return ResourceManager.GetString("confdeclencherCampagne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Voulez-vous continuer l&apos;importation ?.
         /// </summary>
         public static string confImportation {
@@ -206,6 +215,15 @@ namespace Client.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Les prospects suivants ont déjà une conversation en cours :.
+        /// </summary>
+        public static string conversationEnCours {
+            get {
+                return ResourceManager.GetString("conversationEnCours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Les en-têtes obligatoires sont manquants. Les en-têtes attendus sont :.
         /// </summary>
         public static string entetes {
@@ -238,6 +256,15 @@ namespace Client.Ressources {
         public static string erreurArbreBtnPrincipal {
             get {
                 return ResourceManager.GetString("erreurArbreBtnPrincipal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Veuillez sélectionner un scénario et saisir un nom pour la campagne..
+        /// </summary>
+        public static string erreurDeclencherCampagne {
+            get {
+                return ResourceManager.GetString("erreurDeclencherCampagne", resourceCulture);
             }
         }
         
@@ -391,6 +418,15 @@ namespace Client.Ressources {
         public static string succes {
             get {
                 return ResourceManager.GetString("succes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à La campagne a été déclenchée avec succès..
+        /// </summary>
+        public static string succesDeclencherCampagne {
+            get {
+                return ResourceManager.GetString("succesDeclencherCampagne", resourceCulture);
             }
         }
         

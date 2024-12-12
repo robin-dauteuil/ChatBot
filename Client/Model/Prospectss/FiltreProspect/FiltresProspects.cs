@@ -14,8 +14,6 @@ namespace Client.Model.Prospectss.FiltreProspect
         private List<string> _sourcesFiltrees ;
         private DateTime? _dateDebut = null;
         private DateTime? _dateFin = null;
-        private bool _voirSansListeNoire = true;
-        private bool _voirListeNoire = false;
         private List<Statut> _statutsFiltrees ;
 
         /// <summary>
@@ -27,8 +25,6 @@ namespace Client.Model.Prospectss.FiltreProspect
             _sourcesFiltrees = new List<string>(autre._sourcesFiltrees);
             _dateDebut = autre._dateDebut;
             _dateFin = autre._dateFin;
-            _voirSansListeNoire = autre._voirSansListeNoire;
-            _voirListeNoire = autre._voirListeNoire;
             _statutsFiltrees = new List<Statut>(autre._statutsFiltrees);
         }
 
@@ -63,7 +59,7 @@ namespace Client.Model.Prospectss.FiltreProspect
             {
                 _sourcesFiltrees = new List<string>(value);
                 OnPropertyChanged(nameof(sourcesFiltrees));
-                OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
+                OnPropertyChanged(nameof(NbFiltres));
             }
         }
 
@@ -77,10 +73,10 @@ namespace Client.Model.Prospectss.FiltreProspect
             {
                 if (_dateDebut != value)
                 {
-                    VerifierCohérenceDates(value, _dateFin); // Vérifie la cohérence avec la nouvelle valeur
+                    VerifierCohérenceDates(value, _dateFin); 
                     _dateDebut = value;
                     OnPropertyChanged(nameof(dateDebut));
-                    OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
+                    OnPropertyChanged(nameof(NbFiltres)); 
                 }
             }
         }
@@ -103,41 +99,6 @@ namespace Client.Model.Prospectss.FiltreProspect
             }
         }
 
-        /// <summary>
-        /// Propriété pour accéder ou modifier l'indicateur de visualisation des prospects non blacklistés.
-        /// </summary>
-        public bool voirSansListeNoire
-        {
-            get => _voirSansListeNoire;
-            set
-            {
-
-                if (_voirSansListeNoire != value)
-                {
-                    _voirSansListeNoire = value;
-                    OnPropertyChanged(nameof(voirSansListeNoire));
-                    OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
-                }
-            }
-        }
-
-        /// <summary>
-        /// Propriété pour accéder ou modifier l'indicateur de visualisation des prospects sur liste noire.
-        /// </summary>
-        public bool voirListeNoire
-        {
-            get => _voirListeNoire;
-            set
-            {
-
-                if (_voirListeNoire != value)
-                {
-                    _voirListeNoire = value;
-                    OnPropertyChanged(nameof(voirListeNoire));
-                    OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
-                }
-            }
-        }
 
         /// <summary>
         /// Propriété calculée pour le nombre de filtres actifs.

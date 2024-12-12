@@ -682,8 +682,6 @@ namespace Client.Vue.Prospectss
             this.Filtres.sourcesFiltrees = new List<string>();
             this.Filtres.dateDebut = null;
             this.Filtres.dateFin = null;
-            this.Filtres.voirSansListeNoire = true;
-            this.Filtres.voirListeNoire = false;
 
 
             // Réinitialiser les statuts

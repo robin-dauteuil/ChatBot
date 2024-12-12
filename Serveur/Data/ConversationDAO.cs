@@ -312,11 +312,8 @@ namespace Serveur.Data
                         ("@idProspect", idProspect),
                         ("@etatEnCours", (int)EtatConversation.EnCours)))
                     {
-                        int rowsAffected = await command.ExecuteNonQueryAsync();
-                        if (rowsAffected == 0)
-                        {
-                            throw new InvalidOperationException("Aucune conversation en cours trouvée pour ce prospect.");
-                        }
+                        await command.ExecuteNonQueryAsync();
+                       
                     }
 
                     // Mettre à jour le statut du prospect

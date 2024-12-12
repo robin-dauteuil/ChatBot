@@ -227,14 +227,14 @@ namespace Serveur.Data.ProspectsDAOs
                 {
                     apiReponse.Success = 1; // Erreur lors de la mise à jour du prospect dans la database
                     apiReponse.Message = $"Erreur lors de l'ajout du prospect à la liste noire : {ex.Message}";
-                    Console.WriteLine($"Erreur lors de l'ajout du prospect à la liste noire : {ex.Message}");
+                    
                 }
             }
             catch (Exception ex)
             {
                 apiReponse.Success = 2; // Erreur générale
                 apiReponse.Message = $"Erreur lors de l'ajout du prospect à la liste noire, avant la tentative d'envoie en base de données : {ex.Message}";
-                Console.WriteLine($"Erreur lors de l'ajout du prospect à la liste noire, avant la tentative d'envoie en base de données : {ex.Message}");
+                
             }
             finally
             {

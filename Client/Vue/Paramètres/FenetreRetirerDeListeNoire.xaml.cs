@@ -26,13 +26,11 @@ namespace Client.Vue.Paramètres
     /// </summary>
     public partial class FenetreRetirerDeListeNoire : Window
     {
-        private IProspectDAO _prospectDAO;
 
         private ProspectsVM _prospectsVM = new ProspectsVM(new Prospects());
         public FenetreRetirerDeListeNoire()
         {
             InitializeComponent();
-            _prospectDAO = new ProspectDAO();
 
             this.ResizeMode = ResizeMode.NoResize; //empêche le changement de taille de la fenêtre
         }
@@ -99,8 +97,8 @@ namespace Client.Vue.Paramètres
             {
                 MessageBox.Show(new MessageBoxInfo
                 {
-                    Message = "Le téléphone n'est pas valide, il doit contenir 10 caractères.",
-                    Caption = "Attention",
+                    Message = Ressources.Strings.erreurMinTel10,
+                    Caption = Ressources.Strings.attention,
                     Button = MessageBoxButton.OK,
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.WarningGeometry,
@@ -117,7 +115,7 @@ namespace Client.Vue.Paramètres
                         MessageBox.Show(new MessageBoxInfo
                         {
                             Message = apiReponse.Message,
-                            Caption = "Succès",
+                            Caption = Ressources.Strings.succes,
                             Button = MessageBoxButton.OK,
                             IconBrushKey = ResourceToken.SuccessBrush,
                             IconKey = ResourceToken.SuccessGeometry,
@@ -129,7 +127,7 @@ namespace Client.Vue.Paramètres
                         MessageBox.Show(new MessageBoxInfo
                         {
                             Message = apiReponse.Message,
-                            Caption = "Erreur",
+                            Caption = Ressources.Strings.erreur,
                             Button = MessageBoxButton.OK,
                             IconBrushKey = ResourceToken.AccentBrush,
                             IconKey = ResourceToken.ErrorGeometry,

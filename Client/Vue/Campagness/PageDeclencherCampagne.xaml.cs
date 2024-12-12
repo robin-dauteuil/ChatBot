@@ -18,6 +18,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Client.VueModel.Conversationss;
 
 namespace Client.ChatBotProj.Vue
 {
@@ -29,6 +30,8 @@ namespace Client.ChatBotProj.Vue
         private Frame parent;
 
         private ScenariosVM scenariosVM = new ScenariosVM();
+
+        private ConversationsVM conversationsVM = new ConversationsVM();
 
         private ProspectsVM prospectsVM ;
 
@@ -115,15 +118,15 @@ namespace Client.ChatBotProj.Vue
             try
             {
                 // Vérifier les prospects avec une conversation en cours
-                List<ProspectVM> prospectsAvecConversations = await scenariosVM.VerifierConversationsEnCours(prospectsVM);
+                List<ProspectVM> prospectsAvecConversations = await conversationsVM.RecupererProspectsAvecConversationEnCours(prospectsVM);
 
                 // Construire le message s'il y a des conversations en cours
                 if (prospectsAvecConversations.Any())
                 {
-                    string message = $"Les prospects suivants ont déjà une conversation en cours :\n" +
+                    string message = Ressources.Strings.conversationEnCours+"\n" +
                                      $"{string.Join(", ", prospectsAvecConversations.Select(p => p.nomComplet))}\n\n" +
-                                     "Si vous continuez, leur conversation actuelle sera fermée pour en ouvrir une nouvelle. Voulez-vous continuer ?";
-                    userResponse = MessageBox.Show(message, "Attention", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                                     Ressources.Strings.confdeclencherCampagne;
+                    userResponse = MessageBox.Show(message, Ressources.Strings.attention, MessageBoxButton.YesNo, MessageBoxImage.Warning);
                 }
 
                 // Vérifier si l'utilisateur refuse de continuer
@@ -135,7 +138,7 @@ namespace Client.ChatBotProj.Vue
                 // Vérifier les champs nécessaires pour déclencher la campagne
                 if (canContinue && (!(ScenarioListBox.SelectedItem is ScenarioVM selectedScenario) || string.IsNullOrWhiteSpace(nomCampagne.Text)))
                 {
-                    errorMessage = "Veuillez sélectionner un scénario et saisir un nom pour la campagne.";
+                    errorMessage = Ressources.Strings.erreurDeclencherCampagne;
                     canContinue = false;
                 }
 
@@ -144,7 +147,7 @@ namespace Client.ChatBotProj.Vue
                 {
                     selectedScenario = (ScenarioVM)ScenarioListBox.SelectedItem; // Déjà vérifié
                     await scenariosVM.DeclencherCampagne(selectedScenario, prospectsVM, nomCampagne.Text);
-                    MessageBox.Show("La campagne a été déclenchée avec succès.", "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(Ressources.Strings.succesDeclencherCampagne, Ressources.Strings.succes, MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
             catch (Exception ex)
