@@ -407,7 +407,7 @@ namespace Serveur.Data
                 q.intitule AS QuestionSuivanteIntitule
             FROM 
                 Suivre t
-            JOIN 
+            LEFT JOIN 
                 Questions q ON t.idSuivant = q.idQuestion
             WHERE 
             t.idQuestion = @idQuestionActuelle;";
