@@ -9,6 +9,9 @@ using System.Windows.Media;
 
 namespace Client.VueModel.Prospectss
 {
+    /// <summary>
+    /// Vue-modèle d'un prospect.
+    /// </summary>
     public class ProspectVM : Notificateur
     {
         private Prospect _model;
@@ -180,6 +183,11 @@ namespace Client.VueModel.Prospectss
                 Notifier();
             }
         }
+
+
+        /// <summary>
+        /// Liste des conversations associées au prospect.
+        /// </summary>
         public List<ConversationVM> Conversations
         {
             get => conversations;
@@ -189,6 +197,9 @@ namespace Client.VueModel.Prospectss
                 Notifier(nameof(Conversations));
             }
         }
+        /// <summary>
+        /// Conversation en cours avec le prospect.
+        /// </summary>
         public ConversationVM conversationEnCours
         {
             get
@@ -198,6 +209,11 @@ namespace Client.VueModel.Prospectss
                 return conversationVM;
             }
         }
+
+
+        /// <summary>
+        /// Dernier message de la conversation en cours.
+        /// </summary>
         public QuestionVM dernierMessage
         {
             get
@@ -206,6 +222,10 @@ namespace Client.VueModel.Prospectss
             }
         }
 
+
+        /// <summary>
+        /// Date du dernier message de la conversation en cours.
+        /// </summary>
         public string campagne
         {
             get
@@ -213,7 +233,13 @@ namespace Client.VueModel.Prospectss
                 return conversationEnCours.model.campagne.nom;
             }
         }
+
+        /// <summary>
+        /// Date du dernier message de la conversation en cours.
+        /// </summary>
         public string StatutMessage { get; private set; }
+
+      
         public Brush StatutBrush { get; private set; }
         public Brush StatutContrasteBrush { get; private set; }
 

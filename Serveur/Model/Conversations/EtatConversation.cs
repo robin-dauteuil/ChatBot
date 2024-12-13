@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace Serveur.Model.Conversations
 {
+    /// <summary>
+    /// Représente l'état d'une conversation.
+    /// </summary>
     public enum EtatConversation
     {
         /// <summary>

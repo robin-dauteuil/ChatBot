@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace Serveur.Model.Scenarios
 {
+    /// <summary>
+    /// Enumération des états de réponse possibles pour une question.
+    /// </summary>
     public enum EtatReponse
     {
         [Description("Neutre")]

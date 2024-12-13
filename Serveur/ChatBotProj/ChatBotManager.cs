@@ -161,7 +161,7 @@ namespace Serveur.ChatBotProj
 
                 Question actuelle = conversation.questionActuelle;
 
-                EtatReponse etat = actuelle.ObtenirEtatReponse(reponse).Value;
+                EtatReponse etat = actuelle.ObtenirEtatReponse(reponse);
                 MettreAJourStatutProspect(prospect, etat);
 
                 Question questionSuivante = chatBot.RecupererQuestionSuivante(conversation.questionActuelle, reponse);
