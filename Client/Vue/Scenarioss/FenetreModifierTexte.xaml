@@ -106,7 +106,7 @@
                  LostFocus="texteBtn_LostFocus"
                      Grid.Column="0"/>
 
-            <ComboBox x:Name="comboEtat" Width="90" Height="30" Grid.Column="1" Margin="20,0" FontWeight="Bold" Cursor="Hand">
+            <ComboBox x:Name="comboEtat" Width="90" Height="30" Grid.Column="1" Margin="20,0" FontWeight="Bold" Cursor="Hand" BorderThickness="2">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding}" Foreground="{Binding Converter={StaticResource EtatToColorConverter}}"/>
