@@ -31,8 +31,14 @@ namespace Client.Vue.Conversationss
     public partial class PageListeConversations : Page
     {
         private ProspectsVM prospectsVM;
-        private ProspectVM prospectVMSelectionne;
+        private ProspectVM _prospectVMSelectionne;
         private Frame parent;
+
+        public ProspectVM prospectVMSelectionne
+        {
+            get => _prospectVMSelectionne;
+            set => _prospectVMSelectionne = value;
+        }
         public PageListeConversations(Frame frame, ProspectsVM prospectsVM, ProspectVM prospectVMSelectionne = null)
         {
             InitializeComponent();
@@ -40,8 +46,8 @@ namespace Client.Vue.Conversationss
             this.parent = frame;
             this.prospectsVM = prospectsVM;
             this.prospectsVM.PropertyChanged += ProspectsVM_PropertyChanged;
-            this.prospectVMSelectionne = prospectVMSelectionne;
-            Loaded += async(sender, e) => await onLoadWindow();
+            this._prospectVMSelectionne = prospectVMSelectionne;
+            Loaded += async (sender, e) => await onLoadWindow();
             FenetrePrincipale window = (FenetrePrincipale)Application.Current.MainWindow;
             if (window.conversationsMenu.IsSelected == false && window.accueilMenu.IsSelected)
             {
@@ -55,7 +61,7 @@ namespace Client.Vue.Conversationss
 
         public async Task onLoadWindow()
         {
-            
+
             // Récupérer la liste des modèles des prospects
             List<Prospect> prospectList = this.prospectsVM.listProspectComplete.Select(p => p.model).ToList();
 
@@ -64,14 +70,19 @@ namespace Client.Vue.Conversationss
             await this.prospectsVM.ChargerConversationsPourTousProspects();
 
             // Définir le contexte de données après le chargement complet
-            
-            
+
             ListBoxProspects.SelectedItem = null;
             ContentFrame.Content = null;
             UpdateNoProspectNoConversationTextVisibility();
-            if (prospectVMSelectionne != null)
+            if (_prospectVMSelectionne != null)
             {
-                ProspectSelectionne(prospectVMSelectionne);
+                // Sélectionner le prospect dans la ListBox
+                ListBoxProspects.SelectedItem = _prospectVMSelectionne;
+                ProspectSelectionne(_prospectVMSelectionne);
+                // Forcer la mise à jour de l'interface
+                ListBoxProspects.UpdateLayout();
+
+                
             }
             DataContext = this;
         }
