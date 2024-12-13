@@ -269,11 +269,38 @@ namespace Client.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à La couleur de bordure pour cet état n&apos;est pas définie : .
+        /// </summary>
+        public static string erreurCouleurBordureEtat {
+            get {
+                return ResourceManager.GetString("erreurCouleurBordureEtat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à La couleur de fond pour cet état n&apos;est pas définie : .
+        /// </summary>
+        public static string erreurCouleurFondEtat {
+            get {
+                return ResourceManager.GetString("erreurCouleurFondEtat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Veuillez sélectionner un scénario et saisir un nom pour la campagne..
         /// </summary>
         public static string erreurDeclencherCampagne {
             get {
                 return ResourceManager.GetString("erreurDeclencherCampagne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à L&apos;état pour cette couleur de fond n&apos;est pas défini : .
+        /// </summary>
+        public static string erreurEtatCouleurFond {
+            get {
+                return ResourceManager.GetString("erreurEtatCouleurFond", resourceCulture);
             }
         }
         

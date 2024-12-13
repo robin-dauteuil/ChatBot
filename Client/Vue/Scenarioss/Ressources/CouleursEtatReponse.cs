@@ -39,7 +39,7 @@ namespace Client.Vue.Scenarioss.Ressources
             {
                 return couleur;
             }
-            throw new ArgumentException($"La couleur de fond pour le statut {etat} n'est pas définie.");
+            throw new ArgumentException(Client.Ressources.Strings.erreurCouleurFondEtat + etat);
         }
 
         /// <summary>
@@ -54,7 +54,7 @@ namespace Client.Vue.Scenarioss.Ressources
             {
                 return couleur;
             }
-            throw new ArgumentException($"La couleur de bordure pour le statut {etat} n'est pas définie.");
+            throw new ArgumentException(Client.Ressources.Strings.erreurCouleurBordureEtat + etat);
         }
 
         /// <summary>
@@ -72,7 +72,7 @@ namespace Client.Vue.Scenarioss.Ressources
                     return pair.Key;
                 }
             }
-            throw new ArgumentException($"Le statut pour la couleur {couleur} n'est pas défini.");
+            throw new ArgumentException(Client.Ressources.Strings.erreurEtatCouleurFond + couleur);
         }
     }
 }
