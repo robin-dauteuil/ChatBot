@@ -386,31 +386,20 @@ namespace Serveur.Data
             SELECT 
                 c.idConversation AS ConversationId,
                 c.idEtat AS EtatConversation,
-                q.idQuestion AS QuestionId,
+                c.idQuestion AS QuestionId,
                 q.intitule AS QuestionIntitule,
                 ca.idCampagne AS CampagneId,
                 ca.nom AS CampagneNom
             FROM 
                 Conversations c
-            JOIN 
+            LEFT JOIN 
                 Questions q ON c.idQuestion = q.idQuestion
             JOIN 
                 Campagnes ca ON c.idCampagne = ca.idCampagne
             WHERE 
                 c.idProspect = @idProspect;";
 
-            // Requête pour récupérer les transitions d'une question donnée
-            string queryTransitions = @"
-            SELECT 
-                t.reponse AS Reponse,
-                t.idSuivant AS QuestionSuivanteId,
-                q.intitule AS QuestionSuivanteIntitule
-            FROM 
-                Suivre t
-            JOIN 
-                Questions q ON t.idSuivant = q.idQuestion
-            WHERE 
-            t.idQuestion = @idQuestionActuelle;";
+            
 
             try
             {
@@ -419,20 +408,13 @@ namespace Serveur.Data
 
                 // Étape 1 : Récupérer les détails de la conversation
                 using (var commandConversation = await _connector.CreateCommandAsync(queryConversation,
-                    ("@idProspect", idProspect),
-                    ("@etatEnCours", (int)EtatConversation.EnCours)))
+                    ("@idProspect", idProspect)))
                 {
                     using (var reader = await commandConversation.ExecuteReaderAsync())
                     {
                         while (await reader.ReadAsync())
                         {
-                            // Construire la question actuelle
-                            var question = new Question
-                            {
-                                id = reader.GetInt32(reader.GetOrdinal("QuestionId")),
-                                message = reader.GetString(reader.GetOrdinal("QuestionIntitule")),
-                                transitions = new Dictionary<Reponse, Question>() // Initialiser les transitions
-                            };
+                            
 
                             // Construire les détails de la campagne
                             var campagne = new Campagne
@@ -446,7 +428,7 @@ namespace Serveur.Data
                             {
                                 id = reader.GetInt32(reader.GetOrdinal("ConversationId")),
                                 etat = (EtatConversation)reader.GetInt32(reader.GetOrdinal("EtatConversation")),
-                                questionActuelle = question,
+                               
                                 campagne = campagne
                             };
 
@@ -469,6 +451,10 @@ namespace Serveur.Data
                 apiReponse.Success = 0;
                 apiReponse.Message = "Conversations récupérées avec succès";
                 apiReponse.Data = conversations;
+            }
+            catch(Exception ex)
+            {
+               Console.WriteLine(ex.Message);
             }
             finally 
             {

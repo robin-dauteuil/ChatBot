@@ -322,7 +322,7 @@ namespace Serveur.Ressources {
         }
         
         /// <summary>
-        ///   Recherche une chaîne localisée semblable à TOUTES.
+        ///   Recherche une chaîne localisée semblable à - Réponse -.
         /// </summary>
         internal static string TOUTES {
             get {

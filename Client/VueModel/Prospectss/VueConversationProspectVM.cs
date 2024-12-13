@@ -89,8 +89,13 @@ namespace Client.VueModel.Prospectss
         /// <returns>Une VM de la conversation</returns>
         public async Task ChargerConversation(int idProspect, Panel parent)
         {
-            this.conversation = new ConversationVM(await conversationDAO.RecupererConversationProspectEnCours(idProspect));
-            GenererMessages(parent);
+            Conversation enCours = await conversationDAO.RecupererConversationProspectEnCours(idProspect);
+            if (enCours != null)
+            {
+                this.conversation = new ConversationVM(enCours);
+                GenererMessages(parent);
+            }
+            
         }
     }
 }

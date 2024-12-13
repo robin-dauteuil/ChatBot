@@ -87,15 +87,32 @@ namespace Serveur.Model.Scenarios
         /// </summary>
         /// <param name="reponseMessage">Le message de la réponse.</param>
         /// <returns>L'état de la réponse si trouvé, sinon null.</returns>
-        public EtatReponse? ObtenirEtatReponse(string reponseMessage)
+        public EtatReponse ObtenirEtatReponse(string reponseMessage)
         {
-            VerifierFinConversation(reponseMessage);
-            // Rechercher la clé (Reponse) correspondant au message donné
+            // Initialiser avec la valeur par défaut de l'énumération
+            EtatReponse etatReponse = default;
+
+            // Vérifier si un état existe pour la réponse spécifiée
             var reponseCorrespondante = _transitions.Keys
                 .FirstOrDefault(r => string.Equals(r.message, reponseMessage, StringComparison.OrdinalIgnoreCase));
 
-            // Retourner l'état de la réponse si elle est trouvée, sinon null
-            return reponseCorrespondante?.etat;
+            if (reponseCorrespondante != null && reponseCorrespondante.etat != default)
+            {
+                etatReponse = reponseCorrespondante.etat;
+            }
+            else
+            {
+                // Vérifier si un état existe pour le cas où toutes les réponses sont possibles
+                var transitionParDefaut = _transitions.Keys
+                    .FirstOrDefault(r => string.Equals(r.message, Ressources.StringsServeur.TOUTES, StringComparison.OrdinalIgnoreCase));
+
+                if (transitionParDefaut != null && transitionParDefaut.etat != default)
+                {
+                    etatReponse = transitionParDefaut.etat;
+                }
+            }
+
+            return etatReponse;
         }
 
         /// <summary>
@@ -121,6 +138,15 @@ namespace Serveur.Model.Scenarios
             if (string.Equals(reponse, Ressources.StringsServeur.STOP, StringComparison.OrdinalIgnoreCase))
             {
                 throw new ExceptionReponseStop();
+            }
+
+            // Vérifie si la question associée à la réponse donnée est nulle
+            var reponseCorrespondante = this._transitions.Keys.FirstOrDefault(
+                r => string.Equals(r.message.Trim().ToUpper(), reponse.Trim().ToUpper(), StringComparison.OrdinalIgnoreCase));
+
+            if (reponseCorrespondante != null && this._transitions[reponseCorrespondante] == null)
+            {
+                throw new ExceptionFinScenario();
             }
         }
 

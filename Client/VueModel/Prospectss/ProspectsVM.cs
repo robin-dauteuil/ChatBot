@@ -9,6 +9,9 @@ using System.Text;
 
 namespace Client.VueModel.Prospectss
 {
+    /// <summary>
+    /// Vue-modèle de la page prospects
+    /// </summary>
     public class ProspectsVM : Notificateur
     {
 
@@ -21,11 +24,13 @@ namespace Client.VueModel.Prospectss
             get => _listeProspectComplete;
         }
 
-        //private List<ProspectVM> _prospectsSelectionnes;
 
         private IProspectDAO _prospectDAO = new ProspectDAO();
         private IConversationDAO conversationDAO = new ConversationDAO();
 
+        /// <summary>
+        /// Obtient ou définit la liste des prospects.
+        /// </summary>
         public IEnumerable<ProspectVM> listeProspects
         {
             get
@@ -39,7 +44,10 @@ namespace Client.VueModel.Prospectss
             }
         }
 
-        
+        /// <summary>
+        /// Crée une instance de la classe <see cref="ProspectsVM"/>.
+        /// </summary>
+        /// <param name="model">model Prospects</param>
         public ProspectsVM(Prospects model)
         {
             _model = model;

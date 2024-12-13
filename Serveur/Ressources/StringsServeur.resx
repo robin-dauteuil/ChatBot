@@ -205,6 +205,6 @@
     <value>Suppression impossible : le scénario est utilisé dans une ou plusieurs conversation(s) en cours.</value>
   </data>
   <data name="TOUTES" xml:space="preserve">
-    <value>TOUTES</value>
+    <value>- Réponse -</value>
   </data>
 </root>
