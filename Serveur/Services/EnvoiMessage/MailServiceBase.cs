@@ -62,7 +62,7 @@ namespace Serveur.Services.EnvoiMessage
 
             // Remplacer les placeholders par les valeurs correspondantes
             return messageTemplate
-                .Replace("{prenom}", prospect.prenom ?? string.Empty)
+                .Replace("{prénom}", prospect.prenom ?? string.Empty)
                 .Replace("{nom}", prospect.nom ?? string.Empty);
         }
 

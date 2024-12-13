@@ -431,7 +431,7 @@ namespace Serveur.Data
                             {
                                 id = reader.GetInt32(reader.GetOrdinal("QuestionId")),
                                 message = reader.GetString(reader.GetOrdinal("QuestionIntitule")),
-                                transitions = new Dictionary<string, Question>() // Initialiser les transitions
+                                transitions = new Dictionary<Reponse, Question>() // Initialiser les transitions
                             };
 
                             // Construire les détails de la campagne
@@ -459,7 +459,7 @@ namespace Serveur.Data
 
 
                             // Étape 2 : Charger les transitions pour la question actuelle (et récursivement pour leurs questions suivantes)
-                            await ChargerTransitionsRecursives(question, queryTransitions);
+                            //await ChargerTransitionsRecursives(question, queryTransitions);
 
                             
                             conversations.Add(conversation);

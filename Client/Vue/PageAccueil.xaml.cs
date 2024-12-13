@@ -71,7 +71,7 @@ namespace Client.Vue
 
         private void UpdateNoConversationTextVisibility()
         {
-            if (prospectsVM.listProspectComplete.Any() == false)
+            if (prospectsVM.listeProspects.Any() == false)
             {
                 TextePasDeConversation.Visibility = Visibility.Visible;
             }
