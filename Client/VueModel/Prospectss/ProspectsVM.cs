@@ -1,4 +1,5 @@
 ﻿using Client.Model.Conversationss;
+using Client.Model.ImportFichier;
 using Client.Model.Prospectss;
 using Client.Model.Prospectss.FiltreProspect;
 using Client.Reseau;
@@ -38,8 +39,7 @@ namespace Client.VueModel.Prospectss
             }
         }
 
-        //public List<ProspectVM> ProspectsSelectionnes { get => _prospectsSelectionnes; set => _prospectsSelectionnes = value; }
-
+        
         public ProspectsVM(Prospects model)
         {
             _model = model;
@@ -79,6 +79,7 @@ namespace Client.VueModel.Prospectss
                 _listeProspects.Add(new ProspectVM(prospect));
             }
             Notifier(nameof(listeProspects));
+            ListTotal();
         }
 
         /// <summary>
@@ -112,6 +113,12 @@ namespace Client.VueModel.Prospectss
             _listeProspectComplete = _model.listeProspects.Select(p => new ProspectVM(p)).ToList();
         }
 
+
+        /// <summary>
+        /// Récupère les prospects avec une conversation en cours
+        /// </summary>
+        /// <param name="prospects">prospects </param>
+        /// <returns>prospects avec une conversation en cours</returns>
         public async Task RecupererProspectsAvecConversationEnCours(List<Prospect> prospects)
         {
             _model.SetProspects(await conversationDAO.RecupererProspectsAvecConversationEnCours(prospects));
@@ -343,6 +350,24 @@ namespace Client.VueModel.Prospectss
             // Notifie que la liste a changé
             Notifier(nameof(listeProspects));
         }
+
+        /// <summary>
+        /// Lit un fichier CSV et retourne une liste de ProspectVM
+        /// </summary>
+        /// <param name="chemin">emplacement du fichier</param>
+        /// <param name="source">source de provenance</param>
+        /// <returns></returns>
+        public List<ProspectVM> LireFichierCSV(string chemin, string source)
+        {
+            IFichierImporteur importeurCSV = new FichierCSVImporteur();
+            List<ProspectVM> listeVm = new List<ProspectVM>();
+            listeVm = importeurCSV.ImporterFichier(chemin, source);
+
+
+            return listeVm;
+
+        }
+
         #endregion
     }
 }

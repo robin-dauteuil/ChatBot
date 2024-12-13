@@ -13,22 +13,48 @@ namespace Serveur.Model.Scenarios
         /// </summary>
         private static ScenarioManager instance;
 
-        private IScenarioDAO scenarioDAO = new ScenarioDAO();
+        private IScenarioDAO scenarioDAO;
 
+
+        /// <summary>
+        /// Initialise l'instance unique de ScenarioManager
+        /// </summary>
+        /// <param name="scenarioDAO">Dépendance pour accéder aux scénarios</param>
+        public static ScenarioManager Initialize(IScenarioDAO scenarioDAO)
+        {
+            if (instance != null)
+            {
+                throw new InvalidOperationException("ScenarioManager a déjà été initialisé.");
+            }
+            instance = new ScenarioManager(scenarioDAO);
+            return instance;
+        }
+
+
+        /// <summary>
+        /// Instance unique de ScenarioManager
+        /// </summary>
         public static ScenarioManager Instance
         {
             get
             {
-                if (instance == null) instance = new ScenarioManager();
                 return instance;
             }
+        }
+
+        /// <summary>
+        /// Constructeur privé pour empêcher l'instanciation directe
+        /// </summary>
+        private ScenarioManager(IScenarioDAO scenarioDAO)
+        {
+            this.scenarioDAO = scenarioDAO;
         }
 
         /// <summary>
         /// Enregistre un scénario
         /// </summary>
         /// <param name="scenario"></param>
-        /// <returns></returns>
+        /// <returns>ApiReponse contenant le message et le code d'erreur ou de succes</returns>
         public async Task<ApiReponse> EnregistrerScenario(Scenario scenario)
         {
             return await scenarioDAO.EnregistrerScenario(scenario);
@@ -37,7 +63,7 @@ namespace Serveur.Model.Scenarios
         /// <summary>
         /// Récupère tous les scénarios
         /// </summary>
-        /// <returns></returns>
+        /// <returns>Liste de Scenario</returns>
         public async Task<List<Scenario>> RecupererTousScenarios()
         {
             return await scenarioDAO.RecupererTousScenarios();
@@ -47,7 +73,7 @@ namespace Serveur.Model.Scenarios
         /// Supprime un scénario
         /// </summary>
         /// <param name="idScenario"></param>
-        /// <returns></returns>
+        /// <returns>ApiReponse contenant le message et le code d'erreur ou de succes</returns>
         public async Task<ApiReponse> SupprimerScenario(int idScenario)
         {
             return await scenarioDAO.SupprimerScenario(idScenario);
@@ -56,7 +82,7 @@ namespace Serveur.Model.Scenarios
         /// <summary>
         /// Vérifie si un scénario est référencé dans Conversations
         /// </summary>
-        /// <param name="idScenario"></param>
+        /// <param name="idScenario">int id du Scenario</param>
         /// <returns>Vrai s'il n'y a pas de référence dans Conversations</returns>
         public async Task<ApiReponse> VerifierQuestionsScenario(int idScenario)
         {

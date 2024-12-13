@@ -27,8 +27,6 @@ namespace Client.Model.Prospectss.FiltreProspect
             _sourcesFiltrees = new List<string>(autre._sourcesFiltrees);
             _dateDebut = autre._dateDebut;
             _dateFin = autre._dateFin;
-            _voirSansListeNoire = autre._voirSansListeNoire;
-            _voirListeNoire = autre._voirListeNoire;
             _statutsFiltrees = new List<Statut>(autre._statutsFiltrees);
         }
 
@@ -65,7 +63,7 @@ namespace Client.Model.Prospectss.FiltreProspect
             {
                 _sourcesFiltrees = new List<string>(value);
                 OnPropertyChanged(nameof(sourcesFiltrees));
-                OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
+                OnPropertyChanged(nameof(NbFiltres));
             }
         }
 
@@ -79,10 +77,10 @@ namespace Client.Model.Prospectss.FiltreProspect
             {
                 if (_dateDebut != value)
                 {
-                    VerifierCohérenceDates(value, _dateFin); // Vérifie la cohérence avec la nouvelle valeur
+                    VerifierCohérenceDates(value, _dateFin); 
                     _dateDebut = value;
                     OnPropertyChanged(nameof(dateDebut));
-                    OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
+                    OnPropertyChanged(nameof(NbFiltres)); 
                 }
             }
         }

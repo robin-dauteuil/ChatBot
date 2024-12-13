@@ -106,11 +106,39 @@ namespace Client.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Campagne en cours.
+        /// </summary>
+        public static string campagneEnCours {
+            get {
+                return ResourceManager.GetString("campagneEnCours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Veuillez remplir tous les champs.
         /// </summary>
         public static string champIncomplet {
             get {
                 return ResourceManager.GetString("champIncomplet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Si vous continuez, leur conversation actuelle sera fermée pour en ouvrir une nouvelle. Voulez-vous continuer ?.
+        /// </summary>
+        public static string confdeclencherCampagne {
+            get {
+                return ResourceManager.GetString("confdeclencherCampagne", resourceCulture);
+
+            }
+        }
+
+        ///   Recherche une chaîne localisée semblable à Êtes-vous sûr de vouloir enregistrer ce scénario ?.
+        /// </summary>
+        public static string confEnregistrerScenario {
+            get {
+                return ResourceManager.GetString("confEnregistrerScenario", resourceCulture);
+
             }
         }
         
@@ -161,6 +189,15 @@ namespace Client.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Êtes-vous sûr de vouloir modifier ce scénario ?.
+        /// </summary>
+        public static string confirmModifScenario {
+            get {
+                return ResourceManager.GetString("confirmModifScenario", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Le scénario n&apos;a pas été enregistré. Voulez-vous vraiment quitter ?.
         /// </summary>
         public static string confirmQuitterScenario {
@@ -197,6 +234,24 @@ namespace Client.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Les prospects suivants ont déjà une conversation en cours :.
+        /// </summary>
+        public static string conversationEnCours {
+            get {
+                return ResourceManager.GetString("conversationEnCours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Les en-têtes obligatoires sont manquants. Les en-têtes attendus sont :.
+        /// </summary>
+        public static string entetes {
+            get {
+                return ResourceManager.GetString("entetes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Entrez la source....
         /// </summary>
         public static string entrezSource {
@@ -224,6 +279,15 @@ namespace Client.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Veuillez sélectionner un scénario et saisir un nom pour la campagne..
+        /// </summary>
+        public static string erreurDeclencherCampagne {
+            get {
+                return ResourceManager.GetString("erreurDeclencherCampagne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Erreur inatendue.
         /// </summary>
         public static string erreurInatendue {
@@ -247,6 +311,15 @@ namespace Client.Ressources {
         public static string erreurModifProspect {
             get {
                 return ResourceManager.GetString("erreurModifProspect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Le contenu du noeud n&apos;est pas un Grid.
+        /// </summary>
+        public static string erreurNoeudPasGrid {
+            get {
+                return ResourceManager.GetString("erreurNoeudPasGrid", resourceCulture);
             }
         }
         
@@ -377,11 +450,29 @@ namespace Client.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à La campagne a été déclenchée avec succès..
+        /// </summary>
+        public static string succesDeclencherCampagne {
+            get {
+                return ResourceManager.GetString("succesDeclencherCampagne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Tous les prospects ont été supprimés avec succès..
         /// </summary>
         public static string succesSupp {
             get {
                 return ResourceManager.GetString("succesSupp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à TOUTES.
+        /// </summary>
+        public static string TOUTES {
+            get {
+                return ResourceManager.GetString("TOUTES", resourceCulture);
             }
         }
     }

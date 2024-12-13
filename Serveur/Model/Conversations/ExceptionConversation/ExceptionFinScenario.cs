@@ -11,7 +11,7 @@ namespace Serveur.Model.Conversations.ExceptionConversation
         /// Initialise une nouvelle instance de la classe <see cref="ExceptionFinScenario"/> avec un message par défaut.
         /// </summary>
         public ExceptionFinScenario()
-            : base("Le scénario est terminé.")
+            : base(Ressources.StringsServeur.scenarioTermine)
         {
         }
 

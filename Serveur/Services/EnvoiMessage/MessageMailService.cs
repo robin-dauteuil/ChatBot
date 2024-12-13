@@ -83,7 +83,6 @@ namespace Serveur.ChatBotProj
                     }
                     catch (Exception ex)
                     {
-                        Console.WriteLine($"Erreur lors de l'envoi de l'email : {ex.Message}");
                         envoi = false;
                     }
                 }
@@ -100,42 +99,38 @@ namespace Serveur.ChatBotProj
         {
             var messages = new List<MessageMail>();
 
-            try
+
+            using (var client = new ImapClient())
             {
-                using (var client = new ImapClient())
+                client.Connect(ImapServeur, ImapPort, true);
+                client.Authenticate(EmailExpediteur, MotDePasse);
+
+                var inbox = client.Inbox;
+                inbox.Open(FolderAccess.ReadWrite);
+
+                var uidsNonLus = inbox.Search(SearchQuery.NotSeen);
+                foreach (var uid in uidsNonLus)
                 {
-                    client.Connect(ImapServeur, ImapPort, true);
-                    client.Authenticate(EmailExpediteur, MotDePasse);
+                    var mailMessage = inbox.GetMessage(uid);
 
-                    var inbox = client.Inbox;
-                    inbox.Open(FolderAccess.ReadWrite);
-
-                    var uidsNonLus = inbox.Search(SearchQuery.NotSeen);
-                    foreach (var uid in uidsNonLus)
+                    var message = new MessageMail
                     {
-                        var mailMessage = inbox.GetMessage(uid);
+                        id = (int)uid.Id,
+                        contenu = RecupererPremiereLigne(mailMessage.TextBody),
+                        date = mailMessage.Date.DateTime,
+                        envoyeParProspect = true,
+                        estImage = false,
+                        Expediteur = mailMessage.From.Mailboxes.FirstOrDefault()?.Address ?? string.Empty
+                    };
 
-                        var message = new MessageMail
-                        {
-                            id = (int)uid.Id,
-                            contenu = RecupererPremiereLigne(mailMessage.TextBody),
-                            date = mailMessage.Date.DateTime,
-                            envoyeParProspect = true,
-                            estImage = false,
-                            Expediteur = mailMessage.From.Mailboxes.FirstOrDefault()?.Address ?? string.Empty
-                        };
-
-                        messages.Add(message);
-                        inbox.SetFlags(uid, MessageFlags.Seen, true); // Marquer comme lu
-                    }
-
-                    client.Disconnect(true);
+                    messages.Add(message);
+                    inbox.SetFlags(uid, MessageFlags.Seen, true); // Marquer comme lu
                 }
+
+                client.Disconnect(true);
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de la récupération des mails : {ex.Message}");
-            }
+            
+            
 
             return messages;
         }

@@ -71,7 +71,7 @@ namespace Client.Model.ImportFichier
             if (!enTetesObligatoires.All(enTetesCols.Contains))
             {
                 string enTetes = string.Join("; ", enTetesObligatoires);
-                throw new FormatException($"Les en-têtes obligatoires sont manquants. Les en-têtes attendus sont : {enTetes}.");
+                throw new FormatException(Ressources.Strings.entetes+ enTetes);
             }
 
             return enTetesCols;

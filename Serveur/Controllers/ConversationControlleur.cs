@@ -15,9 +15,9 @@ namespace Serveur.Controllers
         /// <summary>
         /// Crée une nouvelle instance du ConversationControlleur.
         /// </summary>
-        public ConversationControlleur()
+        public ConversationControlleur(ConversationManager manager)
         {
-            _manager = ConversationManager.Instance;
+            _manager = manager;
         }
 
         /// <summary>
