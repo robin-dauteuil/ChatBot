@@ -47,10 +47,18 @@ namespace Client.Model.Prospectss
         public void SetProspects(IEnumerable<Prospect> list)
         {
             _listeProspects.Clear();
-            foreach (Prospect prospect in list)
+            if(list == null)
             {
-                _listeProspects.Add(prospect);
+                _listeProspects = new List<Prospect>();
             }
+            else
+            {
+                foreach (Prospect prospect in list)
+                {
+                    _listeProspects.Add(prospect);
+                }
+            }
+            
             Notifier(nameof(listeProspects));
         }
 

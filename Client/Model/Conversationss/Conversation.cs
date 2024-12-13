@@ -110,6 +110,10 @@ namespace Client.Model.Conversationss
             {
                 return _idProspect;
             }
+            set
+            {
+                _idProspect = value;
+            }
         }
 
         /// <summary>

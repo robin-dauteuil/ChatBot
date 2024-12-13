@@ -45,10 +45,18 @@ namespace Client.Model.Conversationss
         public void SetConversations(IEnumerable<Conversation> list)
         {
             _listeConversations.Clear();
-            foreach (Conversation conversation in list)
+            if(list == null)
             {
-                _listeConversations.Add(conversation);
+                _listeConversations = new List<Conversation>();
             }
+            else
+            {
+                foreach (Conversation conversation in list)
+                {
+                    _listeConversations.Add(conversation);
+                }
+            }
+            
             // Notifie que la liste des conversations a changé
             Notifier(nameof(listConversations));
         }
