@@ -40,6 +40,13 @@ namespace Client.Reseau
             serviceChiffrement = new ServiceChiffrement();
         }
 
+
+        /// <summary>
+        /// Ajoute un prospect sur le serveur.
+        /// </summary>
+        /// <param name="prospect">prospect à ajouter</param>
+        /// <returns>vrai si a réussi</returns>
+        /// <exception cref="ExceptionReseau"></exception>
         public async Task<bool> AjouterProspect(Prospect? prospect)
         {
             bool result = false;
@@ -60,6 +67,12 @@ namespace Client.Reseau
             return result;
         }
 
+
+        /// <summary>
+        /// Modifie un prospect existant sur le serveur.
+        /// </summary>
+        /// <param name="prospect">prospect à modifier</param>
+        /// <returns>ApiReponse contenant le code et message de réussite ou d'erreur</returns>
         public async Task<ApiReponse> ModifierProspect(Prospect prospect)
         {
             ApiReponse apiReponse = new ApiReponse();
@@ -81,6 +94,14 @@ namespace Client.Reseau
             return apiReponse;
         }
 
+
+
+        /// <summary>
+        /// Récupère les sources associées à un prospect par son identifiant.
+        /// </summary>
+        /// <param name="id">id du prospect</param>
+        /// <returns>sa liste de source</returns>
+        /// <exception cref="ExceptionReseau"></exception>
         public async Task<List<string>> RecupererSourcesDeProspect(int id)
         {
             List<string> sources = new List<string>();
@@ -103,7 +124,14 @@ namespace Client.Reseau
 
             return sources;
         }
-        
+
+
+
+        /// <summary>
+        /// Récupère tous les prospects du serveur.
+        /// </summary>
+        /// <returns>Liste de prospects</returns>
+        /// <exception cref="ExceptionReseau"></exception>
         public async Task<IEnumerable<Prospect>?> RecupererTousProspects()
         {
             List<Prospect> prospects = new List<Prospect>();
@@ -126,7 +154,14 @@ namespace Client.Reseau
 
             return prospects;
         }
-        
+
+
+        /// <summary>
+        /// supprime un prospect
+        /// </summary>
+        /// <param name="prospect"></param>
+        /// <returns></returns>
+        /// <exception cref="ExceptionReseau"></exception>
         public async Task<bool> SupprimerProspect(Prospect prospect)
         {
             bool result = false;

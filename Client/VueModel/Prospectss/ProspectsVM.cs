@@ -262,6 +262,12 @@ namespace Client.VueModel.Prospectss
             }
             return prospects;
         }
+
+        /// <summary>
+        /// Ajoute un prospect à la base de données
+        /// </summary>
+        /// <param name="vueModel">Vm du prospect</param>
+        /// <returns></returns>
         public async Task AjouterProspect(ProspectVM vueModel)
         {
             await _prospectDAO.AjouterProspect(vueModel.model);

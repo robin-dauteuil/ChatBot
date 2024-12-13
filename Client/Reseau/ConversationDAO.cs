@@ -34,6 +34,12 @@ namespace Client.Reseau
             this.client = new HttpClient();
         }
 
+        /// <summary>
+        /// Récupère la liste des prospects qui ont une conversation en cours.
+        /// </summary>
+        /// <param name="prospects">liste de prospect</param>
+        /// <returns>liste de prospect qui ont une conversation en cours</returns>
+        /// <exception cref="Exception"></exception>
         public async Task<List<Prospect>> RecupererProspectsAvecConversationEnCours(List<Prospect> prospects)
         {
 
@@ -54,6 +60,13 @@ namespace Client.Reseau
             }
         }
 
+        /// <summary>
+        /// Insère un message envoyé par le chatbot dans la table Messages.
+        /// </summary>
+        /// <param name="contenuMessage">contenu du message</param>
+        /// <param name="conversation">conversation du message</param>
+        /// <returns>vrai si a réussi</returns>
+        /// <exception cref="ExceptionReseau"></exception>
         public async Task<bool> InsererMessageChatBot(string contenuMessage, Conversation conversation)
         {
             try
@@ -68,7 +81,13 @@ namespace Client.Reseau
                 throw new ExceptionReseau($"Erreur lors de l'insertion du message chatbot : {ex.Message}");
             }
         }
-
+        /// <summary>
+        /// Insère un message envoyé par un prospect dans la table Messages.
+        /// </summary>
+        /// <param name="contenuMessage">contenu du message</param>
+        /// <param name="conversation">conversation du message</param>
+        /// <returns>vrai si a réussi</returns>
+        /// <exception cref="ExceptionReseau"></exception>
         public async Task<bool> InsererMessageProspect(string contenuMessage, Conversation conversation)
         {
             try
@@ -84,6 +103,13 @@ namespace Client.Reseau
             }
         }
 
+        /// <summary>
+        /// met à jour la question actuelle dans la conversation.
+        /// </summary>
+        /// <param name="conversation">la conversation à mettre à jour</param>
+        /// <param name="question">question actuelle</param>
+        /// <returns>vrai si à réussi</returns>
+        /// <exception cref="ExceptionReseau"></exception>
         public async Task<bool> MettreAJourQuestionActuelle(Conversation conversation, Question question)
         {
             try
@@ -100,6 +126,13 @@ namespace Client.Reseau
             }
         }
 
+
+        /// <summary>
+        /// Récupère la conversation en cours pour un prospect donné.
+        /// </summary>
+        /// <param name="idProspect">id du prospect</param>
+        /// <returns></returns>
+        /// <exception cref="ExceptionReseau">Erreur lors de la récupération de la conversation du prospect</exception>
         public async Task<Conversation> RecupererConversationProspectEnCours(int idProspect)
         {
             try
@@ -116,7 +149,13 @@ namespace Client.Reseau
             }
         }
 
-        public  async Task<List<Conversation>> RecupererToutesConversationsProspect(int idProspect)
+        /// <summary>
+        /// Récupère toutes les conversations pour un prospect donné.
+        /// </summary>
+        /// <param name="idProspect">id du prospect</param>
+        /// <returns></returns>
+        /// <exception cref="ExceptionReseau">si problème pour la récupération des conversations</exception>
+        public async Task<List<Conversation>> RecupererToutesConversationsProspect(int idProspect)
         {
             try 
             { 
