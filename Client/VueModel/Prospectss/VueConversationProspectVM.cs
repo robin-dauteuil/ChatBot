@@ -8,49 +8,36 @@ using System.Windows.Input;
 
 namespace Client.VueModel.Prospectss
 {
-
     /// <summary>
-    /// VueModèle de la vue de la conversation avec un prospect
+    /// Vue-modèle de la page conversation prospect
     /// </summary>
-    public class VueConversationProspectVM 
+    public class VueConversationProspectVM : Notificateur
     {
         private readonly ConversationDAO conversationDAO;
         private ConversationVM conversation;
-        private readonly ProspectVM prospect;
         private string messageTexte;
         private ResourceDictionary styles;
-
-
-        /// <summary>
-        /// Texte du message à envoyer
-        /// </summary>
-        public string MessageTexte 
-        {
-            get => messageTexte;
-            set =>messageTexte = value;
-        }
-
-       
-        /// <summary>
-        /// Styles de la conversation
-        /// </summary>
-        public ResourceDictionary Styles 
-        {
-            get => styles;
-            set => styles = value;
-        }
+        private readonly ProspectVM prospect;
 
         /// <summary>
-        /// Initialise une nouvelle instance de la classe <see cref="VueConversationProspectVM"/>
+        /// Message à envoyer
         /// </summary>
-        /// <param name="prospect">ProspectVM</param>
+        public string MessageTexte { get => messageTexte; set { messageTexte = value; Notifier(); } }
+
+        /// <summary>
+        /// Dictionnaire de styles de la vue
+        /// </summary>
+        public ResourceDictionary Styles { get => styles; internal set => styles = value; }
+
+        /// <summary>
+        /// Crée une instance de la classe <see cref="VueConversationProspectVM"/>
+        /// </summary>
+        /// <param name="prospect">Prospect lié à la vue</param>
         public VueConversationProspectVM(ProspectVM prospect)
         {
             this.conversationDAO = new ConversationDAO();
             this.prospect = prospect;
         }
-
-        
 
         /// <summary>
         /// Génère les controles de la conversation et les ajoute à la vue
@@ -60,12 +47,13 @@ namespace Client.VueModel.Prospectss
         {
             if (conversation.messages.Count() == 0)
             {
-                TextBlock textBlock = new TextBlock();
-                textBlock.Text = Ressources.Strings.aucunMessage;
-
-                textBlock.HorizontalAlignment = HorizontalAlignment.Center;
-                textBlock.VerticalAlignment = VerticalAlignment.Center;
-                textBlock.FontSize = 40;
+                TextBlock textBlock = new TextBlock()
+                {
+                    Text = Ressources.Strings.aucunMessage,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    FontSize = 40
+                };
 
                 parent.Children.Add(textBlock);
             }
