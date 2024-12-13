@@ -295,7 +295,10 @@ namespace Client.Vue.Scenarioss
             {
                 throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
             }
-            boutonPrincipal.Content = question.message;
+
+            // Ajouter le texte formaté de la question
+            TextBlock texteBoutonQuestion = (TextBlock)boutonPrincipal.Content;
+            ConvertirVersTextBlockFormaté(question.message, texteBoutonQuestion);
 
             if (estRacine)
             {
@@ -319,7 +322,10 @@ namespace Client.Vue.Scenarioss
                 {
                     throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
                 }
-                boutonPrincipalReponse.Content = transition.Key;
+
+                // Ajouter le texte de la réponse
+                TextBlock texteBoutonReponse = (TextBlock)boutonPrincipalReponse.Content;
+                texteBoutonReponse.Text = transition.Key;
 
                 TreeNode noeudReponse = tcMain.AddNode(contenuNoeudReponse, noeudQuestion);
 
@@ -385,10 +391,15 @@ namespace Client.Vue.Scenarioss
                 RedessinerTousLesFonds();
             };
 
+            // Création du TextBlock pour le contenu du bouton
+            TextBlock texteBoutonPrincipal = new TextBlock();
+            texteBoutonPrincipal.TextWrapping = TextWrapping.Wrap;
+            texteBoutonPrincipal.Text = contenu;
+
             // Création du bouton principal qui occupe tout l'espace
             Button boutonPrincipal = new Button();
             boutonPrincipal.Tag = "boutonPrincipal";
-            boutonPrincipal.Content = contenu;
+            boutonPrincipal.Content = texteBoutonPrincipal;
             boutonPrincipal.Style = (Style)FindResource(nomStyle);
             boutonPrincipal.Click += ModifierBouton_Click;
 
@@ -435,6 +446,76 @@ namespace Client.Vue.Scenarioss
                 boutonAjouter.Click += AjouterBouton_Click;
 
                 grilleParent.Children.Add(boutonAjouter);
+            }
+        }
+
+        /// <summary>
+        /// Permet de formater un textblock avec des marqueurs à mettre en gras
+        /// </summary>
+        /// <param name="texte">texte contenant potentiellement des marqueurs à mettre en gras ({nom}, {prénom})</param>
+        /// <param name="textBlockAModifier">textblock à modifier</param>
+        /// <returns>un textblock avec le texte de départ et les marqueurs en gras (s'il y en a)</returns>
+        public static void ConvertirVersTextBlockFormaté(string texte, TextBlock textBlockAModifier)
+        {
+            // Liste des marqueurs à mettre en gras
+            var marqueursGras = new List<string>
+            {
+                "{nom}",
+                "{prénom}"
+            };
+
+            // Mise à jour de la propriété Text
+            textBlockAModifier.Text = texte;
+
+            textBlockAModifier.Inlines.Clear();
+            int indexCourant = 0;
+
+            while (indexCourant < texte.Length)
+            {
+                // Chercher la prochaine occurrence de {
+                int debutAccolade = texte.IndexOf('{', indexCourant);
+
+                if (debutAccolade == -1)
+                {
+                    // Plus de marqueur, ajouter le reste du texte
+                    textBlockAModifier.Inlines.Add(new Run(texte.Substring(indexCourant)));
+                    break;
+                }
+
+                // Ajouter le texte avant le marqueur
+                if (debutAccolade > indexCourant)
+                {
+                    textBlockAModifier.Inlines.Add(new Run(texte.Substring(indexCourant, debutAccolade - indexCourant)));
+                }
+
+                // Chercher la fin du marqueur }
+                int finAccolade = texte.IndexOf('}', debutAccolade);
+                if (finAccolade == -1)
+                {
+                    // Pas de } trouvé, traiter le reste comme du texte normal
+                    textBlockAModifier.Inlines.Add(new Run(texte.Substring(debutAccolade)));
+                    break;
+                }
+
+                // Extraire le contenu entre les accolades
+                string marqueur = texte.Substring(debutAccolade, finAccolade - debutAccolade + 1);
+
+                // Vérifier si c'est un marqueur valide
+                if (marqueursGras.Contains(marqueur, StringComparer.OrdinalIgnoreCase))
+                {
+                    // Ajouter le marqueur en gras
+                    textBlockAModifier.Inlines.Add(new Run(marqueur)
+                    {
+                        FontWeight = FontWeights.Bold
+                    });
+                }
+                else
+                {
+                    // Ce n'est pas un marqueur valide, l'ajouter tel quel
+                    textBlockAModifier.Inlines.Add(new Run(marqueur));
+                }
+
+                indexCourant = finAccolade + 1;
             }
         }
 

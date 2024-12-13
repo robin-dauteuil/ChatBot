@@ -83,11 +83,19 @@ namespace Client.VueModel.Scenarioss
 
 
         /// <summary>
-        /// Obtient le message de la première question du scénario.
+        /// Obtient la première ligne du message de la première question du scénario.
         /// </summary>
-        public string PremiereQuestion
+        public string PremiereQuestionLigne
         {
-            get { return model.questionInitiale.message; }
+            get
+            {
+                string premiereQuestion = model.questionInitiale.message;
+                if (string.IsNullOrEmpty(premiereQuestion))
+                    return string.Empty;
+
+                var firstLine = premiereQuestion.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+                return firstLine ?? string.Empty;
+            }
         }
 
 

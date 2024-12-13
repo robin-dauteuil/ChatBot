@@ -56,7 +56,7 @@
         </Style>
 
         <!-- Style pour le TextBox avec coins arrondis -->
-        <Style x:Key="RoundedTextBoxStyle" TargetType="TextBox">
+        <Style x:Key="RoundedTextBoxStyle" TargetType="RichTextBox">
             <Setter Property="Background" Value="#FAFBFF"/>
             <Setter Property="Foreground" Value="Black"/>
             <Setter Property="BorderBrush" Value="#004F89"/>
@@ -68,7 +68,7 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="TextBox">
+                    <ControlTemplate TargetType="RichTextBox">
                         <Border Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
@@ -90,10 +90,9 @@
         </Grid.RowDefinitions>
 
         <!-- TextBox avec style appliqué -->
-        <TextBox x:Name="texteBtn"
+        <RichTextBox x:Name="texteBtn"
                  Style="{StaticResource RoundedTextBoxStyle}"
                  AcceptsReturn="True"
-                 TextWrapping="Wrap"
                  GotFocus="texteBtn_GotFocus"
                  LostFocus="texteBtn_LostFocus"/>
 
