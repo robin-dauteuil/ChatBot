@@ -83,7 +83,10 @@ namespace Serveur.Model.Scenarios
                     .FirstOrDefault(r => string.Equals(r.message, Ressources.StringsServeur.TOUTES, StringComparison.OrdinalIgnoreCase));
             }
 
-            return _transitions[reponseCorrespondante];
+            
+            return reponseCorrespondante != null && _transitions.ContainsKey(reponseCorrespondante)
+                ? _transitions[reponseCorrespondante]
+                : this;
         }
 
 
