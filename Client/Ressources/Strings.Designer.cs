@@ -215,6 +215,15 @@ namespace Client.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Êtes-vous sûr de vouloir supprimer ce scénario ?.
+        /// </summary>
+        public static string confirmSupprimerScenario {
+            get {
+                return ResourceManager.GetString("confirmSupprimerScenario", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Le scénario n&apos;a pas été enregistré. Voulez-vous vraiment quitter ?.
         /// </summary>
         public static string confQuitterScenario {
@@ -449,7 +458,7 @@ namespace Client.Ressources {
         }
         
         /// <summary>
-        ///   Recherche une chaîne localisée semblable à Le scénario n&apos;est pas valide :                                                                                  .
+        ///   Recherche une chaîne localisée semblable à Le scénario n&apos;est pas valide : .
         /// </summary>
         public static string scenarioInvalide {
             get {

@@ -244,7 +244,7 @@ Vous ne pourrez plus le contacter de nouveau.</value>
   <data name="erreurDeclencherCampagne" xml:space="preserve">
     <value>Veuillez sélectionner un scénario et saisir un nom pour la campagne.</value>
   </data>
-	<data name="succesDeclencherCampagne" xml:space="preserve">
+  <data name="succesDeclencherCampagne" xml:space="preserve">
     <value>La campagne a été déclenchée avec succès.</value>
   </data>
   <data name="confirmModifScenario" xml:space="preserve">
@@ -261,5 +261,8 @@ Vous ne pourrez plus le contacter de nouveau.</value>
   </data>
   <data name="erreurEtatCouleurFond" xml:space="preserve">
     <value>L'état pour cette couleur de fond n'est pas défini : </value>
+  </data>
+  <data name="confirmSupprimerScenario" xml:space="preserve">
+    <value>Êtes-vous sûr de vouloir supprimer ce scénario ?</value>
   </data>
 </root>
