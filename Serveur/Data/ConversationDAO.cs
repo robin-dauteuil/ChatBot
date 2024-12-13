@@ -452,10 +452,6 @@ namespace Serveur.Data
                 apiReponse.Message = "Conversations récupérées avec succès";
                 apiReponse.Data = conversations;
             }
-            catch(Exception ex)
-            {
-               Console.WriteLine(ex.Message);
-            }
             finally 
             {
                 if (_connector.Connection.State != System.Data.ConnectionState.Closed)
