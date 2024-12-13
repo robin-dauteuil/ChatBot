@@ -1,4 +1,6 @@
-﻿namespace Serveur.Model.Conversations
+﻿using System.Net.Mail;
+
+namespace Serveur.Model.Conversations
 {
     /// <summary>
     /// Représente un message reçu par e-mail, héritant des propriétés générales de la classe <see cref="Message"/>.
@@ -19,6 +21,13 @@
         /// <summary>
         /// Initialise une nouvelle instance de la classe <see cref="MessageMail"/>.
         /// </summary>
+        /// <example>
+        /// var message = new MessageMail
+        /// {
+        ///     id = (int) uid.Id,
+        ///     contenu = RecupererPremiereLigne(mailMessage.TextBody)
+        /// }         
+        /// </example>
         public MessageMail() : base()
         {
         }
@@ -38,13 +47,6 @@
             this.expediteur = expediteur;
         }
 
-        /// <summary>
-        /// Retourne une représentation sous forme de chaîne de l'objet <see cref="MessageMail"/>.
-        /// </summary>
-        /// <returns>Une chaîne représentant le message e-mail.</returns>
-        public override string ToString()
-        {
-            return $"Expéditeur: {Expediteur}, Contenu: {contenu}, Date: {date}";
-        }
+       
     }
 }

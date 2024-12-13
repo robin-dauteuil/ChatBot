@@ -25,11 +25,6 @@ namespace Client.VueModel.Prospectss
         public string MessageTexte { get => messageTexte; set { messageTexte = value; Notifier(); } }
 
         /// <summary>
-        /// Commande d'envoi de message
-        /// </summary>
-        public ICommand Envoi_Commande { get => new ActionCommand(async () => await EnvoyerMessage()); }
-
-        /// <summary>
         /// Dictionnaire de styles de la vue
         /// </summary>
         public ResourceDictionary Styles { get => styles; internal set => styles = value; }
@@ -45,17 +40,6 @@ namespace Client.VueModel.Prospectss
         }
 
         /// <summary>
-        /// Envoie le message à l'API
-        /// </summary>
-        private async Task EnvoyerMessage()
-        {
-            if (!string.IsNullOrWhiteSpace(MessageTexte))
-            {
-                //await conversationDAO.InsererMessageChatBot(MessageTexte, conversation.model);
-            }
-        }
-
-        /// <summary>
         /// Génère les controles de la conversation et les ajoute à la vue
         /// </summary>
         /// <param name="parent">Panel d'affichage de la conversation</param>
@@ -63,10 +47,9 @@ namespace Client.VueModel.Prospectss
         {
             if (conversation.messages.Count() == 0)
             {
-                TextBlock textBlock = new TextBlock
+                TextBlock textBlock = new TextBlock()
                 {
-                    Text = "Aucun message",
-
+                    Text = Ressources.Strings.aucunMessage,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
                     FontSize = 40

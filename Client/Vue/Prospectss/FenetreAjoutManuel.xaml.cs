@@ -106,8 +106,8 @@ namespace Client.Vue.Prospectss
             {
                 MessageBox.Show(new MessageBoxInfo
                 {
-                    Message = "Veuillez remplir tous les champs obligatoire avant de continuer.",
-                    Caption = "Attention",
+                    Message = Ressources.Strings.champIncomplet,
+                    Caption = Ressources.Strings.attention,
                     Button = MessageBoxButton.OK,
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.WarningGeometry,
@@ -118,8 +118,8 @@ namespace Client.Vue.Prospectss
             {
                 MessageBox.Show(new MessageBoxInfo
                 {
-                    Message = "Le téléphone n'est pas valide, il doit contenir 10 caractères.",
-                    Caption = "Attention",
+                    Message = Ressources.Strings.erreurMinTel10,
+                    Caption = Ressources.Strings.attention,
                     Button = MessageBoxButton.OK,
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.WarningGeometry,
@@ -140,8 +140,8 @@ namespace Client.Vue.Prospectss
                         {
                             MessageBox.Show(new MessageBoxInfo
                             {
-                                Message = "Ce prospect existe déjà et a 3 sources. Vous ne pouvez pas en rajouter plus.",
-                                Caption = "Attention",
+                                Message = Ressources.Strings.prospect3sources,
+                                Caption = Ressources.Strings.attention,
                                 Button = MessageBoxButton.OK,
                                 IconBrushKey = ResourceToken.AccentBrush,
                                 IconKey = ResourceToken.WarningGeometry,
@@ -156,7 +156,7 @@ namespace Client.Vue.Prospectss
                                 result = MessageBox.Show(new MessageBoxInfo
                                 {
                                     Message = "Ce prospect existe déjà. Voulez vous lui rajouter comme nouvelle source " + SourceTextBox.Text + " ?",
-                                    Caption = "Confirmation",
+                                    Caption = Ressources.Strings.attention,
                                     Button = MessageBoxButton.YesNo,
                                     IconBrushKey = ResourceToken.AccentBrush,
                                     IconKey = ResourceToken.AskGeometry,

@@ -6,16 +6,24 @@ using System.Threading.Tasks;
 
 namespace Serveur.Data.ConnexionBDD
 {
+    /// <summary>
+    /// Connecteur à la base de données SQLite.
+    /// </summary>
     public class BDDConnectorSQLite : IBDDConnector
     {
         private SqliteConnection _connection;
         private string sqlitePath = "./Data/database.sqlite"; // Chemin vers la base de données SQLite
 
 
-
+        /// <summary>
+        /// Connection à la base de données.
+        /// </summary>
         DbConnection IBDDConnector.Connection { get => _connection; }
 
 
+        /// <summary>
+        /// Constructeur de la classe BDDConnectorSQLite.
+        /// </summary>
         public BDDConnectorSQLite()
         {
 
@@ -23,7 +31,12 @@ namespace Serveur.Data.ConnexionBDD
         }
 
 
-        // Generic method to create a DbCommand
+        /// <summary>
+        /// Crée une commande pour la base de données avec les paramètres donnés.
+        /// </summary>
+        /// <param name="query">requete sql</param>
+        /// <param name="parameters">tableau de paramtre</param>
+        /// <returns></returns>
         public async Task<DbCommand> CreateCommandAsync(string query, params (string Name, object Value)[] parameters)
         {
 

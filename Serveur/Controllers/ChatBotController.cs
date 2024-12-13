@@ -18,10 +18,16 @@ namespace Serveur.Controllers
     public class ChatBotController : ControllerBase
     {
 
-        private ChatBotManager ChatBotManager = ChatBotManager.Instance;
+        private ChatBotManager _chatBotManager;
 
-
-
+        /// <summary>
+        /// Constructeur de la classe ChatBotController
+        /// </summary>
+        /// <param name="chatBotManager">gestionnaire du chatbot</param>
+        public ChatBotController(ChatBotManager chatBotManager)
+        {
+            _chatBotManager = chatBotManager;
+        }
 
 
 
@@ -37,7 +43,7 @@ namespace Serveur.Controllers
             try
             {
                 // Appel de la méthode pour récupérer tous les scénarios
-                var scenarios = await ChatBotManager.RecupererTousScenarios();
+                var scenarios = await _chatBotManager.RecupererTousScenarios();
 
                 // Vérifie si des scénarios sont trouvés
                 result = (scenarios != null && scenarios.Any())
@@ -62,10 +68,6 @@ namespace Serveur.Controllers
         [HttpPost("DeclencherCampagne")]
         public async Task<IActionResult> DeclencherCampagne([FromBody] CampagneDTO campagneDto)
         {
-            if (campagneDto == null || campagneDto.Scenario == null || campagneDto.Prospects == null)
-            {
-                return BadRequest("Les données de la campagne sont incomplètes ou invalides.");
-            }
 
             try
             {
@@ -75,13 +77,13 @@ namespace Serveur.Controllers
                 string nomCampagne = campagneDto.NomCampagne;
 
                 // Traiter la campagne ici
-                ChatBotManager.Instance.DeclencherCampagne(scenario, prospects, nomCampagne);
+                _chatBotManager.DeclencherCampagne(scenario, prospects, nomCampagne);
 
-                return Ok("Campagne déclenchée avec succès.");
+                return Ok();
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"Erreur lors du déclenchement de la campagne : {ex.Message}");
+                return StatusCode(500,ex.Message);
             }
         }
 

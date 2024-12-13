@@ -9,12 +9,27 @@ using System.Collections.Generic;
 
 namespace Serveur.Data
 {
+    /// <summary>
+    /// DAO pour la gestion des conversations avec les prospects.
+    /// </summary>
     public class ConversationDAO : IConversationDAO
     {
-        private IBDDConnector _connector = new BDDConnectorSQLite();
-        public ConversationDAO()
-        { }
+        private IBDDConnector _connector;
 
+        /// <summary>
+        /// Constructeur par défaut, initialise le connecteur BDD par injection de dépendance.
+        /// </summary>
+        /// <param name="bddconnector">connecteur à la bdd pour initialiser des DbCommand</param>
+        public ConversationDAO(IBDDConnector bddconnector)
+        {
+            _connector = bddconnector;
+        }
+
+        /// <summary>
+        /// Récupère la conversation en cours d'un prospect donné.
+        /// </summary>
+        /// <param name="idProspect">Identifiant du prospect.</param>
+        /// <returns>La conversation en cours, ou null si aucune conversation n'est trouvée.</return
         public async Task<ApiReponse<Conversation>> RecupererConversationProspectEnCours(int idProspect)
         {
             Conversation? conversation = null;
@@ -103,7 +118,7 @@ namespace Serveur.Data
                             await ChargerTransitionsRecursives(question, queryTransitions);
 
                             apiReponse.Success = 0;
-                            apiReponse.Message = "Conversation récupérée avec succès";
+                            apiReponse.Message = Ressources.StringsServeur.confConv;
                             apiReponse.Data = conversation;
 
                         }
@@ -112,15 +127,13 @@ namespace Serveur.Data
             }
             catch (Exception ex)
             {
-                // Gérer les exceptions et afficher un message d'erreur
-                Console.WriteLine($"Erreur lors de la récupération de la conversation : {ex.Message}");
                 apiReponse.Success = 2;
-                apiReponse.Message = "Erreur BDD lors de la récupération de la conversation";
+                apiReponse.Message = Ressources.StringsServeur.erreurConv;
             }
             if (apiReponse.Success != 0)
             {
                 apiReponse.Success = 1;
-                apiReponse.Message = "Aucune conversation en cours trouvée pour ce prospect.";
+                apiReponse.Message = Ressources.StringsServeur.aucuneConversation;
             }
             
             // Retourner la conversation ou null si aucune conversation n'a été trouvée
@@ -175,10 +188,8 @@ namespace Serveur.Data
                     int rowsAffected = await command.ExecuteNonQueryAsync();
                     result = rowsAffected > 0; // Vérifie si une ligne a été mise à jour
                 }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de la mise à jour de la question actuelle : {ex.Message}");
+
+                result = true;
             }
             finally
             {
@@ -232,10 +243,6 @@ namespace Serveur.Data
                     succes = true;
                 }
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de l'insertion du message : {ex.Message}");
-            }
             finally
             {
                 await _connector.Connection.CloseAsync();
@@ -270,11 +277,8 @@ namespace Serveur.Data
                         ("@idProspect", idProspect),
                         ("@etatEnCours", (int)EtatConversation.EnCours)))
                     {
-                        int rowsAffected = await command.ExecuteNonQueryAsync();
-                        if (rowsAffected == 0)
-                        {
-                            throw new InvalidOperationException("Aucune conversation en cours trouvée pour ce prospect.");
-                        }
+                        await command.ExecuteNonQueryAsync();
+                       
                     }
 
                     // Mettre à jour le statut du prospect
@@ -289,11 +293,6 @@ namespace Serveur.Data
                     await transaction.CommitAsync();
                     success = true;
                 }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de la mise à jour : {ex.Message}");
-                success = false;
             }
             finally
             {
@@ -324,10 +323,9 @@ namespace Serveur.Data
                     
                 }
             }
-            catch (Exception ex)
+            finally
             {
-                Console.WriteLine($"Erreur lors de la vérification des transitions pour la question {conversation.questionActuelle.id} : {ex.Message}");
-                throw;
+                await _connector.Connection.CloseAsync();
             }
 
             return count > 0;
@@ -337,37 +335,31 @@ namespace Serveur.Data
         {
             List<Message> messages = new List<Message>();
 
-            try
+       
+
+            string query = @"
+                SELECT idMessage, message, dateMessage, estProspect, estImage, idConversation 
+                FROM messages
+                WHERE idConversation = @idConversation";
+
+            // Création de la commande SQL
+            using (var command = await _connector.CreateCommandAsync(query, ("@idConversation", idConversation)))
+            using (var reader = await command.ExecuteReaderAsync())
             {
-
-                string query = @"
-                    SELECT idMessage, message, dateMessage, estProspect, estImage, idConversation 
-                    FROM messages
-                    WHERE idConversation = @idConversation";
-
-                // Création de la commande SQL
-                using (var command = await _connector.CreateCommandAsync(query, ("@idConversation", idConversation)))
-                using (var reader = await command.ExecuteReaderAsync())
+                while (await reader.ReadAsync())
                 {
-                    while (await reader.ReadAsync())
+                    Message message = new Message
                     {
-                        Message message = new Message
-                        {
-                            id = reader.GetInt32(0),
-                            contenu = reader.GetString(1),
-                            date = reader.GetDateTime(2),
-                            envoyeParProspect = reader.GetBoolean(3),
-                            estImage = reader.IsDBNull(4) ? false : reader.GetBoolean(4)
-                        };
-                        messages.Add(message);
-                    }
+                        id = reader.GetInt32(0),
+                        contenu = reader.GetString(1),
+                        date = reader.GetDateTime(2),
+                        envoyeParProspect = reader.GetBoolean(3),
+                        estImage = reader.IsDBNull(4) ? false : reader.GetBoolean(4)
+                    };
+                    messages.Add(message);
                 }
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de la récupération des messages : {ex.Message}");
-            }
-
+          
             return messages;
         }
 
@@ -465,12 +457,10 @@ namespace Serveur.Data
                 apiReponse.Message = "Conversations récupérées avec succès";
                 apiReponse.Data = conversations;
             }
-            catch (Exception ex)
+            finally 
             {
-                // Gérer les exceptions et afficher un message d'erreur
-                Console.WriteLine($"Erreur lors de la récupération de la conversation : {ex.Message}");
-                apiReponse.Success = 2;
-                apiReponse.Message = "Erreur BDD lors de la récupération de la conversation";
+                if (_connector.Connection.State != System.Data.ConnectionState.Closed)
+                    await _connector.Connection.CloseAsync();
             }
             if (apiReponse.Success != 0)
             {

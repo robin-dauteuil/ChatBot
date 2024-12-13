@@ -16,7 +16,7 @@ namespace Client.Model.Conversationss
         /// </summary>
         public List<Conversation> listConversations
         {
-            get => _listeConversations;
+            get { return new List<Conversation>(_listeConversations); }
         }
 
         /// <summary>

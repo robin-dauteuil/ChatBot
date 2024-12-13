@@ -1,12 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.DirectoryServices.ActiveDirectory;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
-using Client.Vue.Scenarioss.ArbreScenarios.GraphLayout;
+using Client.Vue.Scenarioss.Ressources.GraphLayout;
+using Client.Exceptions;
 
-namespace Client.Vue.Scenarioss.ArbreScenarios.TreeContainer
+namespace Client.Vue.Scenarioss.Ressources.TreeContainer
 {
     public class TreeContainer : Panel
     {
@@ -16,28 +18,32 @@ namespace Client.Vue.Scenarioss.ArbreScenarios.TreeContainer
         #endregion
 
         #region Properties
-        public List<TreeConnection> Connections
+        public List<TreeConnection>? Connections
         {
             get
             {
+                List<TreeConnection>? res = new List<TreeConnection>();
                 if (_ltd != null)
                 {
-                    return _ltd.Connections;
+                    res = _ltd.Connections;
                 }
                 else
                 {
-                    return null;
+                    res = null;
                 }
+                return res;
             }
         }
 
         public double GetNodeY(TreeNode node)
         {
+
+            double result = 0;
             if (_ltd != null)
             {
-                return _ltd.Y(node);
+                result = _ltd.Y(node);
             }
-            return 0;
+            return result;
         }
         #endregion
 
@@ -291,36 +297,39 @@ namespace Client.Vue.Scenarioss.ArbreScenarios.TreeContainer
         #region Panel overrides
         protected override Size MeasureOverride(Size availableSize)
         {
+            Size szFinal = new Size(0, 0);
             if (Children.Count == 0)
             {
-                return new Size(100, 20);
+                szFinal = new Size(100, 20);
             }
-
-            Size szFinal = new Size(0, 0);
-            string strRoot = Root;
-            TreeNode tnRoot = FindName(strRoot) as TreeNode;
-
-            foreach (UIElement uiel in InternalChildren)
+            else
             {
-                uiel.Measure(availableSize);
-                Size szThis = uiel.DesiredSize;
+                szFinal = new Size(0, 0);
+                string strRoot = Root;
+                TreeNode tnRoot = FindName(strRoot) as TreeNode;
 
-                if (szThis.Width > szFinal.Width || szThis.Height > szFinal.Height)
+                foreach (UIElement uiel in InternalChildren)
                 {
-                    szFinal = new Size(
-                        Math.Max(szThis.Width, szFinal.Width),
-                        Math.Max(szThis.Height, szFinal.Height));
+                    uiel.Measure(availableSize);
+                    Size szThis = uiel.DesiredSize;
+
+                    if (szThis.Width > szFinal.Width || szThis.Height > szFinal.Height)
+                    {
+                        szFinal = new Size(
+                            Math.Max(szThis.Width, szFinal.Width),
+                            Math.Max(szThis.Height, szFinal.Height));
+                    }
                 }
-            }
 
-            if (tnRoot != null)
-            {
-                SetParents(tnRoot);
-                _ltd = new LayeredTreeDraw(tnRoot, HorizontalBuffer, HorizontalBufferSubtree, VerticalBuffer, VerticalJustification.top);
-                _ltd.LayoutTree();
-                szFinal = new Size(_ltd.PxOverallWidth, _ltd.PxOverallHeight);
-            }
+                if (tnRoot != null)
+                {
+                    SetParents(tnRoot);
+                    _ltd = new LayeredTreeDraw(tnRoot, HorizontalBuffer, HorizontalBufferSubtree, VerticalBuffer, VerticalJustification.top);
+                    _ltd.LayoutTree();
+                    szFinal = new Size(_ltd.PxOverallWidth, _ltd.PxOverallHeight);
+                }
 
+            }
             return szFinal;
         }
 

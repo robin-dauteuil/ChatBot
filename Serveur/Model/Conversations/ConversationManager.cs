@@ -7,7 +7,7 @@ using Serveur.Model.Scenarios;
 namespace Serveur.Model.Conversations
 {
     /// <summary>
-    /// Manager des conversations
+    /// Gestionnaire de conversations
     /// </summary>
     public class ConversationManager
     {
@@ -16,20 +16,40 @@ namespace Serveur.Model.Conversations
         /// </summary>
         private static ConversationManager instance;
 
-        private IConversationDAO conversationDAO = new ConversationDAO();
+        private IConversationDAO conversationDAO;
 
         /// <summary>
-        /// Récupère l'instance unique de ConversationManager
+        /// Instance unique de ConversationManager
         /// </summary>
         public static ConversationManager Instance
         {
             get
             {
-                if (instance == null) instance = new ConversationManager();
                 return instance;
             }
         }
 
+
+        private ConversationManager(IConversationDAO conversationDAO)
+        {
+            this.conversationDAO = conversationDAO;
+        }
+
+
+        /// <summary>
+        /// Initialise l'instance unique de ScenarioManager
+        /// </summary>
+        /// <param name="scenarioDAO">Dépendance pour accéder aux scénarios</param>
+        /// <exception cref="InvalidOperationException">Si l'instance a déjà été initialisée</exception>"
+        public static ConversationManager Initialize(IConversationDAO scenarioDAO)
+        {
+            if (instance != null)
+            {
+                throw new InvalidOperationException();
+            }
+            instance = new ConversationManager(scenarioDAO);
+            return instance;
+        }
         /// <summary>
         /// Filtre une liste de prospects pour récupérer ceux qui ont une conversation en cours.
         /// </summary>

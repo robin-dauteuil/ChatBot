@@ -121,8 +121,8 @@ namespace Client.Vue.Prospectss
             {
                 MessageBox.Show(new MessageBoxInfo
                 {
-                    Message = "Veuillez remplir tous les champs avant de continuer.",
-                    Caption = "Attention",
+                    Message = Ressources.Strings.champIncomplet,
+                    Caption = Ressources.Strings.attention,
                     Button = MessageBoxButton.OK,
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.WarningGeometry,
@@ -134,8 +134,8 @@ namespace Client.Vue.Prospectss
             {
                 MessageBox.Show(new MessageBoxInfo
                 {
-                    Message = "Le téléphone n'est pas valide, il doit contenir 10 caractères.",
-                    Caption = "Attention",
+                    Message = Ressources.Strings.erreurMinTel10,
+                    Caption = Ressources.Strings.attention,
                     Button = MessageBoxButton.OK,
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.WarningGeometry,
@@ -149,8 +149,8 @@ namespace Client.Vue.Prospectss
             {
                 MessageBox.Show(new MessageBoxInfo
                 {
-                    Message = "Veuillez ajouter au moins une source.",
-                    Caption = "Attention",
+                    Message = Ressources.Strings.auMoins1Source,
+                    Caption = Ressources.Strings.attention,
                     Button = MessageBoxButton.OK,
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.WarningGeometry,
@@ -170,8 +170,8 @@ namespace Client.Vue.Prospectss
                     {
                         MessageBox.Show(new MessageBoxInfo
                         {
-                            Message = "Veuillez remplir tous les champs source.",
-                            Caption = "Attention",
+                            Message = Ressources.Strings.champIncomplet,
+                            Caption = Ressources.Strings.attention,
                             Button = MessageBoxButton.OK,
                             IconBrushKey = ResourceToken.AccentBrush,
                             IconKey = ResourceToken.WarningGeometry,
@@ -186,83 +186,83 @@ namespace Client.Vue.Prospectss
             // confirmation par l'utilisateur
             MessageBoxResult result = MessageBox.Show(new MessageBoxInfo
             {
-                Message = "Voulez-vous vraiment modifier ce prospect ?",
-                Caption = "Confirmation",
+                Message = Ressources.Strings.confirmeModif,
+                Caption = Ressources.Strings.confirmation,
                 Button = MessageBoxButton.YesNo,
                 IconBrushKey = ResourceToken.AccentBrush,
                 IconKey = ResourceToken.AskGeometry,
                 StyleKey = "MessageBoxCustom"
 
             });
-            if (result == MessageBoxResult.No)
+            if (result == MessageBoxResult.Yes)
             {
-                return; // on annule la modification
-            }
+                prospectAModifier.nom = NomTextBox.Text;
+                prospectAModifier.prenom = PrenomTextBox.Text;
+                prospectAModifier.mail = MailTextBox.Text;
+                prospectAModifier.adresse = AdresseTextBox.Text;
+                prospectAModifier.codePostal = CodePostaleTextBox.Text;
 
-            prospectAModifier.nom = NomTextBox.Text;
-            prospectAModifier.prenom = PrenomTextBox.Text;
-            prospectAModifier.mail = MailTextBox.Text;
-            prospectAModifier.adresse = AdresseTextBox.Text;
-            prospectAModifier.codePostal = CodePostaleTextBox.Text;
-
-            bool success = false;
-            prospectAModifier.sources = sources;
-            if (prospectsVM.listeProspects.Any(prospect => prospect.telephone == prospectAModifier.telephone && prospect.idProspect != prospectAModifier.idProspect))
-            {
-                MessageBox.Show(new MessageBoxInfo
-                {
-                    Message = "Le numéro de téléphone est déjà utilisé par un autre prospect.",
-                    Caption = "Erreur",
-                    Button = MessageBoxButton.OK,
-                    IconBrushKey = ResourceToken.AccentBrush,
-                    IconKey = ResourceToken.ErrorGeometry,
-                    StyleKey = "MessageBoxCustom"
-                });
-                return;
-            }
-            else
-            {
-                ApiReponse apiReponse = new ApiReponse();
-                try
-                {
-                    apiReponse = await prospectsVM.ModifierProspect(prospectVM);
-                    if(apiReponse.Success == 0)
-                    {
-                        success = true;
-                    }
-                }
-                catch (ExceptionReseau ex)
-                {
-                    MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-                // Afficher un message de succès ou d'erreur
-                if (success)
+                bool success = false;
+                prospectAModifier.sources = sources;
+                if (prospectsVM.listeProspects.Any(prospect => prospect.telephone == prospectAModifier.telephone && prospect.idProspect != prospectAModifier.idProspect))
                 {
                     MessageBox.Show(new MessageBoxInfo
                     {
-                        Message = apiReponse.Message,
-                        Caption = "Succès",
-                        Button = MessageBoxButton.OK,
-                        IconBrushKey = ResourceToken.SuccessBrush,
-                        IconKey = ResourceToken.SuccessGeometry,
-                        StyleKey = "MessageBoxCustom"
-                    });
-                    modificationEffectue = true;
-                }
-                else
-                {
-                    MessageBox.Show(new MessageBoxInfo
-                    {
-                        Message = "Erreur lors de la modification du prospect.",
-                        Caption = "Erreur",
+                        Message = Ressources.Strings.erreurNumTelUtilise,
+                        Caption = Ressources.Strings.erreur,
                         Button = MessageBoxButton.OK,
                         IconBrushKey = ResourceToken.AccentBrush,
                         IconKey = ResourceToken.ErrorGeometry,
                         StyleKey = "MessageBoxCustom"
                     });
-                    modificationEffectue = false;
+                    return;
                 }
-                this.Close();
+                else
+                {
+                    ApiReponse apiReponse = new ApiReponse();
+                    try
+                    {
+                        apiReponse = await prospectsVM.ModifierProspect(prospectVM);
+                        if (apiReponse.Success == 0)
+                        {
+                            success = true;
+                        }
+                    }
+                    catch (ExceptionReseau ex)
+                    {
+                        MessageBox.Show(ex.Message, "Erreur réseau", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+                    // Afficher un message de succès ou d'erreur
+                    if (success)
+                    {
+                        MessageBox.Show(new MessageBoxInfo
+                        {
+                            Message = apiReponse.Message,
+                            Caption = "Succès",
+                            Button = MessageBoxButton.OK,
+                            IconBrushKey = ResourceToken.SuccessBrush,
+                            IconKey = ResourceToken.SuccessGeometry,
+                            StyleKey = "MessageBoxCustom"
+                        });
+                        modificationEffectue = true;
+                    }
+                    else
+                    {
+                        MessageBox.Show(new MessageBoxInfo
+                        {
+                            Message = Ressources.Strings.erreurModifProspect,
+                            Caption = Ressources.Strings.erreur,
+                            Button = MessageBoxButton.OK,
+                            IconBrushKey = ResourceToken.AccentBrush,
+                            IconKey = ResourceToken.ErrorGeometry,
+                            StyleKey = "MessageBoxCustom"
+                        });
+                        modificationEffectue = false;
+                    }
+                    this.Close();
+                }
+
+            
             }
         }
 
@@ -292,7 +292,7 @@ namespace Client.Vue.Prospectss
                 //la nouvelle textbox et sa bordure
                 WatermarkTextBox newTextBox = new WatermarkTextBox
                 {
-                    Watermark = "Entrez la source...",
+                    Watermark = Ressources.Strings.entrezSource,
                     Background = Brushes.Transparent,
                     BorderThickness = new Thickness(0),
                     VerticalContentAlignment = VerticalAlignment.Center,

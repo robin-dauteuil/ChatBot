@@ -46,8 +46,6 @@ namespace Serveur.Model.Conversations
         public Task<bool> InsererMessageChatBot(string contenuMessage, Conversation conversation);
 
 
-        //Task<Conversation?> RecupererConversationParEmail(string email);
-
 
         /// <summary>
         /// Met fin à une conversation en cours pour un prospect donné et met à jour son statut.
