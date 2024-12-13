@@ -14,9 +14,13 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Client.Exceptions;
 using Client.Model.Prospectss;
+using Client.Vue.Conversationss;
+using Client.Vue.Prospectss;
 using Client.VueModel;
 using Client.VueModel.Prospectss;
+using HandyControl.Controls;
 using HandyControl.Data;
+using Xceed.Wpf.Toolkit.Primitives;
 using MessageBox = HandyControl.Controls.MessageBox;
 
 namespace Client.Vue
@@ -29,17 +33,29 @@ namespace Client.Vue
         private Frame parent;
         private ProspectsVM prospectsVM;
 
-        public PageAccueil(Frame frame)
+        public PageAccueil(Frame frame, ProspectsVM prospectsVM)
         {
             InitializeComponent();
 
             this.parent = frame;
-            // Récupération des prospects depuis le serveur
-            this.prospectsVM = new ProspectsVM(new Prospects());
+            // Instanciation et initialisation du ViewModel localement
+            this.prospectsVM = prospectsVM;
             this.prospectsVM.PropertyChanged += ProspectsVM_PropertyChanged;
-            this.prospectsVM.SetProspects();
+
+            
+            // Récupérer la liste des modèles des prospects
+            List<Prospect> prospectList = this.prospectsVM.listeProspects.Select(p => p.model).ToList();
+
+            // Définir le contexte de données après le chargement complet
+            UpdateNoConversationTextVisibility();
             DataContext = this;
+
+
+            
+
         }
+
+
         /// <summary>
         /// Met à jour la liste des prospects à chaque modification de celle-ci
         /// </summary>
@@ -50,13 +66,12 @@ namespace Client.Vue
             if (e.PropertyName == "listeProspects")
             {
                 this.MAJProspects();
-                UpdateNoConversationTextVisibility();
             }
         }
 
         private void UpdateNoConversationTextVisibility()
         {
-            if (prospectsVM.listeProspects.Any() == false)
+            if (prospectsVM.listProspectComplete.Any() == false)
             {
                 TextePasDeConversation.Visibility = Visibility.Visible;
             }
@@ -90,6 +105,22 @@ namespace Client.Vue
             foreach (ProspectVM prospect in listProspects)
             {
                 this.ListBoxAccueil.Items.Add(prospect);
+            }
+        }
+
+        private void ListBoxAccueil_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (sender is ListBox listbox && listbox.SelectedItem is ProspectVM prospectVM)
+            {
+                // Obtenir  la window et le Frame principal
+                var mainWindow = Application.Current.MainWindow as FenetrePrincipale; 
+                var mainFrame = mainWindow?.ContentFrame;
+
+                if (mainFrame != null)
+                {
+                    PageListeConversations pageListeConversations = new PageListeConversations(mainFrame, prospectsVM, prospectVM);
+                    mainFrame.Navigate(pageListeConversations);
+                }
             }
         }
     }

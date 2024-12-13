@@ -16,5 +16,10 @@ namespace Client.VueModel.Conversationss
         {
             this.model = model;
         }
+
+        public override string ToString()
+        {
+            return model.message;
+        }
     }
 }

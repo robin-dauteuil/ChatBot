@@ -1,4 +1,5 @@
 ﻿using Client.VueModel.Prospectss;
+using HandyControl.Controls;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -18,6 +19,7 @@ namespace Client.Vue.Prospectss
             this.Loaded += async (sender, e) => 
                 await vm.ChargerConversation(prospectVM.idProspect, this.ConversationPanel);
             DataContext = vm;
+            scrollviewerConversation.ScrollToBottom();
         }
     }
 }

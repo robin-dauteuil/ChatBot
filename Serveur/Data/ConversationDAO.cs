@@ -23,7 +23,6 @@ namespace Serveur.Data
         public ConversationDAO(IBDDConnector bddconnector)
         {
             _connector = bddconnector;
-
         }
 
         /// <summary>
@@ -141,10 +140,6 @@ namespace Serveur.Data
             return apiReponse;
         }
 
-
-        
-
-        
         private async Task ChargerTransitionsRecursives(Question question, string queryTransitions)
         {
             // Charger les transitions pour une question donnée
@@ -173,14 +168,6 @@ namespace Serveur.Data
             }
         }
 
-
-
-        /// <summary>
-        /// Met à jour la question actuelle d'une conversation donnée.
-        /// </summary>
-        /// <param name="conversation">La conversation à mettre à jour.</param>
-        /// <param name="question">La nouvelle question actuelle.</param>
-        /// <returns>True si la mise à jour a été effectuée avec succès, sinon false.</returns>
         public async Task<bool> MettreAJourQuestionActuelle(Conversation conversation, Question question)
         {
             string query = @"
@@ -212,24 +199,11 @@ namespace Serveur.Data
             return result;
         }
 
-        /// <summary>
-        /// Insère un message envoyé par un prospect dans la table Messages.
-        /// </summary>
-        /// <param name="contenuMessage">Le contenu du message.</param>
-        /// <param name="conversation">La conversation associée au message.</param>
-        /// <returns>True si l'insertion est réussie, false sinon.</returns>
         public async Task<bool> InsererMessageProspect(string contenuMessage, Conversation conversation)
         {
             return await InsererMessage(contenuMessage, conversation, true);
         }
 
-
-        /// <summary>
-        /// Insère un message envoyé par une autre source (chatbot, conseiller, etc.) dans la table Messages.
-        /// </summary>
-        /// <param name="contenuMessage">Le contenu du message.</param>
-        /// <param name="conversation">La conversation associée au message.</param>
-        /// <returns>True si l'insertion est réussie, false sinon.</returns>
         public async Task<bool> InsererMessageChatBot(string contenuMessage, Conversation conversation)
         {
             return await InsererMessage(contenuMessage, conversation, false);
@@ -277,15 +251,6 @@ namespace Serveur.Data
             return succes;
         }
 
-
-        
-
-        /// <summary>
-        /// Termine une conversation en cours et met à jour le statut du prospect.
-        /// </summary>
-        /// <param name="idProspect">L'identifiant du prospect.</param>
-        /// <param name="nouveauStatut">Le nouveau statut à appliquer au prospect.</param>
-        /// <returns>True si l'opération réussit, sinon False.</returns>
         public async Task<bool> TerminerConversationEtMettreAJourStatut(int idProspect, Statut nouveauStatut)
         {
             string queryTerminerConversation = @"
@@ -337,13 +302,6 @@ namespace Serveur.Data
             return success;
         }
 
-
-        /// <summary>
-        /// Vérifie si une réponse est attendue pour une question donnée dans une conversation.
-        /// Une réponse est considérée attendue si la question possède des transitions valides.
-        /// </summary>
-        /// <param name="conversation">La conversation contenant la question actuelle.</param>
-        /// <returns>True si une réponse est attendue, sinon False.</returns>
         public async Task<bool> VerifierSiReponseAttendue(Conversation conversation)
         {
             string query = @"
@@ -372,7 +330,6 @@ namespace Serveur.Data
 
             return count > 0;
         }
-
 
         private async Task<List<Message>> RecupererMessagesParIdConversation(int idConversation)
         {
@@ -404,6 +361,115 @@ namespace Serveur.Data
             }
           
             return messages;
+        }
+
+        public async Task<ApiReponse<List<Conversation>>> RecupererToutesConversationsProspect(int idProspect)
+        {
+            List<Conversation> conversations = new List<Conversation>();
+            ApiReponse<List<Conversation>> apiReponse = new ApiReponse<List<Conversation>>() { Success = 1 };
+
+            // Requête pour récupérer les détails des conversations
+            string queryConversation = @"
+            SELECT 
+                c.idConversation AS ConversationId,
+                c.idEtat AS EtatConversation,
+                q.idQuestion AS QuestionId,
+                q.intitule AS QuestionIntitule,
+                ca.idCampagne AS CampagneId,
+                ca.nom AS CampagneNom
+            FROM 
+                Conversations c
+            JOIN 
+                Questions q ON c.idQuestion = q.idQuestion
+            JOIN 
+                Campagnes ca ON c.idCampagne = ca.idCampagne
+            WHERE 
+                c.idProspect = @idProspect;";
+
+            // Requête pour récupérer les transitions d'une question donnée
+            string queryTransitions = @"
+            SELECT 
+                t.reponse AS Reponse,
+                t.idSuivant AS QuestionSuivanteId,
+                q.intitule AS QuestionSuivanteIntitule
+            FROM 
+                Suivre t
+            JOIN 
+                Questions q ON t.idSuivant = q.idQuestion
+            WHERE 
+            t.idQuestion = @idQuestionActuelle;";
+
+            try
+            {
+                if (_connector.Connection.State != System.Data.ConnectionState.Open)
+                    await _connector.Connection.OpenAsync();
+
+                // Étape 1 : Récupérer les détails de la conversation
+                using (var commandConversation = await _connector.CreateCommandAsync(queryConversation,
+                    ("@idProspect", idProspect),
+                    ("@etatEnCours", (int)EtatConversation.EnCours)))
+                {
+                    using (var reader = await commandConversation.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            // Construire la question actuelle
+                            var question = new Question
+                            {
+                                id = reader.GetInt32(reader.GetOrdinal("QuestionId")),
+                                message = reader.GetString(reader.GetOrdinal("QuestionIntitule")),
+                                transitions = new Dictionary<string, Question>() // Initialiser les transitions
+                            };
+
+                            // Construire les détails de la campagne
+                            var campagne = new Campagne
+                            {
+                                id = reader.GetInt32(reader.GetOrdinal("CampagneId")),
+                                nom = reader.GetString(reader.GetOrdinal("CampagneNom"))
+                            };
+
+                            // Construire l'objet Conversation
+                            Conversation conversation = new Conversation
+                            {
+                                id = reader.GetInt32(reader.GetOrdinal("ConversationId")),
+                                etat = (EtatConversation)reader.GetInt32(reader.GetOrdinal("EtatConversation")),
+                                questionActuelle = question,
+                                campagne = campagne
+                            };
+
+                            List<Message> messages = new List<Message>();
+                            if (conversation.id != null)
+                            {
+                                messages = await RecupererMessagesParIdConversation(conversation.id);
+                                conversation.messages = messages;
+                            }
+
+
+                            // Étape 2 : Charger les transitions pour la question actuelle (et récursivement pour leurs questions suivantes)
+                            await ChargerTransitionsRecursives(question, queryTransitions);
+
+                            
+                            conversations.Add(conversation);
+                        }
+                    }
+                }
+                apiReponse.Success = 0;
+                apiReponse.Message = "Conversations récupérées avec succès";
+                apiReponse.Data = conversations;
+            }
+            finally 
+            {
+                if (_connector.Connection.State != System.Data.ConnectionState.Closed)
+                    await _connector.Connection.CloseAsync();
+            }
+            if (apiReponse.Success != 0)
+            {
+                apiReponse.Success = 1;
+                apiReponse.Message = "Aucune conversation en cours trouvée pour ce prospect.";
+            }
+
+            // Retourner la conversation ou null si aucune conversation n'a été trouvée
+            return apiReponse;
         }
     }
 }

@@ -193,7 +193,7 @@
                             <Image Source="/Ressources/up-right-arrow.png" Width="24"/>
 
                             <TextBox Text="{Binding DernierEnvoi, Mode=OneWay}"
-                                           FontSize="14"
+                                           FontSize="12"
                                            VerticalAlignment="Center"
                                            Margin="5 0 0 0"
                                      Style="{StaticResource BorderlessTextBox}"
@@ -204,7 +204,7 @@
                             <Image Source="/Ressources/up-left-arrow.png" Width="24"/>
 
                             <TextBox Text="{Binding DernierRecu, Mode=OneWay}"
-                                           FontSize="14"
+                                           FontSize="12"
                                            Margin="5 0 0 0"
                                      Style="{StaticResource BorderlessTextBox}"
                                            />
@@ -271,7 +271,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="auto"/>
                         <RowDefinition Height="auto"/>
-                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="*"/>
                         <RowDefinition Height="auto"/>
                     </Grid.RowDefinitions>
                     <TextBlock FontFamily="Segoe MDL2 Assets"
@@ -281,6 +281,13 @@
                                    FontSize="48"
                                    HorizontalAlignment="Center"
                                    />
+
+                    <ScrollViewer BorderThickness="0 1 0 1" BorderBrush="Gray" Grid.Row="1" Margin="0 10 0 0" HorizontalScrollBarVisibility="Auto">
+                        <StackPanel Orientation="Horizontal" x:Name="SelectionCampagne" Margin="0 0 0 10"/>
+                    </ScrollViewer>
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Orientation="Vertical" x:Name="ConversationPanel"/>
+                    </ScrollViewer>
                 </Grid>
             </Border>
         </Grid>
