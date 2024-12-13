@@ -205,12 +205,12 @@ namespace Client.VueModel.Scenarioss
         private Question NoeudVersQuestion(TreeNode noeud)
         {
             Question question = new Question();
-
+            TreeContainerManager manager = new TreeContainerManager(treeContainer);
             // Récupérer le texte du bouton principal
-            question.message = RecupererTexteNoeud(noeud);
+            question.message = TreeContainerManager.RecupererTexteNoeud(noeud);
 
             // Récupérer la profondeur du noeud
-            question.profondeur = ObtenirProfondeurNoeud(noeud);
+            question.profondeur = manager.ObtenirProfondeurNoeud(noeud);
 
             // Parcourir les enfants qui sont des réponses
             foreach (TreeNode reponseNoeud in noeud.TreeChildren)
@@ -234,51 +234,5 @@ namespace Client.VueModel.Scenarioss
 
             return question;
         }
-
-        /// <summary>
-        /// Récupère la profondeur d'un nœud dans l'arbre
-        /// </summary>
-        /// <param name="noeud"></param>
-        /// <returns></returns>
-        private int ObtenirProfondeurNoeud(TreeNode noeud)
-        {
-            int profondeur = 0;
-            TreeNode neoudCourant = noeud;
-
-            // Tant qu'on n'est pas à la racine
-            while (neoudCourant != null && neoudCourant.Name != treeContainer.Root)
-            {
-                profondeur++;
-                neoudCourant = TreeNode.GetParentElement(neoudCourant);
-            }
-
-            return profondeur;
-        }
-
-        /// <summary>
-        /// Récupère le texte du noeud
-        /// </summary>
-        /// <param name="noeud"></param>
-        /// <returns></returns>
-        /// <exception cref="Exception">si le contenu du noeud n'est pas trouvé</exception>
-        private string RecupererTexteNoeud(TreeNode noeud)
-        {
-            // Récupérer le contenu du noeud
-            Grid grid = noeud.Content as Grid;
-            if (grid == null)
-            {
-                throw new ExceptionArbre("Le contenu du noeud n'est pas un Grid");
-            }
-
-            // Chercher le bouton principal avec son Tag
-            Button boutonPrincipal = grid.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
-            if (boutonPrincipal == null)
-            {
-                throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
-            }
-
-            return boutonPrincipal.Content.ToString();
-        }
-
     }
 }

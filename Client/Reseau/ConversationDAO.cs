@@ -128,6 +128,7 @@ namespace Client.Reseau
             }
             catch (Exception ex)
             {
+                Console.WriteLine(ex);
                 throw new ExceptionReseau($"Erreur lors de la récupération des conversations du prospect : {ex.Message}");
             }
         }

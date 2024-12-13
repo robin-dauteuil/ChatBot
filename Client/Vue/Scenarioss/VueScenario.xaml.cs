@@ -324,7 +324,7 @@ namespace Client.Vue.Scenarioss
                 }
                 // Ajouter le texte de la réponse
                 TextBlock texteBoutonReponse = (TextBlock)boutonPrincipalReponse.Content;
-                texteBoutonReponse.Text = transition.Key;
+                texteBoutonReponse.Text = transition.Key.message;
 
                 boutonPrincipalReponse.Background = CouleursEtatReponse.ObtenirCouleurFond(transition.Key.etat);
                 boutonPrincipalReponse.BorderBrush = CouleursEtatReponse.ObtenirCouleurBordure(transition.Key.etat);

@@ -431,7 +431,7 @@ namespace Serveur.Data
                             {
                                 id = reader.GetInt32(reader.GetOrdinal("QuestionId")),
                                 message = reader.GetString(reader.GetOrdinal("QuestionIntitule")),
-                                transitions = new Dictionary<string, Question>() // Initialiser les transitions
+                                transitions = new Dictionary<Reponse, Question>() // Initialiser les transitions
                             };
 
                             // Construire les détails de la campagne
