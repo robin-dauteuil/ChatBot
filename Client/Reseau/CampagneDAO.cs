@@ -9,6 +9,9 @@ using System.Threading.Tasks;
 
 namespace Client.Reseau
 {
+    /// <summary>
+    /// Classe pour les DAO des campagnes, contient les méthodes pour les requêtes HTTP
+    /// </summary>
     public class CampagneDAO : ClientDAO
     {
         /// <summary>

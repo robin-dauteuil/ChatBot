@@ -183,6 +183,13 @@ namespace Serveur.Data
             }
         }
 
+
+        /// <summary>
+        /// Met à jour la question actuelle d'une conversation donnée dans la base de données.
+        /// </summary>
+        /// <param name="conversation">conversation à mettre à jour</param>
+        /// <param name="question">nouvelle question actuelle</param>
+        /// <returns>vrai si a reussi</returns>
         public async Task<bool> MettreAJourQuestionActuelle(Conversation conversation, Question question)
         {
             string query = @"
@@ -214,11 +221,24 @@ namespace Serveur.Data
             return result;
         }
 
+        /// <summary>
+        /// Insère un message envoyé par un prospect dans la table Messages.
+        /// </summary>
+        /// <param name="contenuMessage">contenu du message</param>
+        /// <param name="conversation">conversation du message</param>
+        /// <returns>vrai si a reussi</returns>
         public async Task<bool> InsererMessageProspect(string contenuMessage, Conversation conversation)
         {
             return await InsererMessage(contenuMessage, conversation, true);
         }
 
+
+        /// <summary>
+        /// Insère un message envoyé par une autre source .
+        /// </summary>
+        /// <param name="contenuMessage">contenu du message</param>
+        /// <param name="conversation">conversation du message</param>
+        /// <returns>vrai si a reussi</returns>
         public async Task<bool> InsererMessageChatBot(string contenuMessage, Conversation conversation)
         {
             return await InsererMessage(contenuMessage, conversation, false);
@@ -315,6 +335,12 @@ namespace Serveur.Data
             return success;
         }
 
+
+        /// <summary>
+        /// Vérifie si une réponse est attendue pour la question actuelle.
+        /// </summary>
+        /// <param name="conversation">conversation à verifier</param>
+        /// <returns>vrai si une reponse est attendue</returns>
         public async Task<bool> VerifierSiReponseAttendue(Conversation conversation)
         {
             string query = @"
@@ -376,6 +402,12 @@ namespace Serveur.Data
             return messages;
         }
 
+
+        /// <summary>
+        /// recupere toutes les conversations d'un prospect
+        /// </summary>
+        /// <param name="idProspect">id du prospect</param>
+        /// <returns>liste de conversation</returns>
         public async Task<ApiReponse<List<Conversation>>> RecupererToutesConversationsProspect(int idProspect)
         {
             List<Conversation> conversations = new List<Conversation>();
