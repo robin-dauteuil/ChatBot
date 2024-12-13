@@ -83,9 +83,8 @@ namespace Client.Vue.Prospectss
         {
             try
             {
-                IFichierImporteur importeurCSV = new FichierCSVImporteur();
-                List<ProspectVM> listeVm = new List<ProspectVM>();
-                listeVm = importeurCSV.ImporterFichier(chemin, source.Text);
+                List<ProspectVM> listeVm = this.viewModel.LireFichierCSV(chemin, source.Text);
+                
                 StringBuilder message = await this.viewModel.ProspectInfoImporter(this.viewModel.ConvertirListeEnProspects(listeVm));
                 MessageBoxResult result = MessageBoxResult.Yes;
                 if (message.Length > 0)

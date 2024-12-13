@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace Client.Reseau
 {
-    internal class ScenarioDAO : IScenarioDAO
+    internal class ScenarioDAO : ClientDAO,IScenarioDAO
     {
         /// <summary>
         /// Client HTTP
@@ -25,18 +25,7 @@ namespace Client.Reseau
         /// </summary>
         public ScenarioDAO()
         {
-            //HttpClientHandler handler = new HttpClientHandler();
-            //handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) =>
-            //{
-            //    // Compare the server's fingerprint to the known fingerprint
-            //    if (cert.GetCertHashString() == "B1ECCA8AA49E72D3A05376DA5B8700B1F9A5B72C")
-            //    {
-            //        return true;
-            //    }
-            //    return false;
-            //};
-            //this.client = new HttpClient(handler);
-
+            
             this.client = new HttpClient();
         }
 
@@ -44,6 +33,7 @@ namespace Client.Reseau
         /// Récupère tous les scénarios.
         /// </summary>
         /// <returns>Liste de tous les scénarios disponibles.</returns>
+        /// exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de la récupération des scénarios.</exception>
         public async Task<IEnumerable<Scenario>> RecupererTousScenarios()
         {
             List<Scenario> scenarios = new List<Scenario>();
@@ -76,6 +66,7 @@ namespace Client.Reseau
         /// </summary>
         /// <param name="scenario">scénario à enregistrer</param>
         /// <returns></returns>
+        /// exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de l'enregistrement du scénario.</exception>
         public async Task<ApiReponse> EnregistrerScenario(Scenario scenario)
         {
             ApiReponse reponse = new ApiReponse();
@@ -105,9 +96,9 @@ namespace Client.Reseau
         /// <summary>
         /// Supprime un scénario de la base de données.
         /// </summary>
-        /// <param name="idScenario"></param>
+        /// <param name="idScenario">id du Scenarion à supprimer</param>
         /// <returns></returns>
-        /// <exception cref="ExceptionReseau"></exception>
+        /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de la suppression du scénario.</exception>
         public async Task<ApiReponse> SupprimerScenario(int idScenario)
         {
             ApiReponse reponse = new ApiReponse();
@@ -137,9 +128,9 @@ namespace Client.Reseau
         /// <summary>
         /// Vérifie si un scénario est référencé dans Conversations.
         /// </summary>
-        /// <param name="idScenario"></param>
-        /// <returns></returns>
-        /// <exception cref="ExceptionReseau"></exception>
+        /// <param name="idScenario">id du Scenario à vérifier</param>
+        /// <returns>ApiReponse qui contient le message et le code de réussite ou d'echec de l'operation</returns>
+        /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de la vérifiaction des questions du scénario.</exception>
         public async Task<ApiReponse> VerifierQuestionsScenario(int idScenario)
         {
             ApiReponse reponse = new ApiReponse();
@@ -176,33 +167,15 @@ namespace Client.Reseau
         {
             bool result = false;
 
-            try
-            {
-                // URL de l'API
-                string adresse = $"{Constants.API_URL}/ChatBot/DeclencherCampagne";
+            // URL de l'API
+            string adresse = $"{Constants.API_URL}/ChatBot/DeclencherCampagne";
 
-                
+            // Effectuer la requête POST
+            HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresse, campagneDTO);
 
-                // Effectuer la requête POST
-                HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresse, campagneDTO);
-
-                // Vérifier le statut de la réponse
-                reponseHttp.EnsureSuccessStatusCode();
-                result = reponseHttp.IsSuccessStatusCode;
-
-                if (result)
-                {
-                    Console.WriteLine("Campagne déclenchée avec succès.");
-                }
-                else
-                {
-                    Console.WriteLine($"Erreur lors du déclenchement de la campagne : {reponseHttp.StatusCode}");
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Exception lors du déclenchement de la campagne : {ex.Message}");
-            }
+            // Vérifier le statut de la réponse
+            reponseHttp.EnsureSuccessStatusCode();
+            result = reponseHttp.IsSuccessStatusCode;
 
             return result;
         }

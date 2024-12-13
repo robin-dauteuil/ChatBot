@@ -1,14 +1,10 @@
-using Serveur.ChatBotProj;
-using Serveur.ChatBotProj.Data;
 using Serveur.Data;
 using Serveur.Model.Campagnes;
 using Serveur.Model.Conversations;
 using Serveur.Model.Conversations.ExceptionConversation;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using Serveur.Ressources;
 
 namespace Serveur.ChatBotProj
 {
@@ -16,13 +12,13 @@ namespace Serveur.ChatBotProj
     /// Classe principale de gestion du chatbot.
     /// Responsable de la coordination entre les scénarios, les campagnes, les conversations et les échanges avec les prospects.
     /// </summary>
-    internal class ChatBotManager
+    public class ChatBotManager
     {
         private static ChatBotManager instance;
-        private readonly IScenarioDAO scenarioDAO = new ScenarioDAO();
-        private readonly ICampagneDAO campagneDAO = new CampagneDAO();
-        private readonly IConversationDAO conversationDAO = new ConversationDAO();
-        private readonly IMessageAdapteur messageAdapteur = new MessageMailAdapteur();
+        private readonly IScenarioDAO scenarioDAO;
+        private readonly ICampagneDAO campagneDAO;
+        private readonly IConversationDAO conversationDAO;
+        private readonly IMessageAdapteur messageAdapteur;
         private readonly IParser parser = new Parser();
         private readonly ChatBot chatBot = new ChatBot();
         private ProspectManager prospectManager;
@@ -30,27 +26,56 @@ namespace Serveur.ChatBotProj
 
         /// <summary>
         /// Constructeur privé pour empêcher l'instanciation directe (Singleton).
+        /// Démarre la récupration périodique des réponses des prospects.
         /// </summary>
-        private ChatBotManager()
+        /// <param name="campagneDAO">DAO utilisé pour gérer les campagnes.</param>
+        /// <param name="conversationDAO">DAO utilisé pour gérer les conversations.</param>
+        /// <param name="prospectManager">Gestionnaire des prospects.</param>
+        /// <param name="scenarioDAO">DAO utilisé pour gérer les scénarios.</param>
+        private ChatBotManager(ICampagneDAO campagneDAO, IConversationDAO conversationDAO, IScenarioDAO scenarioDAO, ProspectManager prospectManager)
         {
+
+            this.campagneDAO = campagneDAO;
+            this.conversationDAO = conversationDAO;
+            this.scenarioDAO = scenarioDAO;
+            this.prospectManager = prospectManager;
+
+            messageAdapteur = new MessageMailAdapteur(prospectManager);
             _ = StartPeriodicTask(); // Démarre la tâche périodique
-            prospectManager = new ProspectManager();
+           
         }
 
         /// <summary>
         /// Instance unique du ChatBotManager (Singleton).
         /// </summary>
+        /// exception cref="InvalidOperationException">Levée si l'instance n'a pas été initialisée.</exception>
         public static ChatBotManager Instance
         {
             get
             {
                 if (instance == null)
                 {
-                    instance = new ChatBotManager();
+                    throw new InvalidOperationException();
                 }
                 return instance;
             }
         }
+
+
+        /// <summary>
+        /// Initialise l'instance unique de ChatBotManager avec la dépendance nécessaire.
+        /// </summary>
+        /// <param name="campagneDAO">DAO utilisé pour gérer les campagnes.</param>
+        /// <exception cref="InvalidOperationException">Levée si une instance a déjà été initialisée.</exception>
+        public static void Initialize(ICampagneDAO campagneDAO, IConversationDAO conversationDAO, IScenarioDAO scenarioDAO, ProspectManager prospectManager)
+        {
+            if (instance != null)
+            {
+                throw new InvalidOperationException("ChatBotManager est déjà initialisé.");
+            }
+            instance = new ChatBotManager(campagneDAO, conversationDAO, scenarioDAO, prospectManager);
+        }
+
 
         /// <summary>
         /// Déclenche une campagne en créant les conversations et en envoyant la première question.
@@ -74,13 +99,14 @@ namespace Serveur.ChatBotProj
                 await campagneDAO.CreerCampagneAvecConversations(scenario, prospect, nomCampagne);
 
                 // Récupérer la conversation en cours
-                ApiReponse apiReponse = await conversationDAO.RecupererConversationProspectEnCours(prospect.idProspect);
-                var conversation = apiReponse.Data as Conversation;
+                ApiReponse<Conversation> apiReponse = await conversationDAO.RecupererConversationProspectEnCours(prospect.idProspect);
+                var conversation = apiReponse.Data;
 
                 if (conversation != null)
                 {
                     // Insérer la première question dans la conversation
                     await conversationDAO.InsererMessageChatBot(questionInitiale, conversation);
+
 
                     // Envoyer la question initiale au prospect
                     messageAdapteur.EnvoyerMessage(nomCampagne, questionInitiale, prospect);
@@ -121,10 +147,8 @@ namespace Serveur.ChatBotProj
         public async Task GererReponses(Prospect prospect, string message)
         {
 
-
-
             string messageSuivant;
-            string sujet = "Campagne en cours";
+            string sujet = Ressources.StringsServeur.campagneEnCours;
             Conversation conversation = new Conversation();
 
             try
@@ -153,8 +177,8 @@ namespace Serveur.ChatBotProj
             catch (ExceptionFinScenario)
             {
                 // Gérer la fin du scénario
-                messageSuivant = "Merci pour votre participation. À bientôt !";
-                sujet = "Fin de campagne";
+                messageSuivant = Ressources.StringsServeur.merciParticipation;
+                sujet = Ressources.StringsServeur.finCampgne;
 
                 // Terminer la conversation et mettre à jour le statut du prospect
                 await conversationDAO.TerminerConversation(prospect.idProspect);
@@ -163,8 +187,8 @@ namespace Serveur.ChatBotProj
             catch (ExceptionReponseStop)
             {
                 // Gérer la réponse "STOP";
-                messageSuivant = "Vous avez choisi de ne plus recevoir de messages";
-                sujet = "Désinscription";
+                messageSuivant = Ressources.StringsServeur.messageBlackList;
+                sujet = Ressources.StringsServeur.desinscription;
 
                 await conversationDAO.TerminerConversation(prospect.idProspect);
                 await prospectManager.AjouterListeNoireProspect(prospect.idProspect);
@@ -200,8 +224,8 @@ namespace Serveur.ChatBotProj
         /// <returns>La conversation en cours.</returns>
         private async Task<Conversation> RecupererConversation(int idProspect)
         {
-            ApiReponse apiReponse = await conversationDAO.RecupererConversationProspectEnCours(idProspect);
-            return apiReponse.Data as Conversation;
+            ApiReponse<Conversation> apiReponse = await conversationDAO.RecupererConversationProspectEnCours(idProspect);
+            return apiReponse.Data;
         }
 
         /// <summary>
@@ -225,12 +249,12 @@ namespace Serveur.ChatBotProj
                 {
                     RecupererReponses();
                 }
-                catch (Exception ex)
+                finally 
                 {
-                    Console.WriteLine($"Erreur lors de la récupération des réponses : {ex.Message}");
+                    await Task.Delay(TimeSpan.FromMinutes(1)); // Attendre 1 minutes
                 }
 
-                await Task.Delay(TimeSpan.FromMinutes(1)); // Attendre 15 minutes
+                
             }
         }
 

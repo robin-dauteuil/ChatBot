@@ -17,7 +17,7 @@ namespace Serveur.Model.Conversations
         /// <returns>
         /// Une instance de <see cref="Conversation"/> si une conversation active est trouvée pour le prospect ;
         /// </returns>
-        Task<ApiReponse> RecupererConversationProspectEnCours(int idProspect);
+        Task<ApiReponse<Conversation>> RecupererConversationProspectEnCours(int idProspect);
 
         /// <summary>
         /// Met à jour la question actuelle d'une conversation donnée dans la base de données.
@@ -48,8 +48,6 @@ namespace Serveur.Model.Conversations
         /// <returns>True si l'insertion est réussie, false sinon.</returns>
         public Task<bool> InsererMessageChatBot(string contenuMessage, Conversation conversation);
 
-
-        //Task<Conversation?> RecupererConversationParEmail(string email);
 
 
         /// <summary>

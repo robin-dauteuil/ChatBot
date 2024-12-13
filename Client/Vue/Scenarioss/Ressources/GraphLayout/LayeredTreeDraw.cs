@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Client.Vue.Scenarioss.ArbreScenarios.GraphLayout
+namespace Client.Vue.Scenarioss.Ressources.GraphLayout
 {
     #region Enums
     public enum VerticalJustification
@@ -25,10 +25,16 @@ namespace Client.Vue.Scenarioss.ArbreScenarios.GraphLayout
         List<double> _lstLayerHeight = new List<double>();
         VerticalJustification _vj;
         static TreeNodeGroup _tngEmpty = new TreeNodeGroup();
+
+        private double _pxOverallHeight;
         #endregion
 
         #region Properties
-        public double PxOverallHeight { get; private set; }
+        public double PxOverallHeight 
+        { 
+            get => _pxOverallHeight;
+            
+        }
 
         public double PxOverallWidth
         {
@@ -58,7 +64,7 @@ namespace Client.Vue.Scenarioss.ArbreScenarios.GraphLayout
             _pxBufferHorizontal = pxBufferHorizontal;
             _pxBufferHorizontalSubtree = pxBufferHorizontalSubtree;
             _pxBufferVertical = pxBufferVertical;
-            PxOverallHeight = 0.0;
+            _pxOverallHeight = 0.0;
             _tnRoot = tnRoot;
             _vj = vj;
         }
@@ -72,20 +78,22 @@ namespace Client.Vue.Scenarioss.ArbreScenarios.GraphLayout
 
         public double X(ITreeNode tn)
         {
-            if (Info(tn) == null)
+            double result = 0;
+            if (Info(tn) != null)
             {
-                return 0;
+                result =Info(tn).pxFromLeft;
             }
-            return Info(tn).pxFromLeft;
+            return result;
         }
 
         public double Y(ITreeNode tn)
         {
-            if (Info(tn) == null)
+            double result = 0;
+            if (Info(tn) != null)
             {
-                return 0;
+                result = Info(tn).pxFromTop;
             }
-            return Info(tn).pxFromTop;
+            return result;
         }
         #endregion
 
@@ -349,35 +357,39 @@ namespace Client.Vue.Scenarioss.ArbreScenarios.GraphLayout
                     lstLeftToBB.Add(pxRelativeToRoot + lti.pxLeftPosRelativeToBoundingBox);
                     lsttnResponsible.Add(0);
                 }
-                return;
+
             }
-
-            ITreeNode tnLeft = tngSiblings[itn - 1];
-            LayeredTreeInfo ltiLeft = Info(tnLeft);
-            int iLayer;
-            double pxHorizontalBuffer = _pxBufferHorizontal;
-
-            double pxNewPosFromBB = PxCalculateNewPos(lti, lstLeftToBB, lsttnResponsible, out itnResponsible, out iLayer);
-            if (iLayer != 0)
+            else 
             {
-                pxHorizontalBuffer = _pxBufferHorizontalSubtree;
+                ITreeNode tnLeft = tngSiblings[itn - 1];
+                LayeredTreeInfo ltiLeft = Info(tnLeft);
+                int iLayer;
+                double pxHorizontalBuffer = _pxBufferHorizontal;
+
+                double pxNewPosFromBB = PxCalculateNewPos(lti, lstLeftToBB, lsttnResponsible, out itnResponsible, out iLayer);
+                if (iLayer != 0)
+                {
+                    pxHorizontalBuffer = _pxBufferHorizontalSubtree;
+                }
+
+                lti.pxToLeftSibling = pxNewPosFromBB - lstLeftToBB.First() + tnLeft.TreeWidth + pxHorizontalBuffer;
+
+                int cLevels = Math.Min(lti.lstPosRightBoundaryRelativeToRoot.Count, lstLeftToBB.Count);
+                for (int i = 0; i < cLevels; i++)
+                {
+                    lstLeftToBB[i] = lti.lstPosRightBoundaryRelativeToRoot[i] + pxNewPosFromBB + pxHorizontalBuffer;
+                    lsttnResponsible[i] = itn;
+                }
+                for (int i = lstLeftToBB.Count; i < lti.lstPosRightBoundaryRelativeToRoot.Count; i++)
+                {
+                    lstLeftToBB.Add(lti.lstPosRightBoundaryRelativeToRoot[i] + pxNewPosFromBB + pxHorizontalBuffer);
+                    lsttnResponsible.Add(itn);
+                }
+
+                ApportionSlop(itn, itnResponsible, tngSiblings);
             }
 
-            lti.pxToLeftSibling = pxNewPosFromBB - lstLeftToBB.First() + tnLeft.TreeWidth + pxHorizontalBuffer;
-
-            int cLevels = Math.Min(lti.lstPosRightBoundaryRelativeToRoot.Count, lstLeftToBB.Count);
-            for (int i = 0; i < cLevels; i++)
-            {
-                lstLeftToBB[i] = lti.lstPosRightBoundaryRelativeToRoot[i] + pxNewPosFromBB + pxHorizontalBuffer;
-                lsttnResponsible[i] = itn;
-            }
-            for (int i = lstLeftToBB.Count; i < lti.lstPosRightBoundaryRelativeToRoot.Count; i++)
-            {
-                lstLeftToBB.Add(lti.lstPosRightBoundaryRelativeToRoot[i] + pxNewPosFromBB + pxHorizontalBuffer);
-                lsttnResponsible.Add(itn);
-            }
-
-            ApportionSlop(itn, itnResponsible, tngSiblings);
+            
         }
 
         private double PxCalculateNewPos(
@@ -442,9 +454,6 @@ namespace Client.Vue.Scenarioss.ArbreScenarios.GraphLayout
 
             switch (_vj)
             {
-                case VerticalJustification.top:
-                    break;
-
                 case VerticalJustification.center:
                     dRet = (pxRowHeight - height) / 2;
                     break;
@@ -479,9 +488,9 @@ namespace Client.Vue.Scenarioss.ArbreScenarios.GraphLayout
 
             lti.pxFromTop = pxFromTop + CalcJustify(tn.TreeHeight, pxRowHeight);
             pxBottom = lti.pxFromTop + tn.TreeHeight;
-            if (pxBottom > PxOverallHeight)
+            if (pxBottom > _pxOverallHeight)
             {
-                PxOverallHeight = pxBottom;
+                _pxOverallHeight = pxBottom;
             }
             lti.pxFromLeft = lti.pxLeftPosRelativeToParent + pxParentFromLeft;
             dptOrigin = new DPoint(lti.pxFromLeft + tn.TreeWidth / 2, lti.pxFromTop + tn.TreeHeight);

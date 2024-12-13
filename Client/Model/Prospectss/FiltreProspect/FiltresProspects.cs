@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Windows.Navigation;
 
 namespace Client.Model.Prospectss.FiltreProspect
 {
@@ -10,16 +11,31 @@ namespace Client.Model.Prospectss.FiltreProspect
     /// </summary>
     public class FiltresProspects : INotifyPropertyChanged
     {
-        private List<string> _sourcesFiltrees = new List<string>();
+        private List<string> _sourcesFiltrees ;
         private DateTime? _dateDebut = null;
         private DateTime? _dateFin = null;
-        private bool _voirSansListeNoire = true;
-        private bool _voirListeNoire = false;
-        private List<Statut> _statutsFiltrees = new List<Statut>();
+        private List<Statut> _statutsFiltrees ;
+
+        /// <summary>
+        /// Initialise une nouvelle instance de <see cref="FiltresProspects"/> en copiant les propriétés d'une autre instance.
+        /// </summary>
+        /// <param name="autre">Instance de <see cref="FiltresProspects"/> à copier.</param>
+        public FiltresProspects(FiltresProspects autre)
+        {
+            _sourcesFiltrees = new List<string>(autre._sourcesFiltrees);
+            _dateDebut = autre._dateDebut;
+            _dateFin = autre._dateFin;
+            _statutsFiltrees = new List<Statut>(autre._statutsFiltrees);
+        }
 
 
+        /// <summary>
+        /// Initialise une nouvelle instance de <see cref="FiltresProspects"/>.
+        /// </summary>
         public FiltresProspects()
         {
+            _sourcesFiltrees = new List<string>();
+            _statutsFiltrees = new List<Statut>();
 
         }
 
@@ -43,7 +59,7 @@ namespace Client.Model.Prospectss.FiltreProspect
             {
                 _sourcesFiltrees = new List<string>(value);
                 OnPropertyChanged(nameof(sourcesFiltrees));
-                OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
+                OnPropertyChanged(nameof(NbFiltres));
             }
         }
 
@@ -57,10 +73,10 @@ namespace Client.Model.Prospectss.FiltreProspect
             {
                 if (_dateDebut != value)
                 {
-                    VerifierCohérenceDates(value, _dateFin); // Vérifie la cohérence avec la nouvelle valeur
+                    VerifierCohérenceDates(value, _dateFin); 
                     _dateDebut = value;
                     OnPropertyChanged(nameof(dateDebut));
-                    OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
+                    OnPropertyChanged(nameof(NbFiltres)); 
                 }
             }
         }
@@ -83,41 +99,6 @@ namespace Client.Model.Prospectss.FiltreProspect
             }
         }
 
-        /// <summary>
-        /// Propriété pour accéder ou modifier l'indicateur de visualisation des prospects non blacklistés.
-        /// </summary>
-        public bool voirSansListeNoire
-        {
-            get => _voirSansListeNoire;
-            set
-            {
-
-                if (_voirSansListeNoire != value)
-                {
-                    _voirSansListeNoire = value;
-                    OnPropertyChanged(nameof(voirSansListeNoire));
-                    OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
-                }
-            }
-        }
-
-        /// <summary>
-        /// Propriété pour accéder ou modifier l'indicateur de visualisation des prospects sur liste noire.
-        /// </summary>
-        public bool voirListeNoire
-        {
-            get => _voirListeNoire;
-            set
-            {
-
-                if (_voirListeNoire != value)
-                {
-                    _voirListeNoire = value;
-                    OnPropertyChanged(nameof(voirListeNoire));
-                    OnPropertyChanged(nameof(NbFiltres)); // Met à jour NbFiltres
-                }
-            }
-        }
 
         /// <summary>
         /// Propriété calculée pour le nombre de filtres actifs.
@@ -138,12 +119,17 @@ namespace Client.Model.Prospectss.FiltreProspect
             }
         }
 
+
+
+        /// <summary>
+        /// liste des statuts utilisés pour filtrer les prospects.
+        /// </summary>
         public List<Statut> StatutsFiltrees
         {
-            get => _statutsFiltrees;
+            get{ return new List<Statut>(_statutsFiltrees); } 
             set
             {
-                _statutsFiltrees = value;
+                _statutsFiltrees = new List<Statut>(value ?? Enumerable.Empty<Statut>());
                 OnPropertyChanged(nameof(StatutsFiltrees));
                 OnPropertyChanged(nameof(NbFiltres));
             }

@@ -18,9 +18,14 @@ namespace Serveur.ChatBotProj
         private ProspectManager prospectManager;
         private readonly MailServiceBase mailService = new MessageMailService();
 
-        public MessageMailAdapteur()
+
+        /// <summary>
+        /// Constructeur de l'adapteur de message par email.
+        /// </summary>
+        /// <param name="prospectManager">gestionnaire de prospect</param>
+        public MessageMailAdapteur(ProspectManager prospectManager)
         {
-            prospectManager = new ProspectManager();
+            this.prospectManager = prospectManager;
         }
 
         /// <summary>
@@ -31,14 +36,9 @@ namespace Serveur.ChatBotProj
         /// <param name="prospect">Prospect destinataire du message.</param>
         public void EnvoyerMessage(string nomCampagne, string message, Prospect prospect)
         {
-            try
-            {
+            
                 mailService.EnvoyerMail(nomCampagne, message, prospect);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Erreur lors de l'envoi du mail au prospect {prospect.nom} : {ex.Message}");
-            }
+            
         }
 
         /// <summary>
@@ -61,16 +61,14 @@ namespace Serveur.ChatBotProj
                 try
                 {
                     // Récupérer le prospect correspondant à l'adresse email de l'expéditeur
-
                     Prospect prospect = await RecupererProspect(mail.Expediteur);
-
 
                     // Ajouter le tuple prospect-message à la liste
                     coupleMessageProspect.Add((prospect, mail));
                 }
                 catch (ExceptionProspectNonTrouve)
                 {
-                    mailService.EnvoyerMail("Erreur", "Impossible de traité le message", new Prospect { mail = mail.Expediteur });
+                    mailService.EnvoyerMail(Ressources.StringsServeur.erreur, Ressources.StringsServeur.erreurMail, new Prospect { mail = mail.Expediteur });
 
                 }
             }

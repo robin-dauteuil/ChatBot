@@ -10,7 +10,7 @@ namespace Serveur.ChatBotProj
     /// Classe responsable de l'analyse et du traitement des réponses fournies par les prospects.
     /// Implémente l'interface <see cref="IParser"/>.
     /// </summary>
-    internal class Parser : IParser
+    public class Parser : IParser
     {
 
         /// <summary>

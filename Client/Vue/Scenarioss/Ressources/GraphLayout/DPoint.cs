@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace Client.Vue.Scenarioss.ArbreScenarios.GraphLayout
+namespace Client.Vue.Scenarioss.Ressources.GraphLayout
 {
     // Since I'm trying to allow GraphLayout to be used from various
     // platforms which have different definitions of points, I make

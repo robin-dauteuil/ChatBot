@@ -19,7 +19,7 @@ namespace Client.Reseau
     /// <summary>
     /// Classe pour gérer les opérations réseau liées aux conversations.
     /// </summary>
-    public class ConversationDAO : IConversationDAO
+    public class ConversationDAO : ClientDAO, IConversationDAO
     {
         /// <summary>
         /// Client HTTP.
@@ -117,14 +117,14 @@ namespace Client.Reseau
         /// <summary>
         /// Récupère une conversation pour un prospect donné.
         /// </summary>
-        public async Task<Conversation?> RecupererConversationProspectEnCours(int idProspect)
+        public async Task<Conversation> RecupererConversationProspectEnCours(int idProspect)
         {
             try
             {
                 string url = $"{Constants.API_URL}/ConversationControlleur/RecupererConversationProspectEnCours?idProspect={idProspect}";
                 HttpResponseMessage response = await client.GetAsync(url);
-                ApiReponse apiReponse = await response.Content.ReadFromJsonAsync<ApiReponse>();
-                Conversation? conversation  = JsonSerializer.Deserialize<Conversation>((JsonElement)apiReponse.Data);
+                ApiReponse<Conversation> apiReponse = await response.Content.ReadFromJsonAsync<ApiReponse<Conversation>>();
+                Conversation conversation  = apiReponse.Data;
                 return conversation;
                 
                 

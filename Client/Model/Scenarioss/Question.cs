@@ -23,12 +23,32 @@ namespace Client.Model.Scenarioss
         /// <summary>
         /// Identifiant unique de la question.
         /// </summary>
-        public int id { get => _id; set => _id = value; }
+        /// exception cref="ArgumentOutOfRangeException">Lev�e si l'identifiant est inf�rieur � 0.</exception>
+        public int id 
+        { 
+            get => _id;
+            set
+            {
+                if (value < 0)
+                    throw new ArgumentOutOfRangeException(nameof(value), "L'identifiant de la question doit �tre un entier positif.");
+                _id = value;
+            }
+        }
 
         /// <summary>
         /// Message associ� � la question.
         /// </summary>
-        public string message { get => _message; set => _message = value; }
+        /// exception cref="ArgumentException">Lev�e si le message est vide ou null.</exception>
+        public string message
+        { 
+            get {return new string(_message); }
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                    throw new ArgumentException("Le message ne peut pas �tre vide ou null.", nameof(value));
+                _message = value;
+            }
+        }
 
 
         /// <summary>

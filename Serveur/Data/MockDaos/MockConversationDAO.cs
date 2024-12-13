@@ -32,10 +32,10 @@ namespace Serveur.Data.MockDaos
         /// </summary>
         /// <param name="idProspect">L'ID du prospect pour lequel récupérer la conversation.</param>
         /// <returns>Une instance de Conversation si trouvée, sinon null.</returns>
-        public async Task<ApiReponse> RecupererConversationProspectEnCours(int idProspect)
+        public async Task<ApiReponse<Conversation>> RecupererConversationProspectEnCours(int idProspect)
         {
             //return await Task.FromResult(_conversations.FirstOrDefault(c => c.prospect.idProspect == idProspect));
-            ApiReponse apiReponse = new ApiReponse();
+            ApiReponse<Conversation> apiReponse = new ApiReponse<Conversation>();
             apiReponse.Success = 0;
             apiReponse.Message = "Conversation récupérée avec succès";
             apiReponse.Data = await Task.FromResult(_conversations.FirstOrDefault());
@@ -105,6 +105,7 @@ namespace Serveur.Data.MockDaos
             throw new NotImplementedException();
         }
 
+
         public Task<Conversation?> RecupererConversationProspect(int idProspect)
         {
             throw new NotImplementedException();
@@ -114,6 +115,7 @@ namespace Serveur.Data.MockDaos
         {
             throw new NotImplementedException();
         }
+
     }
 }
 
