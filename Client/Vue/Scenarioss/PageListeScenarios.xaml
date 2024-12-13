@@ -102,9 +102,6 @@
                  MouseDoubleClick="ScenariosListBox_DoubleClick">
             <ListBox.ContextMenu>
                 <ContextMenu x:Name="contextMenuClicDroit">
-                    <MenuItem x:Name="ModifierScenarioMenuItem"
-                            Header="Modifier le scénario"
-                            Click="ModifierScenario_Click"/>
                     <MenuItem x:Name="SupprimerScenarioMenuItem"
                             Header="Supprimer définitivement"
                             Click="SupprimerScenario_Click"/>
@@ -128,7 +125,7 @@
                                     TextTrimming="CharacterEllipsis"
                                     MaxWidth="300"/>
                             <TextBlock Grid.Row="1"
-                                    Text="{Binding PremiereQuestion}"
+                                    Text="{Binding PremiereQuestionLigne}"
                                     Foreground="LightGray"
                                     TextTrimming="CharacterEllipsis"
                                     MaxWidth="300"/>

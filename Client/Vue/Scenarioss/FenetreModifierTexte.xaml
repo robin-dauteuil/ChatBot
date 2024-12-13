@@ -94,8 +94,7 @@
                  Style="{StaticResource RoundedTextBoxStyle}"
                  AcceptsReturn="True"
                  GotFocus="texteBtn_GotFocus"
-                 LostFocus="texteBtn_LostFocus"
-                 TextChanged="texteBtn_TextChanged"/>
+                 LostFocus="texteBtn_LostFocus"/>
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>

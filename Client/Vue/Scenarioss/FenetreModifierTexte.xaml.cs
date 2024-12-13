@@ -12,6 +12,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using Xceed.Wpf.Toolkit;
 
 namespace Client.Vue.Scenarioss
 {
@@ -36,9 +37,19 @@ namespace Client.Vue.Scenarioss
 
             this.estEnCoursDeMiseEnForme = false;
             this.btnAModifie = bouton;
-            texteBtn.Document.Blocks.Clear();
-            texteBtn.AppendText(bouton.Content.ToString());
             this.estQuestion = estQuestion;
+
+            // Si c'est une question, on prend en compte les balises de formatage ({nom} et {prénom})
+            if (estQuestion) texteBtn.TextChanged += texteBtn_TextChanged;
+
+            // Récupérer le texte du bouton et l'afficher dans la zone de texte
+            TextBlock texteBouton = (TextBlock)btnAModifie.Content;
+            texteBtn.Document.Blocks.Clear();
+            texteBtn.AppendText(texteBouton.Text);
+
+            // Positionner le curseur à la fin du texte
+            texteBtn.CaretPosition = texteBtn.Document.ContentEnd;
+            texteBtn.ScrollToEnd();
             texteBtn.Focus();
         }
 
@@ -84,7 +95,7 @@ namespace Client.Vue.Scenarioss
         /// <summary>
         /// Événement appelé lors de la modification du texte dans la zone de texte riche (texteBtn).
         /// Cette méthode met en gras et en bleu toutes les occurrences de {nom} et {prénom}.
-        /// Le drapeau _estEnCoursDeMiseEnForme empêche les boucles infinies lorsque le texte est modifié pendant la mise en forme.
+        /// Le drapeau estEnCoursDeMiseEnForme empêche les boucles infinies lorsque le texte est modifié pendant la mise en forme.
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
@@ -192,7 +203,12 @@ namespace Client.Vue.Scenarioss
         {
             TextRange textRange = new TextRange(texteBtn.Document.ContentStart, texteBtn.Document.ContentEnd);
             string cleanedText = textRange.Text.TrimEnd('\r', '\n');
-            btnAModifie.Content = cleanedText;
+
+            TextBlock texteBouton = (TextBlock)btnAModifie.Content;
+            if (estQuestion) 
+                VueScenario.ConvertirVersTextBlockFormaté(cleanedText, texteBouton);
+            else
+                texteBouton.Text = cleanedText;
             this.Close();
         }
 
