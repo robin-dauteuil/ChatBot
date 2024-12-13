@@ -40,7 +40,10 @@ namespace Client.Model.Conversationss
 
             set
             {
-                _contenu = value;
+                if(!string.IsNullOrEmpty(value))
+                {
+                    _contenu = value;
+                }
             }
         }
 

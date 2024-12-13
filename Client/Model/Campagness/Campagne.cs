@@ -40,7 +40,10 @@ namespace Client.Model.Campagness
 
             set
             {
-                _nom = value;
+                if(!string.IsNullOrEmpty(value))
+                {
+                    _nom = value;
+                }
             }
         }
 
