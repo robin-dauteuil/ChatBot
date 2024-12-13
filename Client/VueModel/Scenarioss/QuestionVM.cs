@@ -11,21 +11,25 @@ namespace Client.VueModel.Scenarioss
         private Question model;
         private readonly Dictionary<string, QuestionVM> transitions;
 
-
         /// <summary>
         /// Transitions possibles
         /// </summary>
-        public Dictionary<string, QuestionVM> Transitions
-        {
-            get { return new Dictionary<string, QuestionVM>(transitions);}
-            
-        }
+        public Dictionary<string, QuestionVM> Transitions => transitions;
 
-        public string Message 
-        { 
-            get { return new string(model.message); }
-        }
+        /// <summary>
+        /// Id de la question
+        /// </summary>
+        public int Id => model.id;
 
+        /// <summary>
+        /// Message de la question
+        /// </summary>
+        public string Message => model.message;
+
+        /// <summary>
+        /// Profondeur de la question dans le scénario
+        /// </summary>
+        public int Profondeur => model.profondeur;
 
         /// <summary>
         /// Initialise une nouvelle instance de la classe <see cref="QuestionVM"/>
