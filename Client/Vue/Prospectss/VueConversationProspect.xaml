@@ -138,7 +138,7 @@
             <RowDefinition Height="60"/>
         </Grid.RowDefinitions>
 
-        <ScrollViewer Grid.Row="0">
+        <ScrollViewer Grid.Row="0" x:Name="scrollviewerConversation">
             <StackPanel Width="500" x:Name="ConversationPanel">
             
             </StackPanel>
