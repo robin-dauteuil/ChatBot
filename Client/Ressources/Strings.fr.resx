@@ -175,8 +175,8 @@
     <value>Ajouter à la liste noire</value>
   </data>
   <data name="confirmListenoire" xml:space="preserve">
-    <value>Voulez-vous vraiment ajouter ce prospect à la liste noire ? \n
- Cela implique que vous n'aurez plus de données sur ce prospect.\n
+    <value>Voulez-vous vraiment ajouter ce prospect à la liste noire ?
+Cela implique que vous n'aurez plus de données sur ce prospect.
 Vous ne pourrez plus le contacter de nouveau.</value>
   </data>
   <data name="confirmSuppNoeud" xml:space="preserve">

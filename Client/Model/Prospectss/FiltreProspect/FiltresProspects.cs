@@ -11,10 +11,12 @@ namespace Client.Model.Prospectss.FiltreProspect
     /// </summary>
     public class FiltresProspects : INotifyPropertyChanged
     {
-        private List<string> _sourcesFiltrees ;
+        private List<string> _sourcesFiltrees;
         private DateTime? _dateDebut = null;
         private DateTime? _dateFin = null;
-        private List<Statut> _statutsFiltrees ;
+        private bool _voirSansListeNoire = true;
+        private bool _voirListeNoire = false;
+        private List<Statut> _statutsFiltrees = new List<Statut>();
 
         /// <summary>
         /// Initialise une nouvelle instance de <see cref="FiltresProspects"/> en copiant les propriétés d'une autre instance.
@@ -27,6 +29,8 @@ namespace Client.Model.Prospectss.FiltreProspect
             _dateFin = autre._dateFin;
             _statutsFiltrees = new List<Statut>(autre._statutsFiltrees);
         }
+
+
 
 
         /// <summary>
@@ -126,7 +130,7 @@ namespace Client.Model.Prospectss.FiltreProspect
         /// </summary>
         public List<Statut> StatutsFiltrees
         {
-            get{ return new List<Statut>(_statutsFiltrees); } 
+            get { return new List<Statut>(_statutsFiltrees); }
             set
             {
                 _statutsFiltrees = new List<Statut>(value ?? Enumerable.Empty<Statut>());

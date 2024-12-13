@@ -1,12 +1,20 @@
-﻿using Client.Model.Prospectss;
+﻿using Client.Model.Campagness;
+using Client.Model.Conversationss;
+using Client.Model.Prospectss;
+using Client.Reseau;
+using Client.VueModel.Conversationss;
 using System.ComponentModel;
+using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace Client.VueModel.Prospectss
 {
     public class ProspectVM : Notificateur
     {
         private Prospect _model;
+        private List<ConversationVM> conversations;
         private bool estSelectionne;
+
 
         /// <summary>
         /// Modèle sous-jacent du prospect.
@@ -172,6 +180,73 @@ namespace Client.VueModel.Prospectss
                 Notifier();
             }
         }
+        public List<ConversationVM> Conversations
+        {
+            get => conversations;
+            set
+            {
+                conversations = value;
+                Notifier(nameof(Conversations));
+            }
+        }
+        public ConversationVM conversationEnCours
+        {
+            get
+            {
+                if(Conversations == null) return null;
+                ConversationVM conversationVM = Conversations.Find(c => c.etat == EtatConversation.EnCours);
+                return conversationVM;
+            }
+        }
+        public QuestionVM dernierMessage
+        {
+            get
+            {
+                return conversationEnCours?.questionActuelle;
+            }
+        }
+
+        public string campagne
+        {
+            get
+            {
+                return conversationEnCours.model.campagne.nom;
+            }
+        }
+        public string StatutMessage { get; private set; }
+        public Brush StatutBrush { get; private set; }
+        public Brush StatutContrasteBrush { get; private set; }
+
+        private void SetStatut()
+        {
+            switch (_model.statut)
+            {
+                case Statut.EN_COURS:
+                    StatutMessage = "En cours";
+                    StatutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#A66300");
+                    StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#f4d484");
+                    break;
+
+                case Statut.ACCEPTE:
+                    StatutMessage = "Accepté";
+                    StatutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#338206");
+                    StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#338206");
+                    break;
+
+                case Statut.REFUSE:
+                    StatutMessage = "Refusé";
+                    StatutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#CF2407");
+                    StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#ea8888");
+                    break;
+
+                case Statut.NON_CONTACTE:
+                default:
+                    StatutMessage = "Non contacté";
+                    StatutBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#4A4A4A");
+                    StatutContrasteBrush = (SolidColorBrush)new BrushConverter().ConvertFrom("#d8d8d8");
+                    break;
+            }
+        }
 
         /// <summary>
         /// Constructeur prenant un modèle de prospect.
@@ -180,7 +255,10 @@ namespace Client.VueModel.Prospectss
         public ProspectVM(Prospect model)
         {
             _model = model;
+            conversations = new List<ConversationVM>(_model.conversations.Select(c => new ConversationVM(c)));
+            
             _model.PropertyChanged += Model_PropertyChanged;
+            SetStatut();
         }
 
         /// <summary>

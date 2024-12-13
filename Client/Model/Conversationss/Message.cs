@@ -111,7 +111,5 @@ namespace Client.Model.Conversationss
             this._envoyeParProspect = envoyeParProspect;
             this._estImage = estImage;
         }
-
-       
     }
 }

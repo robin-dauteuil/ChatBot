@@ -48,7 +48,36 @@ namespace Serveur.Data.ProspectsDAOs
             {
                 await _connector.Connection.OpenAsync();
 
-                // Étape 1 : Récupérer les IDs des sources associées au prospect
+                // Étape 1 : Récupérer les IDs des conversations associées au prospect
+                List<int> idConversations = new List<int>();
+                string requeteRecupererConversations = "SELECT idConversation FROM Conversations WHERE idProspect = @idProspect";
+                using (var command = await _connector.CreateCommandAsync(requeteRecupererConversations, ("@idProspect", id)))
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        idConversations.Add(reader.GetInt32(0));
+                    }
+                }
+
+                // Étape 2 : Supprimer les messages associés aux conversations
+                foreach (int idConversation in idConversations)
+                {
+                    string requeteSupprimerMessages = "DELETE FROM Messages WHERE idConversation = @idConversation";
+                    using (var command = await _connector.CreateCommandAsync(requeteSupprimerMessages, ("@idConversation", idConversation)))
+                    {
+                        await command.ExecuteNonQueryAsync();
+                    }
+                }
+
+                // Étape 3 : Supprimer les conversations associées au prospect
+                string requeteSupprimerConversations = "DELETE FROM Conversations WHERE idProspect = @idProspect";
+                using (var command = await _connector.CreateCommandAsync(requeteSupprimerConversations, ("@idProspect", id)))
+                {
+                    await command.ExecuteNonQueryAsync();
+                }
+
+                // Étape 4 : Récupérer les IDs des sources associées au prospect
                 List<int> idSources = new List<int>();
                 string requeteRecupererSources = "SELECT idSource FROM provenir WHERE idProspect = @idProspect";
                 using (var command = await _connector.CreateCommandAsync(requeteRecupererSources, ("@idProspect", id)))
@@ -60,21 +89,21 @@ namespace Serveur.Data.ProspectsDAOs
                     }
                 }
 
-                // Étape 2 : Supprimer les associations du prospect dans la table `Provenir`
+                // Étape 5 : Supprimer les associations du prospect dans la table `Provenir`
                 string requeteSupprimerAssociations = "DELETE FROM provenir WHERE idProspect = @idProspect";
                 using (var command = await _connector.CreateCommandAsync(requeteSupprimerAssociations, ("@idProspect", id)))
                 {
                     await command.ExecuteNonQueryAsync();
                 }
 
-                // Étape 3 : Supprimer le prospect de la table `Prospects`
+                // Étape 6 : Supprimer le prospect de la table `Prospects`
                 string requeteSupprimerProspect = "DELETE FROM prospects WHERE idProspect = @idProspect";
                 using (var command = await _connector.CreateCommandAsync(requeteSupprimerProspect, ("@idProspect", id)))
                 {
                     await command.ExecuteNonQueryAsync();
                 }
 
-                // Étape 4 : Vérifier et supprimer les sources orphelines
+                // Étape 7 : Vérifier et supprimer les sources orphelines
                 string requeteVerifierAutresProspects = "SELECT COUNT(*) FROM provenir WHERE idSource = @idSource";
                 string requeteSupprimerSource = "DELETE FROM sources WHERE idSource = @idSource";
 

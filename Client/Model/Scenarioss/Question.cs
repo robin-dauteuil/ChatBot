@@ -18,6 +18,8 @@ namespace Client.Model.Scenarioss
 
         private string _message;
 
+        private int _profondeur;
+
         /// <summary>
         /// Identifiant unique de la question.
         /// </summary>
@@ -63,6 +65,11 @@ namespace Client.Model.Scenarioss
                 _transitions = new Dictionary<string, Question>(value ?? new Dictionary<string, Question>());
             }
         }
+
+        /// <summary>
+        /// Profondeur de la question dans l'arbre de questions.
+        /// </summary>
+        public int profondeur { get => _profondeur; set => _profondeur = value; }
 
 
         /// <summary>

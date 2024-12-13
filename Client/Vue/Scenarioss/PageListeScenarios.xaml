@@ -128,7 +128,7 @@
                                     TextTrimming="CharacterEllipsis"
                                     MaxWidth="300"/>
                             <TextBlock Grid.Row="1"
-                                    Text="{Binding PremiereQuestion}"
+                                    Text="{Binding PremiereQuestionLigne}"
                                     Foreground="LightGray"
                                     TextTrimming="CharacterEllipsis"
                                     MaxWidth="300"/>

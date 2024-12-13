@@ -103,6 +103,7 @@ namespace Serveur.ChatBotProj
                     // Insérer la première question dans la conversation
                     await conversationDAO.InsererMessageChatBot(questionInitiale, conversation);
 
+
                     // Envoyer la question initiale au prospect
                     messageAdapteur.EnvoyerMessage(nomCampagne, questionInitiale, prospect);
                 }

@@ -23,7 +23,7 @@
                 </h:SideMenuItem.Icon>
             </h:SideMenuItem>
 
-            <h:SideMenuItem Header="Conversations" Cursor="Hand">
+            <h:SideMenuItem Header="Conversations" x:Name="conversationsMenu" Cursor="Hand">
                 <h:SideMenuItem.Icon>
                     <Image Source="pack://application:,,,/Ressources/iconeNavigationMenu/iconeConversations.png" Width="25" Height="25"/>
                 </h:SideMenuItem.Icon>

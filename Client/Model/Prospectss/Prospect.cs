@@ -25,11 +25,7 @@ namespace Client.Model.Prospectss
         /// <summary>
         /// Identifiant unique du prospect.
         /// </summary>
-        public int idProspect
-        {
-            get => _idProspect;
-            set => _idProspect = value;
-        }
+        public int idProspect { get => _idProspect; set => _idProspect = value; }
 
         /// <summary>
         /// Nom du prospect.
