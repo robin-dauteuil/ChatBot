@@ -5,10 +5,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using Client.Vue.Scenarioss.Ressources.GraphLayout;
 using Client.Exceptions;
-using Client.Vue.Scenarioss.ArbreScenarios.GraphLayout;
 
-namespace Client.Vue.Scenarioss.ArbreScenarios.TreeContainer
+namespace Client.Vue.Scenarioss.Ressources.TreeContainer
 {
     public class TreeContainer : Panel
     {
@@ -18,11 +18,20 @@ namespace Client.Vue.Scenarioss.ArbreScenarios.TreeContainer
         #endregion
 
         #region Properties
-        public List<TreeConnection> Connections
+        public List<TreeConnection>? Connections
         {
             get
             {
-               return _ltd.Connections;
+                List<TreeConnection>? res = new List<TreeConnection>();
+                if (_ltd != null)
+                {
+                    res = _ltd.Connections;
+                }
+                else
+                {
+                    res = null;
+                }
+                return res;
             }
         }
 
@@ -322,24 +331,6 @@ namespace Client.Vue.Scenarioss.ArbreScenarios.TreeContainer
 
             }
             return szFinal;
-        }
-
-
-        /// <summary>
-        /// Permet d'obtenir le noeud racine de l'arbre
-        /// </summary>
-        /// <returns>noeud racine Treenode</returns>
-        /// <exception cref="ExceptionArbre">Si le noeud racine n'a pas été trouvé" </exception>
-        public TreeNode ObtenirNoeudRacine()
-        {
-            TreeNode noeudRacine = FindName(this.Root) as TreeNode;
-
-            if (noeudRacine == null)
-            {
-                throw new ExceptionArbre(Ressources.Strings.erreurRacine);
-            }
-
-            return noeudRacine;
         }
 
         protected override Size ArrangeOverride(Size finalSize)

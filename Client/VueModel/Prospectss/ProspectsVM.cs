@@ -1,4 +1,5 @@
 ﻿using Client.Model.Conversationss;
+using Client.Model.ImportFichier;
 using Client.Model.Prospectss;
 using Client.Model.Prospectss.FiltreProspect;
 using Client.Reseau;
@@ -323,6 +324,24 @@ namespace Client.VueModel.Prospectss
         {
            return await _prospectDAO.RetirerListeNoireProspect(telephone);
         }
+
+        /// <summary>
+        /// Lit un fichier CSV et retourne une liste de ProspectVM
+        /// </summary>
+        /// <param name="chemin">emplacement du fichier</param>
+        /// <param name="source">source de provenance</param>
+        /// <returns></returns>
+        public List<ProspectVM> LireFichierCSV(string chemin, string source)
+        {
+            IFichierImporteur importeurCSV = new FichierCSVImporteur();
+            List<ProspectVM> listeVm = new List<ProspectVM>();
+            listeVm = importeurCSV.ImporterFichier(chemin, source);
+
+
+            return listeVm;
+
+        }
+
         #endregion
     }
 }

@@ -3,9 +3,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using Client.Vue.Scenarioss.ArbreScenarios.GraphLayout;
+using Client.Vue.Scenarioss.Ressources.GraphLayout;
 
-namespace Client.Vue.Scenarioss.ArbreScenarios.TreeContainer
+namespace Client.Vue.Scenarioss.Ressources.TreeContainer
 {
 
     /// <summary>
@@ -253,62 +253,5 @@ namespace Client.Vue.Scenarioss.ArbreScenarios.TreeContainer
             }
         }
         #endregion
-
-
-        /// <summary>
-        /// Récupère la profondeur d'un nœud dans l'arbre
-        /// </summary>
-        /// <param name="noeud">calculer la profondeur de ce noeud</param>
-        /// <returns>int profondeur</returns>
-        public int ObtenirProfondeurNoeud(TreeNode noeud, TreeContainer tc)
-        {
-            int profondeur = 0;
-            TreeNode neoudCourant = noeud;
-
-            // Tant qu'on n'est pas à la racine
-            while (neoudCourant != null && neoudCourant.Name != tc.Root)
-            {
-                profondeur++;
-                neoudCourant = TreeNode.GetParentElement(neoudCourant);
-            }
-
-            return profondeur;
-        }
-
-        /// <summary>
-        /// Récupère la profondeur de ce nœud dans l'arbre
-        /// </summary>
-        /// <returns> int profondeur</returns>
-        public int ObtenirProfondeurNoeud()
-        {
-            return ObtenirProfondeurNoeud(this, (TreeContainer)Parent);
-        }
-
-
-        /// <summary>
-        /// Récupère récursivement tous les descendants d'un nœud et les ajoute à la liste spécifiée
-        /// </summary>
-        /// <param name="noeud">noeud de départ</param>
-        /// <param name="noeudsASupprimer">liste des noeuds enfants (vide au départ)</param>
-        public List<ITreeNode> CollecterNoeudsASupprimer(ITreeNode noeud)
-        {
-
-            List<ITreeNode> noeudsASupprimer = new List<ITreeNode>();
-            // Récupérer tous les enfants directs
-            var enfantsNoeuds = noeud.TreeChildren;
-
-            // Récursivement collecter tous les descendants
-            foreach (var enfantNoeud in enfantsNoeuds)
-            {
-                noeudsASupprimer.AddRange(CollecterNoeudsASupprimer(enfantNoeud));
-            }
-
-            // Ajouter le nœud actuel
-            noeudsASupprimer.Add(noeud);
-            return noeudsASupprimer;
-        }
-
-
-        
     }
 }

@@ -35,14 +35,14 @@ namespace Serveur.ChatBotProj
         private ChatBotManager(ICampagneDAO campagneDAO, IConversationDAO conversationDAO, IScenarioDAO scenarioDAO, ProspectManager prospectManager)
         {
 
-            messageAdapteur = new MessageMailAdapteur(prospectManager);
-            _ = StartPeriodicTask(); // Démarre la tâche périodique
-            
             this.campagneDAO = campagneDAO;
             this.conversationDAO = conversationDAO;
             this.scenarioDAO = scenarioDAO;
             this.prospectManager = prospectManager;
-            
+
+            messageAdapteur = new MessageMailAdapteur(prospectManager);
+            _ = StartPeriodicTask(); // Démarre la tâche périodique
+           
         }
 
         /// <summary>

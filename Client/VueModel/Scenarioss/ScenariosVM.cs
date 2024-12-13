@@ -161,26 +161,6 @@ namespace Client.VueModel.Scenarioss
         }
 
 
-        public async Task<List<ProspectVM>> VerifierConversationsEnCours(ProspectsVM prospectsVM)
-        {
-            ConversationsVM conversationsVM = new ConversationsVM();
-
-            // Récupérer les prospects sélectionnés depuis le VueModèle des prospects.
-            List<ProspectVM> listeProspectVM = prospectsVM.ListeProspectsSelectionnes();
-            List<Prospect> prospects = prospectsVM.ConvertirListeEnProspects(listeProspectVM);
-
-            List<Prospect> prospectsAvecConvEncours =  await conversationsVM.RecupererProspectsAvecConversationEnCours(prospects);
-
-
-            List<ProspectVM> prospectVMConvEnCours = new List<ProspectVM>();
-            foreach (Prospect prospect in prospectsAvecConvEncours)
-            {
-                ProspectVM prospectVM = new ProspectVM(prospect);
-                prospectVMConvEnCours.Add(prospectVM);
-            }
-
-            return prospectVMConvEnCours;
-
-        }
+       
     }
 }

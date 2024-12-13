@@ -316,7 +316,17 @@ namespace Serveur.Data
                     await command.ExecuteNonQueryAsync();
                 }
 
-                // Ajouter les sources associées au prospect
+
+                int idProspect = 0;
+                // Récupérer l'ID du prospect inséré
+                string getLastInsertedIdQuery = @"
+                            SELECT idProspect 
+                            FROM prospects 
+                            WHERE telephone = @telephone
+                            LIMIT 1;
+                            ";
+
+                prospect.idProspect = await RecupererIdProspect(prospect.telephone);
                 await _sourceDAO.AjouterSourceProspect(prospect);
 
                 result = true;

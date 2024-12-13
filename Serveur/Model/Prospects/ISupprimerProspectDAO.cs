@@ -9,7 +9,7 @@
         /// Supprime un invité
         /// </summary>
         /// <param name="id">id de l'invité à supprimer</param>
-        /// <returns></returns>
+        /// <returns>True si la suppression a réussi, False sinon.</returns>
         public Task<bool> SupprimerProspect(int id);
 
         /// <summary>

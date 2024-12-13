@@ -4,7 +4,7 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:Client.Vue.Scenarioss"
-      xmlns:tc="clr-namespace:Client.Vue.Scenarioss.ArbreScenarios.TreeContainer"
+      xmlns:tc="clr-namespace:Client.Vue.Scenarioss.Ressources.TreeContainer"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="PageAfficherScenario">
@@ -43,38 +43,6 @@
             <Setter Property="Background" Value="#d8d8d8"/>
             <Setter Property="Foreground" Value="Black"/>
             <Setter Property="Cursor" Value="Arrow"/>
-        </Style>
-
-        <Style x:Key="BoutonRetour" TargetType="Button">
-            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
-            <Setter Property="Content" Value="&#xF0B0;"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="40"/>
-            <Setter Property="HorizontalAlignment" Value="Left"/>
-            <Setter Property="Margin" Value="30,23,20,0"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Foreground" Value="#7f7f7f"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}">
-                            <ContentPresenter 
-                    HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
-                    VerticalAlignment="Center"
-                    Margin="0,-25,0,0"
-                    TextBlock.TextAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Foreground" Value="#0070c0"/>
-                    <Setter Property="Background" Value="Transparent"/>
-                </Trigger>
-            </Style.Triggers>
         </Style>
 
         <Style x:Key="BoutonModifier" TargetType="Button">
@@ -144,66 +112,8 @@
         </Style>
         
     </Page.Resources>
-    
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="75"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
 
-        <!-- Bandeau en haut -->
-        <Grid Grid.Row="0" Background="White">
-            <Grid.Effect>
-                <DropShadowEffect Color="Black" 
-                    Opacity="0.06" 
-                    BlurRadius="4" 
-                    ShadowDepth="3"
-                    Direction="270"/>
-            </Grid.Effect>
-
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-
-            <!-- Bouton retour -->
-            <Button x:Name="BtnRetour" 
-                Style="{StaticResource BoutonRetour}"
-                Grid.Column="0" Click="BtnRetour_Click"/>
-
-
-            <!-- Nom du scénario -->
-            <TextBlock x:Name="TxtNomScenario"
-                    Text="{Binding Nom, UpdateSourceTrigger=PropertyChanged}"
-                     FontSize="25" 
-                     FontWeight="Bold" 
-                     HorizontalAlignment="Center"
-                     VerticalAlignment="Center"
-                     Grid.Column="1"
-                     Background="Transparent"/>
-
-
-            <!-- Bouton Modifier -->
-            <Button x:Name="BtnModifier" 
-                Style="{StaticResource BoutonModifier}"
-                Grid.Column="2" Click="BtnModifier_Click"/>
-        </Grid>
-
-        <ScrollViewer HorizontalAlignment="Stretch" Grid.Row="1" VerticalAlignment="Stretch" Width="Auto" Height="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-            <Grid x:Name="grillePrincipale">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="100"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
-                <tc:TreeContainer x:Name="tcMain" 
-                    Grid.Column="1"
-                     Margin="20" 
-                     VerticalBuffer="50" 
-                     HorizontalBuffer="20"
-                     HorizontalAlignment="Center"/>
-            </Grid>
-        </ScrollViewer>
+    <Grid x:Name="grillePrincipale">
+        
     </Grid>
 </Page>

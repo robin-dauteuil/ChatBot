@@ -1,9 +1,5 @@
 using Client.Exceptions;
-using Client.Model.Scenarioss;
 using Client.Reseau;
-using Client.Vue.Scenarioss.ArbreScenarios.GraphLayout;
-using Client.Vue.Scenarioss.ArbreScenarios.TreeContainer;
-using Client.VueModel.Prospectss;
 using Client.VueModel.Scenarioss;
 using HandyControl.Data;
 using System;
@@ -34,6 +30,7 @@ namespace Client.Vue.Scenarioss
         private ScenariosVM scenariosVM;
         private ScenarioVM scenarioVM;
         private bool estEnregistre;
+        private VueScenario vueScenario;
 
         /// <summary>
         /// Constructeur par initialisation
@@ -46,15 +43,16 @@ namespace Client.Vue.Scenarioss
             this.scenariosVM = scenariosVM;
             this.scenarioVM = scenarioVM;
             this.estEnregistre = false;
-
-            // Associer le TreeContainer à la vue-modèle
-            this.scenarioVM.TreeContainer = tcMain;
-
-            // Créer le bouton racine
-            Grid contenuRacine = CreerContenuNoeudQR(true, true);
-            TreeNode noeudRacine = tcMain.AddRoot(contenuRacine, "noeudRacine");
-            tcMain.Root = "noeudRacine";
             
+            this.vueScenario = new VueScenario(scenariosVM, scenarioVM);
+            vueScenario.InitialiserCreer();
+
+            grillePrincipale.Children.Add(vueScenario);
+
+            vueScenario.ClicBtnRetour += BtnRetour_Click;
+            vueScenario.ClicBtnEnregistrer += BtnEnregistrer_Click;
+            vueScenario.BtnEnregistrer.Style = (Style)FindResource("BoutonEnregistrer");
+
             // S'abonner à l'événement Navigating du Frame parent pour demander confirmation avant de quitter si le scénario n'est pas enregistré
             this.Loaded += (s, e) =>
             {
@@ -66,199 +64,19 @@ namespace Client.Vue.Scenarioss
             {
                 parent.Navigating -= DemanderConfirmationAvantQuitterSiPasEnregistre;
             };
-
-            DataContext = scenarioVM;
-
-            RedessinerTousLesFonds();
         }
 
         /// <summary>
-        /// Gère le clic sur le nom du scénario pour permettre l'édition du texte
-        /// </summary>
-        /// <param name="sender">L'objet qui a déclenché l'événement</param>
-        /// <param name="e">Les données de l'événement</param>
-        private void NomScenario_Click(object sender, MouseButtonEventArgs e)
-        {
-            TextBox textBox = (TextBox)sender;
-
-            if (textBox.IsReadOnly)
-            {
-                // Rendre la TextBox éditable et changer le curseur
-                textBox.IsReadOnly = false;
-                textBox.Cursor = Cursors.IBeam;
-                textBox.Focus();
-
-                Dispatcher.BeginInvoke(new Action(() =>
-                {
-                    textBox.Select(textBox.Text.Length, 0);
-                }), DispatcherPriority.Input);
-            }
-        }
-
-        /// <summary>
-        /// Gère la perte de focus de la TextBox du nom du scénario
-        /// </summary>
-        /// <param name="sender">L'objet qui a déclenché l'événement</param>
-        /// <param name="e">Les données de l'événement</param>
-        private void TxtNomScenario_LostFocus(object sender, RoutedEventArgs e)
-        {
-            TextBox textBox = (TextBox)sender;
-
-            // Réinitialiser la sélection, rendre la TextBox non éditable et changer le curseur
-            textBox.SelectionStart = 0;
-            textBox.IsReadOnly = true;
-            textBox.Cursor = Cursors.Hand;
-        }
-
-        /// <summary>
-        /// Gère l'appui sur une touche dans la TextBox du nom du scénario
-        /// </summary>
-        /// <param name="sender">L'objet qui a déclenché l'événement</param>
-        /// <param name="e">Les données de l'événement</param>
-        private void TxtNomScenario_KeyDown(object sender, KeyEventArgs e)
-        {
-            // Si la touche appuyée est "Enter", retirer le focus de la TextBox
-            if (e.Key == Key.Enter)
-            {
-                FocusManager.SetFocusedElement(FocusManager.GetFocusScope((TextBox)sender), null);
-                Keyboard.ClearFocus();
-            }
-        }
-
-        /// <summary>
-        /// Créer le contenu du neoud suivant en fonction du type de noeud actuel
-        /// </summary>
-        /// <param name="noeud">noeud actuel</param>
-        /// <returns></returns>
-        private Grid CreerContenuNoeud(TreeNode noeud)
-        {
-            Grid grilleNoeud = (Grid)noeud.Content;
-
-            bool estQuestion = grilleNoeud.Tag.ToString() == "Question";
-
-            // Si le nœud actuel est une question, ajouter une réponse et inversement
-            return CreerContenuNoeudQR(!estQuestion);
-        }
-
-        /// <summary>
-        /// Créer le contenu d'un nœud de type question ou réponse
-        /// </summary>
-        /// <param name="estQuestion">Vrai si on veut créer le contenu d'un noeud question, sinon reponse</param>
-        /// <param name="estRacine">Vrai si on veut créer le contenu du noeud racine, faux par défaut</param>
-        /// <returns></returns>
-        private Grid CreerContenuNoeudQR(bool estQuestion, bool estRacine = false)
-        {
-            string tag = "Question";
-            string contenu = "- Question -";
-            string nomStyle = "BoutonQuestion";
-
-            if (!estQuestion)
-            {
-                tag = "Reponse";
-                contenu = "- Réponse -";
-                nomStyle = "BoutonReponse";
-            }
-
-            // Création du conteneur principal
-            Grid grillePrincipale = new Grid();
-            grillePrincipale.Margin = new Thickness(5);
-            grillePrincipale.Tag = tag;
-
-            // Ajouter le gestionnaire de l'événement SizeChanged pour que le
-            // TreeContainer se redessine correctement quand la taille du bouton change
-            grillePrincipale.SizeChanged += (s, e) =>
-            {
-                tcMain.InvalidateVisual();
-                tcMain.InvalidateMeasure();
-                tcMain.InvalidateArrange();
-
-                RedessinerTousLesFonds();
-            };
-
-            // Création du bouton principal qui occupe tout l'espace
-            Button boutonPrincipal = new Button();
-            boutonPrincipal.Tag = "boutonPrincipal";
-            boutonPrincipal.Content = contenu;
-            boutonPrincipal.Style = (Style)FindResource(nomStyle);
-            boutonPrincipal.Click += ModifierBouton_Click;
-
-            // Création du bouton de suppression
-            Button boutonSupprimer = new Button();
-            boutonSupprimer.Tag = "boutonSupprimer";
-            boutonSupprimer.Style = (Style)FindResource("BoutonSupprimer");
-            boutonSupprimer.Click += SupprimerBouton_Click;
-
-            // Création du bouton d'ajout
-            Button boutonAjouter = new Button();
-            boutonAjouter.Tag = "boutonAjouter";
-            boutonAjouter.Style = (Style)FindResource("BoutonAjouter");
-            boutonAjouter.Click += AjouterBouton_Click;
-
-            // Ajout des éléments à la grille
-            grillePrincipale.Children.Add(boutonPrincipal);
-            grillePrincipale.Children.Add(boutonAjouter);
-
-            // Ajouter le bouton de suppression si ce n'est pas le nœud racine
-            if (!estRacine)
-            {
-                grillePrincipale.Children.Add(boutonSupprimer);
-            }
-
-            return grillePrincipale;
-        }
-
-        /// <summary>
-        /// Clic sur le bouton principal d'un noeud pour modifier le texte de celui-ci
+        /// Bouton pour enregistrer le scénario
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void ModifierBouton_Click(object sender, RoutedEventArgs e)
-        {
-            Button boutonPrincipal = (Button)sender;
-
-            Grid grilleParent = (Grid)boutonPrincipal.Parent;
-            bool estQuestion = grilleParent.Tag.ToString() == "Question";
-
-            FenetreModifierTexte fenetreModificationTexte = new FenetreModifierTexte(boutonPrincipal, estQuestion);
-            fenetreModificationTexte.ShowDialog();
-        }
-
-        /// <summary>
-        /// Clic sur le bouton d'ajout pour ajouter un nouveau noeud enfant
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void AjouterBouton_Click(object sender, RoutedEventArgs e)
-        {
-            Button boutonAjouter = (Button)sender;
-            Grid grilleParent = (Grid)boutonAjouter.Parent;
-            TreeNode noeudParent = (TreeNode)grilleParent.Parent;
-
-            Grid nouveauContenu = CreerContenuNoeud(noeudParent);
-            tcMain.AddNode(nouveauContenu, noeudParent);
-
-            // Supprimer le bouton + si le parent est une réponse
-            if (grilleParent.Tag.ToString() == "Reponse")
-            {
-                grilleParent.Children.Remove(boutonAjouter);
-            }
-
-            RedessinerTousLesFonds();
-
-            e.Handled = true; // Empêche la propagation de l'événement
-        }
-
-        /// <summary>
-        /// Click sur le bouton de suppression d'un noeud pour le supprimer ainsi que tous ses descendants
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void SupprimerBouton_Click(object sender, RoutedEventArgs e)
+        private async void BtnEnregistrer_Click(object sender, EventArgs e)
         {
             MessageBoxResult? result = MessageBox.Show(new MessageBoxInfo
             {
-                Message = Ressources.Strings.confirmSuppNoeud,
-                Caption = Ressources.Strings.confirmation,
+                Message = Client.Ressources.Strings.confEnregistrerScenario,
+                Caption = Client.Ressources.Strings.confirmation,
                 Button = MessageBoxButton.YesNo,
                 IconBrushKey = ResourceToken.AccentBrush,
                 IconKey = ResourceToken.AskGeometry,
@@ -267,498 +85,90 @@ namespace Client.Vue.Scenarioss
 
             if (result == MessageBoxResult.Yes)
             {
+                string message = vueScenario.VerifierScenario();
 
-                Button boutonSupprimer = (Button)sender;
-                Grid grilleParent = (Grid)boutonSupprimer.Parent;
-                TreeNode noeudASupprimer = (TreeNode)grilleParent.Parent;
-
-                // On ne peut pas supprimer le nœud racine
-                if (noeudASupprimer.Name != tcMain.Root)
-                {
-                    // Vérifier si le bouton + doit être ajouté à son parent
-                    RajouterBoutonPlusSiReponse(noeudASupprimer);
-
-                    // Récupérer tous les nœuds à supprimer (le nœud actuel et ses descendants)
-                    var listeNoeudsASupprimer = new List<ITreeNode>();
-                    CollecterNoeudsASupprimer(noeudASupprimer, listeNoeudsASupprimer);
-
-                    // Supprimer les nœuds
-                    foreach (var noeud in listeNoeudsASupprimer)
-                    {
-                        tcMain.Children.Remove((TreeNode)noeud);
-                    }
-                }
-
-                RedessinerTousLesFonds();
-
-                e.Handled = true; // Empêche la propagation de l'événement
-            }
-        }
-
-        /// <summary>
-        /// Ajoute un bouton + à un nœud parent si celui-ci est une réponse
-        /// </summary>
-        /// <param name="noeudASupprimer">noeud qui va être supprimé</param>
-        private void RajouterBoutonPlusSiReponse(TreeNode noeudASupprimer)
-        {
-            TreeNode noeudParent = TreeNode.GetParentElement(noeudASupprimer);
-
-            Grid grilleParent = noeudParent.Content as Grid;
-
-            // Ajouter le bouton + si le parent est une réponse
-            if (grilleParent.Tag.ToString() == "Reponse")
-            {
-                Button boutonAjouter = new Button();
-                boutonAjouter.Style = (Style)FindResource("BoutonAjouter");
-                boutonAjouter.Click += AjouterBouton_Click;
-
-                grilleParent.Children.Add(boutonAjouter);
-            }
-        }
-
-        /// <summary>
-        /// Redessine tous les fonds des niveaux de l'arbre
-        /// </summary>
-        private void RedessinerTousLesFonds()
-        {
-            Dispatcher.BeginInvoke(new Action(() =>
-            {
-                // Supprimer les anciens fonds
-                var fondsASupprimer = grillePrincipale.Children.OfType<Grid>()
-                    .Where(s => s.Tag?.ToString() == "grille_fond")
-                    .ToList();
-                foreach (var fond in fondsASupprimer)
-                {
-                    grillePrincipale.Children.Remove(fond);
-                }
-
-                // Dessiner un fond pour chaque niveau de profondeur
-                var noeudParProfondeur = tcMain.Children.OfType<TreeNode>()
-                    .GroupBy(n => ObtenirProfondeurNoeud(n))
-                    .OrderBy(g => g.Key);
-
-                int profondeurMax = noeudParProfondeur.Max(g => g.Key);
-
-                foreach (var groupe in noeudParProfondeur)
-                {
-                    // Choisir le nœud le plus grand du groupe pour dessiner le fond
-                    var noeudChoisi = groupe.MaxBy(noeud => noeud.DesiredSize.Height);
-
-                    int profondeur = groupe.Key;
-
-                    if (noeudChoisi != null)
-                    {
-                        // On marque la fin de l'arbre si on est à la profondeur maximale sauf pour la première question
-                        if (profondeur == profondeurMax && profondeurMax != 0)
-                        {
-                            DessinerFond(noeudChoisi, profondeur, true);
-                        }
-                        else
-                        {
-                            DessinerFond(noeudChoisi, profondeur);
-                        }
-                    }
-                }
-            }), System.Windows.Threading.DispatcherPriority.Loaded);
-        }
-
-        /// <summary>
-        /// Dessine le fond pour chaque niveau de profondeur
-        /// </summary>
-        /// <param name="noeud">noeud référence pour dessiner le fond</param>
-        /// <param name="profondeur">profondeur du noeud</param>
-        /// <param name="fin">vrai si c'est le dernier niveau</param>
-        private void DessinerFond(TreeNode noeud, int profondeur, bool fin = false)
-        {
-            // On récupère la position du noeud et sa hauteur pour trouver la hauteur du fond
-            double positionNoeud = tcMain.GetNodeY(noeud);
-            double hauteurNoeud = noeud.DesiredSize.Height;
-            double hauteurFond = hauteurNoeud + tcMain.VerticalBuffer;
-            // On récupère la grille du noeud pour savoir si c'est une question ou une réponse grâce au tag
-            Grid grilleNoeud = (Grid)noeud.Content;
-            int gridlengh = 100;
-            // Création de la grille du fond
-            Grid grilleFond = new Grid();
-            ColumnDefinition col1 = new ColumnDefinition();
-            col1.Width = new GridLength(gridlengh);
-            ColumnDefinition col2 = new ColumnDefinition();
-            col2.Width = new GridLength(1, GridUnitType.Star);
-            grilleFond.ColumnDefinitions.Add(col1);
-            grilleFond.ColumnDefinitions.Add(col2);
-            // Propriétés de la grille du fond
-            Panel.SetZIndex(grilleFond, -1);
-            grilleFond.VerticalAlignment = VerticalAlignment.Top;
-            grilleFond.Margin = new Thickness(0, positionNoeud, 0, 0);
-            grilleFond.Height = hauteurFond;
-            Grid.SetColumnSpan(grilleFond, 2);
-            grilleFond.Tag = "grille_fond"; // Identifier le fond
-
-            // Création du fond gauche
-            // Création du TextBlock
-            TextBlock fondGauche = new TextBlock();
-            Panel.SetZIndex(fondGauche, -1);
-            fondGauche.Text = "Question " + ((int)profondeur / 2 + 1);
-            fondGauche.FontSize = 12;
-            fondGauche.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#005A9E"));
-            fondGauche.FontWeight = FontWeights.Bold;
-            fondGauche.Background = Brushes.Transparent;
-            if (grilleNoeud.Tag.ToString() == "Reponse")
-            {
-                fondGauche.Text = "Réponse " + ((int)profondeur / 2 + 1);
-                fondGauche.Foreground = Brushes.Black;
-            }
-            if (fin)
-            {
-                fondGauche.Text += "\n(Fin)";
-            }
-            fondGauche.VerticalAlignment = VerticalAlignment.Center;
-            fondGauche.HorizontalAlignment = HorizontalAlignment.Center;
-            fondGauche.TextAlignment = TextAlignment.Center;
-
-            // Création d'une Grid pour centrer le TextBlock
-            Grid centeredGrid = new Grid();
-            centeredGrid.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#c4def1"));
-            if (grilleNoeud.Tag.ToString() == "Reponse")
-            {
-                centeredGrid.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#e1e1e1"));
-            }
-            centeredGrid.VerticalAlignment = VerticalAlignment.Stretch;
-            centeredGrid.HorizontalAlignment = HorizontalAlignment.Stretch;
-            centeredGrid.SetValue(Grid.ColumnProperty, 0);
-            // Ajout du TextBlock dans la Grid
-            centeredGrid.Children.Add(fondGauche);
-            // Ajout de la Grid dans la grille principale
-            grilleFond.Children.Add(centeredGrid);
-
-            // Création du fond droit
-            Rectangle fondDroit = new Rectangle();
-            Panel.SetZIndex(fondDroit, -1);
-            fondDroit.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#d9eaf6"));
-            if (grilleNoeud.Tag.ToString() == "Reponse")
-            {
-                fondDroit.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#ececec"));
-            }
-            fondDroit.SetValue(Grid.ColumnProperty, 1);
-            // Ajout du Rectangle dans la grille principale
-            grilleFond.Children.Add(fondDroit);
-
-            // Ajout de la grille du fond à la grille principale
-            grillePrincipale.Children.Add(grilleFond);
-        }
-
-        /// <summary>
-        /// Récupère la profondeur d'un nœud dans l'arbre
-        /// </summary>
-        /// <param name="noeud"></param>
-        /// <returns></returns>
-        private int ObtenirProfondeurNoeud(TreeNode noeud)
-        {
-            int profondeur = 0;
-            profondeur = noeud.ObtenirProfondeurNoeud();
-            return profondeur;
-        }
-
-        /// <summary>
-        /// Récupère récursivement tous les descendants d'un nœud et les ajoute à la liste spécifiée
-        /// </summary>
-        /// <param name="noeud">noeud de départ</param>
-        /// <param name="noeudsASupprimer">liste des noeuds enfants (vide au départ)</param>
-        private void CollecterNoeudsASupprimer(ITreeNode noeud, List<ITreeNode> noeudsASupprimer)
-        {
-            // Récupérer tous les enfants directs
-            var enfantsNoeuds = noeud.TreeChildren;
-
-            // Récursivement collecter tous les descendants
-            foreach (TreeNode enfantNoeud in enfantsNoeuds)
-            {
-                noeudsASupprimer.AddRange(enfantNoeud.CollecterNoeudsASupprimer(enfantNoeud));
-            }
-
-            // Ajouter le nœud actuel
-            noeudsASupprimer.Add(noeud);
-        }
-
-        /// <summary>
-        /// Bouton pour enregistrer le scénario
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private async void BtnEnregistrer_Click(object sender, RoutedEventArgs e)
-        {
-            MessageBoxResult? result = MessageBox.Show(new MessageBoxInfo
-            {
-                Message = Ressources.Strings.confSuppScenario,
-                Caption = Ressources.Strings.confirmation,
-                Button = MessageBoxButton.YesNo,
-                IconBrushKey = ResourceToken.AccentBrush,
-                IconKey = ResourceToken.AskGeometry,
-                StyleKey = "MessageBoxCustom"
-            });
-
-            if (result == MessageBoxResult.Yes && VerifierSiScenarioValide())
-            {
-                try
-                {
-                    scenarioVM.CreerQuestionsScenario();
-                    ApiReponse apiReponse = await scenariosVM.EnregistrerScenario(scenarioVM);
-
-                    switch (apiReponse.Success)
-                    {
-                        case 0:
-                            MessageBox.Show(new MessageBoxInfo
-                            {
-                                Message = apiReponse.Message,
-                                Caption = Ressources.Strings.succes,
-                                Button = MessageBoxButton.OK,
-                                IconBrushKey = ResourceToken.SuccessBrush,
-                                IconKey = ResourceToken.SuccessGeometry,
-                                StyleKey = "MessageBoxCustom"
-                            });
-                            this.estEnregistre = true;
-                            this.parent.Navigate(new PageListeScenarios(parent, scenariosVM));
-                            break;
-                        default:
-                            MessageBox.Show(new MessageBoxInfo
-                            {
-                                Message = apiReponse.Message,
-                                Caption = Ressources.Strings.erreur,
-                                Button = MessageBoxButton.OK,
-                                IconBrushKey = ResourceToken.AccentBrush,
-                                IconKey = ResourceToken.ErrorGeometry,
-                                StyleKey = "MessageBoxCustom"
-                            });
-                            break;
-                    }
-                }
-                catch (ExceptionReseau ex)
+                if (message != "")
                 {
                     MessageBox.Show(new MessageBoxInfo
                     {
-                        Message = ex.Message,
-                        Caption = Ressources.Strings.erreurReseau,
+                        Message = Client.Ressources.Strings.scenarioInvalide + "\n\n" + message,
+                        Caption = Client.Ressources.Strings.erreur,
                         Button = MessageBoxButton.OK,
                         IconBrushKey = ResourceToken.AccentBrush,
                         IconKey = ResourceToken.ErrorGeometry,
                         StyleKey = "MessageBoxCustom"
                     });
                 }
-                catch (ExceptionArbre ex)
+
+                else
                 {
-                    MessageBox.Show(new MessageBoxInfo
+                    try
                     {
-                        Message = ex.Message,
-                        Caption = Ressources.Strings.erreur,
-                        Button = MessageBoxButton.OK,
-                        IconBrushKey = ResourceToken.AccentBrush,
-                        IconKey = ResourceToken.ErrorGeometry,
-                        StyleKey = "MessageBoxCustom"
-                    });
-                }
-            }
-        }
+                        scenarioVM.CreerQuestionsScenario();
+                        ApiReponse apiReponse = await scenariosVM.EnregistrerScenario(scenarioVM);
 
-        /// <summary>
-        /// Vérifie si le scénario est valide
-        /// </summary>
-        /// <returns></returns>
-        private bool VerifierSiScenarioValide()
-        {
-            bool res = false;
-            string message = VerifierScenario();
-
-            if (message != "")
-            {
-                MessageBox.Show(new MessageBoxInfo
-                {
-                    Message = Ressources.Strings.scenarioInvalide+ "\n\n" + message,
-                    Caption = Ressources.Strings.erreur,
-                    Button = MessageBoxButton.OK,
-                    IconBrushKey = ResourceToken.AccentBrush,
-                    IconKey = ResourceToken.ErrorGeometry,
-                    StyleKey = "MessageBoxCustom"
-                });
-            }
-            else
-            {
-                res = true;
-            }
-
-            return res;
-        }
-
-        /// <summary>
-        /// Vérifie si le scénario est valide
-        /// </summary>
-        /// <returns>Vide si valide, sinon contient le message d'erreur</returns>
-        private string VerifierScenario()
-        {
-            string res = "";
-
-            string nomScenarioValide = VerifierNomScenario();
-            string questionsValides = VerifierQuestions();
-            string reponsesValides = VerifierReponses();
-
-            if (nomScenarioValide != "")
-            {
-                res += "  • " + nomScenarioValide + "\n";
-            }
-            if (questionsValides != "")
-            {
-                res += "  • " + questionsValides + "\n";
-            }
-            if (reponsesValides != "")
-            {
-                res += "  • " + reponsesValides + "\n";
-            }
-
-            return res;
-        }
-
-        /// <summary>
-        /// Vérifie si le nom du scénario n'est pas vide
-        /// </summary>
-        /// <returns></returns>
-        private string VerifierNomScenario()
-        {
-            string res = "";
-
-            if (string.IsNullOrWhiteSpace(TxtNomScenario.Text))
-            {
-                res = Ressources.Strings.erreurnomScenario;
-            }
-
-            return res;
-        }
-
-        /// <summary>
-        /// Vérifie si les questions sont valides
-        /// </summary>
-        /// <returns></returns>
-        private string VerifierQuestions()
-        {
-            string res = "";
-
-            if (!VerifierQuestionsPasVides(ObtenirNoeudRacine()))
-            {
-                res = Ressources.Strings.erreurQuestion;
-            }
-
-            return res;
-        }
-
-        /// <summary>
-        /// Vérifie si aucune question n'est vide
-        /// </summary>
-        /// <returns></returns>
-        private bool VerifierQuestionsPasVides(TreeNode question)
-        {
-            bool res = true;
-
-            if (RecupererTexteNoeud(question) == "- Question -") res = false;
-
-            foreach (var noeudReponse in question.TreeChildren)
-            {
-                if (noeudReponse.TreeChildren.Count > 0)
-                {
-                    if (!VerifierQuestionsPasVides((TreeNode)noeudReponse.TreeChildren.First()))
+                        switch (apiReponse.Success)
+                        {
+                            case 0:
+                                MessageBox.Show(new MessageBoxInfo
+                                {
+                                    Message = apiReponse.Message,
+                                    Caption = Client.Ressources.Strings.succes,
+                                    Button = MessageBoxButton.OK,
+                                    IconBrushKey = ResourceToken.SuccessBrush,
+                                    IconKey = ResourceToken.SuccessGeometry,
+                                    StyleKey = "MessageBoxCustom"
+                                });
+                                this.estEnregistre = true;
+                                this.parent.Navigate(new PageListeScenarios(parent, scenariosVM));
+                                break;
+                            default:
+                                MessageBox.Show(new MessageBoxInfo
+                                {
+                                    Message = apiReponse.Message,
+                                    Caption = Client.Ressources.Strings.erreur,
+                                    Button = MessageBoxButton.OK,
+                                    IconBrushKey = ResourceToken.AccentBrush,
+                                    IconKey = ResourceToken.ErrorGeometry,
+                                    StyleKey = "MessageBoxCustom"
+                                });
+                                break;
+                        }
+                    }
+                    catch (ExceptionReseau ex)
                     {
-                        res = false;
+                        MessageBox.Show(new MessageBoxInfo
+                        {
+                            Message = ex.Message,
+                            Caption = Client.Ressources.Strings.erreurReseau,
+                            Button = MessageBoxButton.OK,
+                            IconBrushKey = ResourceToken.AccentBrush,
+                            IconKey = ResourceToken.ErrorGeometry,
+                            StyleKey = "MessageBoxCustom"
+                        });
+                    }
+                    catch (ExceptionArbre ex)
+                    {
+                        MessageBox.Show(new MessageBoxInfo
+                        {
+                            Message = ex.Message,
+                            Caption = Client.Ressources.Strings.erreur,
+                            Button = MessageBoxButton.OK,
+                            IconBrushKey = ResourceToken.AccentBrush,
+                            IconKey = ResourceToken.ErrorGeometry,
+                            StyleKey = "MessageBoxCustom"
+                        });
                     }
                 }
             }
-
-            return res;
         }
-
-        /// <summary>
-        /// Vérifie si les réponses sont valides
-        /// </summary>
-        /// <returns></returns>
-        private string VerifierReponses()
-        {
-            string res = "";
-
-            if (!VerifierReponsesPasIdentiques(ObtenirNoeudRacine()))
-            {
-                res = Ressources.Strings.erreurReponsesIdentiques;
-            }
-
-            return res;
-        }
-
-        /// <summary>
-        /// Vérifie que 2 réponses à une question ne sont pas identiques
-        /// </summary>
-        /// <param name="question"></param>
-        /// <returns></returns>
-        private bool VerifierReponsesPasIdentiques(TreeNode question)
-        {
-            bool res = true;
-            List<string> reponses = new List<string>();
-
-            foreach (var noeudReponse in question.TreeChildren)
-            {
-                string texteReponse = RecupererTexteNoeud((TreeNode)noeudReponse);
-                if (reponses.Contains(texteReponse))
-                {
-                    res = false;
-                }
-                reponses.Add(texteReponse);
-
-                if (noeudReponse.TreeChildren.Count > 0)
-                {
-                    if (!VerifierReponsesPasIdentiques((TreeNode)noeudReponse.TreeChildren.First()))
-                    {
-                        res = false;
-                    }
-                }
-            }
-
-            return res;
-        }
-
-        /// <summary>
-        /// Récupère le texte du noeud
-        /// </summary>
-        /// <param name="noeud"></param>
-        /// <returns></returns>
-        /// <exception cref="ExceptionArbre">si le contenu du noeud n'est pas trouvé</exception>
-        private string RecupererTexteNoeud(TreeNode noeud)
-        {
-            // Récupérer le contenu du noeud
-            Grid grid = noeud.Content as Grid;
-            if (grid == null)
-            {
-                throw new ExceptionArbre("Le contenu du noeud n'est pas un Grid");
-            }
-
-            // Chercher le bouton principal avec son Tag
-            Button boutonPrincipal = grid.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
-            if (boutonPrincipal == null)
-            {
-                throw new ExceptionArbre(Ressources.Strings.erreurArbreBtnPrincipal);
-            }
-
-            return boutonPrincipal.Content.ToString();
-        }
-
-        /// <summary>
-        /// Permet d'obtenir le noeud racine de l'arbre
-        /// </summary>
-        /// <returns>le noeud racine</returns>
-        private TreeNode ObtenirNoeudRacine()
-        {
-            TreeNode noeudRacine = tcMain.ObtenirNoeudRacine();
-
-            return noeudRacine;
-        }
-
+        
         /// <summary>
         /// Clic sur le bouton pour retourner à la liste des scénarios
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void BtnRetour_Click(object sender, RoutedEventArgs e)
+        private void BtnRetour_Click(object sender, EventArgs e)
         {
             this.parent.GoBack();
         }
@@ -774,8 +184,8 @@ namespace Client.Vue.Scenarioss
             {
                 MessageBoxResult? result = MessageBox.Show(new MessageBoxInfo
                 {
-                    Message = Ressources.Strings.confirmQuitterScenario,
-                    Caption = Ressources.Strings.confirmation,
+                    Message = Client.Ressources.Strings.confirmQuitterScenario,
+                    Caption = Client.Ressources.Strings.confirmation,
                     Button = MessageBoxButton.YesNo,
                     IconBrushKey = ResourceToken.AccentBrush,
                     IconKey = ResourceToken.WarningGeometry,
