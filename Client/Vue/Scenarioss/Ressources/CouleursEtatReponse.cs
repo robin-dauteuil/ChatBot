@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Media;
 
-namespace Client.Vue.Scenarioss.ArbreScenarios
+namespace Client.Vue.Scenarioss.Ressources
 {
     /// <summary>
     /// Fournit une association entre les états définis dans l'énumération EtatReponse et les couleurs correspondantes.

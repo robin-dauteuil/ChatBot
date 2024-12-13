@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using System.Windows.Data;
 using System.Windows.Media;
 
-namespace Client.Vue.Scenarioss.ArbreScenarios
+namespace Client.Vue.Scenarioss.Ressources
 {
     /// <summary>
     /// Convertisseur d'état en couleur pour une utilisation dans une interface WPF.
