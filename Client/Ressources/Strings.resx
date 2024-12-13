@@ -203,7 +203,7 @@ Vous ne pourrez plus le contacter de nouveau.</value>
     <value>Êtes-vous sûr de vouloir enregistrer ce scénario ?</value>
   </data>
   <data name="scenarioInvalide" xml:space="preserve">
-    <value>Le scénario n'est pas valide :                                                                                  </value>
+    <value>Le scénario n'est pas valide : </value>
   </data>
   <data name="confQuitterScenario" xml:space="preserve">
     <value>Le scénario n'a pas été enregistré. Voulez-vous vraiment quitter ?</value>
