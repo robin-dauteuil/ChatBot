@@ -29,7 +29,7 @@ namespace Client.Vue.Prospectss
             this.mainFrame = mainFrame;
             this.prospectsVM = prospectsVM;
             this.prospectVM = prospectVM;
-            this.Loaded+= async (sender,e) => await vm.ChargerConversations();
+            this.Loaded+= async (sender,e) => await vm.ChargerConversations(SelectionCampagne, ConversationPanel);
         }
 
         private void EditButton_Click(object sender, RoutedEventArgs e)

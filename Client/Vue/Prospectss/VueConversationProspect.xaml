@@ -141,44 +141,6 @@
         <ScrollViewer Grid.Row="0">
             <StackPanel Width="500" x:Name="ConversationPanel">
             
-                <!--#region TEMPORAIRE exemple brut de conversation--><!--
-                <Border Style="{StaticResource SentMessage}">
-                    <Image>
-                        <Image.Source>
-                            <BitmapImage DecodePixelWidth="200" UriSource="https://emova-monceaufleurs-fr-storage.omn.proximis.com/Imagestorage/images/2560/1600/5eba8de5ce8e5_fleurs_comestibles_campanule_3.jpg"/>
-                        </Image.Source>
-                    </Image>
-                </Border>
-
-                <Border Style="{StaticResource SentMessage}">
-                    <TextBlock Text="Message initial"/>
-                </Border>
-
-                <Border Style="{StaticResource ReceivedMessage}">
-                    <TextBlock Text="Message reçu"/>
-                </Border>
-
-                <Border Style="{StaticResource SentMessage}">
-                    <TextBlock Text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas ac metus a tortor ultricies egestas at id orci. Donec imperdiet eros dolor, ac rhoncus massa dapibus scelerisque. Cras pulvinar et leo ut varius. Integer et rhoncus erat, non scelerisque massa. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Fusce accumsan est nec tortor congue, nec posuere enim malesuada. Morbi ullamcorper, nibh sit amet hendrerit laoreet, magna mauris pharetra est, et tempus dui lectus at arcu."/>
-                </Border>
-
-                <Border Style="{StaticResource ReceivedMessage}">
-                    <Image>
-                        <Image.Source>
-                            <BitmapImage DecodePixelWidth="200" UriSource="https://monde-vegetal.fr/cdn/shop/articles/plante-sauvage-a_CC_80-fleur-blanche-plantes-sauvages-a_CC_80-floraisons-blanches.jpg"/>
-                        </Image.Source>
-                    </Image>
-                </Border>
-
-                <Border Style="{StaticResource ReceivedMessage}">
-                    <TextBlock Text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas ac metus a tortor ultricies egestas at id orci. Donec imperdiet eros dolor, ac rhoncus massa dapibus scelerisque. Cras pulvinar et leo ut varius. Integer et rhoncus erat, non scelerisque massa. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Fusce accumsan est nec tortor congue, nec posuere enim malesuada. Morbi ullamcorper, nibh sit amet hendrerit laoreet, magna mauris pharetra est, et tempus dui lectus at arcu."/>
-                </Border>
-
-                <Border Style="{StaticResource ReceivedMessage}">
-                    <TextBlock Text="Message reçu"/>
-                </Border>
-                --><!--#endregion-->
-            
             </StackPanel>
         </ScrollViewer>
 

@@ -8,17 +8,36 @@ using System.Windows.Input;
 
 namespace Client.VueModel.Prospectss
 {
+    /// <summary>
+    /// Vue-modèle de la page conversation prospect
+    /// </summary>
     public class VueConversationProspectVM : Notificateur
     {
         private readonly ConversationDAO conversationDAO;
         private ConversationVM conversation;
+        private string messageTexte;
+        private ResourceDictionary styles;
         private readonly ProspectVM prospect;
 
-        public string MessageTexte { get; set; }
+        /// <summary>
+        /// Message à envoyer
+        /// </summary>
+        public string MessageTexte { get => messageTexte; set { messageTexte = value; Notifier(); } }
 
+        /// <summary>
+        /// Commande d'envoi de message
+        /// </summary>
         public ICommand Envoi_Commande { get => new ActionCommand(async () => await EnvoyerMessage()); }
-        public ResourceDictionary Styles { get; internal set; }
 
+        /// <summary>
+        /// Dictionnaire de styles de la vue
+        /// </summary>
+        public ResourceDictionary Styles { get => styles; internal set => styles = value; }
+
+        /// <summary>
+        /// Crée une instance de la classe <see cref="VueConversationProspectVM"/>
+        /// </summary>
+        /// <param name="prospect">Prospect lié à la vue</param>
         public VueConversationProspectVM(ProspectVM prospect)
         {
             this.conversationDAO = new ConversationDAO();
@@ -44,12 +63,14 @@ namespace Client.VueModel.Prospectss
         {
             if (conversation.messages.Count() == 0)
             {
-                TextBlock textBlock = new TextBlock();
-                textBlock.Text = "Aucun message";
+                TextBlock textBlock = new TextBlock
+                {
+                    Text = "Aucun message",
 
-                textBlock.HorizontalAlignment = HorizontalAlignment.Center;
-                textBlock.VerticalAlignment = VerticalAlignment.Center;
-                textBlock.FontSize = 40;
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    FontSize = 40
+                };
 
                 parent.Children.Add(textBlock);
             }
