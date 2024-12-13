@@ -166,8 +166,8 @@
                 GotFocus="TextBoxRecherche_GotFocus"
                 LostFocus="TextBoxRecherche_LostFocus" -->
 
-            <!-- Bouton Filtrer -->
-            <Button Content="Filtrer" 
+        <!-- Bouton Filtrer -->
+        <Button Content="Filtrer" 
                 Style="{StaticResource BoutonTriFiltre}" 
                 Margin="10,0,0,0"
                 Cursor="Hand" 
@@ -176,10 +176,10 @@
                 Grid.Row="1"
                 HorizontalAlignment="Left"
                 />
-            <!--Click="Filtrer_Click"-->
+        <!--Click="Filtrer_Click"-->
 
-            <!-- Bouton Réinitialiser -->
-            <Button FontFamily="Segoe UI Symbol" Content="&#xE14A;"
+        <!-- Bouton Réinitialiser -->
+        <Button FontFamily="Segoe UI Symbol" Content="&#xE14A;"
                 Style="{StaticResource BoutonReinitialiser}" 
                 Margin="5,0,10,0"
                 Cursor="Hand"
@@ -188,11 +188,11 @@
                 HorizontalAlignment="Right"
                 VerticalAlignment="Center"
                 Grid.Row="1"/>
-        <!--Click="Click_Reinit"-->      
+        <!--Click="Click_Reinit"-->
 
 
         <Label Grid.Row="0" Content="Conversations" FontSize="25" BorderThickness="0" Background="White" Foreground="Black" Height="50" FontFamily="Black" HorizontalAlignment="Left" VerticalAlignment="Center"></Label>
-       
+
         <!-- TextBox pour la recherche -->
         <xctk:WatermarkTextBox x:Name="TextBoxRecherche"
              Style="{StaticResource RoundedWatermarkTextBoxStyle}" 
@@ -206,8 +206,8 @@
              Grid.Row="2"/>
 
         <ListBox x:Name="ListBoxProspects" Grid.Column="0" Grid.Row="3"
-         ItemsSource="{Binding ProspectsVM.listeProspects}"
-         SelectedItem="{Binding SelectedProspect, Mode=TwoWay}"
+         ItemsSource="{Binding prospectsVM}"
+         SelectedItem="{Binding prospectVMSelectionne, Mode=TwoWay}"
          VirtualizingPanel.ScrollUnit="Pixel"
          SelectionChanged="ListBoxProspects_MouseClick" HorizontalContentAlignment="Stretch">
             <ListBox.ItemTemplate>
@@ -244,7 +244,7 @@
                                     Foreground="{Binding StatutBrush}">
                                 </h:CircleProgressBar>
                                 <TextBlock 
-                                    Text="7/10"
+                                    Text="7/10s"
                                     VerticalAlignment="Center"
                                     HorizontalAlignment="Center"
                                     FontSize="10"
@@ -258,7 +258,7 @@
         </ListBox>
         <TextBlock x:Name="TexteAucunProspect" Margin="0,0,0,0" Visibility="Collapsed" FontSize="20" Grid.Row="3" Text="Aucun prospect" HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
-        <TextBlock Grid.Column="1" Grid.Row="1" Text="{Binding SelectedItem.nomComplet, ElementName=ListBoxProspects}" VerticalAlignment="Center" FontSize="17" Margin="10,0" ></TextBlock>
+        <TextBlock Grid.Column="1" Grid.Row="1" Text="{Binding prospectVMSelectionne.nomComplet, Mode=OneWay}" VerticalAlignment="Center" FontSize="17" Margin="10,0" ></TextBlock>
 
         <Frame Name="ContentFrame"  Grid.Column="1" Grid.Row="2" Grid.RowSpan="2"  NavigationUIVisibility="Hidden" Background="#f4fbff"/>
         <TextBlock x:Name="TextePasDeConversation" Margin="0,0,0,0" Visibility="Collapsed" FontSize="25" Grid.Row="2" Grid.RowSpan="2" Grid.Column="1" Text="Aucune conversation sélectionnée." HorizontalAlignment="Center" VerticalAlignment="Center"/>
