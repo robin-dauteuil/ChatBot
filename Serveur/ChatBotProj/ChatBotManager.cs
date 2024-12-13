@@ -90,7 +90,11 @@ namespace Serveur.ChatBotProj
             foreach (Prospect prospect in prospects)
             {
 
-                await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.EN_COURS);
+                await conversationDAO.TerminerConversation(prospect.idProspect);
+
+                prospect.statut = Statut.EN_COURS;
+
+                await prospectManager.MettreAJourStatutProspect(prospect);
                 // Création des conversations associées à la campagne
                 await campagneDAO.CreerCampagneAvecConversations(scenario, prospect, nomCampagne);
 
@@ -154,11 +158,16 @@ namespace Serveur.ChatBotProj
 
                 await conversationDAO.InsererMessageProspect(message, conversation);
                 string reponse = parser.ParseReponse(message);
-                // Déterminer la question suivante
+
+                Question actuelle = conversation.questionActuelle;
+
+                EtatReponse etat = actuelle.ObtenirEtatReponse(reponse).Value;
+                MettreAJourStatutProspect(prospect, etat);
+
                 Question questionSuivante = chatBot.RecupererQuestionSuivante(conversation.questionActuelle, reponse);
                 messageSuivant = questionSuivante.ObtenirMessageFormateAvecPossibilites();
 
-
+                
                 MettreAJourQuestionActuelle(conversation, questionSuivante);
 
                 sujet = await campagneDAO.RecupererNomCampagneDepuisConversation(conversation.id);
@@ -172,7 +181,7 @@ namespace Serveur.ChatBotProj
                 sujet = Ressources.StringsServeur.finCampgne;
 
                 // Terminer la conversation et mettre à jour le statut du prospect
-                await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.ACCEPTE);
+                await conversationDAO.TerminerConversation(prospect.idProspect);
 
             }
             catch (ExceptionReponseStop)
@@ -181,7 +190,7 @@ namespace Serveur.ChatBotProj
                 messageSuivant = Ressources.StringsServeur.messageBlackList;
                 sujet = Ressources.StringsServeur.desinscription;
 
-                await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.REFUSE);
+                await conversationDAO.TerminerConversation(prospect.idProspect);
                 await prospectManager.AjouterListeNoireProspect(prospect.idProspect);
 
             }
@@ -192,6 +201,12 @@ namespace Serveur.ChatBotProj
 
             await VerifierSiReponseAttendue(conversation, prospect);
                         
+        }
+
+        private void MettreAJourStatutProspect(Prospect prospect, EtatReponse etat)
+        {
+            if(chatBot.MettreAJourStatutSiNecessaire(etat, prospect))
+            prospectManager.MettreAJourStatutProspect(prospect);
         }
 
         private async void MettreAJourQuestionActuelle(Conversation conversation, Question questionSuivante)
@@ -248,7 +263,7 @@ namespace Serveur.ChatBotProj
         {
             if(!await this.conversationDAO.VerifierSiReponseAttendue(conversation))
             {
-                await conversationDAO.TerminerConversationEtMettreAJourStatut(prospect.idProspect, Statut.ACCEPTE);
+                await conversationDAO.TerminerConversation(prospect.idProspect);
             }
         }
     }

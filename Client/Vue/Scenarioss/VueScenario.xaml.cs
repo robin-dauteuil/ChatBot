@@ -322,10 +322,12 @@ namespace Client.Vue.Scenarioss
                 {
                     throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
                 }
-
                 // Ajouter le texte de la réponse
                 TextBlock texteBoutonReponse = (TextBlock)boutonPrincipalReponse.Content;
                 texteBoutonReponse.Text = transition.Key;
+
+                boutonPrincipalReponse.Background = CouleursEtatReponse.ObtenirCouleurFond(transition.Key.etat);
+                boutonPrincipalReponse.BorderBrush = CouleursEtatReponse.ObtenirCouleurBordure(transition.Key.etat);
 
                 TreeNode noeudReponse = tcMain.AddNode(contenuNoeudReponse, noeudQuestion);
 

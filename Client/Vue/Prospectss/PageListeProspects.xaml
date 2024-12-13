@@ -87,8 +87,7 @@
         </Style>
 
         <Style x:Key="BoutonConv" BasedOn="{StaticResource RoundedButtonStyle2}" TargetType="Button">
-
-
+            <Setter Property="Cursor" Value="Hand"/>
             <Style.Triggers>
                 <!-- Si le bouton est désactivé -->
                 <Trigger Property="IsEnabled" Value="False">
@@ -97,7 +96,7 @@
                 </Trigger>
                 <!-- Si la souris est sur le bouton -->
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#005a9e"/>
+                    <Setter Property="Background" Value="#005A9E"/>
                     <Setter Property="Foreground" Value="White"/>
                 </Trigger>
                 <Trigger Property="IsEnabled" Value="True">
@@ -461,7 +460,7 @@
                 </DockPanel.Effect>
 
                 <!-- Bouton Lancer une conversation (docké à gauche) -->
-                <Button Content="Lancer une conversation avec le chatbot" 
+                <Button Content="Déclencher une campagne" 
                         Style="{StaticResource BoutonConv}" 
                         DockPanel.Dock="Left"
                         Margin="35,20,20,20"

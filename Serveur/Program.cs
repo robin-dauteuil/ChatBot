@@ -8,6 +8,7 @@ using Serveur.Model.Campagnes;
 using Serveur.Model.Conversations;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
+using Serveur.Services;
 
 namespace Serveur
 {
@@ -19,8 +20,8 @@ namespace Serveur
             var builder = WebApplication.CreateBuilder(args);
 
 
-            // Enregistrer les dépendances nécessaires
-            builder.Services.AddTransient<IBDDConnector, BDDConnectorSQLite>(); // Nouveau BDDConnector par requête
+            // Enregistrer les dï¿½pendances nï¿½cessaires
+            builder.Services.AddTransient<IBDDConnector, BDDConnectorSQLite>(); // Nouveau BDDConnector par requï¿½te
             builder.Services.AddTransient<IScenarioDAO, ScenarioDAO>();         // ScenarioDAO
             builder.Services.AddSingleton<ScenarioManager>(provider =>
             {
@@ -37,17 +38,17 @@ namespace Serveur
             });
 
 
-            builder.Services.AddTransient<IProspectDAOServeur, ProspectDAO>();          // DAO pour gérer les prospects
-            builder.Services.AddTransient<ISourceDAO, SourceDAO>();                    // DAO pour gérer les sources
+            builder.Services.AddTransient<IProspectDAOServeur, ProspectDAO>();          // DAO pour gï¿½rer les prospects
+            builder.Services.AddTransient<ISourceDAO, SourceDAO>();                    // DAO pour gï¿½rer les sources
             builder.Services.AddTransient<IImpoterProspectDAO, ImporterProspectDAO>(); // DAO pour importer les prospects
-            builder.Services.AddTransient<IListeNoireDAO, ListeNoireDAO>();            // DAO pour gérer la liste noire
+            builder.Services.AddTransient<IListeNoireDAO, ListeNoireDAO>();            // DAO pour gï¿½rer la liste noire
             builder.Services.AddTransient<ISupprimerProspectDAO, SupprimerProspectDAO>();
 
 
             builder.Services.AddScoped<ProspectManager>();
 
 
-            // Enregistrer les services nécessaires
+            // Enregistrer les services nï¿½cessaires
             builder.Services.AddTransient<IBDDConnector, BDDConnectorSQLite>();
             builder.Services.AddTransient<ICampagneDAO, CampagneDAO>();
             builder.Services.AddTransient<IConversationDAO, ConversationDAO>();
@@ -57,7 +58,7 @@ namespace Serveur
             // Ajouter une fabrique pour initialiser ChatBotManager
             builder.Services.AddSingleton(provider =>
             {
-                // Résolution des dépendances nécessaires
+                // Rï¿½solution des dï¿½pendances nï¿½cessaires
                 var campagneDAO = provider.GetRequiredService<ICampagneDAO>();
                 var conversationDAO = provider.GetRequiredService<IConversationDAO>();
                 var scenarioDAO = provider.GetRequiredService<IScenarioDAO>();
@@ -75,7 +76,12 @@ namespace Serveur
 
             // Add services to the container.
 
-            builder.Services.AddControllers();
+            builder.Services.AddControllers()
+                .AddJsonOptions(options =>
+                {
+                    options.JsonSerializerOptions.Converters.Add(new ConvertisseurDictionnaireReponseQuestion());
+                });
+
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();

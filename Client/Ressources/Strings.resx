@@ -253,4 +253,13 @@ Vous ne pourrez plus le contacter de nouveau.</value>
   <data name="erreurNoeudPasGrid" xml:space="preserve">
     <value>Le contenu du noeud n'est pas un Grid</value>
   </data>
+  <data name="erreurCouleurFondEtat" xml:space="preserve">
+    <value>La couleur de fond pour cet état n'est pas définie : </value>
+  </data>
+  <data name="erreurCouleurBordureEtat" xml:space="preserve">
+    <value>La couleur de bordure pour cet état n'est pas définie : </value>
+  </data>
+  <data name="erreurEtatCouleurFond" xml:space="preserve">
+    <value>L'état pour cette couleur de fond n'est pas défini : </value>
+  </data>
 </root>

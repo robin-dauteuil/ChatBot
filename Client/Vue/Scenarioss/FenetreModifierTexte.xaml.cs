@@ -1,5 +1,8 @@
-﻿using System;
+﻿using Client.Model.Scenarioss;
+using Client.Vue.Scenarioss.Ressources;
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -28,8 +31,8 @@ namespace Client.Vue.Scenarioss
         /// <summary>
         /// Constructeur par initialisation
         /// </summary>
-        /// <param name="bouton">bouton principal du noeud</param>
-        /// <param name="estQuestion">vrai si le noeud est une question</param>
+        /// <param name="bouton">bouton principale du noeud cliqué</param>
+        /// <param name="estQuestion">vrai si question, faux si réponse</param>
         public FenetreModifierTexte(Button bouton, bool estQuestion)
         {
             InitializeComponent();
@@ -38,19 +41,54 @@ namespace Client.Vue.Scenarioss
             this.estEnCoursDeMiseEnForme = false;
             this.btnAModifie = bouton;
             this.estQuestion = estQuestion;
-
-            // Si c'est une question, on prend en compte les balises de formatage ({nom} et {prénom})
-            if (estQuestion) texteBtn.TextChanged += texteBtn_TextChanged;
-
+            
             // Récupérer le texte du bouton et l'afficher dans la zone de texte
             TextBlock texteBouton = (TextBlock)btnAModifie.Content;
             texteBtn.Document.Blocks.Clear();
             texteBtn.AppendText(texteBouton.Text);
-
+            
             // Positionner le curseur à la fin du texte
             texteBtn.CaretPosition = texteBtn.Document.ContentEnd;
             texteBtn.ScrollToEnd();
+            
+            
+            if (estQuestion)
+            {
+                this.comboEtat.Visibility = Visibility.Collapsed;
+                
+                // Si c'est une question, on prend en compte les balises de formatage ({nom} et {prénom})
+                texteBtn.TextChanged += texteBtn_TextChanged;
+            }
+            else
+            {
+                comboEtat.ItemsSource = Enum.GetValues(typeof(EtatReponse));
+                comboEtat.SelectedItem = DeterminerEtatReponse();
+            }
             texteBtn.Focus();
+        }
+
+        /// <summary>
+        /// Détermine l'état de la réponse en fonction de la couleur du bouton
+        /// </summary>
+        /// <returns></returns>
+        private EtatReponse DeterminerEtatReponse()
+        {
+            EtatReponse etat = EtatReponse.NEUTRE;
+
+            switch (btnAModifie.Background)
+            {
+                case SolidColorBrush color when color == CouleursEtatReponse.ObtenirCouleurFond(EtatReponse.ACCORD):
+                    etat = EtatReponse.ACCORD;
+                    break;
+                case SolidColorBrush color when color == CouleursEtatReponse.ObtenirCouleurFond(EtatReponse.REFUS):
+                    etat = EtatReponse.REFUS;
+                    break;
+                default:
+                    etat = EtatReponse.NEUTRE;
+                    break;
+            }
+
+            return etat;
         }
 
         /// <summary>
@@ -201,6 +239,7 @@ namespace Client.Vue.Scenarioss
         /// <param name="e"></param>
         private void btnValider_Click(object sender, RoutedEventArgs e)
         {
+            if (!estQuestion) ModifierCouleurBouton();
             TextRange textRange = new TextRange(texteBtn.Document.ContentStart, texteBtn.Document.ContentEnd);
             string cleanedText = textRange.Text.TrimEnd('\r', '\n');
 
@@ -220,6 +259,38 @@ namespace Client.Vue.Scenarioss
         private void btnAnnuler_Click(object sender, RoutedEventArgs e)
         {
             this.Close();
+        }
+
+        /// <summary>
+        /// Modifie la couleur du bouton en fonction de l'état sélectionné
+        /// </summary>
+        private void ModifierCouleurBouton()
+        {
+            SolidColorBrush couleurFond;
+            SolidColorBrush couleurBordure;
+
+            switch (comboEtat.SelectedItem)
+            {
+                case EtatReponse.NEUTRE:
+                    couleurFond = CouleursEtatReponse.ObtenirCouleurFond(EtatReponse.NEUTRE);
+                    couleurBordure = CouleursEtatReponse.ObtenirCouleurBordure(EtatReponse.NEUTRE);
+                    break;
+                case EtatReponse.ACCORD:
+                    couleurFond = CouleursEtatReponse.ObtenirCouleurFond(EtatReponse.ACCORD);
+                    couleurBordure = CouleursEtatReponse.ObtenirCouleurBordure(EtatReponse.ACCORD);
+                    break;
+                case EtatReponse.REFUS:
+                    couleurFond = CouleursEtatReponse.ObtenirCouleurFond(EtatReponse.REFUS);
+                    couleurBordure = CouleursEtatReponse.ObtenirCouleurBordure(EtatReponse.REFUS);
+                    break;
+                default:
+                    couleurFond = CouleursEtatReponse.ObtenirCouleurFond(EtatReponse.NEUTRE);
+                    couleurBordure = CouleursEtatReponse.ObtenirCouleurBordure(EtatReponse.NEUTRE);
+                    break;
+            }
+
+            btnAModifie.Background = couleurFond;
+            btnAModifie.BorderBrush = couleurBordure;
         }
     }
 }

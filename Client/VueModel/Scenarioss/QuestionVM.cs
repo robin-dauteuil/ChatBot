@@ -9,12 +9,13 @@ namespace Client.VueModel.Scenarioss
     public class QuestionVM 
     {
         private Question model;
-        private readonly Dictionary<string, QuestionVM> transitions;
+        private readonly Dictionary<Reponse, QuestionVM> transitions;
 
         /// <summary>
         /// Transitions possibles
         /// </summary>
-        public Dictionary<string, QuestionVM> Transitions => transitions;
+        public Dictionary<Reponse, QuestionVM> Transitions => transitions;
+
 
         /// <summary>
         /// Id de la question
@@ -38,7 +39,7 @@ namespace Client.VueModel.Scenarioss
         public QuestionVM(Question model)
         {
             this.model = model;
-            this.transitions = new Dictionary<string, QuestionVM>();
+            this.transitions = new Dictionary<Reponse, QuestionVM>();
             foreach (var transition in model.transitions)
             {
                 transitions.Add(transition.Key, new QuestionVM(transition.Value));

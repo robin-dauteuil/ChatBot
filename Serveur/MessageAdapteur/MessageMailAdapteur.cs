@@ -52,6 +52,7 @@ namespace Serveur.ChatBotProj
         /// Une liste de tuples contenant un <see cref="Prospect"/> et un <see cref="Message"/>.
         /// </returns>
         public async Task<List<(Prospect, Message)>> RecupererMessage()
+
         {
             var coupleMessageProspect = new List<(Prospect, Message)>();
 

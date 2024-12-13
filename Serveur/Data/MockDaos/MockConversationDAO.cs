@@ -21,7 +21,7 @@ namespace Serveur.Data.MockDaos
                 new Message(2, "Oui", DateTime.Now, true, false),
                 new Message(3, "De quelle surface disposez vous ?", DateTime.Now, false, false)
             }, new Question("De quelle surface disposez vous ?"));
-            conversation.questionActuelle.AjouterTransition("", new Question("Voulez vous prendre un rendez-vous ?"));
+            //conversation.questionActuelle.AjouterTransition("", new Question("Voulez vous prendre un rendez-vous ?"));
 
             _conversations.Add(conversation);
 
@@ -76,6 +76,16 @@ namespace Serveur.Data.MockDaos
         }
 
         public Task<bool> VerifierSiReponseAttendue(Conversation conversation)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<Conversation?> RecupererConversationProspect(int idProspect)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<bool> TerminerConversation(int idProspect)
         {
             throw new NotImplementedException();
         }

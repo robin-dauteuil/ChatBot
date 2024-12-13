@@ -1,4 +1,5 @@
-﻿using Serveur.Model.Scenarios;
+﻿using Serveur.Model.Prospects;
+using Serveur.Model.Scenarios;
 using System;
 
 namespace Serveur.ChatBotProj
@@ -9,6 +10,14 @@ namespace Serveur.ChatBotProj
     /// </summary>
     internal class ChatBot
     {
+
+        private  Dictionary<EtatReponse, Statut> _etatReponseToStatutMap;
+
+        public ChatBot()
+        {
+            _etatReponseToStatutMap = InitialiserMapping();
+        }
+
         /// <summary>
         /// Récupère la question suivante dans le scénario en fonction de la réponse donnée.
         /// </summary>
@@ -23,5 +32,46 @@ namespace Serveur.ChatBotProj
             // Utilise la méthode de la classe Question pour déterminer la prochaine question
             return question.PasserSuivante(reponse);
         }
+
+
+        /// <summary>
+        /// Initialise le dictionnaire de mapping entre EtatReponse et Statut.
+        /// </summary>
+        /// <returns>Un dictionnaire contenant le mapping initialisé.</returns>
+        private Dictionary<EtatReponse, Statut> InitialiserMapping()
+        {
+            return new Dictionary<EtatReponse, Statut>
+            {
+                { EtatReponse.ACCORD, Statut.ACCEPTE },
+                { EtatReponse.REFUS, Statut.REFUSE },
+                { EtatReponse.NEUTRE, Statut.EN_COURS },
+            };
+        }
+
+
+        /// <summary>
+        /// Met à jour le statut d'un prospect uniquement si l'état de réponse est Accord ou Refus.
+        /// </summary>
+        /// <param name="etatReponse">L'état de la réponse.</param>
+        /// <param name="prospect">Le prospect à mettre à jour.</param>
+        /// <returns>True si le statut a été mis à jour, False sinon.</returns>
+        public bool MettreAJourStatutSiNecessaire(EtatReponse etatReponse, Prospect prospect)
+        {
+            bool changementStatut = false;
+            if (_etatReponseToStatutMap.TryGetValue(etatReponse, out var statut))
+            {
+                if (etatReponse == EtatReponse.ACCORD || etatReponse == EtatReponse.REFUS)
+                {
+                    prospect.statut = statut;
+                    changementStatut = true; // Statut mis à jour
+                }
+            }
+
+            return changementStatut;
+        }
+
+
+
+
     }
 }

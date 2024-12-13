@@ -11,7 +11,9 @@ using System.Windows.Controls;
 using System.Xml.Linq;
 using System.ComponentModel;
 using Client.Exceptions;
+using System.Windows.Media;
 using Client.Vue.Scenarioss.Ressources;
+
 
 namespace Client.VueModel.Scenarioss
 {
@@ -214,17 +216,18 @@ namespace Client.VueModel.Scenarioss
             foreach (TreeNode reponseNoeud in noeud.TreeChildren)
             {
                 string texteReponse = TreeContainerManager.RecupererTexteNoeud(reponseNoeud);
+                EtatReponse etatReponse = CouleursEtatReponse.ObtenirEtatSuivantCouleurFond(TreeContainerManager.RecupererCouleurFondNoeud(reponseNoeud));
 
                 // Si le noeud n'a pas d'enfants, c'est une transition vers une question nulle (fin du scénario)
                 if (reponseNoeud.TreeChildren.Count == 0)
                 {
-                    question.AjouterTransition(texteReponse, null);
+                    question.AjouterTransition(new Reponse(texteReponse, etatReponse), null);
                 }
                 else
                 {
                     foreach (TreeNode reponseNoeudEnfant in reponseNoeud.TreeChildren)
                     {
-                        question.AjouterTransition(texteReponse, NoeudVersQuestion(reponseNoeudEnfant));
+                        question.AjouterTransition(new Reponse(texteReponse, etatReponse), NoeudVersQuestion(reponseNoeudEnfant));
                     }
                 }
             }

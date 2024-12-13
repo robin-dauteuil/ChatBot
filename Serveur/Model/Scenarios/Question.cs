@@ -1,8 +1,10 @@
 using Serveur.Model.Conversations.ExceptionConversation;
+using Serveur.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 
@@ -14,9 +16,13 @@ namespace Serveur.Model.Scenarios
     public class Question
     {
         private int _id;
-        private Dictionary<string, Question> _transitions = new Dictionary<string, Question>();
+        private Dictionary<Reponse, Question> _transitions;
+
         private string _message;
         private int _profondeur;
+
+
+
 
         /// <summary>
         /// Obtient ou définit le message associé à cette question.
@@ -30,7 +36,8 @@ namespace Serveur.Model.Scenarios
         /// <summary>
         /// Obtient ou définit les transitions de la question, mappant une réponse à une autre question.
         /// </summary>
-        public Dictionary<string, Question> transitions
+        [JsonConverter(typeof(ConvertisseurDictionnaireReponseQuestion))]
+        public Dictionary<Reponse, Question> transitions
         {
             get => _transitions;
             set => _transitions = value;
@@ -60,22 +67,35 @@ namespace Serveur.Model.Scenarios
         /// <param name="reponse">La réponse fournie par l'utilisateur.</param>
         /// <returns>La question suivante à afficher.</returns>
         /// <exception cref="ExceptionFinScenario">Lancée si la conversation est terminée ou si la réponse est "STOP".</exception>
-        public Question PasserSuivante(string reponse)
+        public Question PasserSuivante(string reponseMessage)
         {
-            VerifierFinConversation(reponse);
+            VerifierFinConversation(reponseMessage);
 
             Question prochaineQuestion = this;
 
-            if (this._transitions.ContainsKey(reponse))
-            {
-                prochaineQuestion = this._transitions[reponse];
-            }
-            else if (this._transitions.ContainsKey(Ressources.StringsServeur.TOUTES))
-            {
-                prochaineQuestion = transitions[Ressources.StringsServeur.TOUTES];
-            }
+            Reponse reponseCorrespondante = _transitions.Keys.FirstOrDefault(r => string.Equals(r.message, reponseMessage, StringComparison.OrdinalIgnoreCase));
 
-            return prochaineQuestion;
+
+            Reponse transitionParDefaut = _transitions.Keys.FirstOrDefault(r => string.Equals(r.message, Ressources.StringsServeur.TOUTES, StringComparison.OrdinalIgnoreCase));
+
+            return _transitions[reponseCorrespondante];
+        }
+
+
+        // <summary>
+        /// Récupère l'état de la réponse correspondante pour un message donné.
+        /// </summary>
+        /// <param name="reponseMessage">Le message de la réponse.</param>
+        /// <returns>L'état de la réponse si trouvé, sinon null.</returns>
+        public EtatReponse? ObtenirEtatReponse(string reponseMessage)
+        {
+            VerifierFinConversation(reponseMessage);
+            // Rechercher la clé (Reponse) correspondant au message donné
+            var reponseCorrespondante = _transitions.Keys
+                .FirstOrDefault(r => string.Equals(r.message, reponseMessage, StringComparison.OrdinalIgnoreCase));
+
+            // Retourner l'état de la réponse si elle est trouvée, sinon null
+            return reponseCorrespondante?.etat;
         }
 
         /// <summary>
@@ -85,11 +105,20 @@ namespace Serveur.Model.Scenarios
         /// <exception cref="ExceptionFinScenario">Lancée si aucune transition n'est disponible ou si la réponse est "STOP".</exception>
         private void VerifierFinConversation(string reponse)
         {
-            if (!this._transitions.Any() )
+            // Vérifie si aucune transition n'est définie
+            if (!this._transitions.Any())
             {
                 throw new ExceptionFinScenario();
             }
-            else if(reponse == Ressources.StringsServeur.STOP)
+
+            // Vérifie si toutes les transitions ont une question associée
+            if (this._transitions.Values.All(question => question == null))
+            {
+                throw new ExceptionFinScenario();
+            }
+
+            // Vérifie si la réponse donnée est une commande pour arrêter
+            if (string.Equals(reponse, Ressources.StringsServeur.STOP, StringComparison.OrdinalIgnoreCase))
             {
                 throw new ExceptionReponseStop();
             }
@@ -100,11 +129,9 @@ namespace Serveur.Model.Scenarios
         /// </summary>
         /// <param name="reponse">La réponse associée à la transition.</param>
         /// <param name="question">La question vers laquelle la transition conduit.</param>
-        public void AjouterTransition(string reponse, Question question)
+        public void AjouterTransition(Reponse reponse, Question question)
         {
-            // Ajouter la réponse en majuscules
-            string reponseEnMajuscules = reponse.ToUpper();
-            _transitions.Add(reponseEnMajuscules, question);
+            _transitions.Add(reponse, question);
         }
 
 
@@ -115,15 +142,21 @@ namespace Serveur.Model.Scenarios
         public Question(string message)
         {
             this.message = message;
-            this._transitions = new Dictionary<string, Question>();
+            this._transitions = new Dictionary<Reponse, Question>();
         }
 
+
+        /// <summary>
+        /// Initialise une nouvelle instance de la classe <see cref="Question"/> avec un message et un identifiant donnés.
+        /// </summary>
+        /// <param name="message">message de la question</param>
+        /// <param name="id">int id</param>
         public Question(string message, int id = 0)
         {
             this._id = id;
 
             this._message = message;
-            this._transitions = new Dictionary<string, Question>();
+            this._transitions = new Dictionary<Reponse, Question>();
         }
 
 
@@ -141,7 +174,8 @@ namespace Serveur.Model.Scenarios
             // Ajouter les réponses possibles s'il y a des transitions
             if (_transitions.Any())
             {
-                string reponses = string.Join(", ", _transitions.Keys);
+                // Formater uniquement les messages des réponses
+                string reponses = string.Join(", ", _transitions.Keys.Select(r => r.message));
                 messageFormat += $"\n\nRéponses possibles : {reponses}";
             }
 
@@ -149,11 +183,15 @@ namespace Serveur.Model.Scenarios
             return messageFormat;
         }
 
+
+        /// <summary>
+        /// Initialise une nouvelle instance de la classe <see cref="Question"/>.
+        /// </summary>
         public Question()
         {
             this.id = 0;
             this._message = "";
-            this._transitions = new Dictionary<string, Question>();
+            this._transitions = new Dictionary<Reponse, Question>();
         }
 
     }

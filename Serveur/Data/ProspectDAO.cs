@@ -36,6 +36,44 @@ namespace Serveur.Data
             _sourceDAO = sourceDAO;
         }
 
+
+        /// <summary>
+        /// Met à jour le statut d'un prospect dans la base de données.
+        /// </summary>
+        /// <param name="prospect">L'objet Prospect contenant l'ID et le nouveau statut.</param>
+        public async Task MettreAJourStatutProspect(Prospect prospect)
+        {
+
+            string query = @"
+            UPDATE Prospects
+            SET idStatus = @nouveauStatut
+            WHERE idProspect = @idProspect;";
+
+            try
+            {
+                if (_connector.Connection.State != System.Data.ConnectionState.Open)
+                    await _connector.Connection.OpenAsync();
+
+                // Créer et configurer la commande
+                using (var command = await _connector.CreateCommandAsync(query,
+                    ("@idProspect", prospect.idProspect),
+                    ("@nouveauStatut", (int)prospect.statut)))
+                {
+                    // Exécuter la commande
+                    int rowsAffected = await command.ExecuteNonQueryAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Erreur lors de la mise à jour du statut du prospect : {ex.Message}");
+                throw;
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+        }
+
         /// <summary>
         /// Modifie un prospect existant dans la base de données.
         /// </summary>
