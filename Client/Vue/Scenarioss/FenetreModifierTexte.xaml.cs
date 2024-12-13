@@ -1,5 +1,5 @@
 ﻿using Client.Model.Scenarioss;
-using Client.Vue.Scenarioss.ArbreScenarios;
+using Client.Vue.Scenarioss.Ressources;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -34,7 +34,8 @@ namespace Client.Vue.Scenarioss
         {
             InitializeComponent();
             this.Icon = new BitmapImage(new Uri("pack://application:,,,/Ressources/logo.ico"));
-            btnAModifie = bouton; texteBtn.Text = bouton.Content.ToString();
+            btnAModifie = bouton; 
+            texteBtn.Text = bouton.Content.ToString();
             this.estQuestion = estQuestion;
 
             if (estQuestion)

@@ -10,6 +10,7 @@ using System.Windows.Controls;
 using System.Windows;
 using Client.Exceptions;
 using Client.VueModel.Scenarioss;
+using System.Windows.Media;
 
 namespace Client.Vue.Scenarioss.Ressources
 {
@@ -122,6 +123,33 @@ namespace Client.Vue.Scenarioss.Ressources
             }
 
             return boutonPrincipal.Content.ToString();
+        }
+
+        /// <summary>
+        /// Récupère la couleur de fond du noeud
+        /// </summary>
+        /// <param name="noeud"></param>
+        /// <returns></returns>
+        /// <exception cref="ExceptionArbre">si le contenu du noeud n'est pas trouvé</exception>
+        public static SolidColorBrush RecupererCouleurFondNoeud(TreeNode noeud)
+        {
+            // Récupérer le contenu du noeud
+            Grid grid = noeud.Content as Grid;
+            if (grid == null)
+            {
+                throw new ExceptionArbre("Le contenu du noeud n'est pas un Grid");
+            }
+
+            // Chercher le bouton principal avec son Tag
+            Button boutonPrincipal = grid.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
+            if (boutonPrincipal == null)
+            {
+                throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
+            }
+
+            Console.WriteLine(boutonPrincipal.Background);
+
+            return boutonPrincipal.Background as SolidColorBrush;
         }
 
         /// <summary>
