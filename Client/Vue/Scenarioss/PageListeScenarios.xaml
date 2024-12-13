@@ -102,6 +102,9 @@
                  MouseDoubleClick="ScenariosListBox_DoubleClick">
             <ListBox.ContextMenu>
                 <ContextMenu x:Name="contextMenuClicDroit">
+                    <MenuItem x:Name="ModifierScenarioMenuItem"
+                            Header="Modifier le scénario"
+                            Click="ModifierScenario_Click"/>
                     <MenuItem x:Name="SupprimerScenarioMenuItem"
                             Header="Supprimer définitivement"
                             Click="SupprimerScenario_Click"/>
