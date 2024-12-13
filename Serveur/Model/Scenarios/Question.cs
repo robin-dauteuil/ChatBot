@@ -76,7 +76,12 @@ namespace Serveur.Model.Scenarios
             Reponse reponseCorrespondante = _transitions.Keys.FirstOrDefault(r => string.Equals(r.message, reponseMessage, StringComparison.OrdinalIgnoreCase));
 
 
-            Reponse transitionParDefaut = _transitions.Keys.FirstOrDefault(r => string.Equals(r.message, Ressources.StringsServeur.TOUTES, StringComparison.OrdinalIgnoreCase));
+            // Si aucune réponse correspondante n'est trouvée, rechercher la transition par défaut
+            if (reponseCorrespondante == null)
+            {
+                reponseCorrespondante = _transitions.Keys
+                    .FirstOrDefault(r => string.Equals(r.message, Ressources.StringsServeur.TOUTES, StringComparison.OrdinalIgnoreCase));
+            }
 
             return _transitions[reponseCorrespondante];
         }
