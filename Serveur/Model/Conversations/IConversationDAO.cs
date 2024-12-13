@@ -29,7 +29,6 @@ namespace Serveur.Model.Conversations
         /// </returns>
         Task<bool> MettreAJourQuestionActuelle(Conversation conversation, Question question);
 
-
         /// <summary>
         /// Insère un message envoyé par un prospect dans la table Messages.
         /// </summary>
@@ -37,8 +36,6 @@ namespace Serveur.Model.Conversations
         /// <param name="conversation">La conversation associée au message.</param>
         /// <returns>True si l'insertion est réussie, false sinon.</returns>
         public Task<bool> InsererMessageProspect(string contenuMessage, Conversation conversation);
-
-
 
         /// <summary>
         /// Insère un message envoyé par une autre source (chatbot, conseiller, etc.) dans la table Messages.
@@ -72,6 +69,13 @@ namespace Serveur.Model.Conversations
         /// - false : Aucune transition valide n'est définie pour la question actuelle.
         /// </returns>
         Task<bool> VerifierSiReponseAttendue(Conversation conversation);
+
+        /// <summary>
+        /// Récupère toutes les conversations pour un prospect donné.
+        /// </summary>
+        /// <param name="idProspect">id du prospect</param>
+        /// <returns>La liste des conversations du prospect</returns>
+        public Task<ApiReponse<List<Conversation>>> RecupererToutesConversationsProspect(int idProspect);
     }
 
 }

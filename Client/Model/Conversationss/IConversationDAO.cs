@@ -17,7 +17,7 @@ namespace Client.Model.Conversationss
     /// </summary>
     public interface IConversationDAO
     {
-        // <summary>
+        /// <summary>
         /// Récupère la liste des prospects qui ont une conversation en cours.
         /// </summary>
         /// <param name="prospects">La liste des prospects à vérifier.</param>
@@ -64,5 +64,12 @@ namespace Client.Model.Conversationss
         /// <param name="conversation">La conversation associée au message.</param>
         /// <returns>True si l'insertion est réussie, false sinon.</returns>
         public Task<bool> InsererMessageChatBot(string contenuMessage, Conversation conversation);
+
+        /// <summary>
+        /// Récupère toutes les conversations pour un prospect donné.
+        /// </summary>
+        /// <param name="idProspect">id du prospect</param>
+        /// <returns>La liste des conversations du prospect</returns>
+        public Task<List<Conversation>> RecupererToutesConversationsProspect(int idProspect);
     }
 }

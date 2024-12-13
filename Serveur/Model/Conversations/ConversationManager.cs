@@ -50,9 +50,6 @@ namespace Serveur.Model.Conversations
             instance = new ConversationManager(scenarioDAO);
             return instance;
         }
-
-
-
         /// <summary>
         /// Filtre une liste de prospects pour récupérer ceux qui ont une conversation en cours.
         /// </summary>
@@ -77,47 +74,60 @@ namespace Serveur.Model.Conversations
         }
 
         /// <summary>
-        ///Insère un message du chatbotdans une conversation
+        /// Insère un message envoyé par une autre source (chatbot, conseiller, etc.) dans la table Messages.
         /// </summary>
-        /// <param name="contenuMessage">contenu du message</param>
-        /// <param name="conversation">Conversation du message</param>
-        /// <returns></returns>
+        /// <param name="contenuMessage">Le contenu du message.</param>
+        /// <param name="conversation">La conversation associée au message.</param>
+        /// <returns>True si l'insertion est réussie, false sinon.</returns>
         public Task<bool> InsererMessageChatBot(string contenuMessage, Conversation conversation)
         {
             return conversationDAO.InsererMessageChatBot(contenuMessage, conversation);
         }
 
-
         /// <summary>
-        /// Insère un message du prospect dans une conversation
+        /// Insère un message envoyé par un prospect dans la table Messages.
         /// </summary>
-        /// <param name="contenuMessage">contenu du message</param>
-        /// <param name="conversation">Conversation du message</param>
-        /// <returns></returns>
+        /// <param name="contenuMessage">Le contenu du message.</param>
+        /// <param name="conversation">La conversation associée au message.</param>
+        /// <returns>True si l'insertion est réussie, false sinon.</returns>
         public Task<bool> InsererMessageProspect(string contenuMessage, Conversation conversation)
         {
             return conversationDAO.InsererMessageProspect(contenuMessage, conversation);
         }
 
         /// <summary>
-        /// Met à jour la Question acutelle d'une conversation
+        /// Met à jour la question actuelle d'une conversation donnée dans la base de données.
         /// </summary>
-        /// <param name="conversation">la Conversation de la Question</param>
-        /// <param name="question">nouvelle Question actuelle</param>
-        /// <returns></returns>
+        /// <param name="conversation">La conversation à mettre à jour.</param>
+        /// <param name="question">La nouvelle question actuelle à associer à la conversation.</param>
+        /// <returns>
+        /// Un booléen indiquant si la mise à jour a été effectuée avec succès.
+        /// </returns>
         public Task<bool> MettreAJourQuestionActuelle(Conversation conversation, Question question)
         {
             return conversationDAO.MettreAJourQuestionActuelle(conversation, question);
         }
 
         /// <summary>
-        /// Récupère la conversation en cours d'un prospect
+        /// Récupère la conversation en cours pour un prospect donné.
         /// </summary>
-        /// <param name="idProspect">id du prospect</param>
-        /// <returns>la Conversation en cours</returns>
+        /// <param name="idProspect">L'ID du prospect pour lequel récupérer la conversation.</param>
+        /// <returns>
+        /// Une instance de <see cref="Conversation"/> si une conversation active est trouvée pour le prospect
+        /// </returns>
         public Task<ApiReponse<Conversation>> RecupererConversationProspectEnCours(int idProspect)
         {
             return conversationDAO.RecupererConversationProspectEnCours(idProspect);
+        }
+
+        /// <summary>
+        /// Récupère toutes les conversations pour un prospect donné.
+        /// </summary>
+        /// <param name="idProspect">id du prospect</param>
+        /// <returns>La liste des conversations du prospect</returns>
+        public Task<ApiReponse<List<Conversation>>> RecupererToutesConversationsProspect(int idProspect)
+        {
+            return conversationDAO.RecupererToutesConversationsProspect(idProspect);
         }
     }
 }
