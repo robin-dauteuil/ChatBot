@@ -34,7 +34,12 @@ namespace Client.Vue.Prospectss
         private FiltresProspects filtre;
         private List<Statut> statutList;
         private Dictionary<Statut, CheckBox> statutDictionary;
-        public FiltresProspects Filtre { get => filtre; }
+
+
+        /// <summary>
+        /// Filtre actuel appliqué aux prospects.
+        /// </summary>
+        public FiltresProspects Filtre { get {return new FiltresProspects(filtre); }}
 
         /// <summary>
         /// Constructeur de la classe VueFiltrerProspect.
@@ -272,16 +277,6 @@ namespace Client.Vue.Prospectss
                         statutDictionary = new Dictionary<Statut, CheckBox>();
                     }
                     statutDictionary.Add(status, checkBox);
-
-
-
-                    /*
-                    // Bind the IsChecked property to the ViewModel's StatusFilters dictionary
-                    checkBox.SetBinding(CheckBox.IsCheckedProperty, new Binding
-                    {
-                        Path = new PropertyPath($"StatusFilters[{status}]"),
-                        Mode = BindingMode.TwoWay
-                    });*/
 
                     checkboxContainer.Children.Add(checkBox);
 

@@ -11,9 +11,13 @@ namespace Serveur.Controllers
     {
         ScenarioManager scenarioManager;
 
-        public ScenarioControlleur()
+        /// <summary>
+        /// Constructeur de la classe ScenarioControlleur
+        /// </summary>
+        /// <param name="scenarioManager">gestionnaire de Scenario</param>
+        public ScenarioControlleur(ScenarioManager scenarioManager)
         {
-            scenarioManager = ScenarioManager.Instance;
+            this.scenarioManager = scenarioManager;
         }
 
         /// <summary>

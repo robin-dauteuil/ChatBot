@@ -22,22 +22,22 @@ namespace Client.Exceptions
         public static void AfficherMessage(Exception ex)
         {
             // Message par défaut pour les erreurs inattendues
-            string message = $"Erreur inattendue : {ex.Message}";
-            string titre = "Erreur";
+            string message = $"{Ressources.Strings.erreurInatendue}: {ex.Message}";
+            string titre = Ressources.Strings.erreur;
 
             // Gestion des cas spécifiques d'exceptions
             switch (ex)
             {
                 case InvalidOperationException:
                     // Exception liée à une opération invalide, comme la suppression sans sélection
-                    message = $"Erreur : Aucun prospect sélectionné";
-                    titre = "Erreur suppression";
+                    message = Ressources.Strings.erreur+ Ressources.Strings.aucunProspect;
+                    titre = Ressources.Strings.erreurSupp;
                     break;
 
                 case ExceptionNumTel:
                     // Exception personnalisée pour les erreurs de numéro de téléphone
                     message = ex.Message;
-                    titre = "Erreur numéro de téléphone";
+                    titre = Ressources.Strings.erreurTel;
                     break;
             }
 

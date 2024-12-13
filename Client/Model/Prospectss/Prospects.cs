@@ -15,8 +15,15 @@ namespace Client.Model.Prospectss
         /// <summary>
         /// Obtient la liste des prospects.
         /// </summary>
-        public List<Prospect> listeProspects { get => _listeProspects; }
+        public List<Prospect> listeProspects
+        { 
+            get{return new List<Prospect> (_listeProspects); } 
+        }
 
+
+        /// <summary>
+        /// initialise une nouvelle instance de la classe <see cref="Prospects"/>, initailise la liste des prospects.
+        /// </summary>
         public Prospects()
         {
             _listeProspects = new List<Prospect>();

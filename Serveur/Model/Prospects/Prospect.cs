@@ -23,7 +23,6 @@ namespace Serveur.Model.Prospects
         private List<string> _sources;
         private List<Conversation> _conversations = new List<Conversation>();
 
-        // Propriétés publiques
 
         /// <summary>
         /// Identifiant unique du prospect.
@@ -80,7 +79,7 @@ namespace Serveur.Model.Prospects
         /// </summary>
         public List<Conversation> conversations { get => _conversations; set => _conversations = value; }
 
-        // Constructeurs
+
 
         /// <summary>
         /// Constructeur paramétré permettant de créer un prospect avec toutes ses informations.

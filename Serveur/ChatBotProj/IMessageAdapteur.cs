@@ -21,7 +21,7 @@ namespace Serveur.ChatBotProj
         /// Re�oit un message. Utilis� pour capturer la r�ponse d'un prospect.
         /// </summary>
         /// <returns>Le message re�u sous forme de cha�ne.</returns>
-        List<(Prospect, Message)> RecupererMessage();
+        Task<List<(Prospect, Message)>> RecupererMessage();
 
 
 
