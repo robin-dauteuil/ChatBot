@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace Serveur.Model.Scenarios
 {
+    /// <summary>
+    /// Représente une réponse à une question dans un scénario de chatbot.
+    /// </summary>
     public class Reponse : IEquatable<Reponse>
     {
         private string _message;

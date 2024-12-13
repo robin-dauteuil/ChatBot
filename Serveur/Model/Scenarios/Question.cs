@@ -66,7 +66,7 @@ namespace Serveur.Model.Scenarios
             Reponse reponseCorrespondante = _transitions.Keys.FirstOrDefault(r => string.Equals(r.message, reponseMessage, StringComparison.OrdinalIgnoreCase));
 
 
-            Reponse transitionParDefaut = _transitions.Keys.FirstOrDefault(r => string.Equals(r.message, "TOUTES", StringComparison.OrdinalIgnoreCase));
+            Reponse transitionParDefaut = _transitions.Keys.FirstOrDefault(r => string.Equals(r.message, Ressources.StringsServeur.TOUTES, StringComparison.OrdinalIgnoreCase));
 
             return _transitions[reponseCorrespondante];
         }
@@ -121,9 +121,6 @@ namespace Serveur.Model.Scenarios
         /// <param name="question">La question vers laquelle la transition conduit.</param>
         public void AjouterTransition(Reponse reponse, Question question)
         {
-            // Ajouter la réponse en majuscules
-            // Modifier le message de la réponse en majuscules avant de l'ajouter
-            reponse.message = reponse.message.ToUpper().Trim();
             _transitions.Add(reponse, question);
         }
 
