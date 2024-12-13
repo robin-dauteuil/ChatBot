@@ -246,7 +246,7 @@ Vous ne pourrez plus le contacter de nouveau.</value>
   </data>
   <data name="succesDeclencherCampagne" xml:space="preserve">
     <value>La campagne a été déclenchée avec succès.</value>
-
+  </data>
   <data name="confirmModifScenario" xml:space="preserve">
     <value>Êtes-vous sûr de vouloir modifier ce scénario ?</value>
   </data>

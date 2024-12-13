@@ -42,58 +42,82 @@ namespace Client.Vue
         public ProspectsVM ProspectsVM
         {
             get => _prospectsVM;
+            set => _prospectsVM = value;
         }
 
 
         /// <summary>
         /// Vue-Modèle des scénarios
         /// </summary>
-        public ScenariosVM ScenariosVM 
+        public ScenariosVM ScenariosVM
         {
-            get { return _scenariosVM; } 
+            get { return _scenariosVM; }
+            set { _scenariosVM = value; }
         }
+
+        public SideMenuItem PreviousSelectedItem
+        {
+            get { return _previousSelectedItem; }
+            set { _previousSelectedItem = value; }
+        }
+        public ProspectsVM ProspectAvecConversationsVM { get; }
+
 
         public FenetrePrincipale()
         {
             InitializeComponent();
-            Loaded += OnMainWindowLoaded;
 
-            _prospectsVM = new ProspectsVM(new Prospects());
-            _scenariosVM = new ScenariosVM(new Scenarios());
-            _prospectsVM?.SetProspects();
-            _scenariosVM?.SetScenarios();
+            ScenariosVM = new ScenariosVM(new Scenarios());
+
+            ScenariosVM?.SetScenarios();
+
+            Loaded += async (sender, e) => await OnMainWindowLoaded(sender, e);
+
         }
 
-        private void OnMainWindowLoaded(object sender, RoutedEventArgs e)
+        private async Task OnMainWindowLoaded(object sender, RoutedEventArgs e)
         {
+            await LoadProspects();
             menuSelectedItem(accueilMenu);
-            ContentFrame.Navigate(new PageAccueil(ContentFrame));
+            ContentFrame.Navigate(new PageAccueil(ContentFrame, ProspectsVM));
+
+        }
+        private async Task LoadProspects()
+        {
+            ProspectsVM = new ProspectsVM(new Prospects());
+            await ProspectsVM?.SetProspects();
+            await ProspectsVM.RecupererProspectsAvecConversationEnCours(ProspectsVM.listProspectComplete.Select(p => p.model).ToList());
+            ProspectsVM?.ChargerConversationsPourTousProspects();
         }
 
         /// <summary>
         /// Permet de changer les proportions/couleurs des différents items du menu lors de sa sélection.
         /// </summary>
         /// <param name="item"></param>
-        private void menuSelectedItem(SideMenuItem item)
+        public void menuSelectedItem(SideMenuItem item)
         {
+
             int fontSizeSelected = 14;
-            int fontSize = 12;  
+            int fontSize = 12;
             int iconSize = 25;
             int iconDefaultSize = 30;
             if (_previousSelectedItem != null)
             {
                 _previousSelectedItem.FontSize = fontSize;
                 // Réduire l'icône précédente si nécessaire
-                if (_previousSelectedItem.Icon is Image previousIcon)
+                if (PreviousSelectedItem.Icon is Image previousIcon)
                 {
+
                     previousIcon.Width = iconSize;
                     previousIcon.Height = iconSize;
                     previousIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + ".png"));
                     _previousSelectedItem.Foreground = new SolidColorBrush(Colors.Black);
+                    _previousSelectedItem.IsSelected = false;
                 }
             }
 
             item.IsSelected = true;
+
             item.FontSize = fontSizeSelected;
             _previousSelectedItem = item;
             if (item.Icon is Image selectedIcon)
@@ -102,10 +126,10 @@ namespace Client.Vue
                 selectedIcon.Height = iconDefaultSize;
                 selectedIcon.Source = new BitmapImage(new Uri("pack://application:,,,/Ressources/iconeNavigationMenu/icone" + _previousSelectedItem.Header + "Bleu.png"));
             }
-            _previousSelectedItem.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0070c0"));
+            PreviousSelectedItem.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0070c0"));
         }
 
-        private void SideMenuSelectionChanged(object sender, FunctionEventArgs<object> e)
+        private async void SideMenuSelectionChanged(object sender, FunctionEventArgs<object> e)
         {
             if (e.Info is SideMenuItem selectedItem)
             {
@@ -113,6 +137,7 @@ namespace Client.Vue
 
                 try
                 {
+                    await LoadProspects();
                     // Utilisation du dictionnaire via la fabrique pour naviguer
                     var page = PageMenuFactory.CreatePage(
                         selectedItem.Header.ToString(),
