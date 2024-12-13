@@ -459,7 +459,7 @@ namespace Serveur.Data
 
 
                             // Étape 2 : Charger les transitions pour la question actuelle (et récursivement pour leurs questions suivantes)
-                            await ChargerTransitionsRecursives(question, queryTransitions);
+                            //await ChargerTransitionsRecursives(question, queryTransitions);
 
                             
                             conversations.Add(conversation);
