@@ -19,6 +19,7 @@ namespace Serveur.Model.Scenarios
         private Dictionary<Reponse, Question> _transitions;
 
         private string _message;
+        private int _profondeur;
 
 
 
@@ -49,6 +50,15 @@ namespace Serveur.Model.Scenarios
         {
             get => _id;
             set => _id = value;
+        }
+
+        /// <summary>
+        /// Obtient ou définit la profondeur de la question dans l'arbre de questions.
+        /// </summary>
+        public int profondeur
+        {
+            get => _profondeur;
+            set => _profondeur = value;
         }
 
         /// <summary>

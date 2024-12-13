@@ -20,6 +20,8 @@ namespace Client.Model.Scenarioss
 
         private string _message;
 
+        private int _profondeur;
+
         /// <summary>
         /// Identifiant unique de la question.
         /// </summary>
@@ -57,7 +59,11 @@ namespace Client.Model.Scenarioss
         /// </summary>
         [JsonConverter(typeof(ConvertisseurDictionnaireReponseQuestion))]
         public Dictionary<Reponse, Question> transitions { get => _transitions; set => _transitions = value; }
-                
+      
+        /// <summary>
+        /// Profondeur de la question dans l'arbre de questions.
+        /// </summary>
+        public int profondeur { get => _profondeur; set => _profondeur = value; }
 
         /// <summary>
         /// Ajoute une transition vers une autre question en fonction d'une r�ponse donn�e.

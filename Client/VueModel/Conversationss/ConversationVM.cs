@@ -1,6 +1,7 @@
 ﻿using Client.Model.Conversationss;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Windows;
 
 namespace Client.VueModel.Conversationss
 {
@@ -37,6 +38,23 @@ namespace Client.VueModel.Conversationss
         /// Question actuelle de la conversation dans le scénario
         /// </summary>
         public QuestionVM questionActuelle { get => _questionActuelle; set => _questionActuelle = value; }
+
+        /// <summary>
+        /// Date du dernier message
+        /// </summary>
+        public DateTime dateDernierMessage
+        {
+            get
+            {
+                DateTime date = default;
+                if (_messages.Count != 0)
+                {
+                    MessageVM dernierMessage = _messages.OrderByDescending(m => m.Date).First();
+                    date = dernierMessage.Date;
+                }
+                return date;
+            }
+        }
 
         /// <summary>
         /// Crée une istance de la classe ConversationVM

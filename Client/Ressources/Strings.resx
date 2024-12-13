@@ -203,7 +203,7 @@ Vous ne pourrez plus le contacter de nouveau.</value>
     <value>Êtes-vous sûr de vouloir enregistrer ce scénario ?</value>
   </data>
   <data name="scenarioInvalide" xml:space="preserve">
-    <value>Le scénario n'est pas valide :                                                                                  </value>
+    <value>Le scénario n'est pas valide : </value>
   </data>
   <data name="confQuitterScenario" xml:space="preserve">
     <value>Le scénario n'a pas été enregistré. Voulez-vous vraiment quitter ?</value>
@@ -244,7 +244,7 @@ Vous ne pourrez plus le contacter de nouveau.</value>
   <data name="erreurDeclencherCampagne" xml:space="preserve">
     <value>Veuillez sélectionner un scénario et saisir un nom pour la campagne.</value>
   </data>
-  <data name="succesDeclencherCampagne" xml:space="preserve">
+	<data name="succesDeclencherCampagne" xml:space="preserve">
     <value>La campagne a été déclenchée avec succès.</value>
   </data>
   <data name="confirmModifScenario" xml:space="preserve">

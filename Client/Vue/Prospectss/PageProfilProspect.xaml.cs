@@ -49,7 +49,7 @@ namespace Client.Vue.Prospectss
 
         private void ConversationTabButton_Click(object sender, RoutedEventArgs e)
         {
-            if (this.ProfilTabButton.Style == this.Resources["ActiveTabButtonStyle"])
+            if (this.ProfilTabButton.Style == this.Resources["ActiveTabButtonStyle"] && this.prospectVM.statut != Model.Prospectss.Statut.NON_CONTACTE)
             {
                 this.ProfilTabButton.Style = this.Resources["UnactiveTabButtonStyle"] as Style;
                 this.ConversationTabButton.Style = this.Resources["ActiveTabButtonStyle"] as Style;

@@ -16,13 +16,12 @@ namespace Client.Model.Prospectss
         /// Obtient la liste des prospects.
         /// </summary>
         public List<Prospect> listeProspects
-        { 
-            get{return new List<Prospect> (_listeProspects); } 
+        {
+            get { return new List<Prospect>(_listeProspects); }
         }
 
-
         /// <summary>
-        /// initialise une nouvelle instance de la classe <see cref="Prospects"/>, initailise la liste des prospects.
+        /// initialise une nouvelle instance de la classe <see cref="Prospects"/>, initialise la liste des prospects.
         /// </summary>
         public Prospects()
         {
@@ -47,15 +46,19 @@ namespace Client.Model.Prospectss
         public void SetProspects(IEnumerable<Prospect> list)
         {
             _listeProspects.Clear();
-            foreach (Prospect prospect in list)
+            if(list == null)
             {
-                _listeProspects.Add(prospect);
+                _listeProspects = new List<Prospect>();
             }
+            else
+            {
+                foreach (Prospect prospect in list)
+                {
+                    _listeProspects.Add(prospect);
+                }
+            }
+            
             Notifier(nameof(listeProspects));
         }
-
-
-
-
     }
 }

@@ -40,7 +40,10 @@ namespace Client.Model.Campagness
 
             set
             {
-                _nom = value;
+                if(!string.IsNullOrEmpty(value))
+                {
+                    _nom = value;
+                }
             }
         }
 
@@ -72,7 +75,5 @@ namespace Client.Model.Campagness
             _nom = nom;
             _dateDebut = dateDebut;
         }
-
-       
     }
 }

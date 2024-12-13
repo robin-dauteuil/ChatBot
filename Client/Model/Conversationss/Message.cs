@@ -40,7 +40,10 @@ namespace Client.Model.Conversationss
 
             set
             {
-                _contenu = value;
+                if(!string.IsNullOrEmpty(value))
+                {
+                    _contenu = value;
+                }
             }
         }
 
@@ -108,7 +111,5 @@ namespace Client.Model.Conversationss
             this._envoyeParProspect = envoyeParProspect;
             this._estImage = estImage;
         }
-
-       
     }
 }

@@ -122,7 +122,9 @@ namespace Client.Vue.Scenarioss.Ressources
                 throw new ExceptionArbre(Client.Ressources.Strings.erreurArbreBtnPrincipal);
             }
 
-            return boutonPrincipal.Content.ToString();
+            TextBlock textBlockBoutonPrincipal = (TextBlock)boutonPrincipal.Content;
+
+            return textBlockBoutonPrincipal.Text;
         }
 
         /// <summary>
