@@ -206,7 +206,7 @@ namespace Client.VueModel.Scenarioss
             foreach (TreeNode reponseNoeud in noeud.TreeChildren)
             {
 
-                string texteReponse = RecupererTexteNoeud(reponseNoeud);
+                
                 EtatReponse etatReponse = CouleursEtatReponse.ObtenirEtatSuivantCouleurFond(RecupererCouleurFondNoeud(reponseNoeud));
 
                 string texteReponse = TreeContainerManager.RecupererTexteNoeud(reponseNoeud);
@@ -227,6 +227,58 @@ namespace Client.VueModel.Scenarioss
             }
 
             return question;
+        }
+
+        /// <summary>
+        /// Récupère le texte du noeud
+        /// </summary>
+        /// <param name="noeud"></param>
+        /// <returns></returns>
+        /// <exception cref="Exception">si le contenu du noeud n'est pas trouvé</exception>
+        private string RecupererTexteNoeud(TreeNode noeud)
+        {
+            // Récupérer le contenu du noeud
+            Grid grid = noeud.Content as Grid;
+            if (grid == null)
+            {
+                throw new ExceptionArbre("Le contenu du noeud n'est pas un Grid");
+            }
+
+            // Chercher le bouton principal avec son Tag
+            Button boutonPrincipal = grid.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
+            if (boutonPrincipal == null)
+            {
+                throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
+            }
+
+            return boutonPrincipal.Content.ToString();
+        }
+
+        /// <summary>
+        /// Récupère la couleur de fond du noeud
+        /// </summary>
+        /// <param name="noeud"></param>
+        /// <returns></returns>
+        /// <exception cref="ExceptionArbre">si le contenu du noeud n'est pas trouvé</exception>
+        private SolidColorBrush RecupererCouleurFondNoeud(TreeNode noeud)
+        {
+            // Récupérer le contenu du noeud
+            Grid grid = noeud.Content as Grid;
+            if (grid == null)
+            {
+                throw new ExceptionArbre("Le contenu du noeud n'est pas un Grid");
+            }
+
+            // Chercher le bouton principal avec son Tag
+            Button boutonPrincipal = grid.Children.OfType<Button>().FirstOrDefault(b => b.Tag?.ToString() == "boutonPrincipal");
+            if (boutonPrincipal == null)
+            {
+                throw new ExceptionArbre("Le bouton principal n'a pas été trouvé");
+            }
+
+            Console.WriteLine(boutonPrincipal.Background);
+
+            return boutonPrincipal.Background as SolidColorBrush;
         }
     }
 }

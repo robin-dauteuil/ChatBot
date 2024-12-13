@@ -143,15 +143,16 @@ namespace Serveur.Data
         }
 
 
-        
-
-        
+        /// <summary>
+        /// Charge récursivement les transitions d'une question et leurs questions suivantes.
+        /// </summary>
+        /// <param name="question">La question actuelle.</param>
+        /// <param name="queryTransitions">Requête SQL pour récupérer les transitions.</param>
         private async Task ChargerTransitionsRecursives(Question question, string queryTransitions)
         {
             // Charger les transitions pour une question donnée
-            var commandTransitions = await _connector.CreateCommandAsync(queryTransitions,
-                ("@idQuestionActuelle", question.id));
-
+            using (var commandTransitions = await _connector.CreateCommandAsync(queryTransitions,
+                ("@idQuestionActuelle", question.id)))
             using (var readerTransitions = await commandTransitions.ExecuteReaderAsync())
             {
                 while (await readerTransitions.ReadAsync())
@@ -170,9 +171,16 @@ namespace Serveur.Data
                         questionSuivante = new Question
                         {
                             id = readerTransitions.GetInt32(readerTransitions.GetOrdinal("QuestionSuivanteId")),
-                            message = readerTransitions.GetString(readerTransitions.GetOrdinal("QuestionSuivanteIntitule"))
+                            message = readerTransitions.GetString(readerTransitions.GetOrdinal("QuestionSuivanteIntitule")),
+                            transitions = new Dictionary<Reponse, Question>()
                         };
+
+                        // Charger les transitions de la question suivante récursivement
+                        await ChargerTransitionsRecursives(questionSuivante, queryTransitions);
                     }
+
+                    // Ajouter la transition à la question actuelle
+                    question.AjouterTransition(reponse, questionSuivante);
                 }
             }
         }

@@ -12,17 +12,11 @@ namespace Client.VueModel.Scenarioss
         private readonly Dictionary<Reponse, QuestionVM> transitions;
 
 
-        public Dictionary<Reponse, QuestionVM> Transitions => transitions;
-
-
         /// <summary>
         /// Transitions possibles
         /// </summary>
-        public Dictionary<string, QuestionVM> Transitions
-        {
-            get { return new Dictionary<string, QuestionVM>(transitions);}
-            
-        }
+        public Dictionary<Reponse, QuestionVM> Transitions => transitions;
+
 
         public string Message 
         { 

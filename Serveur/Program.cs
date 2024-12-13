@@ -8,6 +8,7 @@ using Serveur.Model.Campagnes;
 using Serveur.Model.Conversations;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
+using Serveur.Services;
 
 namespace Serveur
 {

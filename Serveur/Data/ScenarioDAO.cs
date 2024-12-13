@@ -234,11 +234,8 @@ namespace Serveur.Data
                     long idSuivant = await EnregistrerQuestion(transition.Value, idScenario);
 
                     // S'il y a une question suivante on associe la question (avec la réponse) à la question suivante, sinon on laisse idSuivant à NULL
-                    if (idSuivant != 0)
-                    {
-                        string query2 = "INSERT INTO Suivre (idQuestion, idSuivant, reponse) VALUES (@idQuestion, @idSuivant, @reponse);";
-
-                        using (var command = await _connector.CreateCommandAsync(query2, ("@idQuestion", idQuestion), ("@idSuivant", idSuivant), ("@reponse", transition.Key)))
+                   
+                        if (idSuivant != 0)
                         {
                             string query2 = "INSERT INTO Suivre (idQuestion, idSuivant, reponse, etatReponse) VALUES (@idQuestion, @idSuivant, @reponse, @etatReponse);";
 
@@ -256,7 +253,7 @@ namespace Serveur.Data
                                 await command.ExecuteNonQueryAsync();
                             }
                         }
-                    }
+                    
                 }
             }
             

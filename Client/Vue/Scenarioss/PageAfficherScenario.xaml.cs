@@ -2,7 +2,6 @@
 using Client.Model.Scenarioss;
 using Client.Reseau;
 using Client.Vue.Scenarioss.ArbreScenarios;
-using Client.Vue.Scenarioss.ArbreScenarios.TreeContainer;
 using Client.Vue.Scenarioss.Ressources.TreeContainer;
 using Client.VueModel.Scenarioss;
 using System;

@@ -1,8 +1,6 @@
 ﻿using Client.Exceptions;
 using Client.Reseau;
 using Client.Vue.Scenarioss.ArbreScenarios;
-using Client.Vue.Scenarioss.ArbreScenarios.GraphLayout;
-using Client.Vue.Scenarioss.ArbreScenarios.TreeContainer;
 using Client.VueModel.Scenarioss;
 using HandyControl.Data;
 using System;
