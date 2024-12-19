@@ -18,7 +18,7 @@ namespace Client.Model.Prospectss
         /// <param name="prospect">Le prospect à ajouter.</param>
         /// <returns>Retourne true si l'ajout est réussi, false sinon.</returns>
         /// <exception cref="ExceptionReseau">Levée en cas d'erreur réseau lors de l'ajout du prospect.</exception>
-        Task<bool> AjouterProspect(Prospect? prospect);
+        Task<ApiReponse> AjouterProspect(Prospect? prospect);
 
         /// <summary>
         /// Modifie un prospect existant sur le serveur.

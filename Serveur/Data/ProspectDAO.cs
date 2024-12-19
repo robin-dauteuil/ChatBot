@@ -10,6 +10,7 @@ using Serveur.Services;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using Serveur.Model.Prospects;
 using Serveur.Data.ConnexionBDD;
+using Serveur.Services;
 using System.Text;
 
 namespace Serveur.Data
@@ -22,7 +23,7 @@ namespace Serveur.Data
     {
         private IBDDConnector _connector;
         private ISourceDAO _sourceDAO;
-
+        private string sel2;
 
         /// <summary>
         /// Constructeur de la classe ProspectDAO.
@@ -34,6 +35,7 @@ namespace Serveur.Data
 
             _connector = connector;
             _sourceDAO = sourceDAO;
+            sel2 = "scelle2";
         }
 
 
@@ -305,8 +307,13 @@ namespace Serveur.Data
         /// /// <exception cref="ArgumentException">
         /// Levée si l'un des champs obligatoires (nom, prénom, telephone) est vide ou nul.
         /// </exception>
-        public async Task<bool> AjouterProspect(Prospect prospect)
+        public async Task<ApiReponse> AjouterProspect(Prospect prospect)
         {
+            ApiReponse apiReponse = new ApiReponse()
+            {
+                Success = 3,
+                Message = "Erreur lors de l'ajout du prospect."
+            };
             bool result = false;
 
             try
@@ -330,51 +337,75 @@ namespace Serveur.Data
                     throw new ArgumentException(Ressources.StringsServeur.erreurTelVide);
                 }
 
-                // Insérer le prospect dans la table `prospects` seulement s'il n'existe pas déjà (basé sur le téléphone)
-                string insertProspectQuery = @"
-                INSERT INTO prospects 
-                (nom, prenom, telephone, dateImport, idStatus, adresse, codePostal, mail) 
-                VALUES 
-                (@nom, @prenom, @telephone, @dateImport, @idStatus, @adresse, @codePostal, @mail) 
-                ON CONFLICT (telephone) DO NOTHING;
-                ";
+                // Vérifier si le prospect existe déjà en liste noire
+                string hashTelephone = ServiceChiffrement.HashSHA256(sel2 + prospect.telephone);
+                string queryListeNoire = @"
+                    SELECT 1 
+                    FROM prospects 
+                    WHERE telephone = @hashTelephone AND idStatus = 4"; // 4 = Liste noire
 
-                using (var command = await _connector.CreateCommandAsync(
-                           insertProspectQuery,
-                           ("@nom", prospect.nom),
-                           ("@prenom", prospect.prenom),
-                           ("@telephone", prospect.telephone),
-                           ("@dateImport", prospect.dateImport),
-                           ("@idStatus", prospect.statut),
-                           ("@adresse", prospect.adresse),
-                           ("@codePostal", prospect.codePostal),
-                           ("@mail", prospect.mail)))
+                using (var command = await _connector.CreateCommandAsync(queryListeNoire, ("@hashTelephone", hashTelephone)))
                 {
-                    // Exécuter l'insertion. Si le prospect existe déjà, cette commande sera ignorée.
-                    await command.ExecuteNonQueryAsync();
+                    var resultListeNoire = await command.ExecuteScalarAsync();
+                    if (resultListeNoire != null)
+                    {
+                        
+                        apiReponse.Success = 1; // Le prospect est déjà en liste noire
+                        apiReponse.Message = "Un prospect ayant ce numéro (" + prospect.telephone + ") est déjà présent dans la liste noire.";
+                    }
                 }
+                if (apiReponse.Success != 1)
+                {
 
 
-                int idProspect = 0;
-                // Récupérer l'ID du prospect inséré
-                string getLastInsertedIdQuery = @"
-                            SELECT idProspect 
-                            FROM prospects 
-                            WHERE telephone = @telephone
-                            LIMIT 1;
-                            ";
+                    // Insérer le prospect dans la table `prospects` seulement s'il n'existe pas déjà (basé sur le téléphone)
+                    string insertProspectQuery = @"
+                    INSERT INTO prospects 
+                    (nom, prenom, telephone, dateImport, idStatus, adresse, codePostal, mail) 
+                    VALUES 
+                    (@nom, @prenom, @telephone, @dateImport, @idStatus, @adresse, @codePostal, @mail) 
+                    ON CONFLICT (telephone) DO NOTHING;
+                    ";
 
-                prospect.idProspect = await RecupererIdProspect(prospect.telephone);
-                await _sourceDAO.AjouterSourceProspect(prospect);
+                    using (var command = await _connector.CreateCommandAsync(
+                               insertProspectQuery,
+                               ("@nom", prospect.nom),
+                               ("@prenom", prospect.prenom),
+                               ("@telephone", prospect.telephone),
+                               ("@dateImport", prospect.dateImport),
+                               ("@idStatus", prospect.statut),
+                               ("@adresse", prospect.adresse),
+                               ("@codePostal", prospect.codePostal),
+                               ("@mail", prospect.mail)))
+                    {
+                        // Exécuter l'insertion. Si le prospect existe déjà, cette commande sera ignorée.
+                        await command.ExecuteNonQueryAsync();
+                    }
 
-                result = true;
+
+                    int idProspect = 0;
+                    // Récupérer l'ID du prospect inséré
+                    string getLastInsertedIdQuery = @"
+                                SELECT idProspect 
+                                FROM prospects 
+                                WHERE telephone = @telephone
+                                LIMIT 1;
+                                ";
+
+                    prospect.idProspect = await RecupererIdProspect(prospect.telephone);
+                    await _sourceDAO.AjouterSourceProspect(prospect);
+
+                    result = true;
+                    apiReponse.Success = 0;
+                    apiReponse.Message = "Le prospect " + prospect.telephone + " (" + prospect.nom + " " + prospect.prenom + ") à été ajouté avec succès.";
+                }
             }
             finally
             {
                 await _connector.Connection.CloseAsync();
             }
 
-            return result;
+            return apiReponse;
         }
 
 

@@ -47,24 +47,25 @@ namespace Client.Reseau
         /// <param name="prospect">prospect à ajouter</param>
         /// <returns>vrai si a réussi</returns>
         /// <exception cref="ExceptionReseau"></exception>
-        public async Task<bool> AjouterProspect(Prospect? prospect)
+        public async Task<ApiReponse> AjouterProspect(Prospect? prospect)
         {
-            bool result = false;
+            ApiReponse apiReponse = new ApiReponse();
 
             try
             {
                 String adresseEnvoie = String.Format(Constants.API_URL + "/ProspectControlleur/AjouterProspect");
                 HttpResponseMessage reponseHttp = await client.PostAsJsonAsync(adresseEnvoie, prospect);
 
-                reponseHttp.EnsureSuccessStatusCode();
-                result = reponseHttp.IsSuccessStatusCode;
+                // Lire l'ApiReponse depuis la réponse HTTP
+                apiReponse = await reponseHttp.Content.ReadFromJsonAsync<ApiReponse>();
+
             }
             catch (Exception ex)
             {
                 throw new ExceptionReseau("Erreur lors de l'ajout du prospect : " + ex.Message);
             }
 
-            return result;
+            return apiReponse;
         }
 
 

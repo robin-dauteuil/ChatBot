@@ -118,7 +118,7 @@ namespace Serveur.Model.Prospects
         /// </summary>
         /// <param name="prospect">Le prospect à ajouter.</param>
         /// <returns>True si l'ajout a réussi, False sinon.</returns>
-        public async Task<bool> AjouterProspect(Prospect? prospect)
+        public async Task<ApiReponse> AjouterProspect(Prospect? prospect)
         {
             return await prospectDAO.AjouterProspect(prospect);
         }

@@ -19,6 +19,7 @@ using System.Windows.Shapes;
 using Xceed.Wpf.Toolkit;
 using MessageBox = HandyControl.Controls.MessageBox;
 using Client.VueModel.Prospectss;
+using Client.Reseau;
 
 
 namespace Client.Vue.Prospectss
@@ -182,16 +183,32 @@ namespace Client.Vue.Prospectss
                         {
                             result = MessageBoxResult.Yes;
 
-                            await vueModel.AjouterProspect(this.prospectVueModel);
-                            MessageBox.Show(new MessageBoxInfo
+                            ApiReponse apiReponse = await vueModel.AjouterProspect(this.prospectVueModel);
+                            if(apiReponse.Success == 0)
                             {
-                                Message = "Le prospect " + NomTextBox.Text + " " + PrenomTextBox.Text + " a été ajouté.",
-                                Caption = "Succès",
-                                Button = MessageBoxButton.OK,
-                                IconBrushKey = ResourceToken.SuccessBrush,
-                                IconKey = ResourceToken.SuccessGeometry,
-                                StyleKey = "MessageBoxCustom"
-                            });
+                                MessageBox.Show(new MessageBoxInfo
+                                {
+                                    Message = apiReponse.Message,
+                                    Caption = "Succès",
+                                    Button = MessageBoxButton.OK,
+                                    IconBrushKey = ResourceToken.SuccessBrush,
+                                    IconKey = ResourceToken.SuccessGeometry,
+                                    StyleKey = "MessageBoxCustom"
+                                });
+                            }
+                            else
+                            {
+                                MessageBox.Show(new MessageBoxInfo
+                                {
+                                    Message = apiReponse.Message,
+                                    Caption = "Erreur",
+                                    Button = MessageBoxButton.OK,
+                                    IconBrushKey = ResourceToken.AccentBrush,
+                                    IconKey = ResourceToken.ErrorGeometry,
+                                    StyleKey = "MessageBoxCustom"
+                                });
+                            }
+                            
                         }
                         catch (ExceptionReseau ex)
                         {
