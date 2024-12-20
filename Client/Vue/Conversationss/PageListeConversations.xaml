@@ -244,7 +244,7 @@
                                     Foreground="{Binding StatutBrush}">
                                 </h:CircleProgressBar>
                                 <TextBlock 
-                                    Text="7/10s"
+                                    Text="7/10"
                                     VerticalAlignment="Center"
                                     HorizontalAlignment="Center"
                                     FontSize="10"

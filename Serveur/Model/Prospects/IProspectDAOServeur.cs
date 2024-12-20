@@ -29,7 +29,7 @@ namespace Serveur.Model.Prospects
                 /// </summary>
                 /// <param name="invite">invité à ajouter</param>
                 /// <returns></returns>
-                public Task<bool> AjouterProspect(Prospect? prospect);
+                public Task<ApiReponse> AjouterProspect(Prospect? prospect);
 
                               
                 /// <summary>

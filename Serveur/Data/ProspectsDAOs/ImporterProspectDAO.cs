@@ -1,5 +1,6 @@
 ﻿using Serveur.Data.ConnexionBDD;
 using Serveur.Model.Prospects;
+using Serveur.Services;
 using System.Data;
 using System.Text;
 
@@ -14,6 +15,7 @@ namespace Serveur.Data.ProspectsDAOs
 
         private IBDDConnector _connector;
         private ISourceDAO sourceDAO;
+        private string sel2;
 
 
         /// <summary>
@@ -25,6 +27,7 @@ namespace Serveur.Data.ProspectsDAOs
         {
             _connector = connector;
             this.sourceDAO = sourceDAO;
+            sel2 = "scelle2";
         }
 
         /// <summary>
@@ -40,6 +43,7 @@ namespace Serveur.Data.ProspectsDAOs
             int aucuneInfoCompteur = 0; // Compteur pour les prospects sans aucune information
             int prospectIgnoreCompteur = 0; // Compteur pour les prospects ignorés
             int prospectAjouteCompteur = 0; // Compteur pour les prospects ajoutés sans problème
+            List<string> blacklistedProspects = new List<string>(); // Liste des prospects en liste noire
 
             try
             {
@@ -58,6 +62,25 @@ namespace Serveur.Data.ProspectsDAOs
                     if (string.IsNullOrWhiteSpace(prospect.telephone))
                         infoManquante.Add("Téléphone");
 
+                    // Vérifier si le prospect est en liste noire
+                    string hashTelephone = ServiceChiffrement.HashSHA256("scelle2" + prospect.telephone);
+                    string queryListeNoire = @"
+                    SELECT 1 
+                    FROM prospects 
+                    WHERE telephone = @hashTelephone AND idStatus = 4"; // 4 = Liste noire
+
+                    using (var command = await _connector.CreateCommandAsync(queryListeNoire, ("@hashTelephone", hashTelephone)))
+                    {
+                        var resultListeNoire = await command.ExecuteScalarAsync();
+                        if (resultListeNoire != null)
+                        {
+                            // Le prospect est en liste noire, l'ajouter à la liste et le retirer de la liste à importer
+                            blacklistedProspects.Add(prospect.telephone);
+                            prospectsAImporter.Remove(prospect);
+                            prospectIgnoreCompteur++;
+                            continue; // Passer au prospect suivant
+                        }
+                    }
                     if (infoManquante.Count > 0)
                     {
                         prospectsAImporter.Remove(prospect);
@@ -96,10 +119,21 @@ namespace Serveur.Data.ProspectsDAOs
                 {
                     messageRetour.AppendLine($"{aucuneInfoCompteur} prospects n'ont aucune donnée dans cette importation.");
                 }
-                else if (prospectIgnoreCompteur > 0)
+
+                if (prospectIgnoreCompteur > 0)
                 {
-                    messageRetour.AppendLine($"\nIl y a {prospectIgnoreCompteur} prospect(s) qui ont été ignoré(s) et {prospectAjouteCompteur} ajouté(s) sans problème.");
+                    messageRetour.AppendLine($"\n{prospectIgnoreCompteur} prospect(s) ont été ignoré(s).");
+
+                    if (blacklistedProspects.Count > 0)
+                    {
+                        messageRetour.AppendLine($"Parmi eux, {blacklistedProspects.Count} prospect(s) étaient déjà en liste noire :");
+                        foreach (string prospect in blacklistedProspects)
+                        {
+                            messageRetour.AppendLine($"- {prospect}");
+                        }
+                    }
                 }
+
 
                 // Cas où aucun prospect n'est valide
                 if (prospectsAImporter.Count == 0)

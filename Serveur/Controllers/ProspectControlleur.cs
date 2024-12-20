@@ -153,11 +153,9 @@ namespace Serveur.Controllers
         [HttpPost("AjouterProspect")]
         public async Task<ActionResult> AjouterProspect([FromBody] Prospect? prospect)
         {
-            ActionResult result = BadRequest();
+            ApiReponse apiReponse = await prospectManager.AjouterProspect(prospect);
 
-            if (await prospectManager.AjouterProspect(prospect)) result = Ok(prospect);
-
-            return result;
+            return Ok(apiReponse);
         }
 
         /// <summary>

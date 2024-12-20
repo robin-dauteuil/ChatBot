@@ -268,10 +268,11 @@ namespace Client.VueModel.Prospectss
         /// </summary>
         /// <param name="vueModel">Vm du prospect</param>
         /// <returns></returns>
-        public async Task AjouterProspect(ProspectVM vueModel)
+        public async Task<ApiReponse> AjouterProspect(ProspectVM vueModel)
         {
-            await _prospectDAO.AjouterProspect(vueModel.model);
+            ApiReponse apiReponse = await _prospectDAO.AjouterProspect(vueModel.model);
             await SetProspects();
+            return apiReponse;
         }
 
 
