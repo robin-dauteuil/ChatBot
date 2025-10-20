@@ -34,10 +34,10 @@ namespace Serveur.ChatBotProj
         /// <param name="nomCampagne">Nom de la campagne associée au message.</param>
         /// <param name="message">Contenu du message à envoyer.</param>
         /// <param name="prospect">Prospect destinataire du message.</param>
-        public void EnvoyerMessage(string nomCampagne, string message, Prospect prospect)
+        public void EnvoyerMessage(string nomCampagne, List<string> messageEtReponses, Prospect prospect)
         {
             
-                mailService.EnvoyerMail(nomCampagne, message, prospect);
+                mailService.EnvoyerMail(nomCampagne, messageEtReponses, prospect);
             
         }
 

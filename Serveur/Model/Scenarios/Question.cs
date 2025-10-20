@@ -199,22 +199,24 @@ namespace Serveur.Model.Scenarios
         /// Renvoie une chaîne formatée contenant le message de la question
         /// et les possibilités de réponses, ou juste le message s'il n'y a pas de transitions.
         /// </summary>
-        /// <returns>Une chaîne formatée avec le message et éventuellement les réponses possibles.</returns>
-        public string ObtenirMessageFormateAvecPossibilites()
+        /// <returns>un tableau de string, 1er emplacement est la question, les suivants sont les reponses possibles.</returns>
+        public List<string> ObtenirMessageFormateAvecPossibilites()
         {
             // Définir la base du message formaté avec le message de la question
-            string messageFormat = message;
+            List<string> messageEtReponses;
+            messageEtReponses = new List<string> { this._message };
 
             // Ajouter les réponses possibles s'il y a des transitions
             if (_transitions.Any())
             {
                 // Formater uniquement les messages des réponses
-                string reponses = string.Join(", ", _transitions.Keys.Select(r => r.message));
-                messageFormat += $"\n\nRéponses possibles : {reponses}";
+                List<string> listeReponses = new List<string>();
+                listeReponses.AddRange(this._transitions.Keys.Select(r => r.message));
+                messageEtReponses.AddRange(listeReponses);
             }
 
             // Retourner le message formaté
-            return messageFormat;
+            return messageEtReponses;
         }
 
 

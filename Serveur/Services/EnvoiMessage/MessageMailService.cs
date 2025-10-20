@@ -60,7 +60,7 @@ namespace Serveur.ChatBotProj
         /// <param name="contenu">Corps de l'email.</param>
         /// <param name="prospect">Destinataire de l'email.</param>
         /// <returns>True si l'email a été envoyé avec succès, false sinon.</returns>
-        public override bool EnvoyerMail(string objectMail, string contenu, Prospect prospect)
+        public override bool EnvoyerMail(string objectMail, string[] contenuEtReponses, Prospect prospect)
         {
 
             bool envoi = false;
@@ -74,8 +74,11 @@ namespace Serveur.ChatBotProj
                         {
                             From = new MailAddress(EmailExpediteur),
                             Subject = objectMail,
-                            Body = FormaterMessage(prospect, contenu),
+                            IsBodyHtml = true,
+                            //Body = FormaterMessage(prospect, contenu),
                         };
+
+                        message.Body = string.Join("<br/><br/>", contenuEtReponses.Select(ligne => FormaterMessage(prospect, ligne)));
                         message.To.Add(prospect.mail);
 
                         smtpClient.Send(message);

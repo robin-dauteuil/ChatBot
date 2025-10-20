@@ -85,7 +85,7 @@ namespace Serveur.ChatBotProj
         /// <param name="nomCampagne">Le nom de la campagne.</param>
         public async void DeclencherCampagne(Scenario scenario, List<Prospect> prospects, string nomCampagne)
         {
-            string questionInitiale = scenario.questionInitiale.ObtenirMessageFormateAvecPossibilites();
+            string[] questionInitiale = scenario.questionInitiale.ObtenirMessageFormateAvecPossibilites();
 
             foreach (Prospect prospect in prospects)
             {
@@ -105,7 +105,7 @@ namespace Serveur.ChatBotProj
                 if (conversation != null)
                 {
                     // Insérer la première question dans la conversation
-                    await conversationDAO.InsererMessageChatBot(questionInitiale, conversation);
+                    await conversationDAO.InsererMessageChatBot(questionInitiale[0], conversation);
 
 
                     // Envoyer la question initiale au prospect
@@ -147,7 +147,7 @@ namespace Serveur.ChatBotProj
         public async Task GererReponses(Prospect prospect, string message)
         {
 
-            string messageSuivant;
+            List<string> messageSuivant = new List<string>();
             string sujet = Ressources.StringsServeur.campagneEnCours;
             Conversation conversation = new Conversation();
 
@@ -177,7 +177,7 @@ namespace Serveur.ChatBotProj
             catch (ExceptionFinScenario)
             {
                 // Gérer la fin du scénario
-                messageSuivant = Ressources.StringsServeur.merciParticipation;
+                messageSuivant[0] = Ressources.StringsServeur.merciParticipation;
                 sujet = Ressources.StringsServeur.finCampgne;
 
                 // Terminer la conversation et mettre à jour le statut du prospect
@@ -187,7 +187,7 @@ namespace Serveur.ChatBotProj
             catch (ExceptionReponseStop)
             {
                 // Gérer la réponse "STOP";
-                messageSuivant = Ressources.StringsServeur.messageBlackList;
+                messageSuivant[0] = Ressources.StringsServeur.messageBlackList;
                 sujet = Ressources.StringsServeur.desinscription;
 
                 await conversationDAO.TerminerConversation(prospect.idProspect);
@@ -195,7 +195,7 @@ namespace Serveur.ChatBotProj
 
             }
 
-            await conversationDAO.InsererMessageChatBot(messageSuivant, conversation);
+            await conversationDAO.InsererMessageChatBot(messageSuivant[0], conversation);
             // Envoyer le message au prospect
             messageAdapteur.EnvoyerMessage(sujet, messageSuivant, prospect);
 

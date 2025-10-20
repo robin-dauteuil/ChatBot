@@ -18,7 +18,7 @@ namespace Serveur.Services.EnvoiMessage
         /// <param name="contenu">Corps de l'email.</param>
         /// <param name="prospect">Destinataire de l'email.</param>
         /// <returns>True si l'email a été envoyé avec succès, false sinon.</returns>
-        public abstract bool EnvoyerMail(string objectMail, string contenu, Prospect prospect);
+        public abstract bool EnvoyerMail(string objectMail, List<string> contenuEtReponses, Prospect prospect);
 
         /// <summary>
         /// Récupère les emails non lus depuis la boîte de réception.
