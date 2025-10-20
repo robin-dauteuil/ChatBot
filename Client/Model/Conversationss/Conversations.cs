@@ -38,7 +38,7 @@ namespace Client.Model.Conversationss
 
         protected void Notifier(string nom)
         {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nom));
+            //PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nom));
 
         }
 

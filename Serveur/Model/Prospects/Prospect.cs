@@ -1,18 +1,9 @@
-<<<<<<<< HEAD:Serveur/Model/Prospects/Prospect.cs
-﻿using Serveur.Model.Conversations;
-using System;
-using System.Collections.Generic;
-========
-﻿using Client.Model.Conversationss;
-using Client.VueModel;
->>>>>>>> beef3b063aeb982c808d685d79abf9c7c261e3ca:Client/Model/Prospectss/Prospect.cs
+using Serveur.Model.Conversations;
+using Serveur.Model.Prospects;
 using System.ComponentModel;
 
-<<<<<<<< HEAD:Serveur/Model/Prospects/Prospect.cs
-namespace Serveur.Model.Prospects
-========
+
 namespace Client.Model.Prospectss
->>>>>>>> beef3b063aeb982c808d685d79abf9c7c261e3ca:Client/Model/Prospectss/Prospect.cs
 {
     public class Prospect : Notificateur
     {
@@ -64,15 +55,14 @@ namespace Client.Model.Prospectss
         {
             sources = new List<string>();
             conversations = new List<Conversation>();
-<<<<<<<< HEAD:Serveur/Model/Prospects/Prospect.cs
+
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void Notifier(string name)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-========
->>>>>>>> beef3b063aeb982c808d685d79abf9c7c261e3ca:Client/Model/Prospectss/Prospect.cs
+
         }
     }
 }

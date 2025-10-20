@@ -1,4 +1,5 @@
-﻿using Serveur.Data;
+﻿using Client.Model.Prospectss;
+using Serveur.Data;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
 using System;
@@ -52,8 +53,8 @@ namespace Serveur.ChatBotProj
             string question = scenario.questionInitiale.message;
             foreach (Prospect prospect in prospects)
             {
-                await this.campagneDAO.CreerCampagneAvecConversations(scenario, prospects, nomCampagne);
-                this.messageAdapteur.EnvoyerMessage(question, prospect);
+               // await this.campagneDAO.CreerCampagneAvecConversations(scenario, prospect, nomCampagne);
+                //this.messageAdapteur.EnvoyerMessage(question, prospect);
             }
             
         }

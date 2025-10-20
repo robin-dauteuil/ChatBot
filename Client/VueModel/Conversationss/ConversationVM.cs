@@ -2,7 +2,9 @@
 
 using Client.Model.Prospectss;
 using Client.Model.Scenarioss;
+using Client.VueModel.Scenarioss;
 using Microsoft.Xaml.Behaviors.Core;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Input;
 

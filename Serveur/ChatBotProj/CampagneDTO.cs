@@ -1,4 +1,6 @@
-﻿using Serveur.Model.Prospects;
+﻿using Client.Model.Prospectss;
+using Serveur.Model.Prospects;
+using Serveur.Model.Scenarios;
 
 namespace Serveur.ChatBotProj
 {

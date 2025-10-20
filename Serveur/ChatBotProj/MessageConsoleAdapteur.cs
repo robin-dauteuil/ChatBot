@@ -1,4 +1,4 @@
-﻿using Serveur.Model.Prospects;
+﻿using Client.Model.Prospectss;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,6 +18,8 @@ namespace Serveur.ChatBotProj
             ChatBotManager.Instance.RecevoirReponse(prospect, response);
 
         }
+
+
 
         public string RecevoirMessage()
         {
