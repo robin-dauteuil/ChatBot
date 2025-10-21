@@ -170,5 +170,11 @@ namespace Serveur.Model.Prospects
         {
             await prospectDAO.MettreAJourStatutProspect(prospect);
         }
+
+
+        public async Task<Prospect> RecupererProspectParId(int id)
+        {
+            return await prospectDAO.RecupererProspectParId(id);
+        }
     }
 }

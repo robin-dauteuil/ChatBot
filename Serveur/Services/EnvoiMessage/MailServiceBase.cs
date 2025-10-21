@@ -1,6 +1,8 @@
-﻿using Serveur.Model.Conversations;
+﻿using Client;
+using Serveur.Model.Conversations;
 using Serveur.Model.Prospects;
 using System.Text.RegularExpressions;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Serveur.Services.EnvoiMessage
 {
@@ -55,7 +57,7 @@ namespace Serveur.Services.EnvoiMessage
         /// <param name="prospect">Le prospect contenant les informations.</param>
         /// <param name="messageTemplate">Le modèle de message avec des placeholders.</param>
         /// <returns>Le message formaté.</returns>
-        protected string FormaterMessage(Prospect prospect, string messageTemplate)
+        protected string FormaterMessageAvecNom(Prospect prospect, string messageTemplate)
         {
             if (prospect == null || string.IsNullOrWhiteSpace(messageTemplate))
                 return messageTemplate;
@@ -66,5 +68,42 @@ namespace Serveur.Services.EnvoiMessage
                 .Replace("{nom}", prospect.nom ?? string.Empty);
         }
 
+        protected string FormaterQuestionHtml(Prospect prospect, List<string> contenuEtReponses)
+        {
+            var html = FormaterMessageAvecNom(prospect, contenuEtReponses[0]); // Le message principal
+            //html += "<form method='post' action='/EnvoyerReponse' onsubmit=\"return confirmerSoumission()\"><fieldset><legend>Choisissez une réponse :</legend>";
+
+            int index = 0; // pour créer un ID si tu n'as pas d'ID explicite
+            foreach (var ligne in contenuEtReponses.Skip(1))
+            {
+                string message = FormaterMessageAvecNom(prospect, ligne);
+                string optionId = index.ToString(); // ou ligne.Id si tu as un vrai ID
+
+                // Encode l'ID pour l'URL
+                string urlOptionId = Uri.EscapeDataString(optionId);
+
+                // URL cible où tu traites la réponse
+                string lien = Constants.API_URL+"/reponse?prospect={prospect.idProspect}&option={urlOptionId}";
+
+                // Bouton stylé
+                html += $@"
+                <p>
+                    <a href=""{lien}"" style=""display:inline-block;
+                                              padding:10px 20px;
+                                              margin:5px 0;
+                                              background-color:#4CAF50;
+                                              color:white;
+                                              text-decoration:none;
+                                              border-radius:5px;
+                                              font-family:Arial, sans-serif;"">
+                        {message}
+                    </a>
+                </p>";
+
+                index++;
+            }
+            return html;
+
+        }
     }
 }

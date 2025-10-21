@@ -68,7 +68,9 @@ namespace Serveur.ChatBotProj
                 }
                 catch (ExceptionProspectNonTrouve)
                 {
-                    mailService.EnvoyerMail(Ressources.StringsServeur.erreur, Ressources.StringsServeur.erreurMail, new Prospect { mail = mail.Expediteur });
+                    List<string> messageErreur = new List<string>();
+                    messageErreur.Add(Ressources.StringsServeur.erreurMail.ToString());
+                    mailService.EnvoyerMail(Ressources.StringsServeur.erreur,messageErreur , new Prospect { mail = mail.Expediteur });
 
                 }
             }

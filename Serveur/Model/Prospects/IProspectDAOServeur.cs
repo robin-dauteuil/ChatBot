@@ -44,5 +44,12 @@ namespace Serveur.Model.Prospects
                 /// </summary>
                 /// <param name="prospect">prospect à mettre à jour</param>
                 Task MettreAJourStatutProspect(Prospect prospect);
+
+                /// <summary>
+                /// Récupère un prospect en utilisant son identifiant unique.
+                /// </summary>
+                /// <param name="id">identifiant</param>
+                /// <returns>prospect</returns>
+                Task<Prospect> RecupererProspectParId(int id);
         }
 }

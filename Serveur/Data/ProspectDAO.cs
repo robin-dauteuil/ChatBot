@@ -477,7 +477,44 @@ namespace Serveur.Data
             return prospect;
         }
 
-        
+        public async Task<Prospect> RecupererProspectParId(int id)
+        {
+            Prospect? prospect = null;
+
+            string query = @"
+                SELECT idProspect, nom, prenom, telephone, adresse, codePostal, mail, idStatus
+                FROM Prospects
+                WHERE idProspetc = @id";
+
+            try
+            {
+                await _connector.Connection.OpenAsync();
+                using (var command = await _connector.CreateCommandAsync(query, ("@id", id)))
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    if (await reader.ReadAsync())
+                    {
+                        prospect = new Prospect
+                        {
+                            idProspect = reader.GetInt32(reader.GetOrdinal("idProspect")),
+                            nom = reader.GetString(reader.GetOrdinal("nom")),
+                            prenom = reader.GetString(reader.GetOrdinal("prenom")),
+                            telephone = reader.IsDBNull(reader.GetOrdinal("telephone")) ? null : reader.GetString(reader.GetOrdinal("telephone")),
+                            adresse = reader.IsDBNull(reader.GetOrdinal("adresse")) ? null : reader.GetString(reader.GetOrdinal("adresse")),
+                            codePostal = reader.IsDBNull(reader.GetOrdinal("codePostal")) ? null : reader.GetString(reader.GetOrdinal("codePostal")),
+                            mail = reader.IsDBNull(reader.GetOrdinal("mail")) ? null : reader.GetString(reader.GetOrdinal("mail")),
+                            statut = (Statut)reader.GetInt32(reader.GetOrdinal("idStatus"))
+                        };
+                    }
+                }
+            }
+            finally
+            {
+                await _connector.Connection.CloseAsync();
+            }
+
+            return prospect;
+        }
     }
 }
 

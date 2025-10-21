@@ -85,7 +85,7 @@ namespace Serveur.ChatBotProj
         /// <param name="nomCampagne">Le nom de la campagne.</param>
         public async void DeclencherCampagne(Scenario scenario, List<Prospect> prospects, string nomCampagne)
         {
-            string[] questionInitiale = scenario.questionInitiale.ObtenirMessageFormateAvecPossibilites();
+            List<string> questionInitiale = scenario.questionInitiale.ObtenirMessageFormateAvecPossibilites();
 
             foreach (Prospect prospect in prospects)
             {
@@ -132,7 +132,11 @@ namespace Serveur.ChatBotProj
             }
         }
 
+        public async Task RecevoirReponse(int idProspect, int option)
+        {
+            Prospect prospect = await this.prospectManager.RecupererProspectParId(idProspect);
 
+        }
         /// <summary>
         /// Traite la réponse d'un prospect à une question.
         /// </summary>

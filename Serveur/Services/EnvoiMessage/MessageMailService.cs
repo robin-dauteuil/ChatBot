@@ -60,7 +60,7 @@ namespace Serveur.ChatBotProj
         /// <param name="contenu">Corps de l'email.</param>
         /// <param name="prospect">Destinataire de l'email.</param>
         /// <returns>True si l'email a été envoyé avec succès, false sinon.</returns>
-        public override bool EnvoyerMail(string objectMail, string[] contenuEtReponses, Prospect prospect)
+        public override bool EnvoyerMail(string objectMail, List<string> contenuEtReponses, Prospect prospect)
         {
 
             bool envoi = false;
@@ -78,7 +78,8 @@ namespace Serveur.ChatBotProj
                             //Body = FormaterMessage(prospect, contenu),
                         };
 
-                        message.Body = string.Join("<br/><br/>", contenuEtReponses.Select(ligne => FormaterMessage(prospect, ligne)));
+                        //message.Body = string.Join("<br/><br/>", contenuEtReponses.Select(ligne => FormaterMessageAvecNom(prospect, ligne)));
+                        message.Body = FormaterQuestionHtml(prospect, contenuEtReponses);
                         message.To.Add(prospect.mail);
 
                         smtpClient.Send(message);
@@ -101,7 +102,6 @@ namespace Serveur.ChatBotProj
         public override List<MessageMail> RecupererMailsNonLus()
         {
             var messages = new List<MessageMail>();
-
 
             using (var client = new ImapClient())
             {
