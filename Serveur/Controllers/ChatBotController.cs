@@ -64,22 +64,21 @@ namespace Serveur.Controllers
         /// </summary>
         /// <returns>Une liste de tous les scénarios ou un message d'erreur si aucun n'est trouvé</returns>
         [HttpGet("RepondreCampagne")]
-        public async Task<IActionResult> RepondreCampagne(int idProspect, int option)
+        public async Task RepondreCampagne(int idProspect, int option)
         {
             IActionResult result;
 
-            try { 
+            try
+            {
                 // Appel de la méthode pour récupérer tous les scénarios
-                _chatBotManager.RepondreCampagne(idProspect, option);
+                await _chatBotManager.RecevoirReponse(idProspect, option);
                 result = Ok();
             }
             catch (Exception ex)
             {
-                // Gestion des exceptions
-                result = StatusCode(500, $"Erreur lors de la récupération des scénarios : {ex.Message}");
-            }
 
-            return result;
+            }
+   
         }
 
         /// <summary>

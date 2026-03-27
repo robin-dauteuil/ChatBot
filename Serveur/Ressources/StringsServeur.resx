@@ -189,6 +189,9 @@
   <data name="prosprectNonTrouve" xml:space="preserve">
     <value>Le prospect recherché n'a pas été trouvé.</value>
   </data>
+  <data name="reponseInvalide" xml:space="preserve">
+    <value>pas de reponse correspondante pour cette question</value>
+  </data>
   <data name="reponseStop" xml:space="preserve">
     <value>Le prospect a choisi de mettre fin à la conversation avec la réponse STOP.</value>
   </data>

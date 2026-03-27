@@ -1,6 +1,7 @@
 using Serveur.Model.Campagnes;
 using Serveur.Model.Conversations;
 using Serveur.Model.Prospects;
+using Serveur.Model.Scenarios;
 using System;
 
 namespace Serveur.ChatBotProj
@@ -15,7 +16,7 @@ namespace Serveur.ChatBotProj
         /// </summary>
         /// <param name="message">Le contenu du message � envoyer.</param>
         /// <param name="prospect">Le prospect � qui le message est destin�.</param>
-        void EnvoyerMessage(string objectMail,List<string> messageEtReponses, Prospect prospect);
+        void EnvoyerMessage(string objectMail,Question messageEtReponses, Prospect prospect);
 
         /// <summary>
         /// Re�oit un message. Utilis� pour capturer la r�ponse d'un prospect.

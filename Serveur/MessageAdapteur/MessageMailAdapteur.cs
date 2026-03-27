@@ -3,6 +3,7 @@ using Serveur.Model.Campagnes;
 using Serveur.Model.Conversations;
 using Serveur.Model.Prospects;
 using Serveur.Model.Prospects.ExceptionProspect;
+using Serveur.Model.Scenarios;
 using Serveur.Services.EnvoiMessage;
 using System;
 using System.Collections.Generic;
@@ -34,7 +35,7 @@ namespace Serveur.ChatBotProj
         /// <param name="nomCampagne">Nom de la campagne associée au message.</param>
         /// <param name="message">Contenu du message à envoyer.</param>
         /// <param name="prospect">Prospect destinataire du message.</param>
-        public void EnvoyerMessage(string nomCampagne, List<string> messageEtReponses, Prospect prospect)
+        public void EnvoyerMessage(string nomCampagne, Question messageEtReponses, Prospect prospect)
         {
             
                 mailService.EnvoyerMail(nomCampagne, messageEtReponses, prospect);

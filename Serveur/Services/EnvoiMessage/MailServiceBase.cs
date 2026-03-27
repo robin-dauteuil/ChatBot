@@ -1,6 +1,7 @@
 ﻿using Client;
 using Serveur.Model.Conversations;
 using Serveur.Model.Prospects;
+using Serveur.Model.Scenarios;
 using System.Text.RegularExpressions;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
@@ -20,7 +21,7 @@ namespace Serveur.Services.EnvoiMessage
         /// <param name="contenu">Corps de l'email.</param>
         /// <param name="prospect">Destinataire de l'email.</param>
         /// <returns>True si l'email a été envoyé avec succès, false sinon.</returns>
-        public abstract bool EnvoyerMail(string objectMail, List<string> contenuEtReponses, Prospect prospect);
+        public abstract bool EnvoyerMail(string objectMail, Question contenuEtReponses, Prospect prospect);
 
         /// <summary>
         /// Récupère les emails non lus depuis la boîte de réception.
@@ -68,13 +69,12 @@ namespace Serveur.Services.EnvoiMessage
                 .Replace("{nom}", prospect.nom ?? string.Empty);
         }
 
-        protected string FormaterQuestionHtml(Prospect prospect, List<string> contenuEtReponses)
+        protected string FormaterQuestionHtml(Prospect prospect, Question questionEtReponses)
         {
-            var html = FormaterMessageAvecNom(prospect, contenuEtReponses[0]); // Le message principal
-            //html += "<form method='post' action='/EnvoyerReponse' onsubmit=\"return confirmerSoumission()\"><fieldset><legend>Choisissez une réponse :</legend>";
+            var html = FormaterMessageAvecNom(prospect, questionEtReponses.message); // Le message principal
 
             int index = 0; // pour créer un ID si tu n'as pas d'ID explicite
-            foreach (var ligne in contenuEtReponses.Skip(1))
+            foreach (var ligne in questionEtReponses.ObtenirReponsesPossibles())
             {
                 string message = FormaterMessageAvecNom(prospect, ligne);
                 string optionId = index.ToString(); // ou ligne.Id si tu as un vrai ID

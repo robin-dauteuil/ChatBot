@@ -277,6 +277,15 @@ namespace Serveur.Ressources {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à pas de reponse correspondante pour cette question.
+        /// </summary>
+        internal static string reponseInvalide {
+            get {
+                return ResourceManager.GetString("reponseInvalide", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Le prospect a choisi de mettre fin à la conversation avec la réponse STOP..
         /// </summary>
         internal static string reponseStop {

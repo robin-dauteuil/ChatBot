@@ -5,6 +5,7 @@ using Serveur.Model.Conversations.ExceptionConversation;
 using Serveur.Model.Prospects;
 using Serveur.Model.Scenarios;
 using Serveur.Ressources;
+using System.Globalization;
 
 namespace Serveur.ChatBotProj
 {
@@ -85,7 +86,7 @@ namespace Serveur.ChatBotProj
         /// <param name="nomCampagne">Le nom de la campagne.</param>
         public async void DeclencherCampagne(Scenario scenario, List<Prospect> prospects, string nomCampagne)
         {
-            List<string> questionInitiale = scenario.questionInitiale.ObtenirMessageFormateAvecPossibilites();
+            List<string> questionInitiale = scenario.questionInitiale.ObtenirMessageFormateAvecReponsesPossibles();
 
             foreach (Prospect prospect in prospects)
             {
@@ -134,9 +135,25 @@ namespace Serveur.ChatBotProj
 
         public async Task RecevoirReponse(int idProspect, int option)
         {
-            Prospect prospect = await this.prospectManager.RecupererProspectParId(idProspect);
-
+            string reponse = this.RecupererReponseFromOptionId((await this.RecupererConversation(idProspect)).questionActuelle, option);
+            await this.GererReponses(await prospectManager.RecupererProspectParId(idProspect), reponse);
         }
+
+
+        /// <summary>
+        /// récupère la réponse textuelle associée à l'option choisie par le prospect.
+        /// </summary>
+        /// <param name="questionActuelle"></param>
+        /// <param name="option"></param>
+        /// <returns></returns>
+        /// <exception cref="ExceptionReponseInvalide"></exception>
+        private string RecupererReponseFromOptionId(Question questionActuelle, int option)
+        {
+            List<string> reponsesPossibles = questionActuelle.ObtenirReponsesPossibles();
+            return reponsesPossibles.ElementAtOrDefault(option) ?? throw new ExceptionReponseInvalide();
+        }
+
+
         /// <summary>
         /// Traite la réponse d'un prospect à une question.
         /// </summary>
@@ -148,7 +165,7 @@ namespace Serveur.ChatBotProj
         /// - Fin du scénario si aucune transition n'est disponible.
         /// - Désinscription si le prospect envoie "STOP".
         /// </remarks>
-        public async Task GererReponses(Prospect prospect, string message)
+        public async Task GererReponses(Prospect prospect, string reponse)
         {
 
             List<string> messageSuivant = new List<string>();
@@ -160,8 +177,8 @@ namespace Serveur.ChatBotProj
                 // Récupérer la conversation en cours
                 conversation = await RecupererConversation(prospect.idProspect);
 
-                await conversationDAO.InsererMessageProspect(message, conversation);
-                string reponse = parser.ParseReponse(message);
+                await conversationDAO.InsererMessageProspect(reponse, conversation);
+                //string reponse = parser.ParseReponse(message);
 
                 Question actuelle = conversation.questionActuelle;
 
@@ -169,7 +186,7 @@ namespace Serveur.ChatBotProj
                 MettreAJourStatutProspect(prospect, etat);
 
                 Question questionSuivante = chatBot.RecupererQuestionSuivante(conversation.questionActuelle, reponse);
-                messageSuivant = questionSuivante.ObtenirMessageFormateAvecPossibilites();
+                messageSuivant = questionSuivante.ObtenirMessageFormateAvecReponsesPossibles();
 
                 
                 MettreAJourQuestionActuelle(conversation, questionSuivante);

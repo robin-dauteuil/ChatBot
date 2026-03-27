@@ -9,6 +9,7 @@ using MailKit.Net.Imap;
 using MailKit.Search;
 using Serveur.Model.Conversations;
 using Serveur.Model.Prospects;
+using Serveur.Model.Scenarios;
 using Serveur.Services.EnvoiMessage;
 
 namespace Serveur.ChatBotProj
@@ -60,7 +61,7 @@ namespace Serveur.ChatBotProj
         /// <param name="contenu">Corps de l'email.</param>
         /// <param name="prospect">Destinataire de l'email.</param>
         /// <returns>True si l'email a été envoyé avec succès, false sinon.</returns>
-        public override bool EnvoyerMail(string objectMail, List<string> contenuEtReponses, Prospect prospect)
+        public override bool EnvoyerMail(string objectMail, Question contenuEtReponses, Prospect prospect)
         {
 
             bool envoi = false;
